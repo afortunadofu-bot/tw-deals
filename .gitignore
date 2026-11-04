@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.bak
+node_modules/
+.places_cache/
+
+# 祕密檔：Supabase service_role key、Google / Claude API key 只放環境變數或 GitHub Secrets。
+.env
+.env.*
+*-service-account*.json
+client_secret_*.json
