@@ -1,0 +1,76 @@
+# 每天台灣時間早上 7:30 跑一次新聞優惠爬蟲。
+#
+# 需要在 GitHub repo → Settings → Secrets and variables → Actions 設定：
+#   ANTHROPIC_API_KEY     沒設的話只會試跑（列文章，不整理、不寫入）
+#   SUPABASE_URL          沒設的話結果只放在這次執行的 artifact（crawl_out/*.json）
+#   SUPABASE_SERVICE_KEY  service_role key。只放這裡，絕對不要寫進任何檔案
+# 想換便宜的模型：Variables 加 TW_DEALS_MODEL = claude-haiku-5-5
+#
+# 每次執行的報告（crawl_report.md）在 Actions 那次執行的 Summary 頁面直接看得到。
+name: crawl
+
+on:
+  schedule:
+    - cron: "30 23 * * *"     # UTC 23:30 = 台灣 07:30
+  workflow_dispatch:           # 也可以在 Actions 頁面手動按一次
+    inputs:
+      limit:
+        description: "這次最多整理幾篇"
+        default: "30"
+      dry_run:
+        description: "只試跑（不呼叫 AI）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: crawler/requirements.txt
+      - run: pip install -r crawler/requirements.txt
+
+      # 沒有資料庫的時候，「整理過哪些文章」記在 crawl_state/seen.json，靠 cache 帶到隔天，
+      # 不然每天都會把同一批文章重送 AI。有資料庫之後改記在 crawl_articles 表，這一步就沒作用了。
+      - uses: actions/cache@v4
+        with:
+          path: crawl_state
+          key: crawl-state-${{ github.run_id }}
+          restore-keys: crawl-state-
+
+      - name: 跑爬蟲
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TW_DEALS_MODEL: ${{ vars.TW_DEALS_MODEL }}
+        run: |
+          ARGS="--limit ${{ inputs.limit || '30' }}"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          python -m crawler.crawl $ARGS
+
+      - name: 報告貼到 Summary
+        if: always()
+        run: test -f crawl_report.md && cat crawl_report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crawl-${{ github.run_id }}
+          path: |
+            crawl_report.md
+            crawl_out/
+          if-no-files-found: ignore
+          retention-days: 30

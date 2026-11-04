@@ -1,0 +1,138 @@
+"""用 Claude 把一篇新聞整理成結構化的優惠清單。
+
+一篇優惠新聞常常列好幾家（「超商本週咖啡優惠：全家拿鐵 25 元、7-11 美式買 2 送 2」），
+所以回傳的是一個陣列，一家一個檔期一筆。不是優惠的文章回空陣列。
+
+用 structured outputs（output_config.format）保證回來的是合法 JSON；欄位內容另外在
+validate() 再檢查一次（日期格式、分類、起訖順序），不合格的那一筆直接丟掉、記在報告裡，
+不會讓一筆壞資料拖垮整篇。
+
+模型預設 claude-opus-5-5，可以用環境變數 TW_DEALS_MODEL 換。這是固定格式的抽取工作，
+換 claude-haiku-5-5 的話費用大約是 1/40；要不要換、品質夠不夠，先拿幾天的結果比一比再決定。
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from datetime import date
+
+CATEGORIES = ("餐飲", "超商")
+DEAL_TYPES = ("discount", "spend_gift", "bogo", "gift", "card_cashback", "points")
+COUNTIES = ("台北市", "新北市", "基隆市", "桃園市", "新竹市", "新竹縣", "苗栗縣", "台中市", "彰化縣", "南投縣",
+            "雲林縣", "嘉義市", "嘉義縣", "台南市", "高雄市", "屏東縣", "宜蘭縣", "花蓮縣", "台東縣", "澎湖縣",
+            "金門縣", "連江縣")
+DEFAULT_MODEL = "claude-opus-5-5"
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "offers": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "brand": {"type": "string"},
+                    "category": {"type": "string", "enum": list(CATEGORIES)},
+                    "title": {"type": "string"},
+                    "detail": {"type": "string"},
+                    "deal_type": {"type": "string", "enum": list(DEAL_TYPES)},
+                    "payment_req": {"type": "string"},
+                    "membership": {"type": "string"},
+                    # 沒有就空字串：用最單純的 string 型別，不賭 structured outputs 對 null 聯集型別的支援
+                    "starts_at": {"type": "string"},
+                    "ends_at": {"type": "string"},
+                    "regions": {"type": "array", "items": {"type": "string"}},
+                },
+                "required": ["brand", "category", "title", "detail", "deal_type", "payment_req",
+                             "membership", "starts_at", "ends_at", "regions"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["offers"],
+    "additionalProperties": False,
+}
+
+SYSTEM = f"""你在幫一個整理台灣優惠的網站，把新聞文章整理成結構化的優惠資料。網站只收「餐飲」和「超商」兩類。
+
+規則：
+- 一個品牌的一個優惠檔期一筆。文章列了五家店，就回五筆。
+- 只收文章裡寫明的優惠，不要推測或補充。抽獎、集點換贈品這種不確定拿得到的不收。
+- 百貨、服飾、3C、旅遊、銀行本身的活動不收；但「刷某銀行信用卡在某餐廳／超商有回饋」要收，category 照店家分類。
+- 文章根本不是在講優惠（新品開賣沒有折扣、店家展店、食安新聞），回空陣列。
+- brand：店家品牌，用一般人習慣的寫法（7-ELEVEN 寫「7-11」）。
+- title：一句話講清楚優惠，例如「大杯拿鐵第二杯半價」，20 字以內，不要加驚嘆號。
+- detail：條件、限制、適用品項、時段，沒有就空字串。
+- deal_type：discount 折扣／特價、spend_gift 滿額送、bogo 買一送一或買 N 送 N、gift 免費贈送、card_cashback 刷卡或支付回饋、points 點數加倍。
+- payment_req：限定付款方式才寫（「限 LINE Pay」「限 OO 銀行信用卡」），不限就空字串。
+- membership：要加會員、下載 APP、加 LINE 好友才能用就寫，不用就空字串。
+- starts_at / ends_at：YYYY-MM-DD。文章沒寫年份就用發布日期推算（11 月發的文章寫 1/5，是隔年）。只寫「即日起」的開始日用發布日期；沒寫結束日填空字串。
+- regions：全台都有就寫 ["全台"]；限定縣市就列縣市，名稱只能用：{"、".join(COUNTIES)}。
+"""
+
+
+def build_prompt(title: str, published: str | None, body: str) -> str:
+    return f"發布日期：{published or '不明'}\n標題：{title}\n\n內文：\n{body}"
+
+
+def extract(client, title: str, published: str | None, body: str, model: str | None = None) -> tuple[list[dict], dict]:
+    """回傳（優惠清單, 用量資訊）。client 是 anthropic.Anthropic()，測試時換成假的。"""
+    model = model or os.environ.get("TW_DEALS_MODEL") or DEFAULT_MODEL
+    kwargs = dict(
+        model=model,
+        max_tokens=16000,
+        system=SYSTEM,
+        messages=[{"role": "user", "content": build_prompt(title, published, body)}],
+        output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+    )
+    if model in ("claude-opus-5-5", "claude-opus-5", "claude-fable-5-1"):
+        # 被安全分類器誤擋時，由 API 自動換模型重試（Haiku 沒有這個功能）
+        kwargs.update(betas=["server-side-fallback-2026-07-01"], fallbacks="default")
+        resp = client.beta.messages.create(**kwargs)
+    else:
+        resp = client.messages.create(**kwargs)
+
+    usage = {"model": model, "input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
+             "stop_reason": resp.stop_reason}
+    if resp.stop_reason in ("refusal", "max_tokens"):
+        return [], usage
+    text = next((b.text for b in resp.content if b.type == "text"), "")
+    return json.loads(text).get("offers", []), usage
+
+
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _date(v):
+    if v in (None, ""):
+        return None
+    if not isinstance(v, str) or not DATE_RE.match(v):
+        raise ValueError(f"日期格式不對：{v!r}")
+    date.fromisoformat(v)   # 2026-02-30 這種會在這裡丟錯
+    return v
+
+
+def validate(o: dict) -> dict:
+    """檢查一筆 AI 回來的優惠，合格就回傳整理過的版本，不合格丟 ValueError（訊息寫中文，進報告）。"""
+    brand, title = str(o.get("brand", "")).strip(), str(o.get("title", "")).strip()
+    if not brand or not title:
+        raise ValueError("缺品牌或標題")
+    if o.get("category") not in CATEGORIES:
+        raise ValueError(f"分類不在範圍內：{o.get('category')!r}")
+    if o.get("deal_type") not in DEAL_TYPES:
+        raise ValueError(f"優惠類型不對：{o.get('deal_type')!r}")
+    starts, ends = _date(o.get("starts_at")), _date(o.get("ends_at"))
+    if starts and ends and starts > ends:
+        raise ValueError(f"開始日 {starts} 在結束日 {ends} 之後")
+    regions = [r.replace("臺", "台") for r in (o.get("regions") or [])]
+    regions = ["全台"] if (not regions or "全台" in regions) else [r for r in regions if r in COUNTIES]
+    if not regions:
+        raise ValueError(f"縣市名稱都對不上：{o.get('regions')!r}")
+    return {
+        "brand_name": brand, "category": o["category"], "title": title,
+        "detail": str(o.get("detail", "")).strip(), "deal_type": o["deal_type"],
+        "payment_req": str(o.get("payment_req", "")).strip(), "membership": str(o.get("membership", "")).strip(),
+        "starts_at": starts, "ends_at": ends, "regions": regions,
+    }

@@ -12,3 +12,8 @@ client_secret_*.json
 
 # Supabase 設定，每台機器自己複製 config.example.js
 config.js
+
+# 爬蟲每次跑的輸出（GitHub Actions 會存成 artifact）
+crawl_out/
+crawl_state/
+crawl_report.md

@@ -2,7 +2,7 @@
 
 從「壽星日」分出來的新站：整理全台灣各種有檔期的優惠，每天自動爬蟲更新、過期自動下架，並在地圖上顯示附近有哪些優惠。
 
-規劃見 [PLAN.md](PLAN.md)。目前做完 P1：可以瀏覽、篩選示範資料，還不能登入。
+規劃見 [PLAN.md](PLAN.md)。目前做完 P1（可以瀏覽、篩選示範資料，還不能登入），P2 爬蟲程式寫好了，還沒接上 AI 跟資料庫。
 
 ## 檔案
 
@@ -15,6 +15,10 @@
 | `schema_v1.sql` | 資料表、權限、自動過期，貼進 Supabase SQL Editor 跑 |
 | `config.example.js` | 複製成 `config.js` 填 Supabase 網址和 anon key；沒有的話用示範資料 |
 | `jstest/` | jsdom 測試 |
+| `schema_v2_crawl.sql` | 記錄爬蟲整理過哪些文章 |
+| `crawler/` | 新聞優惠爬蟲：`sources.py` 來源、`prefilter.py` 標題初篩、`extract.py` AI 整理、`store.py` 寫入、`crawl.py` 入口 |
+| `tests/` | 爬蟲測試（不連網、不呼叫 AI） |
+| `.github/workflows/crawl.yml` | 每天台灣時間 07:30 自動跑爬蟲 |
 
 ## 改前端的流程
 
@@ -23,9 +27,19 @@ python build.py
 cd jstest && npm install && node run_all.js
 ```
 
+爬蟲：
+
+```bash
+pip install -r crawler/requirements.txt
+python -m unittest discover tests        # 測試
+python -m crawler.crawl --dry-run        # 試跑：只列出會送去整理的文章，不花錢
+python -m crawler.crawl --limit 3        # 真的整理 3 篇（需要 ANTHROPIC_API_KEY）
+```
+
 本機預覽：`python -m http.server 8766`，打開 http://localhost:8766/ 。
 
 ## 版本紀錄
 
+- 2026-11-04：P2 爬蟲：三立新聞網、NOWnews 兩個來源（其他家 robots.txt 不允許 AI 使用）、標題初篩、Claude 整理成結構化優惠、去重、記錄看過的文章、GitHub Actions 每天跑、15 條測試
 - 2026-11-04：P1 骨架：精簡版前端（分類、有效時間、縣市、類型、付款方式、搜尋、排序）、schema_v1（品牌／分店／優惠分開、台灣時間過期、pg_cron 每天自動下架）、示範資料、38 條測試
 - 2026-11-04：開 repo，寫規劃；推上 GitHub（私人 repo）；第一批範圍定為餐飲＋超商

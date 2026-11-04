@@ -1,0 +1,156 @@
+"""每天跑一次的爬蟲入口。
+
+    python -m crawler.crawl --dry-run          # 只列出會送去整理的文章，不呼叫 AI、不花錢
+    python -m crawler.crawl --limit 5          # 最多整理 5 篇（先小量試）
+    python -m crawler.crawl --source nownews   # 只跑一個來源
+
+需要的環境變數：
+  ANTHROPIC_API_KEY        沒有的話自動變成 --dry-run
+  SUPABASE_URL             有這兩個就寫進資料庫，沒有就寫 crawl_out/日期.json
+  SUPABASE_SERVICE_KEY     （service_role key，只能放 GitHub Secrets 或本機環境變數）
+  TW_DEALS_MODEL           換模型用，預設 claude-opus-5-5
+
+每次跑完都會寫 crawl_report.md：看了幾篇、整理出幾筆、哪幾筆被擋掉、為什麼、花了多少 token。
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import traceback
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from .extract import extract, validate
+from .prefilter import looks_like_deal
+from .sources import SOURCES, Fetcher, parse_iso
+from .store import LocalStore, SupabaseStore, content_hash
+
+ROOT = Path(__file__).resolve().parent.parent
+TW = timezone(timedelta(hours=8))
+
+
+def run(args, fetcher=None, client=None, store=None) -> dict:
+    fetcher = fetcher or Fetcher()
+    dry = args.dry_run or (client is None and not os.environ.get("ANTHROPIC_API_KEY"))
+    if client is None and not dry:
+        import anthropic
+        client = anthropic.Anthropic()
+    if store is None:
+        if os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SERVICE_KEY"):
+            store = SupabaseStore(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
+        else:
+            store = LocalStore(ROOT)
+
+    rep = {"dry": dry, "listed": 0, "candidates": [], "skipped_seen": 0, "offers": [], "rejected": [],
+           "errors": [], "usage": [], "saved": 0, "source_ok": 0}
+    cutoff = datetime.now(timezone.utc) - timedelta(days=args.max_age_days)
+    names = [args.source] if args.source else list(SOURCES)
+
+    todo = []
+    for name in names:
+        src = SOURCES[name]
+        try:
+            arts = src.list_articles(fetcher)
+            rep["source_ok"] += 1
+        except Exception as e:   # 一個來源掛掉不影響另一個
+            rep["errors"].append(f"{name} 列文章失敗：{e}")
+            continue
+        rep["listed"] += len(arts)
+        for a in arts:
+            pub = parse_iso(a.published)
+            if pub and pub < cutoff:
+                continue
+            if looks_like_deal(a.title):
+                todo.append((src, a))
+
+    seen = store.is_seen([a.url for _, a in todo]) if todo else set()
+    rep["skipped_seen"] = sum(1 for _, a in todo if a.url in seen)
+    todo = [(s, a) for s, a in todo if a.url not in seen][: args.limit]
+    rep["candidates"] = [(s.name, a.title, a.url) for s, a in todo]
+
+    if not dry:
+        for src, a in todo:
+            try:
+                src.fetch_body(fetcher, a)
+                raw, usage = extract(client, a.title, a.published, a.body)
+                rep["usage"].append(usage)
+                if usage["stop_reason"] in ("refusal", "max_tokens"):
+                    rep["errors"].append(f"AI 沒有整理完（{usage['stop_reason']}）：{a.title}")
+                    continue
+                good = []
+                for o in raw:
+                    try:
+                        v = validate(o)
+                    except ValueError as e:
+                        rep["rejected"].append((a.title, o.get("brand"), o.get("title"), str(e)))
+                        continue
+                    v.update(source_url=a.url, source_tier=src.tier)
+                    v["content_hash"] = content_hash(v)
+                    good.append(v)
+                rep["offers"].extend(good)
+                store.mark_seen(a.url, len(good))
+            except Exception as e:
+                rep["errors"].append(f"{a.title}：{type(e).__name__}: {e}")
+                if args.verbose:
+                    traceback.print_exc()
+        # 同一次跑裡兩家媒體報同一檔活動：先在這裡去重，再交給資料庫的 unique 擋第二層
+        # 留第一次看到的那筆（來源順序就是優先順序）
+        uniq: dict[str, dict] = {}
+        for o in rep["offers"]:
+            uniq.setdefault(o["content_hash"], o)
+        rep["offers"] = list(uniq.values())
+        rep["saved"] = store.save_offers(rep["offers"])
+    store.close()
+    return rep
+
+
+def report_md(rep: dict) -> str:
+    now = datetime.now(TW).strftime("%Y-%m-%d %H:%M")
+    L = [f"# 爬蟲報告 {now}（台灣時間）", ""]
+    if rep["dry"]:
+        L += ["**試跑模式**：只列出會送去整理的文章，沒有呼叫 AI。", ""]
+    L += [f"- 列出文章：{rep['listed']} 篇",
+          f"- 標題像優惠、還沒整理過：{len(rep['candidates'])} 篇（已經整理過而略過 {rep['skipped_seen']} 篇）"]
+    if not rep["dry"]:
+        tin = sum(u["input_tokens"] for u in rep["usage"])
+        tout = sum(u["output_tokens"] for u in rep["usage"])
+        model = rep["usage"][0]["model"] if rep["usage"] else "-"
+        L += [f"- 整理出優惠：{len(rep['offers'])} 筆，新寫入 {rep['saved']} 筆（其他是重複的）",
+              f"- 被擋掉：{len(rep['rejected'])} 筆",
+              f"- AI 用量：{model}，輸入 {tin:,} token、輸出 {tout:,} token"]
+    L += ["", "## 文章", ""] + [f"- [{s}] [{t}]({u})" for s, t, u in rep["candidates"]]
+    if rep["offers"]:
+        L += ["", "## 整理出的優惠（待審核）", "", "| 品牌 | 分類 | 優惠 | 檔期 | 地區 |", "|---|---|---|---|---|"]
+        for o in rep["offers"]:
+            when = f"{o['starts_at'] or '?'} ～ {o['ends_at'] or '未公布'}"
+            L.append(f"| {o['brand_name']} | {o['category']} | {o['title']} | {when} | {'、'.join(o['regions'])} |")
+    if rep["rejected"]:
+        L += ["", "## 被擋掉的", ""] + [f"- {b} {t}（{why}）← {art}" for art, b, t, why in rep["rejected"]]
+    if rep["errors"]:
+        L += ["", "## 錯誤", ""] + [f"- {e}" for e in rep["errors"]]
+    return "\n".join(L) + "\n"
+
+
+def main(argv=None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    p = argparse.ArgumentParser(description="tw-deals 新聞優惠爬蟲")
+    p.add_argument("--dry-run", action="store_true", help="只列文章，不呼叫 AI")
+    p.add_argument("--source", choices=sorted(SOURCES), help="只跑一個來源")
+    p.add_argument("--limit", type=int, default=30, help="這次最多整理幾篇（控制費用），預設 30")
+    p.add_argument("--max-age-days", type=int, default=3, help="只看幾天內發布的文章，預設 3")
+    p.add_argument("--verbose", action="store_true")
+    args = p.parse_args(argv)
+
+    rep = run(args)
+    md = report_md(rep)
+    (ROOT / "crawl_report.md").write_text(md, "utf-8")
+    print(md)
+    # 兩個來源都列不出文章才算失敗（GitHub Actions 會亮紅燈通知）；單篇失敗只記在報告裡
+    return 0 if rep["source_ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

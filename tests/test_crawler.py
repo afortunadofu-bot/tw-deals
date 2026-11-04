@@ -1,0 +1,248 @@
+"""爬蟲測試：不連網、不呼叫 AI。用法：python -m unittest discover tests
+
+網頁用自己寫的迷你 HTML 模擬兩家來源的版型（不把真的新聞內文存進 repo），
+AI 用假的 client 回固定 JSON，資料庫用 LocalStore 寫到暫存資料夾。
+"""
+
+import json
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from crawler import crawl as crawl_mod  # noqa: E402
+from crawler.extract import validate  # noqa: E402
+from crawler.prefilter import looks_like_deal  # noqa: E402
+from crawler.sources import Fetcher  # noqa: E402
+from crawler.store import LocalStore, content_hash  # noqa: E402
+
+NOW = datetime.now(timezone(timedelta(hours=8)))
+RECENT = NOW.isoformat(timespec="seconds")
+OLD = (NOW - timedelta(days=10)).isoformat(timespec="seconds")
+
+PAGES = {
+    "https://www.nownews.com/robots.txt": "User-agent: *\nDisallow: /post/\n",
+    "https://www.setn.com/robots.txt": "User-agent: *\nDisallow: /search/\n",
+    "https://www.nownews.com/cat/life/smart-life/": """<html><body>
+      <a href="https://www.nownews.com/news/1001"><h3>全家拿鐵25元只有5天！寄杯咖啡10元多一杯</h3><p>摘要</p></a>
+      <a href="https://www.nownews.com/news/1001">重複的連結</a>
+      <a href="https://www.nownews.com/news/1002"><h3>大樂透頭獎飆1.6億！最新獎號一次看</h3></a>
+      <a href="https://www.nownews.com/news/1003"><h3>停水公告：新北10區</h3></a>
+      <a href="https://www.nownews.com/post/9"><h3>不是新聞的連結</h3></a>
+    </body></html>""",
+    "https://www.nownews.com/news/1001": f"""<html><head>
+      <meta property="article:published_time" content="{RECENT}"></head><body>
+      <div id="articleContent"><p>全家本週拿鐵第二杯 25 元。</p><script>ads()</script>
+      <p>我是廣告 請繼續往下閱讀</p><p>7-11 美式買 2 送 2。</p></div></body></html>""",
+    "https://www.setn.com/sitemapGoogleNews.xml": f"""<?xml version="1.0" encoding="utf-8"?>
+      <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+        <url><loc>https://www.setn.com/news/2001</loc><news:news>
+          <news:publication_date>{RECENT}</news:publication_date>
+          <news:title>5大手搖飲「買1送1、現折10元」！</news:title>
+          <news:keywords><![CDATA[CoCo都可,茉香凍奶綠]]></news:keywords></news:news></url>
+        <url><loc>https://www.setn.com/news/2002</loc><news:news>
+          <news:publication_date>{OLD}</news:publication_date>
+          <news:title>麥當勞大薯買一送一</news:title></news:news></url>
+        <url><loc>https://www.setn.com/news/2003</loc><news:news>
+          <news:publication_date>{RECENT}</news:publication_date>
+          <news:title>立法院今天三讀通過預算</news:title></news:news></url>
+      </urlset>""",
+    "https://www.setn.com/news/2001": '<html><body><div id="newsContent"><p>CoCo 茉香凍奶綠買1送1，限今天。</p></div></body></html>',
+}
+
+
+class FakeResp:
+    def __init__(self, url):
+        self.url = url
+        self.ok = url in PAGES
+        self.status_code = 200 if self.ok else 404
+        self.text = PAGES.get(url, "")
+        self.encoding = "utf-8"
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise RuntimeError(f"404 {self.url}")
+
+
+class FakeSession:
+    def __init__(self):
+        self.headers = {}
+        self.calls = []
+
+    def get(self, url, timeout=None, **kw):
+        self.calls.append(url)
+        return FakeResp(url)
+
+
+def fake_fetcher():
+    return Fetcher(session=FakeSession(), delay=0)
+
+
+class FakeClient:
+    """假的 anthropic client。回傳依文章標題決定，記下每次呼叫的參數。"""
+
+    def __init__(self, by_title):
+        self.by_title = by_title
+        self.calls = []
+        self.messages = SimpleNamespace(create=self._create)
+        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+
+    def _create(self, **kw):
+        self.calls.append(kw)
+        prompt = kw["messages"][0]["content"]
+        offers = next((v for k, v in self.by_title.items() if k in prompt), [])
+        return SimpleNamespace(
+            stop_reason="end_turn",
+            usage=SimpleNamespace(input_tokens=1000, output_tokens=200),
+            content=[SimpleNamespace(type="text", text=json.dumps({"offers": offers}, ensure_ascii=False))],
+        )
+
+
+def offer(**kw):
+    base = dict(brand="全家", category="超商", title="拿鐵第二杯25元", detail="", deal_type="discount",
+                payment_req="", membership="", starts_at="2026-11-06", ends_at="2026-11-10", regions=["全台"])
+    base.update(kw)
+    return base
+
+
+def args(**kw):
+    base = dict(dry_run=False, source=None, limit=30, max_age_days=3, verbose=False)
+    base.update(kw)
+    return SimpleNamespace(**base)
+
+
+class PrefilterTest(unittest.TestCase):
+    def test_deal_titles(self):
+        for t in ["全家拿鐵25元「只有5天」！寄杯咖啡10元多一杯", "5大手搖飲「買1送1、現折10元」",
+                  "超商雙11出手了！萊爾富咖啡+茶葉蛋免30元", "星巴克那堤半價多1杯"]:
+            self.assertTrue(looks_like_deal(t), t)
+
+    def test_not_deal_titles(self):
+        for t in ["0050跌破百元！郭哲榮賭年底沒5萬點發萬份雞排", "大樂透頭獎飆1.6億",
+                  "麥當勞奶昔大哥雲朵包11/4開賣", "白蘿蔔、香菜農藥超標！北市抽驗蔬果不合格"]:
+            self.assertFalse(looks_like_deal(t), t)
+
+
+class ValidateTest(unittest.TestCase):
+    def test_ok_and_cleanup(self):
+        v = validate(offer(regions=["臺中市"], starts_at="", ends_at=""))
+        self.assertEqual(v["regions"], ["台中市"])            # 臺 → 台
+        self.assertIsNone(v["starts_at"])                    # 空字串 → None
+        self.assertEqual(v["brand_name"], "全家")
+
+    def test_rejects(self):
+        bad = [offer(category="百貨"), offer(deal_type="lottery"), offer(starts_at="11/6"),
+               offer(starts_at="2026-02-30"), offer(starts_at="2026-11-10", ends_at="2026-11-01"),
+               offer(brand=""), offer(regions=["火星"])]
+        for o in bad:
+            with self.assertRaises(ValueError, msg=o):
+                validate(o)
+
+    def test_regions_default_all(self):
+        self.assertEqual(validate(offer(regions=[]))["regions"], ["全台"])
+        self.assertEqual(validate(offer(regions=["台北市", "全台"]))["regions"], ["全台"])
+
+
+class HashTest(unittest.TestCase):
+    def test_same_deal_same_hash(self):
+        a = validate(offer(title="拿鐵第二杯25元！"))
+        b = validate(offer(title="拿鐵第二杯２５元"))   # 全形數字、少了驚嘆號
+        self.assertEqual(content_hash(a), content_hash(b))
+
+    def test_different_dates_different_hash(self):
+        a = validate(offer())
+        b = validate(offer(ends_at="2026-11-30"))
+        self.assertNotEqual(content_hash(a), content_hash(b))
+
+
+class FetcherTest(unittest.TestCase):
+    def test_robots_blocks(self):
+        f = fake_fetcher()
+        with self.assertRaises(PermissionError):
+            f.get("https://www.nownews.com/post/9")
+
+    def test_robots_404_means_allowed(self):
+        f = fake_fetcher()
+        self.assertTrue(f.allowed("https://unknown.example.com/x"))    # 網站沒放 robots.txt（404）＝沒有限制，這是慣例
+
+    def test_robots_unreachable_means_no(self):
+        import requests
+
+        class Down(FakeSession):
+            def get(self, url, timeout=None, **kw):
+                raise requests.ConnectionError("down")
+        f = Fetcher(session=Down(), delay=0)
+        self.assertFalse(f.allowed("https://down.example.com/x"))      # 連 robots.txt 都讀不到 → 保守不抓
+
+
+class CrawlRunTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_dry_run_lists_only_recent_deal_titles(self):
+        client = FakeClient({})
+        rep = crawl_mod.run(args(dry_run=True), fetcher=fake_fetcher(), client=client, store=LocalStore(self.root))
+        urls = [u for _, _, u in rep["candidates"]]
+        self.assertEqual(urls, ["https://www.nownews.com/news/1001", "https://www.setn.com/news/2001"])
+        self.assertEqual(client.calls, [])                    # 試跑不呼叫 AI
+        self.assertFalse((self.root / "crawl_out").exists())
+
+    def test_full_run_saves_dedupes_and_remembers(self):
+        client = FakeClient({
+            "全家拿鐵25元": [offer(), offer(brand="7-11", title="美式買2送2", deal_type="bogo"),
+                         offer(brand="全家", category="百貨")],   # 最後一筆分類不對，要被擋
+            "5大手搖飲": [offer(brand="CoCo都可", category="餐飲", title="茉香凍奶綠買1送1", deal_type="bogo"),
+                       offer(title="拿鐵第二杯25元！")],   # 跟 nownews 那篇同一檔，要去重
+        })
+        rep = crawl_mod.run(args(), fetcher=fake_fetcher(), client=client, store=LocalStore(self.root))
+        self.assertEqual(len(client.calls), 2)
+        self.assertEqual(sorted(o["title"] for o in rep["offers"]), ["拿鐵第二杯25元", "美式買2送2", "茉香凍奶綠買1送1"])
+        self.assertEqual(len(rep["rejected"]), 1)
+        self.assertEqual(rep["errors"], [])
+        saved = json.loads(next((self.root / "crawl_out").glob("*.json")).read_text("utf-8"))
+        self.assertEqual(len(saved), 3)
+        cocoa = next(o for o in saved if o["brand_name"] == "CoCo都可")
+        self.assertEqual((cocoa["source_url"], cocoa["source_tier"]), ("https://www.setn.com/news/2001", 2))
+        # 送給 AI 的內文已經清掉廣告字樣跟 script
+        sent = client.calls[0]["messages"][0]["content"]
+        self.assertIn("7-11 美式買 2 送 2", sent)
+        self.assertNotIn("我是廣告", sent)
+        self.assertNotIn("ads()", sent)
+
+        # 第二天再跑：同樣的文章不會再送 AI
+        client2 = FakeClient({})
+        rep2 = crawl_mod.run(args(), fetcher=fake_fetcher(), client=client2, store=LocalStore(self.root))
+        self.assertEqual(client2.calls, [])
+        self.assertEqual(rep2["skipped_seen"], 2)
+
+    def test_limit_caps_ai_calls(self):
+        client = FakeClient({})
+        crawl_mod.run(args(limit=1), fetcher=fake_fetcher(), client=client, store=LocalStore(self.root))
+        self.assertEqual(len(client.calls), 1)
+
+    def test_opus_uses_fallbacks_and_structured_output(self):
+        client = FakeClient({})
+        crawl_mod.run(args(limit=1), fetcher=fake_fetcher(), client=client, store=LocalStore(self.root))
+        kw = client.calls[0]
+        self.assertEqual(kw["model"], "claude-opus-5-5")
+        self.assertEqual(kw["fallbacks"], "default")
+        self.assertEqual(kw["output_config"]["format"]["type"], "json_schema")
+
+    def test_report_is_chinese_markdown(self):
+        client = FakeClient({"全家拿鐵25元": [offer()]})
+        rep = crawl_mod.run(args(), fetcher=fake_fetcher(), client=client, store=LocalStore(self.root))
+        md = crawl_mod.report_md(rep)
+        self.assertIn("整理出優惠：1 筆", md)
+        self.assertIn("| 全家 | 超商 | 拿鐵第二杯25元 | 2026-11-06 ～ 2026-11-10 | 全台 |", md)
+
+
+if __name__ == "__main__":
+    unittest.main()
