@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tw-deals 全台優惠</title>
+<meta name="description" content="整理全台灣餐飲、超商的限時優惠，每天更新，過期自動下架。">
+<style>
+:root{
+  --bg:#f6f5f2; --card:#ffffff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e1dc;
+  --accent:#d9480f; --accent-soft:#fff0e8; --ok:#2b8a3e; --ok-soft:#ebfbee;
+  --warn:#c92a2a; --warn-soft:#fff5f5; --info:#1864ab; --info-soft:#e7f5ff;
+  --chip:#efede8; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141416; --card:#1f1f23; --ink:#ececf0; --muted:#a0a0a8; --line:#33333a;
+    --accent:#ff8a4c; --accent-soft:#3a2418; --ok:#69db7c; --ok-soft:#1b2e1f;
+    --warn:#ff8787; --warn-soft:#3a1d1d; --info:#74c0fc; --info-soft:#17283a;
+    --chip:#2a2a30;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+a{color:var(--info)}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header{padding:20px 0 8px}
+header h1{margin:0;font-size:22px;letter-spacing:.5px}
+header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.banner{margin:10px 0;padding:10px 14px;border-radius:10px;font-size:13.5px}
+.banner.demo{background:var(--info-soft);color:var(--info)}
+.banner.alert{background:var(--warn-soft);color:var(--warn)}
+.banner:empty{display:none}
+
+.filters{background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+/* 手機上篩選列有三行，固定在上面會吃掉快一半的畫面，所以只在寬螢幕固定 */
+@media (min-width:700px){ .filters{position:sticky;top:0;z-index:5} }
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.row:last-child{margin-bottom:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid transparent;background:var(--chip);color:var(--ink);border-radius:999px;
+  padding:5px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff}
+select,input[type=search]{font:inherit;font-size:14px;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:0}
+input[type=search]{flex:1 1 180px}
+label.check{display:flex;align-items:center;gap:5px;font-size:13.5px;color:var(--muted)}
+.count{color:var(--muted);font-size:13px;margin:12px 0 8px}
+
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;
+  display:flex;flex-direction:column;gap:6px}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card .brand{font-weight:600;font-size:14px;color:var(--muted)}
+.card h3{margin:0;font-size:16.5px;line-height:1.45}
+.card .detail{margin:0;color:var(--muted);font-size:13.5px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--chip);color:var(--muted)}
+.tag.cat{background:var(--accent-soft);color:var(--accent)}
+.tag.pay{background:var(--info-soft);color:var(--info)}
+.when{font-size:13.5px;font-weight:600}
+.when.soon{color:var(--warn)}
+.when.later{color:var(--info)}
+.when.open{color:var(--ok)}
+.when.unknown{color:var(--muted);font-weight:400}
+.meta{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:auto;padding-top:4px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 0}
+footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>tw-deals 全台優惠</h1>
+    <p>餐飲、超商的限時優惠整理，過期的自動下架。</p>
+  </header>
+  <div id="modeBanner" class="banner" role="status"></div>
+
+  <section class="filters" aria-label="篩選">
+    <div class="row">
+      <div class="chips" id="catChips" role="group" aria-label="分類">
+        <button class="chip" data-cat="" aria-pressed="true">全部</button>
+        <button class="chip" data-cat="餐飲" aria-pressed="false">餐飲</button>
+        <button class="chip" data-cat="超商" aria-pressed="false">超商</button>
+      </div>
+      <div class="chips" id="whenChips" role="group" aria-label="有效時間">
+        <button class="chip" data-when="today" aria-pressed="true">今天可用</button>
+        <button class="chip" data-when="week" aria-pressed="false">這 7 天</button>
+        <button class="chip" data-when="upcoming" aria-pressed="false">即將開始</button>
+        <button class="chip" data-when="all" aria-pressed="false">全部</button>
+      </div>
+    </div>
+    <div class="row">
+      <select id="county" aria-label="縣市"></select>
+      <select id="dealType" aria-label="優惠類型"></select>
+      <select id="sort" aria-label="排序">
+        <option value="ending">快結束的排前面</option>
+        <option value="newest">最新開始的排前面</option>
+      </select>
+      <label class="check"><input type="checkbox" id="noPay"> 不限付款方式</label>
+    </div>
+    <div class="row">
+      <input type="search" id="q" placeholder="搜尋品牌或優惠內容" aria-label="搜尋">
+    </div>
+  </section>
+
+  <div class="count" id="count" aria-live="polite"></div>
+  <main class="list" id="list"></main>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+'use strict';
+/* 示範／離線資料，build.py 會把 offers.json 換算好日期塞進來 */
+const SEED = {"meta":{"demo":true,"note":"示範資料：品牌和優惠都是虛構的，只用來展示畫面跟篩選。日期寫成「距離 build 那天幾天」（startOffset / endOffset），build.py 換算成真的日期，示範資料才不會放一陣子就全部過期。null 表示沒有開始日／結束日。","builtOn":"2026-11-04"},"offers":[{"id":"seed-1","brand":"示範咖啡","category":"餐飲","title":"大杯拿鐵第二杯半價","detail":"限門市現點，外送平台不適用。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-01","endsAt":"2026-11-04","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1},{"id":"seed-2","brand":"示範咖啡","category":"餐飲","title":"週三美式咖啡買一送一","detail":"每週三全天。","dealType":"bogo","paymentReq":"","membership":"品牌 APP 會員","startsAt":"2026-10-25","endsAt":"2026-11-29","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1},{"id":"seed-3","brand":"示範便利商店","category":"超商","title":"指定飲料任選 2 件 59 元","detail":"冷藏櫃貼有活動標示的品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-10-30","endsAt":"2026-11-07","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1},{"id":"seed-4","brand":"示範便利商店","category":"超商","title":"行動支付滿 100 回饋 10 點","detail":"每人每天限回饋一次。","dealType":"points","paymentReq":"限示範 Pay","membership":"","startsAt":"2026-11-03","endsAt":"2026-11-10","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2},{"id":"seed-5","brand":"示範超商","category":"超商","title":"御飯糰第二件 6 折","detail":"鮮食櫃全品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-09","endsAt":"2026-11-22","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2},{"id":"seed-6","brand":"示範超商","category":"超商","title":"刷示範銀行信用卡滿 300 回饋 5%","detail":"回饋上限 100 元，次月入帳。","dealType":"card_cashback","paymentReq":"限示範銀行信用卡","membership":"","startsAt":"2026-10-15","endsAt":"2026-12-14","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2},{"id":"seed-7","brand":"示範炸雞","category":"餐飲","title":"兩塊雞套餐 99 元","detail":"早上 10 點到下午 2 點。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-02","endsAt":"2026-11-16","regions":["台北市","新北市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3},{"id":"seed-8","brand":"示範手搖飲","category":"餐飲","title":"滿 150 送珍珠鮮奶茶一杯","detail":"自備杯另折 5 元。","dealType":"spend_gift","paymentReq":"","membership":"LINE 官方帳號好友","startsAt":"2026-10-28","endsAt":"2026-11-05","regions":["台中市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":4},{"id":"seed-9","brand":"示範拉麵","category":"餐飲","title":"加麵免費","detail":"常態優惠，店家沒有公布結束日。","dealType":"gift","paymentReq":"","membership":"","startsAt":null,"endsAt":null,"regions":["高雄市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3},{"id":"seed-10","brand":"示範早午餐","category":"餐飲","title":"平日早上 9 點前套餐 85 折","detail":"內用限定。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-10-05","endsAt":"2027-01-03","regions":["台南市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3},{"id":"seed-11","brand":"示範火鍋","category":"餐飲","title":"四人同行一人免費","detail":"需事先訂位，假日不適用。","dealType":"bogo","paymentReq":"","membership":"品牌會員","startsAt":"2026-11-06","endsAt":"2026-12-04","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1},{"id":"seed-12","brand":"示範市集","category":"餐飲","title":"週末市集攤位消費滿 200 抽獎","detail":"單點活動，不是連鎖店。","dealType":"spend_gift","paymentReq":"","membership":"","startsAt":"2026-11-03","endsAt":"2026-11-08","regions":["台北市"],"venueName":"示範廣場","lat":25.0478,"lng":121.517,"sourceUrl":null,"sourceTier":2},{"id":"seed-13","brand":"示範披薩","category":"餐飲","title":"外帶大披薩買一送一","detail":"這筆已經結束，畫面上不應該出現。","dealType":"bogo","paymentReq":"","membership":"","startsAt":"2026-10-15","endsAt":"2026-11-03","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1}]};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const COUNTIES = ['台北市','新北市','基隆市','桃園市','新竹市','新竹縣','苗栗縣','台中市','彰化縣','南投縣',
+  '雲林縣','嘉義市','嘉義縣','台南市','高雄市','屏東縣','宜蘭縣','花蓮縣','台東縣','澎湖縣','金門縣','連江縣'];
+const DEAL_TYPES = {discount:'折扣', spend_gift:'滿額送', bogo:'買一送一', gift:'贈品', card_cashback:'刷卡回饋', points:'點數加倍'};
+const TIERS = {1:'品牌官方', 2:'新聞媒體', 3:'部落格整理', 4:'社群貼文'};
+
+/* ---- 錯誤訊息一律中文（從壽星日搬過來的 zhErr）--------------------------------
+   畫面上永遠顯示中文；英文原文只寫進 console，方便自己除錯。
+   比對規則只留這個站目前會遇到的（讀資料、網路、權限），登入／投稿那些等 P4 再加。 */
+const ZH_ERR = [
+  [/exceed_egress|restricted due to|payment required|^402$/i, '系統更新中，這裡暫時看不到，造成不便敬請見諒🙏'],
+  [/failed to fetch|networkerror|load failed|network request failed|fetch failed|ERR_NETWORK|internet/i, '連不上網路或伺服器，請確認網路之後再試一次'],
+  [/timeout|timed out|aborterror|aborted|statement timeout|57014/i, '伺服器回應太慢，請稍等一下再試一次'],
+  [/row-level security|permission denied|not authorized|unauthorized|42501|forbidden|^401$|^403$/i, '沒有權限讀這份資料'],
+  [/does not exist|schema cache|could not find|PGRST20[0-9]|42P01|42883|42703|relation|^404$/i, '資料庫還沒準備好（資料表還沒建）'],
+  [/rate limit|too many requests|^429$/i, '動作太頻繁了，請稍等一下再試'],
+  [/^5\d\d$|internal server error|bad gateway|service unavailable|gateway timeout/i, '伺服器暫時出了點問題，請稍後再試一次'],
+];
+const ZH_ERR_DEFAULT = '發生了沒預期到的錯誤，請稍後再試';
+function zhErr(e){
+  const raw = e == null ? '' : (typeof e === 'string' ? e : (e.message ?? e.error_description ?? e.msg ?? String(e)));
+  const code = e && typeof e === 'object' ? String(e.code ?? e.status ?? '') : '';
+  const m = String(raw || '').trim();
+  if (/[一-鿿]/.test(m)) return m;
+  try { if (m || code) console.warn('[tw-deals] 錯誤原文：', m, code); } catch {}
+  for (const [re, zh] of ZH_ERR) if (re.test(m) || (code && re.test(code))) return zh;
+  return ZH_ERR_DEFAULT;
+}
+
+/* ---- 日期：一律用台灣的「今天」 -------------------------------------------
+   使用者人在國外、或手機時區設錯，用 new Date() 的本地日期會差一天，
+   「今天最後一天」的優惠就會被提早藏掉或晚一天才藏。
+   window.__TODAY 是給測試用的，可以把「今天」固定住。 */
+function todayTW(){
+  if (window.__TODAY) return window.__TODAY;
+  return new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Taipei', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+}
+const dayNum = iso => Date.UTC(+iso.slice(0,4), +iso.slice(5,7)-1, +iso.slice(8,10)) / 864e5;
+const diffDays = (a, b) => Math.round(dayNum(b) - dayNum(a));       // b 減 a
+const md = iso => `${+iso.slice(5,7)}/${+iso.slice(8,10)}`;
+
+/* 每筆優惠相對於今天的狀態，篩選、排序、卡片上的字都看這個，算一次就好 */
+function phase(o, today){
+  const startIn = o.startsAt ? diffDays(today, o.startsAt) : -Infinity;  // >0 還沒開始
+  const endIn   = o.endsAt   ? diffDays(today, o.endsAt)   :  Infinity;  // <0 已結束
+  return {startIn, endIn, expired: endIn < 0, upcoming: startIn > 0};
+}
+function whenLabel(o, p){
+  if (p.upcoming) return {cls:'later', text: p.startIn === 1 ? `明天開始（${md(o.startsAt)}）` : `${p.startIn} 天後開始（${md(o.startsAt)}）`};
+  if (p.endIn === Infinity) return {cls:'unknown', text:'結束日未公布'};
+  if (p.endIn === 0) return {cls:'soon', text:'今天最後一天'};
+  if (p.endIn <= 3) return {cls:'soon', text:`剩 ${p.endIn} 天（到 ${md(o.endsAt)}）`};
+  return {cls:'open', text:`到 ${md(o.endsAt)}`};
+}
+
+/* ---- 篩選 ---------------------------------------------------------------- */
+const state = {cat:'', when:'today', county:'', dealType:'', noPay:false, q:'', sort:'ending'};
+const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+
+function matches(o, p){
+  if (p.expired) return false;   // 種子資料 build 完放久了也會過期，前端再擋一次
+  if (state.cat && o.category !== state.cat) return false;
+  if (state.when === 'today' && p.upcoming) return false;
+  if (state.when === 'week' && p.startIn > 6) return false;      // 7 天內（含今天）會開始或已經開始
+  if (state.when === 'upcoming' && !p.upcoming) return false;
+  if (state.county && !(o.regions.includes('全台') || o.regions.includes(state.county))) return false;
+  if (state.dealType && o.dealType !== state.dealType) return false;
+  if (state.noPay && o.paymentReq) return false;
+  if (state.q){
+    const q = norm(state.q);
+    // 付款條件、會員也搜得到：想找「LINE Pay 能用的」直接打 line pay
+    if (!norm([o.brand, o.title, o.detail, o.venueName, o.paymentReq, o.membership].join(' ')).includes(q)) return false;
+  }
+  return true;
+}
+function sortKey(o, p){
+  // 兩種排序都把「還沒開始」的放最後面、照幾天後開始排：今天用不到的不該擠在最前面
+  if (p.upcoming) return 2e6 + p.startIn;
+  if (state.sort === 'newest') return p.startIn === -Infinity ? 1e6 : -p.startIn;   // 越近開始越前面；沒寫開始日的排在進行中的最後
+  return p.endIn;       // 照剩幾天；沒寫結束日的是 Infinity，自然排最後
+}
+
+let OFFERS = [];
+function render(){
+  const today = todayTW();
+  const rows = [];
+  for (const o of OFFERS){
+    const p = phase(o, today);
+    if (matches(o, p)) rows.push([sortKey(o, p), o, p]);
+  }
+  rows.sort((a, b) => (a[0] === b[0] ? 0 : (a[0] < b[0] ? -1 : 1)) || a[1].brand.localeCompare(b[1].brand, 'zh-Hant'));
+  $('#count').textContent = `共 ${rows.length} 筆優惠`;
+  $('#list').innerHTML = rows.length ? rows.map(([, o, p]) => card(o, p)).join('')
+    : '<div class="empty">沒有符合條件的優惠，換個篩選條件試試看。</div>';
+}
+function card(o, p){
+  const w = whenLabel(o, p);
+  const regions = o.regions.includes('全台') ? '全台' : o.regions.join('、');
+  const tags = [
+    `<span class="tag cat">${esc(o.category)}</span>`,
+    `<span class="tag">${esc(DEAL_TYPES[o.dealType] || '優惠')}</span>`,
+    o.paymentReq ? `<span class="tag pay">${esc(o.paymentReq)}</span>` : '',
+    o.membership ? `<span class="tag">需 ${esc(o.membership)}</span>` : '',
+  ].join('');
+  const src = TIERS[o.sourceTier] || '來源未知';
+  const srcHtml = o.sourceUrl && /^https?:\/\//i.test(o.sourceUrl)
+    ? `<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener">來源：${esc(src)}</a>` : `來源：${esc(src)}`;
+  return `<article class="card" data-id="${esc(o.id)}">
+    <div class="top"><span class="brand">${esc(o.brand)}</span><span class="when ${w.cls}">${esc(w.text)}</span></div>
+    <h3>${esc(o.title)}</h3>
+    ${o.detail ? `<p class="detail">${esc(o.detail)}</p>` : ''}
+    <div class="tags">${tags}</div>
+    <div class="meta"><span>📍 ${esc(o.venueName ? o.venueName + '・' + regions : regions)}</span><span>${srcHtml}</span></div>
+  </article>`;
+}
+
+/* ---- 讀資料 ---------------------------------------------------------------
+   有 config.js（Supabase 網址＋anon key）就直接打 REST 讀 offers_active，
+   不載 supabase-js：這一版只有讀，沒有登入，省下 200KB 的 SDK。
+   沒有 config.js、從檔案直接開、或讀失敗，就用內建的示範資料。 */
+function loadScript(src, ms){
+  return new Promise(res => {
+    const s = document.createElement('script');
+    const t = setTimeout(() => res(false), ms);
+    s.onload = () => { clearTimeout(t); res(true); };
+    s.onerror = () => { clearTimeout(t); res(false); };
+    s.src = src;
+    document.head.appendChild(s);
+  });
+}
+const fromRow = r => ({
+  id: r.id, brand: r.brand_name, category: r.category, title: r.title, detail: r.detail || '',
+  dealType: r.deal_type, paymentReq: r.payment_req || '', membership: r.membership || '',
+  startsAt: r.starts_at, endsAt: r.ends_at, regions: r.regions && r.regions.length ? r.regions : ['全台'],
+  venueName: r.venue_name, lat: r.lat, lng: r.lng, sourceUrl: r.source_url, sourceTier: r.source_tier,
+});
+async function loadOffers(){
+  const mb = $('#modeBanner');
+  const useSeed = why => {
+    OFFERS = SEED.offers;
+    mb.className = 'banner demo';
+    mb.innerHTML = `<b>目前顯示示範資料</b>，品牌跟優惠都是虛構的。${why ? esc(why) : ''}`;
+    $('#foot').textContent = `示範資料，${SEED.meta.builtOn} 產生。`;
+  };
+  if (location.protocol === 'file:') return useSeed('');
+  if (!window.SUPABASE_CONFIG) await loadScript('config.js', 8000);
+  const cfg = window.SUPABASE_CONFIG;
+  if (!cfg || !cfg.url || !cfg.anonKey) return useSeed('');
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 10000);
+    const res = await fetch(`${cfg.url}/rest/v1/offers_active?select=*`, {
+      headers: {apikey: cfg.anonKey, Authorization: `Bearer ${cfg.anonKey}`}, signal: ctl.signal,
+    });
+    clearTimeout(t);
+    if (!res.ok){
+      let body = {}; try { body = await res.json(); } catch {}
+      throw {message: body.message || String(res.status), code: body.code || res.status};
+    }
+    OFFERS = (await res.json()).map(fromRow);
+    mb.className = 'banner'; mb.textContent = '';
+    $('#foot').textContent = '資料每天更新，過期的優惠會自動下架。';
+  } catch (e) {
+    useSeed(`（讀不到線上資料：${zhErr(e)}）`);
+    mb.className = 'banner alert';
+  }
+}
+
+/* ---- 篩選列 --------------------------------------------------------------- */
+function bindChips(sel, key){
+  $(sel).addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    state[key] = b.dataset[key];
+    for (const x of $(sel).querySelectorAll('.chip')) x.setAttribute('aria-pressed', String(x === b));
+    render();
+  });
+}
+function initFilters(){
+  $('#county').innerHTML = '<option value="">全部縣市</option>' + COUNTIES.map(c => `<option>${c}</option>`).join('');
+  $('#dealType').innerHTML = '<option value="">全部類型</option>' +
+    Object.entries(DEAL_TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  bindChips('#catChips', 'cat');
+  bindChips('#whenChips', 'when');
+  $('#county').addEventListener('change', e => { state.county = e.target.value; render(); });
+  $('#dealType').addEventListener('change', e => { state.dealType = e.target.value; render(); });
+  $('#sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
+  $('#noPay').addEventListener('change', e => { state.noPay = e.target.checked; render(); });
+  let t; $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; render(); }, 150); });
+}
+
+initFilters();
+OFFERS = SEED.offers;   // 先用示範資料把畫面畫出來，線上資料到了再換掉
+render();
+window.__ready = loadOffers().then(render);
+</script>
+</body>
+</html>

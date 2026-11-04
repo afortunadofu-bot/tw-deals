@@ -9,3 +9,6 @@ node_modules/
 .env.*
 *-service-account*.json
 client_secret_*.json
+
+# Supabase 設定，每台機器自己複製 config.example.js
+config.js
