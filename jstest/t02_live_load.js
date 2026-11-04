@@ -19,6 +19,15 @@ module.exports = async function () {
   });
   check('打的是 offers_active', seen && seen.url === 'https://example.supabase.co/rest/v1/offers_active?select=*', seen && seen.url);
   check('帶了 apikey header', seen && seen.opt.headers.apikey === 'anon-test');
+  check('新格式金鑰不放進 Authorization', seen && !('Authorization' in seen.opt.headers));
+
+  // 舊格式（JWT）金鑰兩個 header 都帶
+  let seenJwt = null;
+  await boot({
+    config: { url: 'https://example.supabase.co', anonKey: 'eyJhbGciOi.test' },
+    fetchImpl: async (url, opt) => { seenJwt = opt; return { ok: true, json: async () => [] }; },
+  });
+  check('舊格式 JWT 金鑰也帶 Authorization', seenJwt && seenJwt.headers.Authorization === 'Bearer eyJhbGciOi.test');
   check('畫面換成線上資料', titles(ok.doc).length === 1 && titles(ok.doc)[0] === '線上優惠', titles(ok.doc));
   check('線上模式沒有示範資料 banner', ok.doc.querySelector('#modeBanner').textContent === '');
   check('regions 空陣列當成全台', /全台/.test(ok.doc.querySelector('.card .meta').textContent));

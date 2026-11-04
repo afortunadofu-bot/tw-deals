@@ -244,5 +244,15 @@ class CrawlRunTest(unittest.TestCase):
         self.assertIn("| 全家 | 超商 | 拿鐵第二杯25元 | 2026-11-06 ～ 2026-11-10 | 全台 |", md)
 
 
+class SupabaseStoreTest(unittest.TestCase):
+    def test_key_headers(self):
+        from crawler.store import SupabaseStore
+        new = SupabaseStore("https://x.supabase.co", "sb_secret_abc", session=FakeSession())
+        self.assertEqual(new.s.headers["apikey"], "sb_secret_abc")
+        self.assertNotIn("Authorization", new.s.headers)        # 新格式不是 JWT，不能放 Bearer
+        old = SupabaseStore("https://x.supabase.co", "eyJabc", session=FakeSession())
+        self.assertEqual(old.s.headers["Authorization"], "Bearer eyJabc")
+
+
 if __name__ == "__main__":
     unittest.main()

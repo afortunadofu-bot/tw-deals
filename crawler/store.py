@@ -61,8 +61,10 @@ class SupabaseStore:
     def __init__(self, url: str, service_key: str, session: requests.Session | None = None):
         self.base = url.rstrip("/") + "/rest/v1"
         self.s = session or requests.Session()
-        self.s.headers.update({"apikey": service_key, "Authorization": f"Bearer {service_key}",
-                               "Content-Type": "application/json"})
+        self.s.headers.update({"apikey": service_key, "Content-Type": "application/json"})
+        # 新格式的 sb_secret_… 不是 JWT，放進 Authorization 會被擋；舊格式（eyJ…）才兩個都帶
+        if service_key.startswith("eyJ"):
+            self.s.headers["Authorization"] = f"Bearer {service_key}"
 
     def is_seen(self, urls: list[str]) -> set[str]:
         seen: set[str] = set()

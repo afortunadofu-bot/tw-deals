@@ -1,0 +1,8 @@
+{
+  "name": "tw-deals-dbtest",
+  "private": true,
+  "description": "用 PGlite（跑在 Node 裡的 Postgres）實際執行 schema_v*.sql，檢查可重複執行、過期判斷、權限",
+  "type": "module",
+  "scripts": { "test": "node run.mjs" },
+  "dependencies": { "@electric-sql/pglite": "0.5.15" }
+}
