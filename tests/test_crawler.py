@@ -244,6 +244,30 @@ class CrawlRunTest(unittest.TestCase):
         self.assertIn("| 全家 | 超商 | 拿鐵第二杯25元 | 2026-11-06 ～ 2026-11-10 | 全台 |", md)
 
 
+class ManualModeTest(unittest.TestCase):
+    def test_url_mode_ignores_seen_and_writes_separate_file(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old_root, crawl_mod.ROOT = crawl_mod.ROOT, root
+            os.environ["TW_DEALS_MODEL"] = "claude-haiku-5-5"
+            try:
+                LocalStore(root).mark_seen("https://www.nownews.com/news/1001", 1)   # 就算記過也要重跑
+                client = FakeClient({"全家": [offer()]})
+                rep = crawl_mod.run(args(url=["https://www.nownews.com/news/1001", "https://nope.example.com/1"]),
+                                    fetcher=fake_fetcher(), client=client)
+                self.assertEqual(len(client.calls), 1)
+                self.assertEqual(client.calls[0]["model"], "claude-haiku-5-5")
+                self.assertNotIn("fallbacks", client.calls[0])                     # Haiku 不帶 fallbacks
+                self.assertEqual(rep["listed"], 0)                                 # 沒去列分類頁
+                self.assertTrue(any("不認得" in e for e in rep["errors"]))
+                self.assertTrue((root / "crawl_out" / "manual-claude-haiku-5-5.json").exists())
+                self.assertFalse((root / "crawl_state").exists())                  # 沒記錄看過
+            finally:
+                crawl_mod.ROOT = old_root
+                del os.environ["TW_DEALS_MODEL"]
+
+
 class MaybeDupesTest(unittest.TestCase):
     def test_same_brand_dates_different_articles(self):
         def o(title, url, **kw):

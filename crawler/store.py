@@ -94,3 +94,24 @@ class SupabaseStore:
 
     def close(self) -> None:
         pass
+
+
+class ManualStore:
+    """--url 指定文章時用：不查、不記「整理過了沒」，結果寫到 crawl_out/manual-模型.json。"""
+
+    def __init__(self, root: Path, model: str):
+        self.path = root / "crawl_out" / f"manual-{model}.json"
+
+    def is_seen(self, urls: list[str]) -> set[str]:
+        return set()
+
+    def mark_seen(self, url: str, n_offers: int) -> None:
+        pass
+
+    def save_offers(self, offers: list[dict]) -> int:
+        self.path.parent.mkdir(exist_ok=True)
+        self.path.write_text(json.dumps(offers, ensure_ascii=False, indent=1), "utf-8")
+        return len(offers)
+
+    def close(self) -> None:
+        pass

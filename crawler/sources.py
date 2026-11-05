@@ -101,6 +101,8 @@ class Source:
         for junk in el.select("script, style, iframe, figure, .ad, [class*=ad-]"):
             junk.decompose()
         art.body = _clean(el.get_text(" "))
+        if not art.title:   # --url 指定文章時沒有標題，從網頁拿
+            art.title = re.sub(r"\s*\|.*$", "", _meta(soup, "og:title") or "").strip()
         art.published = art.published or _meta(soup, "article:published_time")
         return art
 

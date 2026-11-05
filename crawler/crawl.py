@@ -24,8 +24,10 @@ from pathlib import Path
 
 from .extract import extract, validate
 from .prefilter import looks_like_deal
-from .sources import SOURCES, Fetcher, parse_iso
-from .store import LocalStore, SupabaseStore, content_hash
+from urllib.parse import urlparse
+
+from .sources import SOURCES, Article, Fetcher, parse_iso
+from .store import LocalStore, ManualStore, SupabaseStore, content_hash
 
 ROOT = Path(__file__).resolve().parent.parent
 TW = timezone(timedelta(hours=8))
@@ -37,7 +39,12 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
     if client is None and not dry:
         import anthropic
         client = anthropic.Anthropic()
-    if store is None:
+    manual = bool(getattr(args, "url", None))
+    if manual:
+        # 指定文章模式（比較模型、重跑某一篇用）：不看也不記「整理過了沒」，結果只寫檔，
+        # 不寫資料庫，免得同一篇用兩個模型各寫一份進去
+        store = ManualStore(ROOT, os.environ.get("TW_DEALS_MODEL") or "default")
+    elif store is None:
         if os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SERVICE_KEY"):
             store = SupabaseStore(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
         else:
@@ -49,6 +56,15 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
     names = [args.source] if args.source else list(SOURCES)
 
     todo = []
+    for url in getattr(args, "url", None) or []:
+        src = next((x for x in SOURCES.values() if urlparse(x.list_url).netloc == urlparse(url).netloc), None)
+        if src is None:
+            rep["errors"].append(f"不認得這個網址的來源：{url}")
+        else:
+            todo.append((src, Article(src.name, url, "")))
+    if manual:
+        names = []
+        rep["source_ok"] = 1
     for name in names:
         src = SOURCES[name]
         try:
@@ -68,7 +84,7 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
     seen = store.is_seen([a.url for _, a in todo]) if todo else set()
     rep["skipped_seen"] = sum(1 for _, a in todo if a.url in seen)
     todo = [(s, a) for s, a in todo if a.url not in seen][: args.limit]
-    rep["candidates"] = [(s.name, a.title, a.url) for s, a in todo]
+    rep["candidates"] = [(s.name, a.title or a.url, a.url) for s, a in todo]
 
     if not dry:
         for src, a in todo:
@@ -169,8 +185,12 @@ def main(argv=None) -> int:
     p.add_argument("--source", choices=sorted(SOURCES), help="只跑一個來源")
     p.add_argument("--limit", type=int, default=30, help="這次最多整理幾篇（控制費用），預設 30")
     p.add_argument("--max-age-days", type=int, default=3, help="只看幾天內發布的文章，預設 3")
+    p.add_argument("--url", action="append", help="只整理指定的文章（可重複），不記錄、不寫資料庫；比較模型用")
+    p.add_argument("--model", help="這次用的模型，蓋過 TW_DEALS_MODEL")
     p.add_argument("--verbose", action="store_true")
     args = p.parse_args(argv)
+    if args.model:
+        os.environ["TW_DEALS_MODEL"] = args.model
 
     rep = run(args)
     md = report_md(rep)
