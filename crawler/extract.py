@@ -25,6 +25,15 @@ COUNTIES = ("台北市", "新北市", "基隆市", "桃園市", "新竹市", "�
             "金門縣", "連江縣")
 DEFAULT_MODEL = "claude-opus-5-5"
 
+# 用餐時段，跟 schema_v3_meal_slots.sql、template.html 的 SLOTS 同一份切法（分鐘，宵夜跨過午夜）
+MEAL_SLOTS = {
+    "breakfast": (5 * 60, 10 * 60 + 30),
+    "lunch": (10 * 60 + 30, 14 * 60),
+    "afternoon": (14 * 60, 17 * 60),
+    "dinner": (17 * 60, 21 * 60),
+    "late": (21 * 60, 29 * 60),       # 21:00 到隔天 05:00
+}
+
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -44,9 +53,12 @@ SCHEMA = {
                     "starts_at": {"type": "string"},
                     "ends_at": {"type": "string"},
                     "regions": {"type": "array", "items": {"type": "string"}},
+                    "time_from": {"type": "string"},
+                    "time_to": {"type": "string"},
+                    "meal_slots": {"type": "array", "items": {"type": "string", "enum": list(MEAL_SLOTS)}},
                 },
                 "required": ["brand", "category", "title", "detail", "deal_type", "payment_req",
-                             "membership", "starts_at", "ends_at", "regions"],
+                             "membership", "starts_at", "ends_at", "regions", "time_from", "time_to", "meal_slots"],
                 "additionalProperties": False,
             },
         }
@@ -71,6 +83,8 @@ SYSTEM = f"""你在幫一個整理台灣優惠的網站，把新聞文章整理�
 - payment_req：限定付款方式才寫（「限 LINE Pay」「限 OO 銀行信用卡」），不限就空字串。
 - membership：要加會員、下載 APP、加 LINE 好友才能用就寫，不用就空字串。
 - starts_at / ends_at：YYYY-MM-DD。文章沒寫年份就用發布日期推算（11 月發的文章寫 1/5，是隔年）。只寫「即日起」的開始日用發布日期；沒寫結束日填空字串。
+- time_from / time_to：優惠限定一天中的某段時間才寫，HH:MM 24 小時制（「晚上 5 點到 8 點 59 分」寫 17:00、20:59）；全天都能用就都填空字串。
+- meal_slots：這筆優惠適合哪些用餐時段，可複選：breakfast 早餐 05:00–10:30、lunch 午餐 10:30–14:00、afternoon 下午茶 14:00–17:00、dinner 晚餐 17:00–21:00、late 宵夜 21:00–05:00。照店家類型跟品項判斷：早餐店只有 breakfast；咖啡、手搖飲是 breakfast、lunch、afternoon；火鍋燒肉是 lunch、dinner、late；超商 24 小時的商品四個時段都選。有寫 time_from／time_to 的不用管這欄，程式會照時間算。
 - regions：全台都有就寫 ["全台"]；限定縣市就列縣市，名稱只能用：{"、".join(COUNTIES)}。
 """
 
@@ -107,6 +121,33 @@ def extract(client, title: str, published: str | None, body: str, model: str | N
 
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+TIME_RE = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
+
+
+def _time(v):
+    """「17:00」→ 1020（分鐘）；空的回 None；格式不對丟 ValueError。24:00 當成 23:59。"""
+    if v in (None, ""):
+        return None
+    v = str(v).strip().replace("：", ":")
+    if v == "24:00":
+        v = "23:59"
+    m = TIME_RE.match(v)
+    if not m:
+        raise ValueError(f"時間格式不對：{v!r}")
+    return int(m.group(1)) * 60 + int(m.group(2))
+
+
+def slots_for_window(start: int, end: int) -> list[str]:
+    """優惠時間跟哪些時段重疊。跨午夜（22:00–02:00）也算得對：凌晨那段加 24 小時再比一次。"""
+    if end <= start:
+        end += 24 * 60
+    out = []
+    for name, (a, b) in MEAL_SLOTS.items():
+        for shift in (0, 24 * 60, -24 * 60):
+            if start < b + shift and a + shift < end:
+                out.append(name)
+                break
+    return out
 
 
 def _date(v):
@@ -130,6 +171,15 @@ def validate(o: dict) -> dict:
     starts, ends = _date(o.get("starts_at")), _date(o.get("ends_at"))
     if starts and ends and starts > ends:
         raise ValueError(f"開始日 {starts} 在結束日 {ends} 之後")
+    t_from, t_to = _time(o.get("time_from")), _time(o.get("time_to"))
+    if (t_from is None) != (t_to is None):
+        t_from = t_to = None            # 只寫了一半（「晚上 5 點起」），當成沒有限定時間
+    if t_from is not None:
+        slots = slots_for_window(t_from, t_to)   # 有寫時間就照時間算，不信 AI 猜的
+    else:
+        slots = [x for x in MEAL_SLOTS if x in (o.get("meal_slots") or [])]
+    if len(slots) == len(MEAL_SLOTS):
+        slots = []                       # 五個都選＝不限時段，存空陣列
     regions = [r.replace("臺", "台") for r in (o.get("regions") or [])]
     regions = ["全台"] if (not regions or "全台" in regions) else [r for r in regions if r in COUNTIES]
     if not regions:
@@ -139,4 +189,7 @@ def validate(o: dict) -> dict:
         "detail": str(o.get("detail", "")).strip(), "deal_type": o["deal_type"],
         "payment_req": str(o.get("payment_req", "")).strip(), "membership": str(o.get("membership", "")).strip(),
         "starts_at": starts, "ends_at": ends, "regions": regions,
+        "meal_slots": slots,
+        "time_from": None if t_from is None else f"{t_from // 60:02d}:{t_from % 60:02d}",
+        "time_to": None if t_to is None else f"{t_to // 60:02d}:{t_to % 60:02d}",
     }

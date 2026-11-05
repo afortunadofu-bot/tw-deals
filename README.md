@@ -16,6 +16,7 @@
 | `config.example.js` | 複製成 `config.js` 填 Supabase 網址和 anon key；沒有的話用示範資料 |
 | `jstest/` | jsdom 測試 |
 | `schema_v2_crawl.sql` | 記錄爬蟲整理過哪些文章 |
+| `schema_v3_meal_slots.sql` | 用餐時段（早餐／午餐／下午茶／晚餐／宵夜）跟優惠限定時間 |
 | `crawler/` | 新聞優惠爬蟲：`sources.py` 來源、`prefilter.py` 標題初篩、`extract.py` AI 整理、`store.py` 寫入、`crawl.py` 入口 |
 | `tests/` | 爬蟲測試（不連網、不呼叫 AI） |
 | `dbtest/` | 用 PGlite 實際執行 schema，檢查可重複執行、過期判斷、權限（`cd dbtest && npm install && node run.mjs`） |
@@ -42,6 +43,7 @@ python -m crawler.crawl --limit 3        # 真的整理 3 篇（需要 ANTHROPIC
 
 ## 版本紀錄
 
+- 2026-11-05：用餐時段篩選（早餐 05:00–10:30、午餐、下午茶、晚餐、宵夜 21:00 以後，標出「現在」）；卡片顯示優惠限定時間；爬蟲讓 AI 抽出限定時間、照時間算時段；schema_v3
 - 2026-11-05：第一次真的用 AI 整理（3 篇 → 24 筆，對照原文日期價格全對）；報告加「可能重複」標記跟費用估算
 - 2026-11-04：寫好 Supabase 建置步驟（SETUP.md）；schema 用 PGlite 實際跑過（15 條檢查）；前端、爬蟲支援新格式金鑰（sb_publishable／sb_secret）
 - 2026-11-04：P2 爬蟲：三立新聞網、NOWnews 兩個來源（其他家 robots.txt 不允許 AI 使用）、標題初篩、Claude 整理成結構化優惠、去重、記錄看過的文章、GitHub Actions 每天跑、15 條測試

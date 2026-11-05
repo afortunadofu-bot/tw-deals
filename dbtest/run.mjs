@@ -14,7 +14,7 @@ const throws = async (sql) => { try { await db.exec(sql); return null; } catch (
 // Supabase 本來就有的角色
 await db.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
 
-for (const f of ['schema_v1.sql', 'schema_v2_crawl.sql']) {
+for (const f of ['schema_v1.sql', 'schema_v2_crawl.sql', 'schema_v3_meal_slots.sql']) {
   const sql = fs.readFileSync(ROOT + f, 'utf8');
   for (const round of [1, 2]) {
     const err = await throws(sql);
@@ -49,6 +49,11 @@ ok('改資料時 updated_at 自動更新', before !== after, [before, after]);
 const n = (await q(`select public.expire_offers() n`))[0].n;
 const st = Object.fromEntries((await q(`select content_hash, status from offers`)).map(r => [r.content_hash, r.status]));
 ok('expire_offers 只把「昨天結束」那筆標成過期', n === 1 && st.h3 === 'expired' && st.h2 === 'approved' && st.h5 === 'pending', { n, st });
+
+await db.exec(`update offers set meal_slots='{dinner}', time_from='17:00', time_to='20:59' where content_hash='h1'`);
+const r1 = (await q(`select meal_slots, time_from::text tf from offers_active where title='進行中'`))[0];
+ok('offers_active 帶出時段跟限定時間', JSON.stringify(r1.meal_slots) === '["dinner"]' && r1.tf === '17:00:00', r1);
+ok('不認得的時段會被擋', !!(await throws(`update offers set meal_slots='{brunch}' where content_hash='h1'`)));
 
 // 用 anon 身分（前端）讀
 await db.exec(`set role anon`);

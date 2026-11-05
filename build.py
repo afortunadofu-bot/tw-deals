@@ -50,6 +50,9 @@ def main() -> None:
             "lng": o.get("lng"),
             "sourceUrl": o.get("sourceUrl"),
             "sourceTier": o.get("sourceTier", 3),
+            "mealSlots": o.get("mealSlots", []),
+            "timeFrom": o.get("timeFrom"),
+            "timeTo": o.get("timeTo"),
         })
 
     payload = {

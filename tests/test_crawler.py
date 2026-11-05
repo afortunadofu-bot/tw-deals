@@ -147,6 +147,32 @@ class ValidateTest(unittest.TestCase):
         self.assertEqual(validate(offer(regions=["台北市", "全台"]))["regions"], ["全台"])
 
 
+class MealSlotTest(unittest.TestCase):
+    def test_window_decides_slots(self):
+        v = validate(offer(time_from="17:00", time_to="20:59", meal_slots=["breakfast"]))
+        self.assertEqual((v["meal_slots"], v["time_from"], v["time_to"]), (["dinner"], "17:00", "20:59"))
+
+    def test_window_across_midnight(self):
+        self.assertEqual(validate(offer(time_from="22:00", time_to="02:00"))["meal_slots"], ["late"])
+        self.assertEqual(validate(offer(time_from="10:00", time_to="15:00"))["meal_slots"],
+                         ["breakfast", "lunch", "afternoon"])
+
+    def test_no_window_uses_ai_slots(self):
+        v = validate(offer(time_from="", time_to="", meal_slots=["dinner", "lunch", "bogus"]))
+        self.assertEqual(v["meal_slots"], ["lunch", "dinner"])     # 照固定順序、丟掉不認得的
+        self.assertIsNone(v["time_from"])
+
+    def test_all_slots_means_unrestricted(self):
+        self.assertEqual(validate(offer(meal_slots=["breakfast", "lunch", "afternoon", "dinner", "late"]))["meal_slots"], [])
+        self.assertEqual(validate(offer(time_from="00:00", time_to="24:00"))["meal_slots"], [])
+
+    def test_half_window_ignored_and_bad_time_rejected(self):
+        v = validate(offer(time_from="17:00", time_to="", meal_slots=["lunch"]))
+        self.assertEqual((v["time_from"], v["meal_slots"]), (None, ["lunch"]))
+        with self.assertRaises(ValueError):
+            validate(offer(time_from="5pm", time_to="9pm"))
+
+
 class HashTest(unittest.TestCase):
     def test_same_deal_same_hash(self):
         a = validate(offer(title="拿鐵第二杯25元！"))

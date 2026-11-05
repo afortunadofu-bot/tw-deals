@@ -1,21 +1,255 @@
 {
   "meta": {
     "demo": true,
-    "note": "示範資料：品牌和優惠都是虛構的，只用來展示畫面跟篩選。日期寫成「距離 build 那天幾天」（startOffset / endOffset），build.py 換算成真的日期，示範資料才不會放一陣子就全部過期。null 表示沒有開始日／結束日。"
+    "note": "示範資料：品牌和優惠都是虛構的，只用來展示畫面跟篩選。日期寫成「距離 build 那天幾天」（startOffset / endOffset），build.py 換算成真的日期，示範資料才不會放一陣子就全部過期。null 表示沒有開始日／結束日。 mealSlots 空陣列＝不限時段。"
   },
   "offers": [
-    {"brand": "示範咖啡", "category": "餐飲", "title": "大杯拿鐵第二杯半價", "detail": "限門市現點，外送平台不適用。", "dealType": "discount", "paymentReq": "", "membership": "", "startOffset": -3, "endOffset": 0, "regions": ["全台"], "sourceTier": 1},
-    {"brand": "示範咖啡", "category": "餐飲", "title": "週三美式咖啡買一送一", "detail": "每週三全天。", "dealType": "bogo", "paymentReq": "", "membership": "品牌 APP 會員", "startOffset": -10, "endOffset": 25, "regions": ["全台"], "sourceTier": 1},
-    {"brand": "示範便利商店", "category": "超商", "title": "指定飲料任選 2 件 59 元", "detail": "冷藏櫃貼有活動標示的品項。", "dealType": "discount", "paymentReq": "", "membership": "", "startOffset": -5, "endOffset": 3, "regions": ["全台"], "sourceTier": 1},
-    {"brand": "示範便利商店", "category": "超商", "title": "行動支付滿 100 回饋 10 點", "detail": "每人每天限回饋一次。", "dealType": "points", "paymentReq": "限示範 Pay", "membership": "", "startOffset": -1, "endOffset": 6, "regions": ["全台"], "sourceTier": 2},
-    {"brand": "示範超商", "category": "超商", "title": "御飯糰第二件 6 折", "detail": "鮮食櫃全品項。", "dealType": "discount", "paymentReq": "", "membership": "", "startOffset": 5, "endOffset": 18, "regions": ["全台"], "sourceTier": 2},
-    {"brand": "示範超商", "category": "超商", "title": "刷示範銀行信用卡滿 300 回饋 5%", "detail": "回饋上限 100 元，次月入帳。", "dealType": "card_cashback", "paymentReq": "限示範銀行信用卡", "membership": "", "startOffset": -20, "endOffset": 40, "regions": ["全台"], "sourceTier": 2},
-    {"brand": "示範炸雞", "category": "餐飲", "title": "兩塊雞套餐 99 元", "detail": "早上 10 點到下午 2 點。", "dealType": "discount", "paymentReq": "", "membership": "", "startOffset": -2, "endOffset": 12, "regions": ["台北市", "新北市"], "sourceTier": 3},
-    {"brand": "示範手搖飲", "category": "餐飲", "title": "滿 150 送珍珠鮮奶茶一杯", "detail": "自備杯另折 5 元。", "dealType": "spend_gift", "paymentReq": "", "membership": "LINE 官方帳號好友", "startOffset": -7, "endOffset": 1, "regions": ["台中市"], "sourceTier": 4},
-    {"brand": "示範拉麵", "category": "餐飲", "title": "加麵免費", "detail": "常態優惠，店家沒有公布結束日。", "dealType": "gift", "paymentReq": "", "membership": "", "startOffset": null, "endOffset": null, "regions": ["高雄市"], "sourceTier": 3},
-    {"brand": "示範早午餐", "category": "餐飲", "title": "平日早上 9 點前套餐 85 折", "detail": "內用限定。", "dealType": "discount", "paymentReq": "", "membership": "", "startOffset": -30, "endOffset": 60, "regions": ["台南市"], "sourceTier": 3},
-    {"brand": "示範火鍋", "category": "餐飲", "title": "四人同行一人免費", "detail": "需事先訂位，假日不適用。", "dealType": "bogo", "paymentReq": "", "membership": "品牌會員", "startOffset": 2, "endOffset": 30, "regions": ["全台"], "sourceTier": 1},
-    {"brand": "示範市集", "category": "餐飲", "title": "週末市集攤位消費滿 200 抽獎", "detail": "單點活動，不是連鎖店。", "dealType": "spend_gift", "paymentReq": "", "membership": "", "startOffset": -1, "endOffset": 4, "regions": ["台北市"], "venueName": "示範廣場", "lat": 25.0478, "lng": 121.5170, "sourceTier": 2},
-    {"brand": "示範披薩", "category": "餐飲", "title": "外帶大披薩買一送一", "detail": "這筆已經結束，畫面上不應該出現。", "dealType": "bogo", "paymentReq": "", "membership": "", "startOffset": -20, "endOffset": -1, "regions": ["全台"], "sourceTier": 1}
+    {
+      "brand": "示範咖啡",
+      "category": "餐飲",
+      "title": "大杯拿鐵第二杯半價",
+      "detail": "限門市現點，外送平台不適用。",
+      "dealType": "discount",
+      "paymentReq": "",
+      "membership": "",
+      "startOffset": -3,
+      "endOffset": 0,
+      "regions": [
+        "全台"
+      ],
+      "sourceTier": 1,
+      "mealSlots": [
+        "breakfast",
+        "lunch",
+        "afternoon"
+      ]
+    },
+    {
+      "brand": "示範咖啡",
+      "category": "餐飲",
+      "title": "週三美式咖啡買一送一",
+      "detail": "每週三全天。",
+      "dealType": "bogo",
+      "paymentReq": "",
+      "membership": "品牌 APP 會員",
+      "startOffset": -10,
+      "endOffset": 25,
+      "regions": [
+        "全台"
+      ],
+      "sourceTier": 1,
+      "mealSlots": [
+        "breakfast",
+        "lunch",
+        "afternoon"
+      ]
+    },
+    {
+      "brand": "示範便利商店",
+      "category": "超商",
+      "title": "指定飲料任選 2 件 59 元",
+      "detail": "冷藏櫃貼有活動標示的品項。",
+      "dealType": "discount",
+      "paymentReq": "",
+      "membership": "",
+      "startOffset": -5,
+      "endOffset": 3,
+      "regions": [
+        "全台"
+      ],
+      "sourceTier": 1,
+      "mealSlots": []
+    },
+    {
+      "brand": "示範便利商店",
+      "category": "超商",
+      "title": "行動支付滿 100 回饋 10 點",
+      "detail": "每人每天限回饋一次。",
+      "dealType": "points",
+      "paymentReq": "限示範 Pay",
+      "membership": "",
+      "startOffset": -1,
+      "endOffset": 6,
+      "regions": [
+        "全台"
+      ],
+      "sourceTier": 2,
+      "mealSlots": []
+    },
+    {
+      "brand": "示範超商",
+      "category": "超商",
+      "title": "御飯糰第二件 6 折",
+      "detail": "鮮食櫃全品項。",
+      "dealType": "discount",
+      "paymentReq": "",
+      "membership": "",
+      "startOffset": 5,
+      "endOffset": 18,
+      "regions": [
+        "全台"
+      ],
+      "sourceTier": 2,
+      "mealSlots": []
+    },
+    {
+      "brand": "示範超商",
+      "category": "超商",
+      "title": "刷示範銀行信用卡滿 300 回饋 5%",
+      "detail": "回饋上限 100 元，次月入帳。",
+      "dealType": "card_cashback",
+      "paymentReq": "限示範銀行信用卡",
+      "membership": "",
+      "startOffset": -20,
+      "endOffset": 40,
+      "regions": [
+        "全台"
+      ],
+      "sourceTier": 2,
+      "mealSlots": []
+    },
+    {
+      "brand": "示範炸雞",
+      "category": "餐飲",
+      "title": "兩塊雞套餐 99 元",
+      "detail": "早上 10 點到下午 2 點。",
+      "dealType": "discount",
+      "paymentReq": "",
+      "membership": "",
+      "startOffset": -2,
+      "endOffset": 12,
+      "regions": [
+        "台北市",
+        "新北市"
+      ],
+      "sourceTier": 3,
+      "mealSlots": [
+        "breakfast",
+        "lunch"
+      ],
+      "timeFrom": "10:00",
+      "timeTo": "14:00"
+    },
+    {
+      "brand": "示範手搖飲",
+      "category": "餐飲",
+      "title": "滿 150 送珍珠鮮奶茶一杯",
+      "detail": "自備杯另折 5 元。",
+      "dealType": "spend_gift",
+      "paymentReq": "",
+      "membership": "LINE 官方帳號好友",
+      "startOffset": -7,
+      "endOffset": 1,
+      "regions": [
+        "台中市"
+      ],
+      "sourceTier": 4,
+      "mealSlots": [
+        "lunch",
+        "afternoon",
+        "dinner"
+      ]
+    },
+    {
+      "brand": "示範拉麵",
+      "category": "餐飲",
+      "title": "加麵免費",
+      "detail": "常態優惠，店家沒有公布結束日。",
+      "dealType": "gift",
+      "paymentReq": "",
+      "membership": "",
+      "startOffset": null,
+      "endOffset": null,
+      "regions": [
+        "高雄市"
+      ],
+      "sourceTier": 3,
+      "mealSlots": [
+        "lunch",
+        "dinner",
+        "late"
+      ]
+    },
+    {
+      "brand": "示範早午餐",
+      "category": "餐飲",
+      "title": "平日早上 9 點前套餐 85 折",
+      "detail": "內用限定。",
+      "dealType": "discount",
+      "paymentReq": "",
+      "membership": "",
+      "startOffset": -30,
+      "endOffset": 60,
+      "regions": [
+        "台南市"
+      ],
+      "sourceTier": 3,
+      "mealSlots": [
+        "breakfast"
+      ],
+      "timeFrom": "07:00",
+      "timeTo": "09:00"
+    },
+    {
+      "brand": "示範火鍋",
+      "category": "餐飲",
+      "title": "四人同行一人免費",
+      "detail": "需事先訂位，假日不適用。",
+      "dealType": "bogo",
+      "paymentReq": "",
+      "membership": "品牌會員",
+      "startOffset": 2,
+      "endOffset": 30,
+      "regions": [
+        "全台"
+      ],
+      "sourceTier": 1,
+      "mealSlots": [
+        "lunch",
+        "dinner",
+        "late"
+      ]
+    },
+    {
+      "brand": "示範市集",
+      "category": "餐飲",
+      "title": "週末市集攤位消費滿 200 抽獎",
+      "detail": "單點活動，不是連鎖店。",
+      "dealType": "spend_gift",
+      "paymentReq": "",
+      "membership": "",
+      "startOffset": -1,
+      "endOffset": 4,
+      "regions": [
+        "台北市"
+      ],
+      "venueName": "示範廣場",
+      "lat": 25.0478,
+      "lng": 121.517,
+      "sourceTier": 2,
+      "mealSlots": [
+        "afternoon",
+        "dinner"
+      ]
+    },
+    {
+      "brand": "示範披薩",
+      "category": "餐飲",
+      "title": "外帶大披薩買一送一",
+      "detail": "這筆已經結束，畫面上不應該出現。",
+      "dealType": "bogo",
+      "paymentReq": "",
+      "membership": "",
+      "startOffset": -20,
+      "endOffset": -1,
+      "regions": [
+        "全台"
+      ],
+      "sourceTier": 1,
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ]
+    }
   ]
 }
