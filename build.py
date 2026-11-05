@@ -58,6 +58,9 @@ def main() -> None:
     payload = {
         "meta": {**data["meta"], "builtOn": today.isoformat()},
         "offers": offers,
+        # 分店：照品牌名稱對到優惠，地圖跟「離我最近」用
+        "stores": [{"brand": s["brand"], "name": s["name"], "county": s.get("county"),
+                    "lat": s["lat"], "lng": s["lng"]} for s in data.get("stores", [])],
     }
     html = (HERE / "template.html").read_text(encoding="utf-8")
     if "/*__OFFERS_DATA__*/" not in html:

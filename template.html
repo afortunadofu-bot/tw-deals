@@ -4,20 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>tw-deals 全台優惠</title>
-<meta name="description" content="整理全台灣餐飲、超商的限時優惠，每天更新，過期自動下架。">
+<meta name="description" content="全台超商、餐廳的限時優惠，照時段、地點找，過期的會自動拿掉。">
 <style>
+/* 配色：選中的按鈕一律用深色（深色模式用淺色），顏色只留給有意思的狀態：
+   紅＝快結束、綠＝現在／進行中、藍＝付款條件。不再滿版橘色。 */
 :root{
-  --bg:#f6f5f2; --card:#ffffff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e1dc;
-  --accent:#d9480f; --accent-soft:#fff0e8; --ok:#2b8a3e; --ok-soft:#ebfbee;
-  --warn:#c92a2a; --warn-soft:#fff5f5; --info:#1864ab; --info-soft:#e7f5ff;
-  --chip:#efede8; --radius:14px;
+  --bg:#f7f5f2; --card:#ffffff; --ink:#1c1c1e; --muted:#6e6e73; --line:#e6e2dc; --soft:#f0ede8;
+  --sel:#1c1c1e; --sel-ink:#ffffff;
+  --hot:#d6336c; --hot-soft:#fff0f6; --ok:#2b8a3e; --ok-soft:#ebfbee; --info:#1c7ed6; --info-soft:#e7f5ff;
+  --heart:#e03131; --brand:#f08c00;
+  --radius:16px; --shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#141416; --card:#1f1f23; --ink:#ececf0; --muted:#a0a0a8; --line:#33333a;
-    --accent:#ff8a4c; --accent-soft:#3a2418; --ok:#69db7c; --ok-soft:#1b2e1f;
-    --warn:#ff8787; --warn-soft:#3a1d1d; --info:#74c0fc; --info-soft:#17283a;
-    --chip:#2a2a30;
+    --bg:#121214; --card:#1c1c1f; --ink:#f2f2f4; --muted:#9a9aa2; --line:#2e2e33; --soft:#26262b;
+    --sel:#f2f2f4; --sel-ink:#121214;
+    --hot:#f783ac; --hot-soft:#3a1f2b; --ok:#69db7c; --ok-soft:#1b2e1f; --info:#74c0fc; --info-soft:#17283a;
+    --heart:#ff6b6b; --brand:#ffa94d; --shadow:none;
   }
 }
 *{box-sizing:border-box}
@@ -25,102 +28,165 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 a{color:var(--info)}
-.wrap{max-width:960px;margin:0 auto;padding:0 16px}
-header{padding:20px 0 8px}
-header h1{margin:0;font-size:22px;letter-spacing:.5px}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+
+header{padding:20px 0 4px;display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center;
+  font-weight:800;font-size:18px;flex:none}
+header h1{margin:0;font-size:20px;line-height:1.2}
 header p{margin:2px 0 0;color:var(--muted);font-size:13px}
-.banner{margin:10px 0;padding:10px 14px;border-radius:10px;font-size:13.5px}
-.banner.demo{background:var(--info-soft);color:var(--info)}
-.banner.alert{background:var(--warn-soft);color:var(--warn)}
+.banner{margin:12px 0 0;padding:10px 14px;border-radius:12px;font-size:13.5px;background:var(--info-soft);color:var(--info)}
+.banner.alert{background:var(--hot-soft);color:var(--hot)}
 .banner:empty{display:none}
 
-.filters{background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
-/* 手機上篩選列有三行，固定在上面會吃掉快一半的畫面，所以只在寬螢幕固定 */
-@media (min-width:700px){ .filters{position:sticky;top:0;z-index:5} }
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
-.row:last-child{margin-bottom:0}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid transparent;background:var(--chip);color:var(--ink);border-radius:999px;
-  padding:5px 12px;font:inherit;font-size:13.5px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--accent);color:#fff}
-.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}
-.slot{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 2px;
-  font:inherit;font-size:13.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.3;position:relative}
-.slot small{font-size:11px;color:var(--muted)}
-.slot[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.slot[aria-pressed="true"] small{color:#fff;opacity:.85}
-.slot.now::after{content:"現在";position:absolute;top:-7px;right:-3px;font-size:10px;padding:0 4px;border-radius:6px;
-  background:var(--ok);color:#fff}
-@media (max-width:520px){ .slots{grid-template-columns:repeat(3,1fr)} }
-.tag.time{background:var(--ok-soft);color:var(--ok)}
-select,input[type=search]{font:inherit;font-size:14px;color:var(--ink);background:var(--card);
-  border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:0}
-input[type=search]{flex:1 1 180px}
-label.check{display:flex;align-items:center;gap:5px;font-size:13.5px;color:var(--muted)}
-.count{color:var(--muted);font-size:13px;margin:12px 0 8px}
+/* ---- 篩選區：每一行一個問題（吃什麼／幾點吃／哪一天／其他），按鈕長得都一樣 ---- */
+.filters{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-top:14px;
+  box-shadow:var(--shadow)}
+.search{position:relative;margin-bottom:12px}
+.search input{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);
+  padding:0 14px 0 40px;font-size:15px}
+.search input:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.search::before{content:"";position:absolute;left:14px;top:50%;width:14px;height:14px;transform:translateY(-60%);
+  border:2px solid var(--muted);border-radius:50%}
+.search::after{content:"";position:absolute;left:27px;top:27px;width:7px;height:2px;background:var(--muted);transform:rotate(45deg)}
+.frow{display:flex;align-items:center;gap:10px;padding:6px 0}
+.frow + .frow{border-top:1px dashed var(--line)}
+.flabel{flex:none;width:52px;font-size:13px;font-weight:700;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.chip{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+  cursor:pointer;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;position:relative}
+.chip:hover{border-color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--sel);border-color:var(--sel);color:var(--sel-ink);font-weight:600}
+.chip .now{font-size:10.5px;font-weight:700;padding:0 5px;border-radius:6px;background:var(--ok-soft);color:var(--ok);line-height:16px}
+.chip[aria-pressed="true"] .now{background:var(--ok);color:#fff}
+select.chip{appearance:none;-webkit-appearance:none;padding-right:30px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+select.chip.on{background-color:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+.fhint{margin:0 0 0 62px;font-size:12.5px;color:var(--muted);min-height:18px}
+/* 手機：一行放不下就左右滑，不要換成好幾行把畫面撐高 */
+@media (max-width:600px){
+  .filters{padding:12px}
+  .frow{gap:8px}
+  .flabel{width:44px;font-size:12.5px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chips.wrap{flex-wrap:wrap;overflow:visible}   /* 「其他」那行的按鈕滑出去就沒人看得到，寧可換行 */
+  .chip{height:32px;padding:0 12px;font-size:13.5px}
+  .fhint{margin-left:52px}
+}
 
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding-bottom:40px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 10px;flex-wrap:wrap}
+.count{font-size:14px;color:var(--muted)}
+.count b{color:var(--ink);font-size:16px}
+.tools{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;height:30px;padding:0 14px;border-radius:999px;cursor:pointer;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+.geo-msg{font-size:13px;color:var(--muted);margin:-4px 0 10px}
+.geo-msg:empty{display:none}
+
+/* ---- 卡片 ---- */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;padding-bottom:40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;
-  display:flex;flex-direction:column;gap:6px}
-.card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.card .brand{font-weight:600;font-size:14px;color:var(--muted)}
-.card h3{margin:0;font-size:16.5px;line-height:1.45}
-.card .detail{margin:0;color:var(--muted);font-size:13.5px}
-.tags{display:flex;flex-wrap:wrap;gap:5px}
-.tag{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--chip);color:var(--muted)}
-.tag.cat{background:var(--accent-soft);color:var(--accent)}
-.tag.pay{background:var(--info-soft);color:var(--info)}
-.when{font-size:13.5px;font-weight:600}
-.when.soon{color:var(--warn)}
+  display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{font-size:13.5px;font-weight:600;color:var(--muted)}
+.fav{border:0;background:transparent;cursor:pointer;font-size:20px;line-height:1;padding:4px;margin:-4px -6px -4px 0;color:var(--muted)}
+.fav[aria-pressed="true"]{color:var(--heart)}
+.card h3{margin:0;font-size:17px;line-height:1.45}
+.when{font-size:13.5px;font-weight:700}
+.when.soon{color:var(--hot)}
 .when.later{color:var(--info)}
 .when.open{color:var(--ok)}
 .when.unknown{color:var(--muted);font-weight:400}
-.meta{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:auto;padding-top:4px}
-.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 0}
+.detail{margin:0;color:var(--muted);font-size:13.5px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--muted)}
+.tag.pay{background:var(--info-soft);color:var(--info)}
+.tag.time{background:var(--ok-soft);color:var(--ok)}
+.meta{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:auto;padding-top:6px;
+  border-top:1px solid var(--line)}
+.meta .dist{color:var(--ink);font-weight:600}
+.nav{font-weight:600}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:44px 0}
+.empty button{margin-top:10px}
+
+#mapView{height:min(70vh,560px);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);margin-bottom:12px;
+  display:grid;place-items:center;color:var(--muted);background:var(--card)}
+.map-note{font-size:12.5px;color:var(--muted);margin:0 0 40px}
+.leaflet-popup-content{font:13.5px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.me-dot{width:14px;height:14px;border-radius:50%;background:#1c7ed6;border:3px solid #fff;box-shadow:0 0 0 2px #1c7ed6}
+[hidden]{display:none!important}
 footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>tw-deals 全台優惠</h1>
-    <p>餐飲、超商的限時優惠整理，過期的自動下架。</p>
+    <div class="logo" aria-hidden="true">惠</div>
+    <div>
+      <h1>tw-deals 全台優惠</h1>
+      <p>超商、餐廳現在有什麼優惠，過期的會自動拿掉</p>
+    </div>
   </header>
   <div id="modeBanner" class="banner" role="status"></div>
 
   <section class="filters" aria-label="篩選">
-    <div class="row">
-      <div class="chips" id="catChips" role="group" aria-label="分類">
+    <div class="search"><input type="search" id="q" placeholder="搜尋店名或想吃的，例如：拿鐵" aria-label="搜尋"></div>
+    <div class="frow">
+      <span class="flabel">吃什麼</span>
+      <div class="chips" id="catChips" role="group" aria-label="吃什麼">
         <button class="chip" data-cat="" aria-pressed="true">全部</button>
-        <button class="chip" data-cat="餐飲" aria-pressed="false">餐飲</button>
+        <button class="chip" data-cat="餐飲" aria-pressed="false">餐廳飲料</button>
         <button class="chip" data-cat="超商" aria-pressed="false">超商</button>
       </div>
-      <div class="chips" id="whenChips" role="group" aria-label="有效時間">
-        <button class="chip" data-when="today" aria-pressed="true">今天可用</button>
-        <button class="chip" data-when="week" aria-pressed="false">這 7 天</button>
-        <button class="chip" data-when="upcoming" aria-pressed="false">即將開始</button>
-        <button class="chip" data-when="all" aria-pressed="false">全部</button>
+    </div>
+    <div class="frow">
+      <span class="flabel">幾點吃</span>
+      <div class="chips" id="slotChips" role="group" aria-label="幾點吃"></div>
+    </div>
+    <p class="fhint" id="slotHint"></p>
+    <div class="frow">
+      <span class="flabel">哪一天</span>
+      <div class="chips" id="whenChips" role="group" aria-label="哪一天">
+        <button class="chip" data-when="today" aria-pressed="true">今天能用</button>
+        <button class="chip" data-when="week" aria-pressed="false">7 天內</button>
+        <button class="chip" data-when="upcoming" aria-pressed="false">還沒開始</button>
       </div>
     </div>
-    <div class="row">
-      <div class="slots" id="slotChips" role="group" aria-label="用餐時段"></div>
-    </div>
-    <div class="row">
-      <select id="county" aria-label="縣市"></select>
-      <select id="dealType" aria-label="優惠類型"></select>
-      <select id="sort" aria-label="排序">
-        <option value="ending">快結束的排前面</option>
-        <option value="newest">最新開始的排前面</option>
-      </select>
-      <label class="check"><input type="checkbox" id="noPay"> 不限付款方式</label>
-    </div>
-    <div class="row">
-      <input type="search" id="q" placeholder="搜尋品牌或優惠內容" aria-label="搜尋">
+    <div class="frow">
+      <span class="flabel">其他</span>
+      <div class="chips wrap">
+        <select class="chip" id="county" aria-label="縣市"></select>
+        <button class="chip" id="noPay" aria-pressed="false">任何付款都能用</button>
+        <button class="chip" id="favOnly" aria-pressed="false">♥ 只看收藏</button>
+      </div>
     </div>
   </section>
 
-  <div class="count" id="count" aria-live="polite"></div>
+  <div class="toolbar">
+    <div class="count" id="count" aria-live="polite"></div>
+    <div class="tools">
+      <select class="chip" id="sort" aria-label="排序">
+        <option value="ending">快結束的先</option>
+        <option value="near">離我最近</option>
+        <option value="newest">剛開始的先</option>
+      </select>
+      <div class="seg" id="viewSeg" role="group" aria-label="怎麼看">
+        <button data-view="list" aria-pressed="true">清單</button>
+        <button data-view="map" aria-pressed="false">地圖</button>
+      </div>
+    </div>
+  </div>
+  <p class="geo-msg" id="geoMsg" role="status"></p>
+
   <main class="list" id="list"></main>
+  <div id="mapWrap" hidden>
+    <div id="mapView">地圖載入中…</div>
+    <p class="map-note">地圖上只有寫了地點的優惠；全台都有的連鎖店，會標出每一家分店。</p>
+  </div>
   <footer id="foot"></footer>
 </div>
 
@@ -134,41 +200,30 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 const COUNTIES = ['台北市','新北市','基隆市','桃園市','新竹市','新竹縣','苗栗縣','台中市','彰化縣','南投縣',
   '雲林縣','嘉義市','嘉義縣','台南市','高雄市','屏東縣','宜蘭縣','花蓮縣','台東縣','澎湖縣','金門縣','連江縣'];
-const DEAL_TYPES = {discount:'折扣', spend_gift:'滿額送', bogo:'買一送一', gift:'贈品', card_cashback:'刷卡回饋', points:'點數加倍'};
+const DEAL_TYPES = {discount:'特價', spend_gift:'滿額送', bogo:'買一送一', gift:'免費送', card_cashback:'刷卡回饋', points:'點數加倍'};
+const TIERS = {1:'官方', 2:'新聞', 3:'部落格', 4:'網友分享'};
+
 /* 用餐時段：跟 crawler/extract.py 的 MEAL_SLOTS、schema_v3 同一份切法。
    優惠沒標時段（空陣列）＝全天都能用，選任何時段都會出現。 */
 const SLOTS = [
-  {key:'breakfast', label:'早餐', range:'05:00–10:30', from:300,  to:630},
-  {key:'lunch',     label:'午餐', range:'10:30–14:00', from:630,  to:840},
-  {key:'afternoon', label:'下午茶', range:'14:00–17:00', from:840, to:1020},
-  {key:'dinner',    label:'晚餐', range:'17:00–21:00', from:1020, to:1260},
-  {key:'late',      label:'宵夜', range:'21:00 以後', from:1260, to:1740},
+  {key:'breakfast', label:'早餐',   range:'05:00–10:30', from:300,  to:630},
+  {key:'lunch',     label:'午餐',   range:'10:30–14:00', from:630,  to:840},
+  {key:'afternoon', label:'下午茶', range:'14:00–17:00', from:840,  to:1020},
+  {key:'dinner',    label:'晚餐',   range:'17:00–21:00', from:1020, to:1260},
+  {key:'late',      label:'宵夜',   range:'21:00–隔天 05:00', from:1260, to:1740},
 ];
-/* 台灣現在幾點（分鐘），算「現在」是哪個時段。window.__NOW_MIN 給測試固定時間用。 */
-function nowMinTW(){
-  if (window.__NOW_MIN != null) return window.__NOW_MIN;
-  const p = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date());
-  return +p.find(x => x.type === 'hour').value * 60 + +p.find(x => x.type === 'minute').value;
-}
-function currentSlot(){
-  const m = nowMinTW();
-  return SLOTS.find(s => (m >= s.from && m < s.to) || (m + 1440 >= s.from && m + 1440 < s.to)).key;
-}
-const TIERS = {1:'品牌官方', 2:'新聞媒體', 3:'部落格整理', 4:'社群貼文'};
 
-/* ---- 錯誤訊息一律中文（從壽星日搬過來的 zhErr）--------------------------------
-   畫面上永遠顯示中文；英文原文只寫進 console，方便自己除錯。
-   比對規則只留這個站目前會遇到的（讀資料、網路、權限），登入／投稿那些等 P4 再加。 */
+/* ---- 錯誤訊息一律中文（從壽星日搬過來的 zhErr）---- */
 const ZH_ERR = [
-  [/exceed_egress|restricted due to|payment required|^402$/i, '系統更新中，這裡暫時看不到，造成不便敬請見諒🙏'],
-  [/failed to fetch|networkerror|load failed|network request failed|fetch failed|ERR_NETWORK|internet/i, '連不上網路或伺服器，請確認網路之後再試一次'],
-  [/timeout|timed out|aborterror|aborted|statement timeout|57014/i, '伺服器回應太慢，請稍等一下再試一次'],
+  [/exceed_egress|restricted due to|payment required|^402$/i, '系統更新中，這裡暫時看不到，不好意思'],
+  [/failed to fetch|networkerror|load failed|network request failed|fetch failed|ERR_NETWORK|internet/i, '連不上網路，確認網路之後再試一次'],
+  [/timeout|timed out|aborterror|aborted|statement timeout|57014/i, '伺服器太慢了，等一下再試'],
   [/row-level security|permission denied|not authorized|unauthorized|42501|forbidden|^401$|^403$/i, '沒有權限讀這份資料'],
-  [/does not exist|schema cache|could not find|PGRST20[0-9]|42P01|42883|42703|relation|^404$/i, '資料庫還沒準備好（資料表還沒建）'],
-  [/rate limit|too many requests|^429$/i, '動作太頻繁了，請稍等一下再試'],
-  [/^5\d\d$|internal server error|bad gateway|service unavailable|gateway timeout/i, '伺服器暫時出了點問題，請稍後再試一次'],
+  [/does not exist|schema cache|could not find|PGRST20[0-9]|42P01|42883|42703|relation|^404$/i, '資料庫還沒準備好'],
+  [/rate limit|too many requests|^429$/i, '太多人同時在用，等一下再試'],
+  [/^5\d\d$|internal server error|bad gateway|service unavailable|gateway timeout/i, '伺服器出了點問題，等一下再試'],
 ];
-const ZH_ERR_DEFAULT = '發生了沒預期到的錯誤，請稍後再試';
+const ZH_ERR_DEFAULT = '出了點問題，等一下再試';
 function zhErr(e){
   const raw = e == null ? '' : (typeof e === 'string' ? e : (e.message ?? e.error_description ?? e.msg ?? String(e)));
   const code = e && typeof e === 'object' ? String(e.code ?? e.status ?? '') : '';
@@ -179,98 +234,212 @@ function zhErr(e){
   return ZH_ERR_DEFAULT;
 }
 
-/* ---- 日期：一律用台灣的「今天」 -------------------------------------------
-   使用者人在國外、或手機時區設錯，用 new Date() 的本地日期會差一天，
-   「今天最後一天」的優惠就會被提早藏掉或晚一天才藏。
-   window.__TODAY 是給測試用的，可以把「今天」固定住。 */
+/* ---- 時間：一律用台灣的「今天」跟「現在幾點」。window.__TODAY／__NOW_MIN 給測試固定用 ---- */
 function todayTW(){
   if (window.__TODAY) return window.__TODAY;
   return new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Taipei', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
 }
+function nowMinTW(){
+  if (window.__NOW_MIN != null) return window.__NOW_MIN;
+  const p = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date());
+  return +p.find(x => x.type === 'hour').value * 60 + +p.find(x => x.type === 'minute').value;
+}
+function currentSlot(){
+  const m = nowMinTW();
+  return SLOTS.find(s => (m >= s.from && m < s.to) || (m + 1440 >= s.from && m + 1440 < s.to)).key;
+}
 const dayNum = iso => Date.UTC(+iso.slice(0,4), +iso.slice(5,7)-1, +iso.slice(8,10)) / 864e5;
-const diffDays = (a, b) => Math.round(dayNum(b) - dayNum(a));       // b 減 a
+const diffDays = (a, b) => Math.round(dayNum(b) - dayNum(a));
 const md = iso => `${+iso.slice(5,7)}/${+iso.slice(8,10)}`;
 
-/* 每筆優惠相對於今天的狀態，篩選、排序、卡片上的字都看這個，算一次就好 */
 function phase(o, today){
   const startIn = o.startsAt ? diffDays(today, o.startsAt) : -Infinity;  // >0 還沒開始
   const endIn   = o.endsAt   ? diffDays(today, o.endsAt)   :  Infinity;  // <0 已結束
   return {startIn, endIn, expired: endIn < 0, upcoming: startIn > 0};
 }
 function whenLabel(o, p){
-  if (p.upcoming) return {cls:'later', text: p.startIn === 1 ? `明天開始（${md(o.startsAt)}）` : `${p.startIn} 天後開始（${md(o.startsAt)}）`};
-  if (p.endIn === Infinity) return {cls:'unknown', text:'結束日未公布'};
+  if (p.upcoming) return {cls:'later', text: p.startIn === 1 ? `明天開始（${md(o.startsAt)}）` : `${md(o.startsAt)} 開始（再 ${p.startIn} 天）`};
+  if (p.endIn === Infinity) return {cls:'unknown', text:'沒寫結束日'};
   if (p.endIn === 0) return {cls:'soon', text:'今天最後一天'};
-  if (p.endIn <= 3) return {cls:'soon', text:`剩 ${p.endIn} 天（到 ${md(o.endsAt)}）`};
-  return {cls:'open', text:`到 ${md(o.endsAt)}`};
+  if (p.endIn <= 3) return {cls:'soon', text:`還剩 ${p.endIn} 天（${md(o.endsAt)} 結束）`};
+  return {cls:'open', text:`${md(o.endsAt)} 結束`};
 }
 
-/* ---- 篩選 ---------------------------------------------------------------- */
-const state = {cat:'', slot:'', when:'today', county:'', dealType:'', noPay:false, q:'', sort:'ending'};
+/* ---- 位置：離我最近、地圖都用。window.__GEO 給測試用 ---- */
+let ME = null;            // {lat, lng}
+let STORES = {};          // 品牌 key → [{name, lat, lng}]
+const brandKey = o => o.brandId != null ? 'id:' + o.brandId : 'name:' + o.brand;
+function distKm(a, b){
+  const R = 6371, rad = x => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+/* 這筆優惠能去的地點：單點活動本身的座標＋這個品牌的分店（限定縣市的只算那幾個縣市的店） */
+function placesOf(o){
+  const out = [];
+  if (o.lat != null && o.lng != null) out.push({name: o.venueName || o.brand, lat: o.lat, lng: o.lng});
+  for (const s of STORES[brandKey(o)] || []) {
+    if (o.regions.includes('全台') || !s.county || o.regions.includes(s.county)) out.push(s);
+  }
+  return out;
+}
+function nearestOf(o){
+  if (!ME) return null;
+  let best = null;
+  for (const pl of placesOf(o)) {
+    const d = distKm(ME, pl);
+    if (!best || d < best.km) best = {...pl, km: d};
+  }
+  return best;
+}
+const fmtDist = km => km < 1 ? `${Math.round(km * 1000 / 10) * 10} 公尺` : `${km < 10 ? km.toFixed(1) : Math.round(km)} 公里`;
+
+function locate(){
+  const msg = $('#geoMsg');
+  if (window.__GEO) { ME = window.__GEO; msg.textContent = ''; return Promise.resolve(true); }
+  if (!navigator.geolocation) { msg.textContent = '這個瀏覽器拿不到位置，先照快結束的排。'; return Promise.resolve(false); }
+  msg.textContent = '正在找你的位置…';
+  return new Promise(res => navigator.geolocation.getCurrentPosition(
+    pos => { ME = {lat: pos.coords.latitude, lng: pos.coords.longitude}; msg.textContent = ''; res(true); },
+    err => {
+      msg.textContent = err.code === 1
+        ? '要先允許瀏覽器使用你的位置，才能找最近的店。現在先照快結束的排。'
+        : '找不到你的位置，先照快結束的排。';
+      res(false);
+    },
+    {enableHighAccuracy: false, timeout: 10000, maximumAge: 300000}
+  ));
+}
+
+/* ---- 收藏：先存在這台裝置（之後做登入再同步到帳號）。localStorage 可能被擋，擋了就只記在這次 ---- */
+const FAV_KEY = 'twdeals.favs';
+let FAVS = new Set();
+try { FAVS = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch {}
+function saveFavs(){ try { localStorage.setItem(FAV_KEY, JSON.stringify([...FAVS])); } catch {} }
+
+/* ---- 篩選 ---- */
+const state = {cat:'', slot:'', when:'today', county:'', noPay:false, favOnly:false, q:'', sort:'ending', view:'list'};
 const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 
 function matches(o, p){
-  if (p.expired) return false;   // 種子資料 build 完放久了也會過期，前端再擋一次
+  if (p.expired) return false;   // 示範資料 build 完放久了也會過期，前端再擋一次
   if (state.cat && o.category !== state.cat) return false;
   if (state.slot && o.mealSlots && o.mealSlots.length && !o.mealSlots.includes(state.slot)) return false;
   if (state.when === 'today' && p.upcoming) return false;
-  if (state.when === 'week' && p.startIn > 6) return false;      // 7 天內（含今天）會開始或已經開始
+  if (state.when === 'week' && p.startIn > 6) return false;
   if (state.when === 'upcoming' && !p.upcoming) return false;
   if (state.county && !(o.regions.includes('全台') || o.regions.includes(state.county))) return false;
-  if (state.dealType && o.dealType !== state.dealType) return false;
   if (state.noPay && o.paymentReq) return false;
+  if (state.favOnly && !FAVS.has(String(o.id))) return false;
   if (state.q){
     const q = norm(state.q);
-    // 付款條件、會員也搜得到：想找「LINE Pay 能用的」直接打 line pay
     if (!norm([o.brand, o.title, o.detail, o.venueName, o.paymentReq, o.membership].join(' ')).includes(q)) return false;
   }
   return true;
 }
-function sortKey(o, p){
-  // 兩種排序都把「還沒開始」的放最後面、照幾天後開始排：今天用不到的不該擠在最前面
-  if (p.upcoming) return 2e6 + p.startIn;
-  if (state.sort === 'newest') return p.startIn === -Infinity ? 1e6 : -p.startIn;   // 越近開始越前面；沒寫開始日的排在進行中的最後
-  return p.endIn;       // 照剩幾天；沒寫結束日的是 Infinity，自然排最後
+function sortKey(o, p, near){
+  if (p.upcoming) return 2e6 + p.startIn;            // 還沒開始的永遠排最後，照幾天後開始
+  if (state.sort === 'near' && ME) return near ? near.km : 1e6;   // 沒有地點的排在後面
+  if (state.sort === 'newest') return p.startIn === -Infinity ? 1e6 : -p.startIn;
+  return p.endIn;
 }
 
 let OFFERS = [];
+let SHOWN = [];
 function render(){
   const today = todayTW();
   const rows = [];
   for (const o of OFFERS){
     const p = phase(o, today);
-    if (matches(o, p)) rows.push([sortKey(o, p), o, p]);
+    if (!matches(o, p)) continue;
+    const near = nearestOf(o);
+    rows.push([sortKey(o, p, near), o, p, near]);
   }
   rows.sort((a, b) => (a[0] === b[0] ? 0 : (a[0] < b[0] ? -1 : 1)) || a[1].brand.localeCompare(b[1].brand, 'zh-Hant'));
-  $('#count').textContent = `共 ${rows.length} 筆優惠`;
-  $('#list').innerHTML = rows.length ? rows.map(([, o, p]) => card(o, p)).join('')
-    : '<div class="empty">沒有符合條件的優惠，換個篩選條件試試看。</div>';
+  SHOWN = rows;
+  $('#count').innerHTML = `找到 <b>${rows.length}</b> 個優惠`;
+  $('#list').innerHTML = rows.length ? rows.map(([, o, p, near]) => card(o, p, near)).join('')
+    : `<div class="empty">沒有符合的優惠。<br>少選幾個條件試試看。<br><button class="chip" id="resetAll">清除全部條件</button></div>`;
+  $('#county').classList.toggle('on', !!state.county);
+  if (state.view === 'map') drawMap();
 }
-function card(o, p){
+function card(o, p, near){
   const w = whenLabel(o, p);
   const regions = o.regions.includes('全台') ? '全台' : o.regions.join('、');
+  const fav = FAVS.has(String(o.id));
   const tags = [
-    `<span class="tag cat">${esc(o.category)}</span>`,
     `<span class="tag">${esc(DEAL_TYPES[o.dealType] || '優惠')}</span>`,
-    o.paymentReq ? `<span class="tag pay">${esc(o.paymentReq)}</span>` : '',
-    o.membership ? `<span class="tag">需 ${esc(o.membership)}</span>` : '',
     o.timeFrom && o.timeTo ? `<span class="tag time">⏰ ${esc(o.timeFrom)}–${esc(o.timeTo)}</span>` : '',
+    o.paymentReq ? `<span class="tag pay">${esc(o.paymentReq)}</span>` : '',
+    o.membership ? `<span class="tag">限${esc(o.membership)}</span>` : '',
   ].join('');
-  const src = TIERS[o.sourceTier] || '來源未知';
+  const src = TIERS[o.sourceTier] || '不明';
   const srcHtml = o.sourceUrl && /^https?:\/\//i.test(o.sourceUrl)
-    ? `<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener">來源：${esc(src)}</a>` : `來源：${esc(src)}`;
+    ? `<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener">資料來源：${esc(src)}</a>` : `資料來源：${esc(src)}`;
+  const where = near
+    ? `<span class="dist">📍 ${esc(fmtDist(near.km))}・${esc(near.name)}</span>
+       <a class="nav" href="https://www.google.com/maps/dir/?api=1&destination=${near.lat},${near.lng}" target="_blank" rel="noopener">導航</a>`
+    : `<span>📍 ${esc(o.venueName ? o.venueName + '・' + regions : regions)}</span>`;
   return `<article class="card" data-id="${esc(o.id)}">
-    <div class="top"><span class="brand">${esc(o.brand)}</span><span class="when ${w.cls}">${esc(w.text)}</span></div>
+    <div class="card-top"><span class="brand">${esc(o.brand)}</span>
+      <button class="fav" data-fav="${esc(o.id)}" aria-pressed="${fav}" aria-label="${fav ? '取消收藏' : '收藏'}" title="${fav ? '取消收藏' : '收藏'}">${fav ? '♥' : '♡'}</button></div>
     <h3>${esc(o.title)}</h3>
+    <div class="when ${w.cls}">${esc(w.text)}</div>
     ${o.detail ? `<p class="detail">${esc(o.detail)}</p>` : ''}
     <div class="tags">${tags}</div>
-    <div class="meta"><span>📍 ${esc(o.venueName ? o.venueName + '・' + regions : regions)}</span><span>${srcHtml}</span></div>
+    <div class="meta">${where}<span>${srcHtml}</span></div>
   </article>`;
 }
 
-/* ---- 讀資料 ---------------------------------------------------------------
-   有 config.js（Supabase 網址＋anon key）就直接打 REST 讀 offers_active，
-   不載 supabase-js：這一版只有讀，沒有登入，省下 200KB 的 SDK。
+/* ---- 地圖：Leaflet＋OpenStreetMap（跟壽星日一樣），第一次切到地圖才載入 ---- */
+let MAP = null, LAYER = null, LEAFLET_LOADING = null;
+function loadLeaflet(){
+  if (window.L) return Promise.resolve(true);
+  if (LEAFLET_LOADING) return LEAFLET_LOADING;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+  document.head.appendChild(css);
+  LEAFLET_LOADING = loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', 10000)
+    .then(ok => ok && !!window.L);
+  return LEAFLET_LOADING;
+}
+async function drawMap(){
+  const box = $('#mapView');
+  if (!(await loadLeaflet())) { LEAFLET_LOADING = null; box.textContent = '地圖載不出來，可能是網路不穩，等一下再切過來試試。'; return; }
+  if (!MAP) {
+    box.textContent = '';
+    MAP = L.map(box, {zoomControl: true}).setView([23.7, 120.95], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(MAP);
+    LAYER = L.layerGroup().addTo(MAP);
+  }
+  LAYER.clearLayers();
+  const pts = [];
+  for (const [, o] of SHOWN) {
+    for (const pl of placesOf(o)) {
+      pts.push([pl.lat, pl.lng]);
+      L.circleMarker([pl.lat, pl.lng], {radius: 7, weight: 2, color: '#fff', fillColor: '#f08c00', fillOpacity: 1})
+        .bindPopup(`<b>${esc(o.brand)}</b><br>${esc(o.title)}<br><span style="color:#888">${esc(pl.name)}</span><br>` +
+          `<a href="https://www.google.com/maps/dir/?api=1&destination=${pl.lat},${pl.lng}" target="_blank" rel="noopener">導航</a>`)
+        .addTo(LAYER);
+    }
+  }
+  if (ME) {
+    L.marker([ME.lat, ME.lng], {icon: L.divIcon({className: '', html: '<div class="me-dot"></div>', iconSize: [20, 20]})})
+      .bindPopup('你在這裡').addTo(LAYER);
+    pts.push([ME.lat, ME.lng]);
+  }
+  setTimeout(() => {
+    MAP.invalidateSize();
+    if (ME) MAP.setView([ME.lat, ME.lng], 14);
+    else if (pts.length) MAP.fitBounds(pts, {padding: [30, 30], maxZoom: 15});
+  }, 0);
+}
+
+/* ---- 讀資料 ----
+   有 config.js 就直接打 Supabase REST 讀 offers_active 跟分店，不載 supabase-js（這版只有讀）。
    沒有 config.js、從檔案直接開、或讀失敗，就用內建的示範資料。 */
 function loadScript(src, ms){
   return new Promise(res => {
@@ -283,7 +452,7 @@ function loadScript(src, ms){
   });
 }
 const fromRow = r => ({
-  id: r.id, brand: r.brand_name, category: r.category, title: r.title, detail: r.detail || '',
+  id: r.id, brandId: r.brand_id, brand: r.brand_name, category: r.category, title: r.title, detail: r.detail || '',
   dealType: r.deal_type, paymentReq: r.payment_req || '', membership: r.membership || '',
   startsAt: r.starts_at, endsAt: r.ends_at, regions: r.regions && r.regions.length ? r.regions : ['全台'],
   venueName: r.venue_name, lat: r.lat, lng: r.lng, sourceUrl: r.source_url, sourceTier: r.source_tier,
@@ -291,73 +460,127 @@ const fromRow = r => ({
   mealSlots: r.meal_slots || [], timeFrom: r.time_from ? r.time_from.slice(0, 5) : null,
   timeTo: r.time_to ? r.time_to.slice(0, 5) : null,
 });
+function useSeedStores(){
+  STORES = {};
+  for (const s of SEED.stores || []) (STORES['name:' + s.brand] ||= []).push(s);
+}
 async function loadOffers(){
   const mb = $('#modeBanner');
   const useSeed = why => {
     OFFERS = SEED.offers;
-    mb.className = 'banner demo';
-    mb.innerHTML = `<b>目前顯示示範資料</b>，品牌跟優惠都是虛構的。${why ? esc(why) : ''}`;
-    $('#foot').textContent = `示範資料，${SEED.meta.builtOn} 產生。`;
+    useSeedStores();
+    mb.className = why ? 'banner alert' : 'banner';
+    mb.textContent = why || '現在看到的是示範資料，店名跟優惠都是假的。';
+    $('#foot').textContent = `示範資料（${md(SEED.meta.builtOn)} 產生）`;
   };
   if (location.protocol === 'file:') return useSeed('');
   if (!window.SUPABASE_CONFIG) await loadScript('config.js', 8000);
   const cfg = window.SUPABASE_CONFIG;
   if (!cfg || !cfg.url || !cfg.anonKey) return useSeed('');
-  try {
+  // 新開的 Supabase 專案給的是 sb_publishable_… 新格式金鑰，它不是 JWT，
+  // 放進 Authorization: Bearer 會被擋；只有舊格式（eyJ… 開頭）才兩個 header 都帶。
+  const headers = {apikey: cfg.anonKey};
+  if (/^eyJ/.test(cfg.anonKey)) headers.Authorization = `Bearer ${cfg.anonKey}`;
+  const get = async path => {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 10000);
-    // 新開的 Supabase 專案給的是 sb_publishable_… 這種新格式金鑰，它不是 JWT，
-    // 放進 Authorization: Bearer 會被擋；只有舊格式（eyJ… 開頭的 JWT）才兩個 header 都帶。
-    const headers = {apikey: cfg.anonKey};
-    if (/^eyJ/.test(cfg.anonKey)) headers.Authorization = `Bearer ${cfg.anonKey}`;
-    const res = await fetch(`${cfg.url}/rest/v1/offers_active?select=*`, {headers, signal: ctl.signal});
-    clearTimeout(t);
-    if (!res.ok){
-      let body = {}; try { body = await res.json(); } catch {}
-      throw {message: body.message || String(res.status), code: body.code || res.status};
-    }
-    OFFERS = (await res.json()).map(fromRow);
+    try {
+      const res = await fetch(`${cfg.url}/rest/v1/${path}`, {headers, signal: ctl.signal});
+      if (!res.ok){
+        let body = {}; try { body = await res.json(); } catch {}
+        throw {message: body.message || String(res.status), code: body.code || res.status};
+      }
+      return await res.json();
+    } finally { clearTimeout(t); }
+  };
+  try {
+    OFFERS = (await get('offers_active?select=*')).map(fromRow);
     mb.className = 'banner'; mb.textContent = '';
-    $('#foot').textContent = '資料每天更新，過期的優惠會自動下架。';
+    $('#foot').textContent = '每天早上更新，過期的會自動拿掉。';
   } catch (e) {
-    useSeed(`（讀不到線上資料：${zhErr(e)}）`);
-    mb.className = 'banner alert';
+    return useSeed(`連不上資料庫（${zhErr(e)}），先給你看示範資料。`);
   }
+  // 分店讀不到不影響清單，只是地圖跟離我最近少了連鎖店的分店
+  try {
+    STORES = {};
+    for (const s of await get('stores?select=brand_id,name,county,lat,lng')) (STORES['id:' + s.brand_id] ||= []).push(s);
+  } catch (e) { STORES = {}; }
 }
 
-/* ---- 篩選列 --------------------------------------------------------------- */
+/* ---- 篩選列 ---- */
+function updateSlotHint(){
+  const now = currentSlot();
+  const s = SLOTS.find(x => x.key === (state.slot || now));
+  $('#slotHint').textContent = state.slot
+    ? `${s.label}：${s.range}。沒有限定時段的優惠也會一起列出來。`
+    : `現在是${s.label}時間（${s.range}）`;
+}
 function bindChips(sel, key){
   $(sel).addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return;
     state[key] = b.dataset[key];
     for (const x of $(sel).querySelectorAll('.chip')) x.setAttribute('aria-pressed', String(x === b));
+    if (key === 'slot') updateSlotHint();
+    render();
+  });
+}
+function toggleChip(id, key){
+  $(id).addEventListener('click', () => {
+    state[key] = !state[key];
+    $(id).setAttribute('aria-pressed', String(state[key]));
     render();
   });
 }
 function initFilters(){
   $('#county').innerHTML = '<option value="">全部縣市</option>' + COUNTIES.map(c => `<option>${c}</option>`).join('');
-  $('#dealType').innerHTML = '<option value="">全部類型</option>' +
-    Object.entries(DEAL_TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   const now = currentSlot();
-  $('#slotChips').innerHTML = `<button class="slot" data-slot="" aria-pressed="true">全部<small>不限時段</small></button>` +
-    SLOTS.map(s => `<button class="slot${s.key === now ? ' now' : ''}" data-slot="${s.key}" aria-pressed="false">${s.label}<small>${s.range}</small></button>`).join('');
-  $('#slotChips').addEventListener('click', e => {
-    const b = e.target.closest('.slot'); if (!b) return;
-    state.slot = b.dataset.slot;
-    for (const x of $('#slotChips').querySelectorAll('.slot')) x.setAttribute('aria-pressed', String(x === b));
+  $('#slotChips').innerHTML = `<button class="chip slot" data-slot="" aria-pressed="true">不限</button>` +
+    SLOTS.map(s => `<button class="chip slot${s.key === now ? ' is-now' : ''}" data-slot="${s.key}" aria-pressed="false" title="${s.range}">${s.label}${s.key === now ? '<span class="now">現在</span>' : ''}</button>`).join('');
+  updateSlotHint();
+  bindChips('#catChips', 'cat');
+  bindChips('#slotChips', 'slot');
+  bindChips('#whenChips', 'when');
+  toggleChip('#noPay', 'noPay');
+  toggleChip('#favOnly', 'favOnly');
+  $('#county').addEventListener('change', e => { state.county = e.target.value; render(); });
+  $('#sort').addEventListener('change', async e => {
+    state.sort = e.target.value;
+    if (state.sort === 'near' && !ME && !(await locate())) { state.sort = 'ending'; e.target.value = 'ending'; }
     render();
   });
-  bindChips('#catChips', 'cat');
-  bindChips('#whenChips', 'when');
-  $('#county').addEventListener('change', e => { state.county = e.target.value; render(); });
-  $('#dealType').addEventListener('change', e => { state.dealType = e.target.value; render(); });
-  $('#sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
-  $('#noPay').addEventListener('change', e => { state.noPay = e.target.checked; render(); });
+  $('#viewSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.view = b.dataset.view;
+    for (const x of $('#viewSeg').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+    $('#list').hidden = state.view !== 'list';
+    $('#mapWrap').hidden = state.view !== 'map';
+    render();
+  });
+  // 收藏、清除條件：卡片會重畫，所以掛在外層
+  $('#list').addEventListener('click', e => {
+    const f = e.target.closest('[data-fav]');
+    if (f) {
+      const id = f.dataset.fav;
+      FAVS.has(id) ? FAVS.delete(id) : FAVS.add(id);
+      saveFavs(); render(); return;
+    }
+    if (e.target.closest('#resetAll')) resetAll();
+  });
   let t; $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; render(); }, 150); });
+}
+function resetAll(){
+  Object.assign(state, {cat:'', slot:'', when:'today', county:'', noPay:false, favOnly:false, q:''});
+  for (const [sel, key] of [['#catChips', 'cat'], ['#slotChips', 'slot'], ['#whenChips', 'when']])
+    for (const x of $(sel).querySelectorAll('.chip')) x.setAttribute('aria-pressed', String((x.dataset[key] || '') === state[key]));
+  $('#noPay').setAttribute('aria-pressed', 'false');
+  $('#favOnly').setAttribute('aria-pressed', 'false');
+  $('#county').value = ''; $('#q').value = '';
+  updateSlotHint();
+  render();
 }
 
 initFilters();
-OFFERS = SEED.offers;   // 先用示範資料把畫面畫出來，線上資料到了再換掉
+OFFERS = SEED.offers; useSeedStores();   // 先用示範資料把畫面畫出來，線上資料到了再換掉
 render();
 window.__ready = loadOffers().then(render);
 </script>

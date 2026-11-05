@@ -7,8 +7,8 @@ module.exports = async function () {
   const slot = k => doc.querySelector(`#slotChips .slot[data-slot="${k}"]`);
   const all = titles(doc);
 
-  check('有 6 個時段按鈕（全部＋5 個時段）', doc.querySelectorAll('#slotChips .slot').length === 6);
-  check('預設「全部」', slot('').getAttribute('aria-pressed') === 'true' && titles(doc).length === all.length);
+  check('有 6 個時段按鈕（不限＋5 個時段）', doc.querySelectorAll('#slotChips .slot').length === 6);
+  check('預設「不限」', slot('').getAttribute('aria-pressed') === 'true' && titles(doc).length === all.length);
 
   // 早餐：沒標時段的（超商）＋標了早餐的（咖啡、炸雞 10:00 起、早午餐）
   click(win, slot('breakfast'));
@@ -35,9 +35,14 @@ module.exports = async function () {
   // 「現在」標記照台灣時間
   for (const [min, key] of [[8 * 60, 'breakfast'], [12 * 60, 'lunch'], [15 * 60, 'afternoon'], [19 * 60, 'dinner'], [23 * 60, 'late'], [2 * 60, 'late']]) {
     const b = await boot({ nowMin: min });
-    const now = b.doc.querySelector('#slotChips .slot.now');
+    const now = b.doc.querySelector('#slotChips .slot.is-now');
     check(`${String(min / 60).padStart(2, '0')}:00 標「現在」在 ${key}`, now && now.dataset.slot === key, now && now.dataset.slot);
   }
+
+  check('時段下面寫現在是什麼時間', /現在是午餐時間/.test(doc.querySelector('#slotHint').textContent));
+  click(win, slot('dinner'));
+  check('選了晚餐，提示寫出晚餐時間', /晚餐：17:00–21:00/.test(doc.querySelector('#slotHint').textContent));
+  click(win, slot(''));
 
   // 資料庫回來的 time 欄位是 17:00:00，要切成 17:00
   const live = await boot({

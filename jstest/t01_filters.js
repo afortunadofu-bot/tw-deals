@@ -12,7 +12,7 @@ module.exports = async function () {
   check('預設顯示今天可用的優惠（示範資料 13 筆扣掉 2 筆還沒開始、1 筆已結束）', t.length === 10, t.length);
   check('已經結束的「外帶大披薩買一送一」不出現', !t.includes('外帶大披薩買一送一'));
   check('還沒開始的「御飯糰第二件 6 折」不在今天可用', !t.includes('御飯糰第二件 6 折'));
-  check('筆數文字跟卡片數一致', doc.querySelector('#count').textContent === `共 ${t.length} 筆優惠`);
+  check('筆數文字跟卡片數一致', doc.querySelector('#count').textContent === `找到 ${t.length} 個優惠`);
   check('示範資料有提示 banner', /示範資料/.test(doc.querySelector('#modeBanner').textContent));
 
   // 排序：快結束的在前面，今天最後一天的排第一，沒寫結束日的排最後
@@ -22,14 +22,14 @@ module.exports = async function () {
   check('第一張卡寫「今天最後一天」', first.textContent === '今天最後一天', first.textContent);
   check('今天最後一天標成紅字', first.classList.contains('soon'));
   const ramen = [...doc.querySelectorAll('.card')].find(c => c.querySelector('h3').textContent === '加麵免費');
-  check('沒結束日的寫「結束日未公布」', ramen.querySelector('.when').textContent === '結束日未公布');
+  check('沒結束日的寫「沒寫結束日」', ramen.querySelector('.when').textContent === '沒寫結束日');
 
   // 即將開始
   click(win, chip('whenChips', 'upcoming'));
   t = titles(doc);
   check('即將開始只有 2 筆', t.length === 2, t);
   check('即將開始照幾天後開始排（火鍋 2 天後在飯糰 5 天後前面）', t[0] === '四人同行一人免費' && t[1] === '御飯糰第二件 6 折', t);
-  check('卡片寫「2 天後開始」', /^2 天後開始/.test(doc.querySelector('.card .when').textContent));
+  check('卡片寫「再 2 天」開始', /開始（再 2 天）$/.test(doc.querySelector('.card .when').textContent), doc.querySelector('.card .when').textContent);
 
   // 這 7 天：今天可用 + 7 天內開始的
   click(win, chip('whenChips', 'week'));
@@ -52,17 +52,13 @@ module.exports = async function () {
   check('選台中市看得到全台的優惠', t.includes('大杯拿鐵第二杯半價'));
   change(win, doc.querySelector('#county'), '');
 
-  // 不限付款方式
-  change(win, doc.querySelector('#noPay'), true);
+  // 任何付款都能用
+  click(win, doc.querySelector('#noPay'));
   t = titles(doc);
-  check('勾「不限付款方式」藏掉限定支付的', !t.includes('行動支付滿 100 回饋 10 點') && !t.includes('刷示範銀行信用卡滿 300 回饋 5%'));
-  change(win, doc.querySelector('#noPay'), false);
-
-  // 優惠類型
-  change(win, doc.querySelector('#dealType'), 'bogo');
-  t = titles(doc);
-  check('類型選買一送一', t.length === 1 && t[0] === '週三美式咖啡買一送一', t);
-  change(win, doc.querySelector('#dealType'), '');
+  check('按「任何付款都能用」藏掉限定支付的', !t.includes('行動支付滿 100 回饋 10 點') && !t.includes('刷示範銀行信用卡滿 300 回饋 5%'));
+  check('按鈕變成選中', doc.querySelector('#noPay').getAttribute('aria-pressed') === 'true');
+  click(win, doc.querySelector('#noPay'));
+  check('再按一次取消', titles(doc).length === 10);
 
   // 搜尋（全形、大小寫都要找得到）
   change(win, doc.querySelector('#q'), 'ｐａｙ');
@@ -74,7 +70,9 @@ module.exports = async function () {
   check('搜尋「拿鐵」只剩一筆', titles(doc).length === 1 && titles(doc)[0] === '大杯拿鐵第二杯半價', titles(doc));
   change(win, doc.querySelector('#q'), '不存在的店');
   await sleep(200);
-  check('搜不到時顯示空白提示', !!doc.querySelector('.empty') && doc.querySelector('#count').textContent === '共 0 筆優惠');
+  check('搜不到時顯示空白提示', !!doc.querySelector('.empty') && doc.querySelector('#count').textContent === '找到 0 個優惠');
+  click(win, doc.querySelector('#resetAll'));
+  check('按「清除全部條件」回到 10 筆、搜尋框清空', titles(doc).length === 10 && doc.querySelector('#q').value === '');
   change(win, doc.querySelector('#q'), '');
   await sleep(200);
 

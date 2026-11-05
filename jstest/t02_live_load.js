@@ -15,7 +15,7 @@ module.exports = async function () {
   };
   const ok = await boot({
     config: CFG,
-    fetchImpl: async (url, opt) => { seen = { url, opt }; return { ok: true, json: async () => [row] }; },
+    fetchImpl: async (url, opt) => { seen = seen || { url, opt }; return { ok: true, json: async () => (url.includes('/stores') ? [] : [row]) }; },
   });
   check('打的是 offers_active', seen && seen.url === 'https://example.supabase.co/rest/v1/offers_active?select=*', seen && seen.url);
   check('帶了 apikey header', seen && seen.opt.headers.apikey === 'anon-test');
@@ -50,5 +50,5 @@ module.exports = async function () {
   // 4. zhErr 本身
   const z = ok.win.zhErr;
   check('zhErr：中文原樣回傳', z('已經是中文') === '已經是中文');
-  check('zhErr：沒對到的給預設中文', /沒預期到的錯誤/.test(z('something weird')));
+  check('zhErr：沒對到的給預設中文', /出了點問題/.test(z('something weird')));
 };
