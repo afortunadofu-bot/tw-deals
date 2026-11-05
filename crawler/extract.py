@@ -87,7 +87,9 @@ def extract(client, title: str, published: str | None, body: str, model: str | N
         max_tokens=16000,
         system=SYSTEM,
         messages=[{"role": "user", "content": build_prompt(title, published, body)}],
-        output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+        # effort 越高讀得越仔細、也越貴。TW_DEALS_EFFORT 可以調：low / medium / high
+        output_config={"effort": os.environ.get("TW_DEALS_EFFORT") or "low",
+                       "format": {"type": "json_schema", "schema": SCHEMA}},
     )
     if model in ("claude-opus-5-5", "claude-opus-5", "claude-fable-5-1"):
         # 被安全分類器誤擋時，由 API 自動換模型重試（Haiku 沒有這個功能）
@@ -96,7 +98,7 @@ def extract(client, title: str, published: str | None, body: str, model: str | N
     else:
         resp = client.messages.create(**kwargs)
 
-    usage = {"model": model, "input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
+    usage = {"model": model, "effort": kwargs["output_config"]["effort"], "input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
              "stop_reason": resp.stop_reason}
     if resp.stop_reason in ("refusal", "max_tokens"):
         return [], usage

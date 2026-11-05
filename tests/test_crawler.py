@@ -261,7 +261,8 @@ class ManualModeTest(unittest.TestCase):
                 self.assertNotIn("fallbacks", client.calls[0])                     # Haiku 不帶 fallbacks
                 self.assertEqual(rep["listed"], 0)                                 # 沒去列分類頁
                 self.assertTrue(any("不認得" in e for e in rep["errors"]))
-                self.assertTrue((root / "crawl_out" / "manual-claude-haiku-5-5.json").exists())
+                self.assertTrue((root / "crawl_out" / "manual-claude-haiku-5-5-low.json").exists())
+                self.assertEqual(client.calls[0]["output_config"]["effort"], "low")
                 self.assertFalse((root / "crawl_state").exists())                  # 沒記錄看過
             finally:
                 crawl_mod.ROOT = old_root

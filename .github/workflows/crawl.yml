@@ -24,6 +24,9 @@ on:
       model:
         description: "這次用的模型（空白＝照 TW_DEALS_MODEL，預設 claude-opus-5-5）"
         default: ""
+      effort:
+        description: "這次的 effort（空白＝照 TW_DEALS_EFFORT，預設 low）"
+        default: ""
       urls:
         description: "只整理這幾篇（網址用空白隔開）。比較模型用：不記錄、不寫資料庫"
         default: ""
@@ -62,15 +65,18 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           TW_DEALS_MODEL: ${{ vars.TW_DEALS_MODEL }}
+          TW_DEALS_EFFORT: ${{ vars.TW_DEALS_EFFORT }}
           # 手動輸入的值走環境變數，不直接貼進指令，避免輸入內容被當成 shell 指令執行
           IN_LIMIT: ${{ inputs.limit || '30' }}
           IN_DRY: ${{ inputs.dry_run }}
           IN_MODEL: ${{ inputs.model }}
           IN_URLS: ${{ inputs.urls }}
+          IN_EFFORT: ${{ inputs.effort }}
         run: |
           set -- --limit "$IN_LIMIT"
           if [ "$IN_DRY" = "true" ]; then set -- "$@" --dry-run; fi
           if [ -n "$IN_MODEL" ]; then set -- "$@" --model "$IN_MODEL"; fi
+          if [ -n "$IN_EFFORT" ]; then set -- "$@" --effort "$IN_EFFORT"; fi
           for u in $IN_URLS; do set -- "$@" --url "$u"; done
           python -m crawler.crawl "$@"
 

@@ -43,7 +43,7 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
     if manual:
         # 指定文章模式（比較模型、重跑某一篇用）：不看也不記「整理過了沒」，結果只寫檔，
         # 不寫資料庫，免得同一篇用兩個模型各寫一份進去
-        store = ManualStore(ROOT, os.environ.get("TW_DEALS_MODEL") or "default")
+        store = ManualStore(ROOT, f'{os.environ.get("TW_DEALS_MODEL") or "default"}-{os.environ.get("TW_DEALS_EFFORT") or "low"}')
     elif store is None:
         if os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SERVICE_KEY"):
             store = SupabaseStore(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
@@ -154,11 +154,12 @@ def report_md(rep: dict) -> str:
         tin = sum(u["input_tokens"] for u in rep["usage"])
         tout = sum(u["output_tokens"] for u in rep["usage"])
         model = rep["usage"][0]["model"] if rep["usage"] else "-"
+        effort = rep["usage"][0].get("effort", "") if rep["usage"] else ""
         price = PRICES.get(model)
         cost = f"，約 US${(tin * price[0] + tout * price[1]) / 1e6:.3f}" if price else ""
         L += [f"- 整理出優惠：{len(rep['offers'])} 筆，新寫入 {rep['saved']} 筆（其他是重複的）",
               f"- 被擋掉：{len(rep['rejected'])} 筆；可能重複：{len(rep.get('maybe_dupes', []))} 組",
-              f"- AI 用量：{model}，輸入 {tin:,} token、輸出 {tout:,} token{cost}"]
+              f"- AI 用量：{model}（effort {effort}），輸入 {tin:,} token、輸出 {tout:,} token{cost}"]
     L += ["", "## 文章", ""] + [f"- [{s}] [{t}]({u})" for s, t, u in rep["candidates"]]
     if rep["offers"]:
         L += ["", "## 整理出的優惠（待審核）", "", "| 品牌 | 分類 | 優惠 | 檔期 | 地區 |", "|---|---|---|---|---|"]
@@ -187,10 +188,13 @@ def main(argv=None) -> int:
     p.add_argument("--max-age-days", type=int, default=3, help="只看幾天內發布的文章，預設 3")
     p.add_argument("--url", action="append", help="只整理指定的文章（可重複），不記錄、不寫資料庫；比較模型用")
     p.add_argument("--model", help="這次用的模型，蓋過 TW_DEALS_MODEL")
+    p.add_argument("--effort", choices=["low", "medium", "high"], help="這次的 effort，蓋過 TW_DEALS_EFFORT")
     p.add_argument("--verbose", action="store_true")
     args = p.parse_args(argv)
     if args.model:
         os.environ["TW_DEALS_MODEL"] = args.model
+    if args.effort:
+        os.environ["TW_DEALS_EFFORT"] = args.effort
 
     rep = run(args)
     md = report_md(rep)
