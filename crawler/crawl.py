@@ -101,9 +101,30 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
         for o in rep["offers"]:
             uniq.setdefault(o["content_hash"], o)
         rep["offers"] = list(uniq.values())
+        rep["maybe_dupes"] = maybe_dupes(rep["offers"])
         rep["saved"] = store.save_offers(rep["offers"])
     store.close()
     return rep
+
+
+def maybe_dupes(offers: list[dict]) -> list[list[dict]]:
+    """同品牌、同檔期、但來自不同文章的優惠，列出來給審核的人看是不是同一檔。
+
+    為什麼不直接合併：2026-11-05 第一次真的跑，NOWnews 兩篇文章都寫了 7-11 門市咖啡
+    買 2 送 2（11/4～11/9），AI 一篇取名「門市濃萃美式、精品咖啡買2送2」、另一篇
+    「門市現煮咖啡飲品買2送2」，標題不同所以 content_hash 擋不掉。但同一天同品牌同檔期
+    的也可能真的是不同活動（同一批還有雪淋霜、酷聖霜霜淇淋買一送一，也是 11/4～11/9），
+    自動合併會誤刪，所以只標記、交給人判斷。
+    """
+    groups: dict[tuple, list[dict]] = {}
+    for o in offers:
+        if o.get("starts_at") or o.get("ends_at"):
+            groups.setdefault((o["brand_name"], o.get("starts_at"), o.get("ends_at")), []).append(o)
+    return [g for g in groups.values() if len({o["source_url"] for o in g}) > 1]
+
+
+# 每百萬 token 美元（輸入, 輸出），報告裡估費用用；沒列到的模型就不估
+PRICES = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50)}
 
 
 def report_md(rep: dict) -> str:
@@ -117,15 +138,22 @@ def report_md(rep: dict) -> str:
         tin = sum(u["input_tokens"] for u in rep["usage"])
         tout = sum(u["output_tokens"] for u in rep["usage"])
         model = rep["usage"][0]["model"] if rep["usage"] else "-"
+        price = PRICES.get(model)
+        cost = f"，約 US${(tin * price[0] + tout * price[1]) / 1e6:.3f}" if price else ""
         L += [f"- 整理出優惠：{len(rep['offers'])} 筆，新寫入 {rep['saved']} 筆（其他是重複的）",
-              f"- 被擋掉：{len(rep['rejected'])} 筆",
-              f"- AI 用量：{model}，輸入 {tin:,} token、輸出 {tout:,} token"]
+              f"- 被擋掉：{len(rep['rejected'])} 筆；可能重複：{len(rep.get('maybe_dupes', []))} 組",
+              f"- AI 用量：{model}，輸入 {tin:,} token、輸出 {tout:,} token{cost}"]
     L += ["", "## 文章", ""] + [f"- [{s}] [{t}]({u})" for s, t, u in rep["candidates"]]
     if rep["offers"]:
         L += ["", "## 整理出的優惠（待審核）", "", "| 品牌 | 分類 | 優惠 | 檔期 | 地區 |", "|---|---|---|---|---|"]
         for o in rep["offers"]:
             when = f"{o['starts_at'] or '?'} ～ {o['ends_at'] or '未公布'}"
             L.append(f"| {o['brand_name']} | {o['category']} | {o['title']} | {when} | {'、'.join(o['regions'])} |")
+    if rep.get("maybe_dupes"):
+        L += ["", "## 可能重複（同品牌同檔期、來自不同文章，審核時看一下是不是同一檔）", ""]
+        for g in rep["maybe_dupes"]:
+            L.append(f"- {g[0]['brand_name']} {g[0]['starts_at'] or '?'}～{g[0]['ends_at'] or '未公布'}：" +
+                     "／".join(f"「{o['title']}」" for o in g))
     if rep["rejected"]:
         L += ["", "## 被擋掉的", ""] + [f"- {b} {t}（{why}）← {art}" for art, b, t, why in rep["rejected"]]
     if rep["errors"]:

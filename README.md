@@ -42,6 +42,7 @@ python -m crawler.crawl --limit 3        # 真的整理 3 篇（需要 ANTHROPIC
 
 ## 版本紀錄
 
+- 2026-11-05：第一次真的用 AI 整理（3 篇 → 24 筆，對照原文日期價格全對）；報告加「可能重複」標記跟費用估算
 - 2026-11-04：寫好 Supabase 建置步驟（SETUP.md）；schema 用 PGlite 實際跑過（15 條檢查）；前端、爬蟲支援新格式金鑰（sb_publishable／sb_secret）
 - 2026-11-04：P2 爬蟲：三立新聞網、NOWnews 兩個來源（其他家 robots.txt 不允許 AI 使用）、標題初篩、Claude 整理成結構化優惠、去重、記錄看過的文章、GitHub Actions 每天跑、15 條測試
 - 2026-11-04：P1 骨架：精簡版前端（分類、有效時間、縣市、類型、付款方式、搜尋、排序）、schema_v1（品牌／分店／優惠分開、台灣時間過期、pg_cron 每天自動下架）、示範資料、38 條測試

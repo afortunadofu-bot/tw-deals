@@ -244,6 +244,28 @@ class CrawlRunTest(unittest.TestCase):
         self.assertIn("| 全家 | 超商 | 拿鐵第二杯25元 | 2026-11-06 ～ 2026-11-10 | 全台 |", md)
 
 
+class MaybeDupesTest(unittest.TestCase):
+    def test_same_brand_dates_different_articles(self):
+        def o(title, url, **kw):
+            kw = {"starts_at": "2026-11-04", "ends_at": "2026-11-09", **kw}
+            v = validate(offer(brand="7-11", title=title, **kw))
+            v["source_url"] = url
+            return v
+        offers = [o("門市濃萃美式買2送2", "a"), o("門市現煮咖啡買2送2", "b"),
+                  o("雪淋霜買一送一", "a"), o("酷聖霜買一送一", "a"),          # 同一篇的不算
+                  o("沒檔期", "c", starts_at="", ends_at="")]                   # 沒日期的不比
+        groups = crawl_mod.maybe_dupes(offers)
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(len(groups[0]), 4)                                    # 整組列出，含同篇的
+        md = crawl_mod.report_md({"dry": False, "listed": 0, "candidates": [], "skipped_seen": 0,
+                                  "offers": offers, "rejected": [], "errors": [], "saved": 0,
+                                  "usage": [{"model": "claude-haiku-5-5", "input_tokens": 1_000_000,
+                                             "output_tokens": 1_000_000}],
+                                  "maybe_dupes": groups})
+        self.assertIn("可能重複：1 組", md)
+        self.assertIn("約 US$0.600", md)
+
+
 class SupabaseStoreTest(unittest.TestCase):
     def test_key_headers(self):
         from crawler.store import SupabaseStore
