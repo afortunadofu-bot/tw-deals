@@ -13,7 +13,7 @@ const { JSDOM } = require('jsdom');
 
 const INDEX = path.join(__dirname, '..', 'index.html');
 
-async function boot({ today, fetchImpl, config, nowMin, geo } = {}) {
+async function boot({ today, fetchImpl, config, nowMin, geo, sdk } = {}) {
   const html = fs.readFileSync(INDEX, 'utf8');
   const builtOn = (html.match(/"builtOn":"(\d{4}-\d{2}-\d{2})"/) || [])[1];
   const dom = new JSDOM(html, {
@@ -25,6 +25,7 @@ async function boot({ today, fetchImpl, config, nowMin, geo } = {}) {
       window.__NOW_MIN = nowMin == null ? 12 * 60 : nowMin;   // 「現在」固定成中午，測試不受跑的時間影響
       if (config) window.SUPABASE_CONFIG = config;
       if (geo) window.__GEO = geo;
+      if (sdk) window.supabase = sdk;   // 假的 supabase-js（登入、收藏、審核的測試用）
       if (fetchImpl) window.fetch = fetchImpl;
       const proto = window.HTMLScriptElement.prototype;
       Object.defineProperty(proto, 'src', {

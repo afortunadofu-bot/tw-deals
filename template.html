@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>tw-deals 全台優惠</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M16%201.5C9%201.5%203.5%207%203.5%2013.8%203.5%2022.6%2016%2030.5%2016%2030.5s12.5-7.9%2012.5-16.7C28.5%207%2023%201.5%2016%201.5z%22%20fill%3D%22%23ff5a36%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210.2%22%20r%3D%222.4%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2217.6%22%20r%3D%222.4%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M20.6%208.6%2011.4%2019.2%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ff5a36">
 <meta name="description" content="全台超商、餐廳的限時優惠，照時段、地點找，過期的會自動拿掉。">
 <style>
 /* 配色：選中的按鈕一律用深色（深色模式用淺色），顏色只留給有意思的狀態：
@@ -12,7 +14,7 @@
   --bg:#f7f5f2; --card:#ffffff; --ink:#1c1c1e; --muted:#6e6e73; --line:#e6e2dc; --soft:#f0ede8;
   --sel:#1c1c1e; --sel-ink:#ffffff;
   --hot:#d6336c; --hot-soft:#fff0f6; --ok:#2b8a3e; --ok-soft:#ebfbee; --info:#1c7ed6; --info-soft:#e7f5ff;
-  --heart:#e03131; --brand:#f08c00;
+  --heart:#e03131; --brand:#ff5a36;
   --radius:16px; --shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);
 }
 @media (prefers-color-scheme: dark){
@@ -20,7 +22,7 @@
     --bg:#121214; --card:#1c1c1f; --ink:#f2f2f4; --muted:#9a9aa2; --line:#2e2e33; --soft:#26262b;
     --sel:#f2f2f4; --sel-ink:#121214;
     --hot:#f783ac; --hot-soft:#3a1f2b; --ok:#69db7c; --ok-soft:#1b2e1f; --info:#74c0fc; --info-soft:#17283a;
-    --heart:#ff6b6b; --brand:#ffa94d; --shadow:none;
+    --heart:#ff6b6b; --brand:#ff7a5c; --shadow:none;
   }
 }
 *{box-sizing:border-box}
@@ -32,8 +34,9 @@ button,select,input{font:inherit;color:inherit}
 .wrap{max-width:980px;margin:0 auto;padding:0 16px}
 
 header{padding:20px 0 4px;display:flex;align-items:center;gap:10px}
-.logo{width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center;
-  font-weight:800;font-size:18px;flex:none}
+/* logo：地圖釘＋％，一眼看出「附近的優惠」。顏色固定，不跟深淺色模式變 */
+.logo{width:36px;height:36px;flex:none;display:block}
+.logo svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(255,90,54,.25))}
 header h1{margin:0;font-size:20px;line-height:1.2}
 header p{margin:2px 0 0;color:var(--muted);font-size:13px}
 .banner{margin:12px 0 0;padding:10px 14px;border-radius:12px;font-size:13.5px;background:var(--info-soft);color:var(--info)}
@@ -119,17 +122,47 @@ select.chip.on{background-color:var(--sel);color:var(--sel-ink);border-color:var
 .leaflet-popup-content{font:13.5px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 .me-dot{width:14px;height:14px;border-radius:50%;background:#1c7ed6;border:3px solid #fff;box-shadow:0 0 0 2px #1c7ed6}
 [hidden]{display:none!important}
+
+/* ---- 登入、對話框、提示 ---- */
+header .titles{flex:1;min-width:0}
+.auth{display:flex;align-items:center;gap:8px;flex:none}
+.btn{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;
+  font-size:14px;font-weight:600;white-space:nowrap}
+.btn.primary{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted);font-weight:400}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;
+  font-weight:700;font-size:14px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+  background:var(--hot);color:#fff;font-size:11px;margin-left:4px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:1000}
+.modal{background:var(--card);border-radius:20px;padding:22px 20px 16px;max-width:360px;width:100%;text-align:center}
+.modal h2{margin:0 0 6px;font-size:18px}
+.modal p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.modal .btn{width:100%;height:44px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--sel);color:var(--sel-ink);
+  padding:10px 16px;border-radius:12px;font-size:14px;z-index:1001;max-width:calc(100% - 32px)}
+
+/* ---- 審核頁（只有管理員看得到） ---- */
+.review-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 10px;flex-wrap:wrap}
+.review-head h2{margin:0;font-size:18px}
+.rv{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.rv h3{margin:2px 0 4px;font-size:16px}
+.rv .rv-meta{font-size:12.5px;color:var(--muted)}
+.rv .dup{margin-top:6px;font-size:12.5px;color:var(--hot);background:var(--hot-soft);padding:4px 8px;border-radius:6px}
+.rv .rv-act{display:flex;gap:8px;margin-top:10px}
 footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo" aria-hidden="true">惠</div>
-    <div>
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M16 1.5C9 1.5 3.5 7 3.5 13.8 3.5 22.6 16 30.5 16 30.5s12.5-7.9 12.5-16.7C28.5 7 23 1.5 16 1.5z" fill="#ff5a36"/><circle cx="12" cy="10.2" r="2.4" fill="#fff"/><circle cx="20" cy="17.6" r="2.4" fill="#fff"/><path d="M20.6 8.6 11.4 19.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+    <div class="titles">
       <h1>tw-deals 全台優惠</h1>
       <p>超商、餐廳現在有什麼優惠，過期的會自動拿掉</p>
     </div>
+    <div class="auth" id="authBox"></div>
   </header>
   <div id="modeBanner" class="banner" role="status"></div>
 
@@ -187,8 +220,25 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
     <div id="mapView">地圖載入中…</div>
     <p class="map-note">地圖上只有寫了地點的優惠；全台都有的連鎖店，會標出每一家分店。</p>
   </div>
+  <section id="reviewWrap" hidden>
+    <div class="review-head">
+      <h2>審核爬蟲抓到的優惠</h2>
+      <div class="auth"><button class="btn" id="approveAll">這頁全部上架</button><button class="btn ghost" id="closeReview">回到優惠</button></div>
+    </div>
+    <div id="reviewList"></div>
+  </section>
   <footer id="foot"></footer>
 </div>
+
+<div class="overlay" id="loginDlg" hidden role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="modal">
+    <h2 id="loginTitle">登入才能收藏</h2>
+    <p id="loginWhy">登入之後，收藏會跟著你的 Google 帳號，換手機也看得到。</p>
+    <button class="btn primary" id="loginGo">用 Google 登入</button>
+    <button class="btn ghost" id="loginCancel">先不要</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
 
 <script>
 'use strict';
@@ -312,11 +362,150 @@ function locate(){
   ));
 }
 
-/* ---- 收藏：先存在這台裝置（之後做登入再同步到帳號）。localStorage 可能被擋，擋了就只記在這次 ---- */
+/* ---- 登入狀態 ----
+   LIVE：接上了資料庫（有 config.js、不是直接開檔案）。只有 LIVE 才能登入。
+   示範模式沒有資料庫可以登入，收藏先存在這台裝置，讓人還是能試用。 */
+let CFG = null, LIVE = false, sb = null, USER = null, IS_ADMIN = false;
+const SDK_URLS = ['vendor/supabase.min.js', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js'];
+async function loadSdk(){
+  if (window.supabase) return true;
+  for (const u of SDK_URLS) { await loadScript(u, 10000); if (window.supabase) return true; }
+  return false;
+}
+
+/* ---- 收藏 ----
+   登入後存在資料庫（favorites 表），換裝置也在；示範模式存在 localStorage（可能被擋，擋了就只記在這次） */
 const FAV_KEY = 'twdeals.favs';
 let FAVS = new Set();
 try { FAVS = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch {}
-function saveFavs(){ try { localStorage.setItem(FAV_KEY, JSON.stringify([...FAVS])); } catch {} }
+function saveFavs(){ if (!LIVE) try { localStorage.setItem(FAV_KEY, JSON.stringify([...FAVS])); } catch {} }
+async function toggleFav(id){
+  if (LIVE && !USER) return openLogin('登入才能收藏', '登入之後，收藏會跟著你的 Google 帳號，換手機也看得到。');
+  const had = FAVS.has(id);
+  had ? FAVS.delete(id) : FAVS.add(id);
+  render();
+  if (!LIVE) return saveFavs();
+  const q = had
+    ? sb.from('favorites').delete().eq('user_id', USER.id).eq('offer_id', Number(id))
+    : sb.from('favorites').insert({user_id: USER.id, offer_id: Number(id)});
+  const {error} = await q;
+  if (error) {            // 存不進去就改回來，不要讓畫面騙人
+    had ? FAVS.add(id) : FAVS.delete(id);
+    render();
+    toast('收藏沒存到：' + zhErr(error));
+  }
+}
+async function loadFavs(){
+  FAVS = new Set();
+  if (!USER) return;
+  const {data, error} = await sb.from('favorites').select('offer_id');
+  if (error) return toast('讀不到你的收藏：' + zhErr(error));
+  FAVS = new Set(data.map(r => String(r.offer_id)));
+}
+
+/* ---- 登入（Google，透過 Supabase Auth） ---- */
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 3500);
+}
+function openLogin(title, why){
+  $('#loginTitle').textContent = title;
+  $('#loginWhy').textContent = why;
+  $('#loginDlg').hidden = false;
+}
+async function login(){
+  $('#loginDlg').hidden = true;
+  if (!sb) return toast('登入功能還沒準備好，等一下再試');
+  const {error} = await sb.auth.signInWithOAuth({provider: 'google', options: {redirectTo: location.origin + location.pathname}});
+  if (error) toast('登入沒成功：' + zhErr(error));
+}
+async function logout(){
+  if (sb) await sb.auth.signOut();
+  await onSession(null);
+}
+function renderAuth(){
+  const box = $('#authBox');
+  if (!LIVE) { box.innerHTML = ''; return; }
+  if (!USER) { box.innerHTML = '<button class="btn primary" id="loginBtn">登入</button>'; return; }
+  const meta = USER.user_metadata || {};
+  const name = meta.full_name || meta.name || USER.email || '我';
+  const pic = meta.avatar_url && /^https:\/\//.test(meta.avatar_url) ? `<img src="${esc(meta.avatar_url)}" alt="">` : esc([...name][0]);
+  box.innerHTML = (IS_ADMIN ? `<button class="btn" id="reviewBtn">審核${PENDING.length ? `<span class="badge">${PENDING.length}</span>` : ''}</button>` : '') +
+    `<div class="avatar" title="${esc(name)}">${pic}</div><button class="btn ghost" id="logoutBtn">登出</button>`;
+}
+async function onSession(session){
+  USER = session ? session.user : null;
+  IS_ADMIN = false; PENDING = [];
+  if (USER) {
+    await loadFavs();
+    const {data} = await sb.rpc('is_admin');
+    IS_ADMIN = data === true;
+    if (IS_ADMIN) await loadPending();
+  } else {
+    FAVS = new Set();
+    if (state.favOnly) { state.favOnly = false; $('#favOnly').setAttribute('aria-pressed', 'false'); }
+    await closeReview();
+  }
+  renderAuth();
+  render();
+}
+async function initAuth(){
+  if (!LIVE) return renderAuth();
+  if (!(await loadSdk())) { renderAuth(); return toast('登入功能載不出來，收藏暫時不能用'); }
+  sb = window.supabase.createClient(CFG.url, CFG.anonKey);
+  sb.auth.onAuthStateChange((event, session) => { if (event !== 'INITIAL_SESSION') onSession(session); });
+  const {data} = await sb.auth.getSession();
+  await onSession(data.session);
+}
+
+/* ---- 審核（管理員）：爬蟲寫進來的 pending 優惠，看過再上架 ---- */
+let PENDING = [];
+async function loadPending(){
+  const {data, error} = await sb.from('offers').select('*').eq('status', 'pending').order('created_at', {ascending: true});
+  PENDING = error ? [] : data.map(fromRow);
+  if (error) toast('讀不到待審核的優惠：' + zhErr(error));
+}
+/* 同品牌、同檔期的其他優惠（已上架的、或另一筆待審），提醒可能是同一檔被兩篇新聞各寫一次 */
+function dupHint(o){
+  if (!o.startsAt && !o.endsAt) return '';
+  const same = [...OFFERS, ...PENDING].filter(x => x.id !== o.id && x.brand === o.brand &&
+    x.startsAt === o.startsAt && x.endsAt === o.endsAt);
+  return same.length ? `<div class="dup">可能跟這幾筆是同一檔：${same.map(x => '「' + esc(x.title) + '」').join('、')}</div>` : '';
+}
+function renderReview(){
+  const box = $('#reviewList');
+  $('#approveAll').hidden = !PENDING.length;
+  if (!PENDING.length) { box.innerHTML = '<div class="empty">沒有要審核的優惠了</div>'; return; }
+  const when = o => `${o.startsAt ? md(o.startsAt) : '即日起'} ～ ${o.endsAt ? md(o.endsAt) : '沒寫結束日'}`;
+  box.innerHTML = PENDING.map(o => `<article class="rv" data-id="${esc(o.id)}">
+    <div class="rv-meta">${esc(o.brand)}・${esc(o.category)}・${esc(when(o))}・${esc(o.regions.join('、'))}</div>
+    <h3>${esc(o.title)}</h3>
+    ${o.detail ? `<p class="detail">${esc(o.detail)}</p>` : ''}
+    <div class="rv-meta">${o.timeFrom ? `⏰ ${esc(o.timeFrom)}–${esc(o.timeTo)}・` : ''}${o.paymentReq ? esc(o.paymentReq) + '・' : ''}${o.membership ? '限' + esc(o.membership) + '・' : ''}${o.sourceUrl && /^https?:\/\//i.test(o.sourceUrl) ? `<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener">看原文</a>` : '沒有原文連結'}</div>
+    ${dupHint(o)}
+    <div class="rv-act"><button class="btn primary" data-review="approved">上架</button><button class="btn" data-review="rejected">不要</button></div>
+  </article>`).join('');
+}
+async function setStatus(ids, status){
+  const {error} = await sb.from('offers').update({status}).in('id', ids.map(Number));
+  if (error) return toast('沒改成功：' + zhErr(error));
+  PENDING = PENDING.filter(o => !ids.includes(String(o.id)));
+  toast(status === 'approved' ? `上架了 ${ids.length} 筆` : `拿掉了 ${ids.length} 筆`);
+  renderReview(); renderAuth();
+}
+function openReview(){
+  $('#reviewWrap').hidden = false;
+  for (const el of ['.filters', '.toolbar', '#geoMsg', '#list', '#mapWrap']) $(el).hidden = true;
+  renderReview();
+}
+async function closeReview(){
+  if ($('#reviewWrap').hidden) return;
+  $('#reviewWrap').hidden = true;
+  for (const el of ['.filters', '.toolbar', '#geoMsg']) $(el).hidden = false;
+  $('#list').hidden = state.view !== 'list';
+  $('#mapWrap').hidden = state.view !== 'map';
+  if (LIVE) { await loadOffers(); render(); }   // 剛上架的要出現在清單上
+}
 
 /* ---- 篩選 ---- */
 const state = {cat:'', slot:'', when:'today', county:'', noPay:false, favOnly:false, q:'', sort:'ending', view:'list'};
@@ -420,7 +609,7 @@ async function drawMap(){
   for (const [, o] of SHOWN) {
     for (const pl of placesOf(o)) {
       pts.push([pl.lat, pl.lng]);
-      L.circleMarker([pl.lat, pl.lng], {radius: 7, weight: 2, color: '#fff', fillColor: '#f08c00', fillOpacity: 1})
+      L.circleMarker([pl.lat, pl.lng], {radius: 7, weight: 2, color: '#fff', fillColor: '#ff5a36', fillOpacity: 1})
         .bindPopup(`<b>${esc(o.brand)}</b><br>${esc(o.title)}<br><span style="color:#888">${esc(pl.name)}</span><br>` +
           `<a href="https://www.google.com/maps/dir/?api=1&destination=${pl.lat},${pl.lng}" target="_blank" rel="noopener">導航</a>`)
         .addTo(LAYER);
@@ -477,6 +666,7 @@ async function loadOffers(){
   if (!window.SUPABASE_CONFIG) await loadScript('config.js', 8000);
   const cfg = window.SUPABASE_CONFIG;
   if (!cfg || !cfg.url || !cfg.anonKey) return useSeed('');
+  CFG = cfg; LIVE = true;
   // 新開的 Supabase 專案給的是 sb_publishable_… 新格式金鑰，它不是 JWT，
   // 放進 Authorization: Bearer 會被擋；只有舊格式（eyJ… 開頭）才兩個 header 都帶。
   const headers = {apikey: cfg.anonKey};
@@ -498,6 +688,7 @@ async function loadOffers(){
     mb.className = 'banner'; mb.textContent = '';
     $('#foot').textContent = '每天早上更新，過期的會自動拿掉。';
   } catch (e) {
+    LIVE = false;   // 讀不到資料庫就不開放登入，免得收藏存到一半失敗
     return useSeed(`連不上資料庫（${zhErr(e)}），先給你看示範資料。`);
   }
   // 分店讀不到不影響清單，只是地圖跟離我最近少了連鎖店的分店
@@ -541,7 +732,26 @@ function initFilters(){
   bindChips('#slotChips', 'slot');
   bindChips('#whenChips', 'when');
   toggleChip('#noPay', 'noPay');
-  toggleChip('#favOnly', 'favOnly');
+  $('#favOnly').addEventListener('click', () => {
+    if (LIVE && !USER) return openLogin('登入才能看收藏', '登入之後，收藏會跟著你的 Google 帳號，換手機也看得到。');
+    state.favOnly = !state.favOnly;
+    $('#favOnly').setAttribute('aria-pressed', String(state.favOnly));
+    render();
+  });
+  $('#authBox').addEventListener('click', e => {
+    if (e.target.closest('#loginBtn')) openLogin('用 Google 登入', '登入之後可以收藏優惠，換手機也看得到。');
+    if (e.target.closest('#logoutBtn')) logout();
+    if (e.target.closest('#reviewBtn')) openReview();
+  });
+  $('#loginGo').addEventListener('click', login);
+  $('#loginCancel').addEventListener('click', () => { $('#loginDlg').hidden = true; });
+  $('#loginDlg').addEventListener('click', e => { if (e.target.id === 'loginDlg') $('#loginDlg').hidden = true; });
+  $('#closeReview').addEventListener('click', closeReview);
+  $('#approveAll').addEventListener('click', () => setStatus(PENDING.map(o => String(o.id)), 'approved'));
+  $('#reviewList').addEventListener('click', e => {
+    const b = e.target.closest('[data-review]'); if (!b) return;
+    setStatus([b.closest('.rv').dataset.id], b.dataset.review);
+  });
   $('#county').addEventListener('change', e => { state.county = e.target.value; render(); });
   $('#sort').addEventListener('change', async e => {
     state.sort = e.target.value;
@@ -559,11 +769,7 @@ function initFilters(){
   // 收藏、清除條件：卡片會重畫，所以掛在外層
   $('#list').addEventListener('click', e => {
     const f = e.target.closest('[data-fav]');
-    if (f) {
-      const id = f.dataset.fav;
-      FAVS.has(id) ? FAVS.delete(id) : FAVS.add(id);
-      saveFavs(); render(); return;
-    }
+    if (f) return toggleFav(f.dataset.fav);
     if (e.target.closest('#resetAll')) resetAll();
   });
   let t; $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; render(); }, 150); });
@@ -582,7 +788,7 @@ function resetAll(){
 initFilters();
 OFFERS = SEED.offers; useSeedStores();   // 先用示範資料把畫面畫出來，線上資料到了再換掉
 render();
-window.__ready = loadOffers().then(render);
+window.__ready = loadOffers().then(render).then(initAuth);
 </script>
 </body>
 </html>

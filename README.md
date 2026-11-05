@@ -17,6 +17,9 @@
 | `jstest/` | jsdom 測試 |
 | `schema_v2_crawl.sql` | 記錄爬蟲整理過哪些文章 |
 | `schema_v3_meal_slots.sql` | 用餐時段（早餐／午餐／下午茶／晚餐／宵夜）跟優惠限定時間 |
+| `schema_v4_auth_favorites.sql` | 收藏（跟著帳號）、管理員、審核權限 |
+| `vendor/supabase.min.js` | Supabase SDK（登入用，跟壽星日同一版 2.117.3） |
+| `logo.svg` | logo：地圖釘＋％ |
 | `crawler/` | 新聞優惠爬蟲：`sources.py` 來源、`prefilter.py` 標題初篩、`extract.py` AI 整理、`store.py` 寫入、`crawl.py` 入口 |
 | `tests/` | 爬蟲測試（不連網、不呼叫 AI） |
 | `dbtest/` | 用 PGlite 實際執行 schema，檢查可重複執行、過期判斷、權限（`cd dbtest && npm install && node run.mjs`） |
@@ -43,6 +46,7 @@ python -m crawler.crawl --limit 3        # 真的整理 3 篇（需要 ANTHROPIC
 
 ## 版本紀錄
 
+- 2026-11-05：新 logo（地圖釘＋％）；Google 登入，收藏改成跟著帳號；管理員審核頁（上架／不要／全部上架，標出可能重複）；schema_v4
 - 2026-11-05：篩選區改版（每行一個問題：吃什麼／幾點吃／哪一天／其他，按鈕樣式統一、選中用深色）；加地圖（Leaflet＋OpenStreetMap）、收藏（存在這台裝置）、離我最近＋導航；介面用字改白話；拿掉「優惠類型」下拉
 - 2026-11-05：用餐時段篩選（早餐 05:00–10:30、午餐、下午茶、晚餐、宵夜 21:00 以後，標出「現在」）；卡片顯示優惠限定時間；爬蟲讓 AI 抽出限定時間、照時間算時段；schema_v3
 - 2026-11-05：第一次真的用 AI 整理（3 篇 → 24 筆，對照原文日期價格全對）；報告加「可能重複」標記跟費用估算

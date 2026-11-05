@@ -12,9 +12,15 @@ const q = async (sql, p) => (await db.query(sql, p)).rows;
 const throws = async (sql) => { try { await db.exec(sql); return null; } catch (e) { return e.message; } };
 
 // Supabase 本來就有的角色
-await db.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
+await db.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+  -- Supabase 的 auth.users 跟 auth.uid()：用 request.jwt.claim.sub 模擬「現在是誰登入」
+  create schema auth;
+  create table auth.users (id uuid primary key, email text);
+  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  grant usage on schema auth to anon, authenticated;
+  grant execute on function auth.uid() to anon, authenticated;`);
 
-for (const f of ['schema_v1.sql', 'schema_v2_crawl.sql', 'schema_v3_meal_slots.sql']) {
+for (const f of ['schema_v1.sql', 'schema_v2_crawl.sql', 'schema_v3_meal_slots.sql', 'schema_v4_auth_favorites.sql']) {
   const sql = fs.readFileSync(ROOT + f, 'utf8');
   for (const round of [1, 2]) {
     const err = await throws(sql);
@@ -64,6 +70,33 @@ ok('anon 不能寫 offers', !!(await throws(`insert into offers(brand_name,categ
 ok('anon 讀不到 crawl_articles', !!(await throws(`select * from crawl_articles`)));
 ok('anon 不能呼叫 expire_offers', !!(await throws(`select public.expire_offers()`)));
 await db.exec(`reset role`);
+
+// ---- v4：收藏只看得到自己的、只有管理員能看待審核跟改狀態 ----
+const A = '00000000-0000-0000-0000-00000000000a', B = '00000000-0000-0000-0000-00000000000b', ADM = '00000000-0000-0000-0000-0000000000ad';
+await db.exec(`insert into auth.users values ('${A}','a@x'),('${B}','b@x'),('${ADM}','admin@x');
+  insert into public.admins(user_id) values ('${ADM}');`);
+const h1 = (await q(`select id from offers where content_hash='h1'`))[0].id;
+const h5 = (await q(`select id from offers where content_hash='h5'`))[0].id;   // pending
+const as = async (uid, fn) => {
+  await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${uid}', false);`);
+  try { return await fn(); } finally { await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false);`); }
+};
+ok('A 可以收藏', !(await as(A, () => throws(`insert into favorites(user_id, offer_id) values ('${A}', ${h1})`))));
+ok('A 不能幫 B 收藏', !!(await as(A, () => throws(`insert into favorites(user_id, offer_id) values ('${B}', ${h1})`))));
+await db.exec(`insert into favorites(user_id, offer_id) values ('${B}', ${h1})`);
+ok('A 只看得到自己的收藏', (await as(A, () => q(`select user_id from favorites`))).every(r => r.user_id === A));
+ok('A 刪不掉 B 的收藏', (await as(A, async () => { await db.exec(`delete from favorites where user_id='${B}'`); return true; })) &&
+   (await q(`select count(*)::int c from favorites where user_id='${B}'`))[0].c === 1);
+ok('一般登入的人看不到待審核', (await as(A, () => q(`select id from offers where id=${h5}`))).length === 0);
+ok('一般登入的人改不了狀態', (await as(A, async () => { await db.exec(`update offers set status='approved' where id=${h5}`); return true; })) &&
+   (await q(`select status from offers where id=${h5}`))[0].status === 'pending');
+ok('is_admin()：一般人 false、管理員 true',
+   (await as(A, () => q(`select public.is_admin() v`)))[0].v === false && (await as(ADM, () => q(`select public.is_admin() v`)))[0].v === true);
+ok('管理員看得到待審核', (await as(ADM, () => q(`select id from offers where id=${h5}`))).length === 1);
+await as(ADM, () => db.exec(`update offers set status='approved' where id=${h5}`));
+ok('管理員可以上架', (await q(`select status from offers where id=${h5}`))[0].status === 'approved');
+ok('沒有人能從網站把自己加成管理員', !!(await as(A, () => throws(`insert into admins(user_id) values ('${A}')`))));
+ok('anon 讀不到收藏', !!(await (async () => { await db.exec('set role anon'); try { return await throws('select * from favorites'); } finally { await db.exec('reset role'); } })()));
 
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 過 / ${fail} 失敗（台灣今天 ${today}）`);
 process.exit(fail ? 1 : 0);
