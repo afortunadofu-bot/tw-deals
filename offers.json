@@ -22,8 +22,7 @@
         "breakfast",
         "lunch",
         "afternoon"
-      ],
-      "payMethods": []
+      ]
     },
     {
       "brand": "示範咖啡",
@@ -43,8 +42,7 @@
         "breakfast",
         "lunch",
         "afternoon"
-      ],
-      "payMethods": []
+      ]
     },
     {
       "brand": "示範便利商店",
@@ -60,8 +58,7 @@
         "全台"
       ],
       "sourceTier": 1,
-      "mealSlots": [],
-      "payMethods": []
+      "mealSlots": []
     },
     {
       "brand": "示範便利商店",
@@ -77,10 +74,7 @@
         "全台"
       ],
       "sourceTier": 2,
-      "mealSlots": [],
-      "payMethods": [
-        "店家 App 支付"
-      ]
+      "mealSlots": []
     },
     {
       "brand": "示範超商",
@@ -96,8 +90,7 @@
         "全台"
       ],
       "sourceTier": 2,
-      "mealSlots": [],
-      "payMethods": []
+      "mealSlots": []
     },
     {
       "brand": "示範超商",
@@ -113,10 +106,7 @@
         "全台"
       ],
       "sourceTier": 2,
-      "mealSlots": [],
-      "payMethods": [
-        "信用卡"
-      ]
+      "mealSlots": []
     },
     {
       "brand": "示範炸雞",
@@ -138,8 +128,7 @@
         "lunch"
       ],
       "timeFrom": "10:00",
-      "timeTo": "14:00",
-      "payMethods": []
+      "timeTo": "14:00"
     },
     {
       "brand": "示範手搖飲",
@@ -159,8 +148,7 @@
         "lunch",
         "afternoon",
         "dinner"
-      ],
-      "payMethods": []
+      ]
     },
     {
       "brand": "示範拉麵",
@@ -180,8 +168,7 @@
         "lunch",
         "dinner",
         "late"
-      ],
-      "payMethods": []
+      ]
     },
     {
       "brand": "示範早午餐",
@@ -201,8 +188,7 @@
         "breakfast"
       ],
       "timeFrom": "07:00",
-      "timeTo": "09:00",
-      "payMethods": []
+      "timeTo": "09:00"
     },
     {
       "brand": "示範火鍋",
@@ -222,8 +208,7 @@
         "lunch",
         "dinner",
         "late"
-      ],
-      "payMethods": []
+      ]
     },
     {
       "brand": "示範市集",
@@ -245,8 +230,7 @@
       "mealSlots": [
         "afternoon",
         "dinner"
-      ],
-      "payMethods": []
+      ]
     },
     {
       "brand": "示範披薩",
@@ -265,8 +249,7 @@
       "mealSlots": [
         "lunch",
         "dinner"
-      ],
-      "payMethods": []
+      ]
     },
     {
       "brand": "示範量販",
@@ -275,10 +258,6 @@
       "detail": "限門市，數量有限。",
       "dealType": "discount",
       "paymentReq": "限 LINE Pay、街口支付",
-      "payMethods": [
-        "LINE Pay",
-        "街口支付"
-      ],
       "membership": "",
       "startOffset": -2,
       "endOffset": 9,

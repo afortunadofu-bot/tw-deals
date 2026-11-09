@@ -21,8 +21,7 @@
   "time_to": null,
   "source_url": "https://www.setn.com/news/1935473",
   "source_tier": 2,
-  "content_hash": "757bf42c1913676ceb49b5e52de54633749b8652",
-  "pay_methods": []
+  "content_hash": "757bf42c1913676ceb49b5e52de54633749b8652"
  },
  {
   "brand_name": "7-11",
@@ -42,8 +41,7 @@
   "time_to": null,
   "source_url": "https://www.setn.com/news/1935473",
   "source_tier": 2,
-  "content_hash": "dec11323e84e6cad0071736138fe63c90b323ce9",
-  "pay_methods": []
+  "content_hash": "dec11323e84e6cad0071736138fe63c90b323ce9"
  },
  {
   "brand_name": "7-11",
@@ -63,7 +61,6 @@
   "time_to": null,
   "source_url": "https://www.setn.com/news/1935473",
   "source_tier": 2,
-  "content_hash": "f46f392c21b703a51e9a712a30ca59105648f501",
-  "pay_methods": []
+  "content_hash": "f46f392c21b703a51e9a712a30ca59105648f501"
  }
 ]

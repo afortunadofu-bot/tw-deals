@@ -20,7 +20,7 @@ await db.exec(`create role anon nologin; create role authenticated nologin; crea
   grant usage on schema auth to anon, authenticated;
   grant execute on function auth.uid() to anon, authenticated;`);
 
-for (const f of ['schema_v1.sql', 'schema_v2_crawl.sql', 'schema_v3_meal_slots.sql', 'schema_v4_auth_favorites.sql', 'schema_v5_submissions.sql', 'schema_v6_kinds_payments.sql']) {
+for (const f of ['schema_v1.sql', 'schema_v2_crawl.sql', 'schema_v3_meal_slots.sql', 'schema_v4_auth_favorites.sql', 'schema_v5_submissions.sql', 'schema_v6_kinds.sql']) {
   const sql = fs.readFileSync(ROOT + f, 'utf8');
   for (const round of [1, 2]) {
     const err = await throws(sql);
@@ -120,12 +120,8 @@ ok('爬蟲（沒登入身分）不受投稿限制、content_hash 留著',
    !(await throws(`insert into offers(brand_name, category, title, status, content_hash, source_tier) values ('7-11','超商','爬蟲寫的','pending','crawl-x', 2)`)) &&
    (await q(`select content_hash from offers where title='爬蟲寫的'`))[0].content_hash === 'crawl-x');
 
-// ---- v6：分類、付款方式 ----
+// ---- v6：分類 ----
 ok('新分類「量販超市」可以存', !(await throws(`insert into offers(brand_name,category,title,content_hash) values ('全聯','量販超市','美式14杯369元','v6a')`)));
-ok('付款方式可以存，而且 offers_active 帶得出來',
-   !(await throws(`update offers set pay_methods='{LINE Pay,信用卡}' where content_hash='h1'`)) &&
-   JSON.stringify((await q(`select pay_methods from offers_active where title='進行中'`))[0].pay_methods) === '["LINE Pay","信用卡"]');
-ok('不認得的付款方式會被擋', !!(await throws(`update offers set pay_methods='{比特幣}' where content_hash='h1'`)));
 
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 過 / ${fail} 失敗（台灣今天 ${today}）`);
 process.exit(fail ? 1 : 0);

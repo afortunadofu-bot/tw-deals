@@ -6,7 +6,7 @@ const CFG = { url: 'https://example.supabase.co', anonKey: 'sb_publishable_x' };
 const USER = { id: 'u1', email: 'me@example.com', user_metadata: { full_name: '小明' } };
 const row = (id, title, extra = {}) => ({
   id, brand_id: null, brand_name: '全家', category: '超商', title, detail: '', deal_type: 'discount',
-  payment_req: '', pay_methods: [], membership: '', starts_at: null, ends_at: null, regions: ['全台'],
+  payment_req: '', membership: '', starts_at: null, ends_at: null, regions: ['全台'],
   meal_slots: [], time_from: null, time_to: null, source_url: null, source_tier: 2, status: 'approved', ...extra,
 });
 const offersFetch = rows => async url => ({ ok: true, json: async () => (url.includes('/stores') ? [] : rows) });
@@ -21,7 +21,7 @@ module.exports = async function () {
   check('示範模式按「投稿優惠」打開表單', !D.doc.querySelector('#submitDlg').hidden);
   check('示範模式有「不會真的送出」的說明', !D.doc.querySelector('#submitDemo').hidden);
   check('類型下拉有 11 種', D.doc.querySelectorAll('#fKind option').length === 11);
-  check('付款勾選有 10 種', D.doc.querySelectorAll('#fPays input').length === 10);
+  check('沒有付款方式勾選（先不做）', !D.doc.querySelector('#fPays') && !!D.doc.querySelector('#fPay'));
   check('開始日預設今天', D.doc.querySelector('#fStart').value === D.win.__TODAY);
 
   // ---- 沒登入：按投稿先跳登入框 ----
@@ -60,12 +60,12 @@ module.exports = async function () {
   await send();
   check('網址不對：擋下來', /https:\/\//.test($('#fMsg').textContent));
   set('#fUrl', 'https://www.instagram.com/p/abc');
-  doc.querySelector('#fPays input[value="LINE Pay"]').checked = true;
+  set('#fPay', '限 LINE Pay');
   await send();
   const ins = b.log.inserts.find(x => x.table === 'offers');
   check('送出：寫進 offers', !!ins, b.log.inserts);
   check('送出的是待審核、記到自己名下', ins && ins.row.status === 'pending' && ins.row.submitted_by === 'u1' && ins.row.source_tier === 4);
-  check('送出的欄位對：分類、付款、時段', ins && ins.row.category === '手搖飲' && JSON.stringify(ins.row.pay_methods) === '["LINE Pay"]' &&
+  check('送出的欄位對：分類、付款限制、時段', ins && ins.row.category === '手搖飲' && !('pay_methods' in ins.row) &&
     ins.row.payment_req === '限 LINE Pay' && JSON.stringify(ins.row.meal_slots) === '["dinner"]', ins && ins.row);
   check('送出後關掉表單、跳提示', $('#submitDlg').hidden && /收到了/.test($('#toast').textContent));
 

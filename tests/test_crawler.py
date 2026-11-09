@@ -183,11 +183,10 @@ class KindPayTest(unittest.TestCase):
         self.assertEqual(guess_kind("不知名小店", "珍奶買一送一"), "手搖飲")
         self.assertEqual(guess_kind("不知名小店", "主餐加購"), "其他餐廳")
 
-    def test_validate_kinds_and_pays(self):
-        v = validate(offer(category="手搖飲", pay_methods=["LINE Pay", "比特幣"]))
-        self.assertEqual((v["category"], v["pay_methods"]), ("手搖飲", ["LINE Pay"]))
-        v = validate(offer(brand="CoCo都可", category="餐飲", payment_req="限街口支付付款"))
-        self.assertEqual((v["category"], v["pay_methods"]), ("手搖飲", ["街口支付"]))   # 舊分類＋沒歸類付款：用猜的
+    def test_validate_kinds(self):
+        self.assertEqual(validate(offer(category="手搖飲"))["category"], "手搖飲")
+        self.assertEqual(validate(offer(brand="CoCo都可", category="餐飲"))["category"], "手搖飲")   # 舊分類：用猜的
+        self.assertNotIn("pay_methods", validate(offer()))
         with self.assertRaises(ValueError):
             validate(offer(category="百貨"))
 

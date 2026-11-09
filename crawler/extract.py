@@ -18,7 +18,7 @@ import os
 import re
 from datetime import date
 
-from .kinds import KINDS as CATEGORIES, PAYS, guess_kind, guess_pays  # noqa: E402
+from .kinds import KINDS as CATEGORIES, guess_kind  # noqa: E402
 DEAL_TYPES = ("discount", "spend_gift", "bogo", "gift", "card_cashback", "points")
 COUNTIES = ("台北市", "新北市", "基隆市", "桃園市", "新竹市", "新竹縣", "苗栗縣", "台中市", "彰化縣", "南投縣",
             "雲林縣", "嘉義市", "嘉義縣", "台南市", "高雄市", "屏東縣", "宜蘭縣", "花蓮縣", "台東縣", "澎湖縣",
@@ -48,7 +48,6 @@ SCHEMA = {
                     "detail": {"type": "string"},
                     "deal_type": {"type": "string", "enum": list(DEAL_TYPES)},
                     "payment_req": {"type": "string"},
-                    "pay_methods": {"type": "array", "items": {"type": "string", "enum": list(PAYS)}},
                     "membership": {"type": "string"},
                     # 沒有就空字串：用最單純的 string 型別，不賭 structured outputs 對 null 聯集型別的支援
                     "starts_at": {"type": "string"},
@@ -58,7 +57,7 @@ SCHEMA = {
                     "time_to": {"type": "string"},
                     "meal_slots": {"type": "array", "items": {"type": "string", "enum": list(MEAL_SLOTS)}},
                 },
-                "required": ["brand", "category", "title", "detail", "deal_type", "payment_req", "pay_methods",
+                "required": ["brand", "category", "title", "detail", "deal_type", "payment_req",
                              "membership", "starts_at", "ends_at", "regions", "time_from", "time_to", "meal_slots"],
                 "additionalProperties": False,
             },
@@ -83,7 +82,6 @@ SYSTEM = f"""你在幫一個整理台灣優惠的網站，把新聞文章整理�
 - detail：條件、限制、適用品項、時段，沒有就空字串。
 - deal_type：discount 折扣／特價、spend_gift 滿額送、bogo 買一送一或買 N 送 N、gift 免費贈送、card_cashback 刷卡或支付回饋、points 點數加倍。
 - payment_req：限定付款方式才寫，寫細節（「限 LINE Pay」「限玉山銀行信用卡」），不限就空字串。
-- pay_methods：限定的付款方式歸類，可複選（任一種都能用就全列）：LINE Pay、街口支付、全支付、悠遊付、icash Pay、iPASS MONEY、台灣 Pay、Apple Pay、信用卡、店家 App 支付（OPENPOINT、全家 Pay 這類店家自己的 App 付款）。不限付款就空陣列。
 - membership：要加會員、下載 APP、加 LINE 好友才能用就寫，不用就空字串。
 - starts_at / ends_at：YYYY-MM-DD。文章沒寫年份就用發布日期推算（11 月發的文章寫 1/5，是隔年）。只寫「即日起」的開始日用發布日期；沒寫結束日填空字串。
 - time_from / time_to：優惠限定一天中的某段時間才寫，HH:MM 24 小時制（「晚上 5 點到 8 點 59 分」寫 17:00、20:59）；全天都能用就都填空字串。
@@ -173,9 +171,6 @@ def validate(o: dict) -> dict:
             category = guess_kind(brand, title, str(o.get("detail", "")), old=category or "")
         else:
             raise ValueError(f"分類不在範圍內：{category!r}")
-    pay_methods = [p for p in PAYS if p in (o.get("pay_methods") or [])]
-    if not pay_methods and str(o.get("payment_req", "")).strip():
-        pay_methods = guess_pays(str(o.get("payment_req")))   # AI 沒歸類就從文字猜
     if o.get("deal_type") not in DEAL_TYPES:
         raise ValueError(f"優惠類型不對：{o.get('deal_type')!r}")
     starts, ends = _date(o.get("starts_at")), _date(o.get("ends_at"))
@@ -195,7 +190,7 @@ def validate(o: dict) -> dict:
     if not regions:
         raise ValueError(f"縣市名稱都對不上：{o.get('regions')!r}")
     return {
-        "brand_name": brand, "category": category, "title": title, "pay_methods": pay_methods,
+        "brand_name": brand, "category": category, "title": title,
         "detail": str(o.get("detail", "")).strip(), "deal_type": o["deal_type"],
         "payment_req": str(o.get("payment_req", "")).strip(), "membership": str(o.get("membership", "")).strip(),
         "starts_at": starts, "ends_at": ends, "regions": regions,

@@ -35,7 +35,6 @@ def crawled_offers(today) -> list[dict]:
                 "venueName": None, "lat": None, "lng": None, "sourceUrl": o.get("source_url"),
                 "sourceTier": o.get("source_tier", 2), "mealSlots": o.get("meal_slots", []),
                 "timeFrom": o.get("time_from"), "timeTo": o.get("time_to"),
-                "payMethods": o.get("pay_methods", []),
             }
     return list(rows.values())
 
@@ -73,7 +72,6 @@ def main() -> None:
             "mealSlots": o.get("mealSlots", []),
             "timeFrom": o.get("timeFrom"),
             "timeTo": o.get("timeTo"),
-            "payMethods": o.get("payMethods", []),
         })
 
     preview = "--preview" in sys.argv

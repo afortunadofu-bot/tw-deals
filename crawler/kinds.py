@@ -1,9 +1,9 @@
-"""分類跟付款方式：爬蟲、匯入、預覽、前端都用同一份（前端的 KINDS／PAYS 要跟這裡一致）。
+"""分類：爬蟲、匯入、預覽、前端都用同一份（前端的 KINDS 要跟這裡一致）。
 
 2026-11-09 celine：「餐廳飲料」太粗，要分成手搖、大賣場、不同類型的餐廳，可以複選；
-「任何付款都能用」很怪，要的話就乾脆讓人選付款方式。
+（付款方式篩選做過又拿掉了：celine 說先不用加。）
 
-guess_kind／guess_pays 是關鍵字猜法，只用在「AI 沒給」的情況：
+guess_kind 是關鍵字猜法，只用在「AI 沒給」的情況：
 加分類之前就抓好的舊資料（data/crawled/），還有 AI 回了不認得的值。正常情況以 AI 判斷為準。
 """
 
@@ -12,7 +12,6 @@ from __future__ import annotations
 import re
 
 KINDS = ("超商", "量販超市", "手搖飲", "咖啡", "速食", "早餐早午餐", "火鍋燒肉", "日式", "吃到飽", "甜點麵包", "其他餐廳")
-PAYS = ("LINE Pay", "街口支付", "全支付", "悠遊付", "icash Pay", "iPASS MONEY", "台灣 Pay", "Apple Pay", "信用卡", "店家 App 支付")
 
 # 照順序比對，先中先贏：品牌比品項準，所以品牌規則放前面
 _KIND_RULES = [
@@ -29,18 +28,6 @@ _KIND_RULES = [
     ("日式", r"福勝亭|吉豚屋|樂雅樂|勝博殿|杏子|吉野家|松屋|拉麵|壽司|丼|藏壽司|爭鮮|定食|烏龍麵|日式"),
     ("甜點麵包", r"甜點|蛋糕|麵包|烘焙|霜淇淋|冰淇淋|甜甜圈|Mister Donut|鬆餅"),
 ]
-_PAY_RULES = [
-    ("LINE Pay", r"LINE ?Pay"),
-    ("街口支付", r"街口"),
-    ("全支付", r"全支付|PX ?Pay"),
-    ("悠遊付", r"悠遊付|Easy ?Wallet"),
-    ("icash Pay", r"icash ?Pay"),
-    ("iPASS MONEY", r"iPASS ?MONEY|一卡通"),
-    ("台灣 Pay", r"台灣 ?Pay|臺灣 ?Pay"),
-    ("Apple Pay", r"Apple ?Pay"),
-    ("信用卡", r"信用卡|銀行卡|聯名卡"),
-    ("店家 App 支付", r"OPENPOINT|全家 ?Pay|My ?FamiPay|Hi ?Point|App ?支付|APP ?付款"),
-]
 
 
 def guess_kind(brand: str, title: str = "", detail: str = "", old: str = "") -> str:
@@ -54,7 +41,3 @@ def guess_kind(brand: str, title: str = "", detail: str = "", old: str = "") -> 
         if re.search(pat, text, re.I):
             return kind
     return "其他餐廳"
-
-
-def guess_pays(payment_req: str) -> list[str]:
-    return [name for name, pat in _PAY_RULES if re.search(pat, payment_req or "", re.I)]

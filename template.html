@@ -218,11 +218,6 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
       </div>
     </div>
     <div class="frow">
-      <span class="flabel">付款</span>
-      <div class="chips" id="payChips" role="group" aria-label="我有的付款方式"></div>
-    </div>
-    <p class="fhint" id="payHint"></p>
-    <div class="frow">
       <span class="flabel">其他</span>
       <div class="chips wrap">
         <select class="chip" id="county" aria-label="縣市"></select>
@@ -285,7 +280,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
     <div class="field"><span class="lbl">哪幾天</span><div class="pair"><input type="date" id="fStart" aria-label="開始日"><span>到</span><input type="date" id="fEnd" aria-label="結束日"></div></div>
     <div class="field"><span class="lbl">幾點能用 <span class="opt">（全天都能用就不用填）</span></span><div class="pair"><input type="time" id="fFrom" aria-label="幾點開始"><span>到</span><input type="time" id="fTo" aria-label="幾點結束"></div></div>
     <div class="field"><label for="fRegion">哪裡</label><select id="fRegion"></select></div>
-    <div class="field"><span class="lbl">只限這些付款 <span class="opt">（不限就不用勾）</span></span><div class="checks" id="fPays"></div></div>
+    <div class="field"><label for="fPay">付款限制 <span class="opt">（選填）</span></label><input type="text" id="fPay" maxlength="40" placeholder="例如：限 LINE Pay"></div>
     <div class="field"><label for="fMember">要加會員嗎 <span class="opt">（選填）</span></label><input type="text" id="fMember" maxlength="40" placeholder="例如：要下載品牌 App"></div>
     <div class="field"><label for="fUrl">在哪裡看到的 <span class="opt">（選填，貼網址）</span></label><input type="url" id="fUrl" maxlength="500" placeholder="https://"></div>
     <div class="form-msg" id="fMsg" role="alert"></div>
@@ -307,9 +302,8 @@ const COUNTIES = ['台北市','新北市','基隆市','桃園市','新竹市','�
   '雲林縣','嘉義市','嘉義縣','台南市','高雄市','屏東縣','宜蘭縣','花蓮縣','台東縣','澎湖縣','金門縣','連江縣'];
 const DEAL_TYPES = {discount:'特價', spend_gift:'滿額送', bogo:'買一送一', gift:'免費送', card_cashback:'刷卡回饋', points:'點數加倍'};
 const TIERS = {1:'官方', 2:'新聞', 3:'部落格', 4:'網友分享'};
-/* 分類、付款方式：跟 crawler/kinds.py、schema_v6 同一份 */
+/* 分類：跟 crawler/kinds.py、schema_v6 同一份 */
 const KINDS = ['超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳'];
-const PAYS = ['LINE Pay','街口支付','全支付','悠遊付','icash Pay','iPASS MONEY','台灣 Pay','Apple Pay','信用卡','店家 App 支付'];
 
 /* 用餐時段：跟 crawler/extract.py 的 MEAL_SLOTS、schema_v3 同一份切法。
    優惠沒標時段（空陣列）＝全天都能用，選任何時段都會出現。 */
@@ -566,7 +560,7 @@ async function closeReview(){
 }
 
 /* ---- 篩選 ---- */
-const state = {cats:new Set(), slot:'', when:'today', county:'', pays:new Set(), favOnly:false, q:'', sort:'ending', view:'list'};
+const state = {cats:new Set(), slot:'', when:'today', county:'', favOnly:false, q:'', sort:'ending', view:'list'};
 const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 
 function matches(o, p){
@@ -577,8 +571,6 @@ function matches(o, p){
   if (state.when === 'week' && p.startIn > 6) return false;
   if (state.when === 'upcoming' && !p.upcoming) return false;
   if (state.county && !(o.regions.includes('全台') || o.regions.includes(state.county))) return false;
-  // 付款：選了「我有的付款方式」之後，只限其他付款的優惠藏起來；不限付款的照樣列出
-  if (state.pays.size && o.payMethods && o.payMethods.length && !o.payMethods.some(x => state.pays.has(x))) return false;
   if (state.favOnly && !FAVS.has(String(o.id))) return false;
   if (state.q){
     const q = norm(state.q);
@@ -706,7 +698,7 @@ const fromRow = r => ({
   startsAt: r.starts_at, endsAt: r.ends_at, regions: r.regions && r.regions.length ? r.regions : ['全台'],
   venueName: r.venue_name, lat: r.lat, lng: r.lng, sourceUrl: r.source_url, sourceTier: r.source_tier,
   // 資料庫的 time 欄位回來是「17:00:00」，只留到分鐘
-  payMethods: r.pay_methods || [], submittedBy: r.submitted_by || null,
+  submittedBy: r.submitted_by || null,
   mealSlots: r.meal_slots || [], timeFrom: r.time_from ? r.time_from.slice(0, 5) : null,
   timeTo: r.time_to ? r.time_to.slice(0, 5) : null,
 });
@@ -791,7 +783,7 @@ function initFilters(){
   $('#slotChips').innerHTML = `<button class="chip slot" data-slot="" aria-pressed="true">不限</button>` +
     SLOTS.map(s => `<button class="chip slot${s.key === now ? ' is-now' : ''}" data-slot="${s.key}" aria-pressed="false" title="${s.range}">${s.label}${s.key === now ? '<span class="now">現在</span>' : ''}</button>`).join('');
   updateSlotHint();
-  // 吃什麼、付款：都可以複選。「全部／不限」＝清空
+  // 吃什麼：可以複選。「全部」＝清空
   const multi = (sel, key, allLabel, list, after) => {
     $(sel).innerHTML = `<button class="chip" data-v="" aria-pressed="true">${allLabel}</button>` +
       list.map(v => `<button class="chip" data-v="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join('');
@@ -805,8 +797,7 @@ function initFilters(){
     });
   };
   multi('#catChips', 'cats', '全部', KINDS, updateCatHint);
-  multi('#payChips', 'pays', '不限', PAYS, updatePayHint);
-  updatePayHint();
+
   bindChips('#slotChips', 'slot');
   bindChips('#whenChips', 'when');
   $('#favOnly').addEventListener('click', () => {
@@ -859,15 +850,11 @@ function syncMulti(sel, key){
 function updateCatHint(){
   $('#catHint').textContent = state.cats.size ? `已選：${KINDS.filter(k => state.cats.has(k)).join('、')}` : '可以選好幾個';
 }
-function updatePayHint(){
-  $('#payHint').textContent = state.pays.size
-    ? `已選：${PAYS.filter(k => state.pays.has(k)).join('、')}（只能用別種付款的先藏起來）`
-    : '選你有的，只能用別種付款的會藏起來';
-}
+
 function resetAll(){
   Object.assign(state, {slot:'', when:'today', county:'', favOnly:false, q:''});
-  state.cats.clear(); state.pays.clear();
-  syncMulti('#catChips', 'cats'); syncMulti('#payChips', 'pays'); updateCatHint(); updatePayHint();
+  state.cats.clear();
+  syncMulti('#catChips', 'cats'); updateCatHint();
   for (const [sel, key] of [['#slotChips', 'slot'], ['#whenChips', 'when']])
     for (const x of $(sel).querySelectorAll('.chip')) x.setAttribute('aria-pressed', String((x.dataset[key] || '') === state[key]));
   $('#favOnly').setAttribute('aria-pressed', 'false');
@@ -915,12 +902,11 @@ function slotsForWindow(from, to){
 }
 function readSubmit(){
   const v = id => $(id).value.trim();
-  const pays = [...$('#fPays').querySelectorAll('input:checked')].map(x => x.value);
   const o = {
     brand_name: v('#fBrand'), category: v('#fKind'), title: v('#fTitle'), deal_type: v('#fType'),
     detail: v('#fDetail'), starts_at: v('#fStart') || null, ends_at: v('#fEnd') || null,
     time_from: v('#fFrom') || null, time_to: v('#fTo') || null,
-    regions: [v('#fRegion') || '全台'], pay_methods: pays, payment_req: pays.length ? '限 ' + pays.join('、') : '',
+    regions: [v('#fRegion') || '全台'], payment_req: v('#fPay'),
     membership: v('#fMember'), source_url: v('#fUrl') || null,
   };
   if (!o.brand_name) return [null, '店名要填'];
@@ -961,7 +947,6 @@ function initSubmit(){
   $('#fKind').innerHTML = KINDS.map(k => `<option>${k}</option>`).join('');
   $('#fType').innerHTML = Object.entries(DEAL_TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   $('#fRegion').innerHTML = '<option value="全台">全台都有</option>' + COUNTIES.map(c => `<option>${c}</option>`).join('');
-  $('#fPays').innerHTML = PAYS.map(x => `<label><input type="checkbox" value="${esc(x)}">${esc(x)}</label>`).join('');
   $('#submitBtn').addEventListener('click', openSubmit);
   $('#submitForm').addEventListener('submit', sendSubmit);
   $('#fCancel').addEventListener('click', () => { $('#submitDlg').hidden = true; });

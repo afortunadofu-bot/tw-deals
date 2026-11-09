@@ -61,17 +61,7 @@ module.exports = async function () {
   check('選台中市看得到全台的優惠', t.includes('大杯拿鐵第二杯半價'));
   change(win, doc.querySelector('#county'), '');
 
-  // 付款：選「我有 LINE Pay」→ 只限信用卡、只限店家 App 的藏起來；限 LINE Pay 的、不限付款的都在
-  click(win, chip('payChips', 'LINE Pay'));
-  t = titles(doc);
-  check('選 LINE Pay：只限別種付款的藏起來', !t.includes('行動支付滿 100 回饋 10 點') && !t.includes('刷示範銀行信用卡滿 300 回饋 5%'), t);
-  check('選 LINE Pay：限 LINE Pay 的看得到', t.includes('家庭號鮮乳第二件 6 折'));
-  check('選 LINE Pay：不限付款的照樣看得到', t.includes('大杯拿鐵第二杯半價'));
-  check('選了之後說明寫出選了哪些', /已選：LINE Pay/.test(doc.querySelector('#payHint').textContent));
-  click(win, chip('payChips', '信用卡'));
-  check('再加信用卡：刷卡回饋那筆回來', titles(doc).includes('刷示範銀行信用卡滿 300 回饋 5%'));
-  click(win, chip('payChips', ''));
-  check('按「不限」回到 11 筆', titles(doc).length === 11);
+  check('沒有付款方式那一行（先不做）', !doc.querySelector('#payChips'));
 
   // 搜尋（全形、大小寫都要找得到）
   change(win, doc.querySelector('#q'), 'ｐａｙ');

@@ -23,7 +23,7 @@ from .store import SupabaseStore
 
 ROOT = Path(__file__).resolve().parent.parent
 TW = timezone(timedelta(hours=8))
-COLUMNS = ("brand_name", "category", "title", "detail", "deal_type", "payment_req", "pay_methods", "membership", "starts_at",
+COLUMNS = ("brand_name", "category", "title", "detail", "deal_type", "payment_req", "membership", "starts_at",
            "ends_at", "regions", "meal_slots", "time_from", "time_to", "source_url", "source_tier", "content_hash")
 
 
@@ -39,7 +39,6 @@ def load_backlog(root: Path = ROOT, today: str | None = None) -> tuple[list[dict
             o.setdefault("meal_slots", [])
             o.setdefault("time_from", None)
             o.setdefault("time_to", None)
-            o.setdefault("pay_methods", [])
             rows[o["content_hash"]] = {k: o.get(k) for k in COLUMNS}
     return list(rows.values()), expired
 

@@ -2,7 +2,7 @@
 
 這是 tw-deals 自己的專案，**跟壽星日那個 Supabase 專案分開**，不要把 SQL 貼到壽星日那邊。
 
-`schema_v1.sql` 到 `schema_v6_kinds_payments.sql` 都已經在本機的 Postgres 實際跑過（`cd dbtest && npm install && node run.mjs`）：
+`schema_v1.sql` 到 `schema_v6_kinds.sql` 都已經在本機的 Postgres 實際跑過（`cd dbtest && npm install && node run.mjs`）：
 重複貼不會出錯、過期判斷用台灣時間、前端的金鑰讀不到待審核的優惠，也寫不進任何東西。
 
 ## 1. 開新專案
@@ -29,7 +29,7 @@
 3. `schema_v3_meal_slots.sql`：用餐時段
 4. `schema_v4_auth_favorites.sql`：收藏、管理員
 5. `schema_v5_submissions.sql`：網友投稿（每人每天最多 10 筆、一律待審核）
-6. `schema_v6_kinds_payments.sql`：細分類（手搖飲、量販超市、各類餐廳…）、付款方式
+6. `schema_v6_kinds.sql`：細分類（手搖飲、量販超市、各類餐廳…）
 
 檢查：
 - **Table Editor** 看得到 `brands`、`stores`、`offers`、`crawl_articles`、`favorites`、`admins` 六張表
