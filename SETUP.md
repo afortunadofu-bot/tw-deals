@@ -69,6 +69,16 @@ gh secret set SUPABASE_SERVICE_KEY --repo afortunadofu-bot/tw-deals
 
 爬蟲還要有 `ANTHROPIC_API_KEY` 才會真的整理文章、寫進資料庫；沒有的話只會試跑。
 
+資料庫開好之前爬蟲已經在跑，整理出的優惠都存在 repo 的 `data/crawled/`。接上資料庫後，在本機跑一次把它們匯進去（Secret key 只放環境變數）：
+
+```bash
+python -m crawler.import_backlog --dry-run
+```
+
+```bash
+python -m crawler.import_backlog
+```
+
 ## 7. 開 Google 登入（收藏要用）
 
 步驟跟壽星日一樣（壽星日的 SETUP.md「步驟 3：開啟 Google 登入」），差別只有網址：

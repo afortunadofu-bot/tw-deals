@@ -22,6 +22,8 @@
 | `logo.svg` | logo：地圖釘＋％ |
 | `crawler/` | 新聞優惠爬蟲：`sources.py` 來源、`prefilter.py` 標題初篩、`extract.py` AI 整理、`store.py` 寫入、`crawl.py` 入口 |
 | `tests/` | 爬蟲測試（不連網、不呼叫 AI） |
+| `data/crawled/` | 爬蟲每天整理出的優惠（資料庫開好前的備份，GitHub Actions 自動存回來） |
+| `crawler/import_backlog.py` | 資料庫開好後跑一次，把 `data/crawled/` 匯進去待審核 |
 | `dbtest/` | 用 PGlite 實際執行 schema，檢查可重複執行、過期判斷、權限（`cd dbtest && npm install && node run.mjs`） |
 | `SETUP.md` | 建 Supabase 專案、接上網站跟爬蟲的步驟 |
 | `.github/workflows/crawl.yml` | 每天台灣時間 07:30 自動跑爬蟲 |
@@ -42,10 +44,13 @@ python -m crawler.crawl --dry-run        # 試跑：只列出會送去整理的�
 python -m crawler.crawl --limit 3        # 真的整理 3 篇（需要 ANTHROPIC_API_KEY）
 ```
 
+用真實爬蟲資料預覽（還沒審核的）：`python build.py --preview` → `preview.html`
+
 本機預覽：`python -m http.server 8766`，打開 http://localhost:8766/ 。
 
 ## 版本紀錄
 
+- 2026-11-09：爬蟲結果每天存回 repo（data/crawled，先補回 11/5～11/9 共 166 筆）；資料庫開好後用 import_backlog 匯入；build.py --preview 用真實資料預覽
 - 2026-11-05：新 logo（地圖釘＋％）；Google 登入，收藏改成跟著帳號；管理員審核頁（上架／不要／全部上架，標出可能重複）；schema_v4
 - 2026-11-05：篩選區改版（每行一個問題：吃什麼／幾點吃／哪一天／其他，按鈕樣式統一、選中用深色）；加地圖（Leaflet＋OpenStreetMap）、收藏（存在這台裝置）、離我最近＋導航；介面用字改白話；拿掉「優惠類型」下拉
 - 2026-11-05：用餐時段篩選（早餐 05:00–10:30、午餐、下午茶、晚餐、宵夜 21:00 以後，標出「現在」）；卡片顯示優惠限定時間；爬蟲讓 AI 抽出限定時間、照時間算時段；schema_v3

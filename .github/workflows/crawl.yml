@@ -32,7 +32,7 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  contents: write     # 每天把整理出的優惠存回 repo 的 data/crawled/（資料庫開好之前，artifact 30 天就會被刪）
 
 concurrency:
   group: crawl
@@ -79,6 +79,18 @@ jobs:
           if [ -n "$IN_EFFORT" ]; then set -- "$@" --effort "$IN_EFFORT"; fi
           for u in $IN_URLS; do set -- "$@" --url "$u"; done
           python -m crawler.crawl "$@"
+
+      - name: 存回 repo（data/crawled）
+        if: success()
+        run: |
+          python -m crawler.archive
+          if [ -n "$(git status --porcelain data/crawled)" ]; then
+            git config user.name "tw-deals-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/crawled
+            git commit -m "爬蟲 $(TZ=Asia/Taipei date +%F) 整理出的優惠"
+            git pull --rebase -q && git push -q
+          fi
 
       - name: 報告貼到 Summary
         if: always()

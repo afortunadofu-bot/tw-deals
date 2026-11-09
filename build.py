@@ -20,6 +20,25 @@ HERE = Path(__file__).parent
 TW = timezone(timedelta(hours=8))
 
 
+def crawled_offers(today) -> list[dict]:
+    """--preview 用：把 data/crawled/ 裡爬蟲抓到、還沒審核的真實優惠，轉成前端的格式。"""
+    rows = {}
+    for f in sorted((HERE / "data" / "crawled").glob("*.json")):
+        for o in json.loads(f.read_text(encoding="utf-8")):
+            if o.get("ends_at") and o["ends_at"] < today.isoformat():
+                continue
+            rows[o["content_hash"]] = {
+                "id": "c-" + o["content_hash"][:10], "brand": o["brand_name"], "category": o["category"],
+                "title": o["title"], "detail": o.get("detail", ""), "dealType": o.get("deal_type", "discount"),
+                "paymentReq": o.get("payment_req", ""), "membership": o.get("membership", ""),
+                "startsAt": o.get("starts_at"), "endsAt": o.get("ends_at"), "regions": o.get("regions") or ["全台"],
+                "venueName": None, "lat": None, "lng": None, "sourceUrl": o.get("source_url"),
+                "sourceTier": o.get("source_tier", 2), "mealSlots": o.get("meal_slots", []),
+                "timeFrom": o.get("time_from"), "timeTo": o.get("time_to"),
+            }
+    return list(rows.values())
+
+
 def main() -> None:
     # Windows 的 PowerShell 預設不是 UTF-8，中文訊息會印成亂碼
     if hasattr(sys.stdout, "reconfigure"):
@@ -55,8 +74,11 @@ def main() -> None:
             "timeTo": o.get("timeTo"),
         })
 
+    preview = "--preview" in sys.argv
+    if preview:
+        offers = crawled_offers(today)
     payload = {
-        "meta": {**data["meta"], "builtOn": today.isoformat()},
+        "meta": {**data["meta"], "builtOn": today.isoformat(), "preview": preview},
         "offers": offers,
         # 分店：照品牌名稱對到優惠，地圖跟「離我最近」用
         "stores": [{"brand": s["brand"], "name": s["name"], "county": s.get("county"),
@@ -67,8 +89,9 @@ def main() -> None:
         raise SystemExit("template.html 裡找不到 /*__OFFERS_DATA__*/，沒辦法注入資料")
     html = html.replace("/*__OFFERS_DATA__*/",
                         json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
-    (HERE / "index.html").write_text(html, encoding="utf-8")
-    print(f"index.html 已產生，共 {len(offers)} 筆優惠（{today.isoformat()} 台灣時間）。")
+    out = "preview.html" if preview else "index.html"
+    (HERE / out).write_text(html, encoding="utf-8")
+    print(f"{out} 已產生，共 {len(offers)} 筆優惠（{today.isoformat()} 台灣時間）。")
 
 
 if __name__ == "__main__":

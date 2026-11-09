@@ -1,0 +1,66 @@
+[
+ {
+  "brand_name": "美廉社",
+  "category": "超商",
+  "title": "中杯經典美式買5送6只要175元",
+  "detail": "限11/11當天APP線上購買，冷/熱皆可，限量11,111組售完為止；兌換期限至2026/12/26；自備飲料杯再省5元",
+  "deal_type": "bogo",
+  "payment_req": "限線上支付",
+  "membership": "需下載美廉社APP",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "全台"
+  ],
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1935473",
+  "source_tier": 2,
+  "content_hash": "757bf42c1913676ceb49b5e52de54633749b8652"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "原神指定商品滿129元送遊戲禮包",
+  "detail": "指定聯名鮮食、熱狗大亨堡、大燒包等商品滿129元送《原神》遊戲禮包兌換碼A一組；滿499元送兌換碼A、B各一組，限量",
+  "deal_type": "spend_gift",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-10",
+  "ends_at": null,
+  "regions": [
+   "全台"
+  ],
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1935473",
+  "source_tier": 2,
+  "content_hash": "dec11323e84e6cad0071736138fe63c90b323ce9"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "原神周邊滿499元送遊戲禮包兌換碼C",
+  "detail": "11/11 11:00起全台門市限量預購《原神》限定主題周邊，單筆滿499元送遊戲禮包兌換碼C",
+  "deal_type": "spend_gift",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": null,
+  "regions": [
+   "全台"
+  ],
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1935473",
+  "source_tier": 2,
+  "content_hash": "f46f392c21b703a51e9a712a30ca59105648f501"
+ }
+]

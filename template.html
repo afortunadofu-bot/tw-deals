@@ -659,7 +659,9 @@ async function loadOffers(){
     OFFERS = SEED.offers;
     useSeedStores();
     mb.className = why ? 'banner alert' : 'banner';
-    mb.textContent = why || '現在看到的是示範資料，店名跟優惠都是假的。';
+    mb.textContent = why || (SEED.meta.preview
+      ? '預覽：這些是爬蟲從新聞抓到的真實優惠，還沒人工審核，網站也還沒上線。'
+      : '現在看到的是示範資料，店名跟優惠都是假的。');
     $('#foot').textContent = `示範資料（${md(SEED.meta.builtOn)} 產生）`;
   };
   if (location.protocol === 'file:') return useSeed('');

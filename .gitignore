@@ -17,3 +17,7 @@ config.js
 crawl_out/
 crawl_state/
 crawl_report.md
+
+# build.py --preview 的成品（拿真實爬蟲資料預覽用，不部署）
+preview.html
+preview-phone.jpg

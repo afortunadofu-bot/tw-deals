@@ -1,0 +1,512 @@
+[
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "指定商品買一送一",
+  "detail": "悅氏light離子水、雪碧ZERO、喬亞無糖黑巧克力、老楊方塊酥、農心安城湯麵、UHA味覺糖等指定商品買一送一，老楊方塊酥平均單包14元",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-06",
+  "ends_at": "2026-11-10",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889215",
+  "source_tier": 2,
+  "content_hash": "8f852cad1518c02a5cc7b61845c390a1d5978407"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "霜淇淋第二支6元",
+  "detail": "不限口味，兩支55元；本月口味為櫻桃巧克力霜淇淋",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-06",
+  "ends_at": "2026-11-10",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889457",
+  "source_tier": 2,
+  "content_hash": "9bbc5f859a517216d89f64a8a25dc9339bc1d240"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "杜老爺高級甜筒第二件10元",
+  "detail": "",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-06",
+  "ends_at": "2026-11-10",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889215",
+  "source_tier": 2,
+  "content_hash": "b99a82ce83fe1855deef5a6ffed7fee0463f10c6"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "番茄糖葫蘆冰棒買一送一",
+  "detail": "阿奇儂X可果美番茄糖葫蘆冰棒",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-06",
+  "ends_at": "2026-11-10",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889215",
+  "source_tier": 2,
+  "content_hash": "568ed32c0c76b65f97e3aa1856d25abc279c8074"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "APP霜淇淋新品5支188元",
+  "detail": "APP隨買跨店取霜淇淋新品快閃",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "需使用全家APP",
+  "starts_at": "2026-11-05",
+  "ends_at": "2026-11-07",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889215",
+  "source_tier": 2,
+  "content_hash": "726dce8e2e315f5ed1faf0df0498caff8ce82656"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "晚間霜淇淋單支特價29元",
+  "detail": "每天17:00至20:59",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-12-04",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889457",
+  "source_tier": 2,
+  "content_hash": "f6a106942ce3761eef0631c64a2188c1f5cd48ae"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "超商",
+  "title": "4款指定商品買一送一",
+  "detail": "正官庄燉雞精、金牛角噴霧榛果可可、利口樂瑞士草本喉糖、德恩奈深層潔淨漱口水；需出示優惠碼條碼",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-04",
+  "ends_at": "2026-11-04",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889215",
+  "source_tier": 2,
+  "content_hash": "bdb9ad46cffbb6d6ced5b03486c3c9a3f13b5c8b"
+ },
+ {
+  "brand_name": "ARIH",
+  "category": "超商",
+  "title": "ARIH全品項任選第二件6折",
+  "detail": "上市期間限時優惠，寬扁麵與氣泡飲可自由搭配；於7-11、康是美、萬家福販售，產品預計11月在台上市",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": null,
+  "ends_at": null,
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.setn.com/news/1933453",
+  "source_tier": 2,
+  "content_hash": "ff8b624d839dbca7e00dccbc2c62cab9bcec2725"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "LINE禮物咖啡茶飲電子票券買1送1",
+  "detail": "冰黃金蕎麥奶茶買1送1（特價35元）、大杯冰精品美式買1送1（特價50元）、大杯特選美式買1送1（特價32元）；為LINE禮物電子票券",
+  "deal_type": "bogo",
+  "payment_req": "限LINE禮物購買",
+  "membership": "",
+  "starts_at": "2026-11-05",
+  "ends_at": null,
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "0802504e25a751bedf4102e7cf7deff4915cd364"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "門市濃萃美式、精品咖啡買2送2",
+  "detail": "濃萃美式、精品美式、精品馥芮白、黑糖珍珠撞奶、梔子花青茶買2送2；濃萃拿鐵、厚乳拿鐵買2送1",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-04",
+  "ends_at": "2026-11-09",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "432f6b0a295fb5e143e25cdbdc329ac93ad8d64a"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "APP大杯精品咖啡買7送7",
+  "detail": "大杯精品美式／精品拿鐵／精品馥芮白、中杯冰精品燕麥拿鐵買7送7；西西里風檸檬系列咖啡13杯711元；行動隨時取",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需使用7-11 APP",
+  "starts_at": "2026-11-01",
+  "ends_at": "2026-11-05",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "42d9977edd8665043b2026ca8ba5a2dffa94e37b"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "APP特大杯美式、厚乳拿鐵買11送11",
+  "detail": "指定純茶、特大杯美式、厚乳拿鐵買11送11；大杯卡布奇諾19杯711元；中杯精品馥芮白／精品拿鐵11杯711元；CITY風味指定冰飲14杯711元；西西里風檸檬系列咖啡13杯711元；琥珀小葉奶茶／梔子花青茶18杯711元；行動隨時取",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需使用7-11 APP",
+  "starts_at": "2026-11-05",
+  "ends_at": "2026-11-12",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "0c9f3bba3703d485111ac7741e42c827585a5f1c"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "APP黑糖珍珠撞奶買10送10",
+  "detail": "黑糖珍珠撞奶、黃金蕎麥茶買10送10；蕎麥奶茶6杯280元；咖啡珍珠歐蕾6杯300元；青梅冰茶／一顆檸檬紅茶／一顆檸檬青茶6杯240元；香鑽水果茶6杯280元",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需使用7-11 APP",
+  "starts_at": "2026-11-07",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "cfe76d950c40fc4ba8e005e6b8f86c954b254fcd"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "特大拿鐵、美式任2杯95元",
+  "detail": "特大經典美式／拿鐵、中杯單品美式／拿鐵任兩杯95元；特大杯芭C檸檬綠／柳丁橙柚綠任兩杯75元；霜淇淋2支55元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-06",
+  "ends_at": "2026-11-10",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "05c757e8447e404e316e59ab2876ae573e7553f2"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "2顆茶葉蛋加小杯熱美式39元",
+  "detail": "2顆茶葉蛋＋小杯熱美式39元；2顆茶葉蛋＋小杯熱拿鐵49元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-05",
+  "ends_at": "2026-12-08",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "8b8cd684d3b9e090797e4e0c9078e3719be1c11d"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "門市特大杯美式買1送1",
+  "detail": "抹茶歐蕾、特大杯美式、特大杯特濃美式、特大杯重乳拿鐵、大杯燕麥拿鐵買1送1",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-10-14",
+  "ends_at": "2026-11-10",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "cc809fd253bb13520d9683fb093d4b6a31ccc2a2"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "APP咖啡搭茶葉蛋組合1111元",
+  "detail": "大杯美式38杯搭配茶葉蛋38顆1111元；大杯拿鐵30杯搭配茶葉蛋30顆1111元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "需使用萊爾富APP",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-12-08",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "360596b6886c5f315f8f33eff22d08b0034237d9"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "APP咖啡茶飲買11送11",
+  "detail": "大杯重乳拿鐵、特大杯美式、特大杯拿鐵、特大杯四季春／紅玉紅茶買11送11",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需使用萊爾富APP",
+  "starts_at": "2026-11-10",
+  "ends_at": "2026-11-12",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "69a32a15f29fcd80318d3580b53e5efa269801ae"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "APP大杯特濃美式、拿鐵買30送30",
+  "detail": "大杯特濃美式、大杯特濃拿鐵買30送30",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需使用萊爾富APP",
+  "starts_at": "2026-11-05",
+  "ends_at": "2026-11-10",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "1f1649c91aef3af98e8f5c1e224109f15043e425"
+ },
+ {
+  "brand_name": "OK超商",
+  "category": "超商",
+  "title": "指定飲品39元、2杯69元",
+  "detail": "特大杯冰淇淋紅茶、大杯西西里咖啡、大杯楊枝甘露冰沙、中杯經典阿華田、大杯阿華田摩卡拿鐵、茶敬茶系列、黑糖道系列、大杯草莓戀乳雪露、大杯黃金蕎麥茶單杯39元、2杯69元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-05",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "2e151b1c385d8faac2d9acf0dfa73b79e9aea397"
+ },
+ {
+  "brand_name": "美廉社",
+  "category": "超商",
+  "title": "APP美式、拿鐵買5送5",
+  "detail": "大杯美式、特大杯美式、大杯鮮奶拿鐵、大杯濃萃美式、大杯濃萃鮮奶拿鐵買5送5；大杯沖繩黑糖奶茶買1送1",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需使用美廉社APP",
+  "starts_at": "2026-10-28",
+  "ends_at": "2026-11-24",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "1ed9a1e9c7ea14e7c92a29a8a7e2a14103108465"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "超商",
+  "title": "精品美式14杯369元",
+  "detail": "分批取；精品美式14杯369元、小農拿鐵10杯369元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-10-16",
+  "ends_at": "2026-12-31",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889553",
+  "source_tier": 2,
+  "content_hash": "bb9fe8dc0b54fe8deb9180bb45ae08184e7a5896"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "7-ELEVEN DAY購物節多品項買2送2、買1送1",
+  "detail": "買2送2：雪碧、立頓檸檬氣泡茶、統一純水、杜老爺甜筒、巧克脆皮大雪糕、浪味先、泰國魷魚、我的健康日記、熊津人蔘飲、維生素口嚼錠等15款；買1送1：八道蛤蜊海帶湯麵、辛拉麵／安城杯麵、康寶濃湯、爭鮮玉米粒、好媽媽罐頭、白蘭氏雞精、韓國護手霜等；買2送1：御料小館鍋貼、可樂果Mini、Airwaves口香糖",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-04",
+  "ends_at": "2026-11-09",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889517",
+  "source_tier": 2,
+  "content_hash": "a505e1b555494abdd8331cb87aee204c48991aef"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "門市現煮咖啡飲品買2送2",
+  "detail": "大杯濃萃美式平均25元、大杯精品美式平均50元、黑糖珍珠撞奶平均30元、梔子花青茶平均23元",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-04",
+  "ends_at": "2026-11-09",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889517",
+  "source_tier": 2,
+  "content_hash": "bcf5c1af1e9466c6ab3667b1aaba3763702cecac"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "5天5好康指定商品最低5折",
+  "detail": "悅氏鹼性水10元、喬亞無糖黑咖啡15元、雪碧18元、蕃茄糖葫蘆冰棒23元、老楊方塊酥14元、安城湯麵25元、味覺糖條糖28元（換算單件價）",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-06",
+  "ends_at": "2026-11-10",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889517",
+  "source_tier": 2,
+  "content_hash": "67e1393dfbb5ade36077f5eb7177fcd0bef4c31d"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "限時殺5日3款商品半價",
+  "detail": "辛拉麵雞肉風味袋麵平均30元、阿奇儂鮮乳坊戀乳雪糕（生巧克力／生白巧）20元、辛拉麵袋麵25元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-04",
+  "ends_at": "2026-11-08",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889517",
+  "source_tier": 2,
+  "content_hash": "7f9cbe551ff043fe443deb6343a232cd60b0f3f6"
+ },
+ {
+  "brand_name": "美廉社",
+  "category": "超商",
+  "title": "APP週週超瘋價水餃12入55元",
+  "detail": "11月5日上午9時開賣，APP「隨買隨取」：Simple Life純芥花油1公升99元、抽取式衛生紙150抽平均每包10.5元、三商巧福高麗菜豬肉餃子12入55元、丸聚總動員99元；會員各限購1組，售完為止",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "限美廉社APP會員",
+  "starts_at": "2026-11-05",
+  "ends_at": null,
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889517",
+  "source_tier": 2,
+  "content_hash": "25fea10e9e6aee805fb71017164afc8453ec80a2"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "雪淋霜霜淇淋買一送一",
+  "detail": "7-ELEVEN DAY購物節，全口味，原價49元，平均每支25元；目前口味為黑雷神巧克力風味",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-04",
+  "ends_at": "2026-11-09",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889457",
+  "source_tier": 2,
+  "content_hash": "63b3170ea6557e360bdd0f7c9efe33227c30cd64"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "酷聖霜霜淇淋買一送一",
+  "detail": "7-ELEVEN DAY購物節，全口味，原價59元，平均每支30元",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-04",
+  "ends_at": "2026-11-09",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889457",
+  "source_tier": 2,
+  "content_hash": "5e31092e0ab1029e63e61023bce347adf0b98a55"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "APP隨買跨店取霜淇淋5支188元",
+  "detail": "新品快閃，限APP隨買跨店取",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "限全家APP",
+  "starts_at": "2026-11-05",
+  "ends_at": "2026-11-07",
+  "regions": [
+   "全台"
+  ],
+  "source_url": "https://www.nownews.com/news/6889457",
+  "source_tier": 2,
+  "content_hash": "c17f6ec424bc2a89bc149e2c213611d4d07bb620"
+ }
+]

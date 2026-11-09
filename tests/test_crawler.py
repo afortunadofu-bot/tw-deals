@@ -327,5 +327,36 @@ class SupabaseStoreTest(unittest.TestCase):
         self.assertEqual(old.s.headers["Authorization"], "Bearer eyJabc")
 
 
+class ArchiveImportTest(unittest.TestCase):
+    def test_archive_merges_without_duplicates_and_skips_manual(self):
+        from crawler.archive import archive
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "crawl_out").mkdir()
+            a, b = validate(offer()), validate(offer(title="美式買2送2"))
+            for v in (a, b):
+                v["content_hash"] = content_hash(v)
+            (root / "crawl_out" / "2026-11-09.json").write_text(json.dumps([a, b], ensure_ascii=False), "utf-8")
+            (root / "crawl_out" / "manual-claude-haiku-5-5-low.json").write_text("[]", "utf-8")
+            self.assertEqual(archive(root), 2)
+            self.assertEqual(archive(root), 0)                       # 再跑一次不會重複
+            self.assertEqual(sorted(p.name for p in (root / "data" / "crawled").iterdir()), ["2026-11-09.json"])
+
+    def test_import_skips_expired_and_fills_new_columns(self):
+        from crawler.import_backlog import load_backlog
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data" / "crawled").mkdir(parents=True)
+            old = {**validate(offer(starts_at="2026-10-25", ends_at="2026-11-01")), "content_hash": "old", "source_url": "u", "source_tier": 2}
+            live = {**validate(offer(ends_at="2026-11-30")), "content_hash": "live", "source_url": "u", "source_tier": 2}
+            for k in ("meal_slots", "time_from", "time_to"):
+                live.pop(k)                                          # 模擬加時段之前存的舊資料
+            (root / "data" / "crawled" / "2026-11-05.json").write_text(json.dumps([old, live]), "utf-8")
+            rows, expired = load_backlog(root, today="2026-11-09")
+            self.assertEqual((len(rows), expired), (1, 1))
+            self.assertEqual(rows[0]["meal_slots"], [])
+            self.assertNotIn("brand", rows[0])                        # 只送資料表有的欄位
+
+
 if __name__ == "__main__":
     unittest.main()
