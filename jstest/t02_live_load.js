@@ -39,7 +39,7 @@ module.exports = async function () {
     fetchImpl: async () => ({ ok: false, status: 404, json: async () => ({ code: 'PGRST205', message: "Could not find the table 'public.offers_active' in the schema cache" }) }),
   });
   const mb = missing.doc.querySelector('#modeBanner');
-  check('讀失敗退回示範資料', titles(missing.doc).length === 10, titles(missing.doc).length);
+  check('讀失敗退回示範資料', titles(missing.doc).length === 11, titles(missing.doc).length);
   check('讀失敗的 banner 是紅色提示', mb.classList.contains('alert'));
   check('錯誤訊息是中文（資料庫還沒準備好）', /資料庫還沒準備好/.test(mb.textContent) && !/schema cache/.test(mb.textContent), mb.textContent);
 

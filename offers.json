@@ -6,7 +6,7 @@
   "offers": [
     {
       "brand": "示範咖啡",
-      "category": "餐飲",
+      "category": "咖啡",
       "title": "大杯拿鐵第二杯半價",
       "detail": "限門市現點，外送平台不適用。",
       "dealType": "discount",
@@ -22,11 +22,12 @@
         "breakfast",
         "lunch",
         "afternoon"
-      ]
+      ],
+      "payMethods": []
     },
     {
       "brand": "示範咖啡",
-      "category": "餐飲",
+      "category": "咖啡",
       "title": "週三美式咖啡買一送一",
       "detail": "每週三全天。",
       "dealType": "bogo",
@@ -42,7 +43,8 @@
         "breakfast",
         "lunch",
         "afternoon"
-      ]
+      ],
+      "payMethods": []
     },
     {
       "brand": "示範便利商店",
@@ -58,7 +60,8 @@
         "全台"
       ],
       "sourceTier": 1,
-      "mealSlots": []
+      "mealSlots": [],
+      "payMethods": []
     },
     {
       "brand": "示範便利商店",
@@ -74,7 +77,10 @@
         "全台"
       ],
       "sourceTier": 2,
-      "mealSlots": []
+      "mealSlots": [],
+      "payMethods": [
+        "店家 App 支付"
+      ]
     },
     {
       "brand": "示範超商",
@@ -90,7 +96,8 @@
         "全台"
       ],
       "sourceTier": 2,
-      "mealSlots": []
+      "mealSlots": [],
+      "payMethods": []
     },
     {
       "brand": "示範超商",
@@ -106,11 +113,14 @@
         "全台"
       ],
       "sourceTier": 2,
-      "mealSlots": []
+      "mealSlots": [],
+      "payMethods": [
+        "信用卡"
+      ]
     },
     {
       "brand": "示範炸雞",
-      "category": "餐飲",
+      "category": "速食",
       "title": "兩塊雞套餐 99 元",
       "detail": "早上 10 點到下午 2 點。",
       "dealType": "discount",
@@ -128,11 +138,12 @@
         "lunch"
       ],
       "timeFrom": "10:00",
-      "timeTo": "14:00"
+      "timeTo": "14:00",
+      "payMethods": []
     },
     {
       "brand": "示範手搖飲",
-      "category": "餐飲",
+      "category": "手搖飲",
       "title": "滿 150 送珍珠鮮奶茶一杯",
       "detail": "自備杯另折 5 元。",
       "dealType": "spend_gift",
@@ -148,11 +159,12 @@
         "lunch",
         "afternoon",
         "dinner"
-      ]
+      ],
+      "payMethods": []
     },
     {
       "brand": "示範拉麵",
-      "category": "餐飲",
+      "category": "日式",
       "title": "加麵免費",
       "detail": "常態優惠，店家沒有公布結束日。",
       "dealType": "gift",
@@ -168,11 +180,12 @@
         "lunch",
         "dinner",
         "late"
-      ]
+      ],
+      "payMethods": []
     },
     {
       "brand": "示範早午餐",
-      "category": "餐飲",
+      "category": "早餐早午餐",
       "title": "平日早上 9 點前套餐 85 折",
       "detail": "內用限定。",
       "dealType": "discount",
@@ -188,11 +201,12 @@
         "breakfast"
       ],
       "timeFrom": "07:00",
-      "timeTo": "09:00"
+      "timeTo": "09:00",
+      "payMethods": []
     },
     {
       "brand": "示範火鍋",
-      "category": "餐飲",
+      "category": "火鍋燒肉",
       "title": "四人同行一人免費",
       "detail": "需事先訂位，假日不適用。",
       "dealType": "bogo",
@@ -208,11 +222,12 @@
         "lunch",
         "dinner",
         "late"
-      ]
+      ],
+      "payMethods": []
     },
     {
       "brand": "示範市集",
-      "category": "餐飲",
+      "category": "其他餐廳",
       "title": "週末市集攤位消費滿 200 抽獎",
       "detail": "單點活動，不是連鎖店。",
       "dealType": "spend_gift",
@@ -230,11 +245,12 @@
       "mealSlots": [
         "afternoon",
         "dinner"
-      ]
+      ],
+      "payMethods": []
     },
     {
       "brand": "示範披薩",
-      "category": "餐飲",
+      "category": "速食",
       "title": "外帶大披薩買一送一",
       "detail": "這筆已經結束，畫面上不應該出現。",
       "dealType": "bogo",
@@ -249,7 +265,28 @@
       "mealSlots": [
         "lunch",
         "dinner"
-      ]
+      ],
+      "payMethods": []
+    },
+    {
+      "brand": "示範量販",
+      "category": "量販超市",
+      "title": "家庭號鮮乳第二件 6 折",
+      "detail": "限門市，數量有限。",
+      "dealType": "discount",
+      "paymentReq": "限 LINE Pay、街口支付",
+      "payMethods": [
+        "LINE Pay",
+        "街口支付"
+      ],
+      "membership": "",
+      "startOffset": -2,
+      "endOffset": 9,
+      "regions": [
+        "全台"
+      ],
+      "sourceTier": 2,
+      "mealSlots": []
     }
   ],
   "stores": [
@@ -392,6 +429,20 @@
       "county": "台北市",
       "lat": 25.052,
       "lng": 121.544
+    },
+    {
+      "brand": "示範量販",
+      "name": "示範量販 內湖店",
+      "county": "台北市",
+      "lat": 25.0806,
+      "lng": 121.575
+    },
+    {
+      "brand": "示範量販",
+      "name": "示範量販 台中文心店",
+      "county": "台中市",
+      "lat": 24.152,
+      "lng": 120.664
     }
   ]
 }

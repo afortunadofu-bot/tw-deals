@@ -14,7 +14,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889215",
   "source_tier": 2,
-  "content_hash": "8f852cad1518c02a5cc7b61845c390a1d5978407"
+  "content_hash": "8f852cad1518c02a5cc7b61845c390a1d5978407",
+  "pay_methods": []
  },
  {
   "brand_name": "全家",
@@ -31,7 +32,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889457",
   "source_tier": 2,
-  "content_hash": "9bbc5f859a517216d89f64a8a25dc9339bc1d240"
+  "content_hash": "9bbc5f859a517216d89f64a8a25dc9339bc1d240",
+  "pay_methods": []
  },
  {
   "brand_name": "全家",
@@ -48,7 +50,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889215",
   "source_tier": 2,
-  "content_hash": "b99a82ce83fe1855deef5a6ffed7fee0463f10c6"
+  "content_hash": "b99a82ce83fe1855deef5a6ffed7fee0463f10c6",
+  "pay_methods": []
  },
  {
   "brand_name": "全家",
@@ -65,7 +68,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889215",
   "source_tier": 2,
-  "content_hash": "568ed32c0c76b65f97e3aa1856d25abc279c8074"
+  "content_hash": "568ed32c0c76b65f97e3aa1856d25abc279c8074",
+  "pay_methods": []
  },
  {
   "brand_name": "全家",
@@ -82,7 +86,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889215",
   "source_tier": 2,
-  "content_hash": "726dce8e2e315f5ed1faf0df0498caff8ce82656"
+  "content_hash": "726dce8e2e315f5ed1faf0df0498caff8ce82656",
+  "pay_methods": []
  },
  {
   "brand_name": "全家",
@@ -99,11 +104,12 @@
   ],
   "source_url": "https://www.nownews.com/news/6889457",
   "source_tier": 2,
-  "content_hash": "f6a106942ce3761eef0631c64a2188c1f5cd48ae"
+  "content_hash": "f6a106942ce3761eef0631c64a2188c1f5cd48ae",
+  "pay_methods": []
  },
  {
   "brand_name": "全聯",
-  "category": "超商",
+  "category": "量販超市",
   "title": "4款指定商品買一送一",
   "detail": "正官庄燉雞精、金牛角噴霧榛果可可、利口樂瑞士草本喉糖、德恩奈深層潔淨漱口水；需出示優惠碼條碼",
   "deal_type": "bogo",
@@ -116,7 +122,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889215",
   "source_tier": 2,
-  "content_hash": "bdb9ad46cffbb6d6ced5b03486c3c9a3f13b5c8b"
+  "content_hash": "bdb9ad46cffbb6d6ced5b03486c3c9a3f13b5c8b",
+  "pay_methods": []
  },
  {
   "brand_name": "ARIH",
@@ -133,7 +140,8 @@
   ],
   "source_url": "https://www.setn.com/news/1933453",
   "source_tier": 2,
-  "content_hash": "ff8b624d839dbca7e00dccbc2c62cab9bcec2725"
+  "content_hash": "ff8b624d839dbca7e00dccbc2c62cab9bcec2725",
+  "pay_methods": []
  },
  {
   "brand_name": "7-11",
@@ -150,7 +158,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "0802504e25a751bedf4102e7cf7deff4915cd364"
+  "content_hash": "0802504e25a751bedf4102e7cf7deff4915cd364",
+  "pay_methods": []
  },
  {
   "brand_name": "7-11",
@@ -167,7 +176,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "432f6b0a295fb5e143e25cdbdc329ac93ad8d64a"
+  "content_hash": "432f6b0a295fb5e143e25cdbdc329ac93ad8d64a",
+  "pay_methods": []
  },
  {
   "brand_name": "7-11",
@@ -184,7 +194,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "42d9977edd8665043b2026ca8ba5a2dffa94e37b"
+  "content_hash": "42d9977edd8665043b2026ca8ba5a2dffa94e37b",
+  "pay_methods": []
  },
  {
   "brand_name": "7-11",
@@ -201,7 +212,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "0c9f3bba3703d485111ac7741e42c827585a5f1c"
+  "content_hash": "0c9f3bba3703d485111ac7741e42c827585a5f1c",
+  "pay_methods": []
  },
  {
   "brand_name": "7-11",
@@ -218,7 +230,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "cfe76d950c40fc4ba8e005e6b8f86c954b254fcd"
+  "content_hash": "cfe76d950c40fc4ba8e005e6b8f86c954b254fcd",
+  "pay_methods": []
  },
  {
   "brand_name": "全家",
@@ -235,7 +248,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "05c757e8447e404e316e59ab2876ae573e7553f2"
+  "content_hash": "05c757e8447e404e316e59ab2876ae573e7553f2",
+  "pay_methods": []
  },
  {
   "brand_name": "全家",
@@ -252,7 +266,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "8b8cd684d3b9e090797e4e0c9078e3719be1c11d"
+  "content_hash": "8b8cd684d3b9e090797e4e0c9078e3719be1c11d",
+  "pay_methods": []
  },
  {
   "brand_name": "萊爾富",
@@ -269,7 +284,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "cc809fd253bb13520d9683fb093d4b6a31ccc2a2"
+  "content_hash": "cc809fd253bb13520d9683fb093d4b6a31ccc2a2",
+  "pay_methods": []
  },
  {
   "brand_name": "萊爾富",
@@ -286,7 +302,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "360596b6886c5f315f8f33eff22d08b0034237d9"
+  "content_hash": "360596b6886c5f315f8f33eff22d08b0034237d9",
+  "pay_methods": []
  },
  {
   "brand_name": "萊爾富",
@@ -303,7 +320,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "69a32a15f29fcd80318d3580b53e5efa269801ae"
+  "content_hash": "69a32a15f29fcd80318d3580b53e5efa269801ae",
+  "pay_methods": []
  },
  {
   "brand_name": "萊爾富",
@@ -320,7 +338,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "1f1649c91aef3af98e8f5c1e224109f15043e425"
+  "content_hash": "1f1649c91aef3af98e8f5c1e224109f15043e425",
+  "pay_methods": []
  },
  {
   "brand_name": "OK超商",
@@ -337,11 +356,12 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "2e151b1c385d8faac2d9acf0dfa73b79e9aea397"
+  "content_hash": "2e151b1c385d8faac2d9acf0dfa73b79e9aea397",
+  "pay_methods": []
  },
  {
   "brand_name": "美廉社",
-  "category": "超商",
+  "category": "量販超市",
   "title": "APP美式、拿鐵買5送5",
   "detail": "大杯美式、特大杯美式、大杯鮮奶拿鐵、大杯濃萃美式、大杯濃萃鮮奶拿鐵買5送5；大杯沖繩黑糖奶茶買1送1",
   "deal_type": "bogo",
@@ -354,11 +374,12 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "1ed9a1e9c7ea14e7c92a29a8a7e2a14103108465"
+  "content_hash": "1ed9a1e9c7ea14e7c92a29a8a7e2a14103108465",
+  "pay_methods": []
  },
  {
   "brand_name": "全聯",
-  "category": "超商",
+  "category": "量販超市",
   "title": "精品美式14杯369元",
   "detail": "分批取；精品美式14杯369元、小農拿鐵10杯369元",
   "deal_type": "discount",
@@ -371,7 +392,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889553",
   "source_tier": 2,
-  "content_hash": "bb9fe8dc0b54fe8deb9180bb45ae08184e7a5896"
+  "content_hash": "bb9fe8dc0b54fe8deb9180bb45ae08184e7a5896",
+  "pay_methods": []
  },
  {
   "brand_name": "7-11",
@@ -388,7 +410,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889517",
   "source_tier": 2,
-  "content_hash": "a505e1b555494abdd8331cb87aee204c48991aef"
+  "content_hash": "a505e1b555494abdd8331cb87aee204c48991aef",
+  "pay_methods": []
  },
  {
   "brand_name": "7-11",
@@ -405,7 +428,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889517",
   "source_tier": 2,
-  "content_hash": "bcf5c1af1e9466c6ab3667b1aaba3763702cecac"
+  "content_hash": "bcf5c1af1e9466c6ab3667b1aaba3763702cecac",
+  "pay_methods": []
  },
  {
   "brand_name": "全家",
@@ -422,7 +446,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889517",
   "source_tier": 2,
-  "content_hash": "67e1393dfbb5ade36077f5eb7177fcd0bef4c31d"
+  "content_hash": "67e1393dfbb5ade36077f5eb7177fcd0bef4c31d",
+  "pay_methods": []
  },
  {
   "brand_name": "萊爾富",
@@ -439,11 +464,12 @@
   ],
   "source_url": "https://www.nownews.com/news/6889517",
   "source_tier": 2,
-  "content_hash": "7f9cbe551ff043fe443deb6343a232cd60b0f3f6"
+  "content_hash": "7f9cbe551ff043fe443deb6343a232cd60b0f3f6",
+  "pay_methods": []
  },
  {
   "brand_name": "美廉社",
-  "category": "超商",
+  "category": "量販超市",
   "title": "APP週週超瘋價水餃12入55元",
   "detail": "11月5日上午9時開賣，APP「隨買隨取」：Simple Life純芥花油1公升99元、抽取式衛生紙150抽平均每包10.5元、三商巧福高麗菜豬肉餃子12入55元、丸聚總動員99元；會員各限購1組，售完為止",
   "deal_type": "discount",
@@ -456,7 +482,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889517",
   "source_tier": 2,
-  "content_hash": "25fea10e9e6aee805fb71017164afc8453ec80a2"
+  "content_hash": "25fea10e9e6aee805fb71017164afc8453ec80a2",
+  "pay_methods": []
  },
  {
   "brand_name": "7-11",
@@ -473,7 +500,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889457",
   "source_tier": 2,
-  "content_hash": "63b3170ea6557e360bdd0f7c9efe33227c30cd64"
+  "content_hash": "63b3170ea6557e360bdd0f7c9efe33227c30cd64",
+  "pay_methods": []
  },
  {
   "brand_name": "7-11",
@@ -490,7 +518,8 @@
   ],
   "source_url": "https://www.nownews.com/news/6889457",
   "source_tier": 2,
-  "content_hash": "5e31092e0ab1029e63e61023bce347adf0b98a55"
+  "content_hash": "5e31092e0ab1029e63e61023bce347adf0b98a55",
+  "pay_methods": []
  },
  {
   "brand_name": "全家",
@@ -507,6 +536,7 @@
   ],
   "source_url": "https://www.nownews.com/news/6889457",
   "source_tier": 2,
-  "content_hash": "c17f6ec424bc2a89bc149e2c213611d4d07bb620"
+  "content_hash": "c17f6ec424bc2a89bc149e2c213611d4d07bb620",
+  "pay_methods": []
  }
 ]

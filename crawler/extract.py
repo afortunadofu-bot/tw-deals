@@ -18,7 +18,7 @@ import os
 import re
 from datetime import date
 
-CATEGORIES = ("餐飲", "超商")
+from .kinds import KINDS as CATEGORIES, PAYS, guess_kind, guess_pays  # noqa: E402
 DEAL_TYPES = ("discount", "spend_gift", "bogo", "gift", "card_cashback", "points")
 COUNTIES = ("台北市", "新北市", "基隆市", "桃園市", "新竹市", "新竹縣", "苗栗縣", "台中市", "彰化縣", "南投縣",
             "雲林縣", "嘉義市", "嘉義縣", "台南市", "高雄市", "屏東縣", "宜蘭縣", "花蓮縣", "台東縣", "澎湖縣",
@@ -48,6 +48,7 @@ SCHEMA = {
                     "detail": {"type": "string"},
                     "deal_type": {"type": "string", "enum": list(DEAL_TYPES)},
                     "payment_req": {"type": "string"},
+                    "pay_methods": {"type": "array", "items": {"type": "string", "enum": list(PAYS)}},
                     "membership": {"type": "string"},
                     # 沒有就空字串：用最單純的 string 型別，不賭 structured outputs 對 null 聯集型別的支援
                     "starts_at": {"type": "string"},
@@ -57,7 +58,7 @@ SCHEMA = {
                     "time_to": {"type": "string"},
                     "meal_slots": {"type": "array", "items": {"type": "string", "enum": list(MEAL_SLOTS)}},
                 },
-                "required": ["brand", "category", "title", "detail", "deal_type", "payment_req",
+                "required": ["brand", "category", "title", "detail", "deal_type", "payment_req", "pay_methods",
                              "membership", "starts_at", "ends_at", "regions", "time_from", "time_to", "meal_slots"],
                 "additionalProperties": False,
             },
@@ -67,7 +68,7 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
-SYSTEM = f"""你在幫一個整理台灣優惠的網站，把新聞文章整理成結構化的優惠資料。網站只收「餐飲」和「超商」兩類。
+SYSTEM = f"""你在幫一個整理台灣優惠的網站，把新聞文章整理成結構化的優惠資料。網站收餐飲、超商、量販超市（全聯、家樂福、好市多這類）的優惠。
 
 規則：
 - 一個品牌的一個優惠檔期一筆。文章列了五家店，就回五筆。
@@ -75,12 +76,14 @@ SYSTEM = f"""你在幫一個整理台灣優惠的網站，把新聞文章整理�
 - 同一檔活動在文章裡出現兩次（開頭摘要一次、後面細項又一次），只算一筆。
 - 只收文章裡寫明的優惠，不要推測或補充。抽獎、集點換贈品這種不確定拿得到的不收。
 - 百貨、服飾、3C、旅遊、銀行本身的活動不收；但「刷某銀行信用卡在某餐廳／超商有回饋」要收，category 照店家分類。
+- category 照店家選一個：超商（7-11、全家、萊爾富、OK）、量販超市（全聯、家樂福、好市多、美廉社、大潤發）、手搖飲、咖啡（星巴克、路易莎、超商以外的咖啡店）、速食（麥當勞、肯德基、摩斯、披薩）、早餐早午餐、火鍋燒肉、日式（拉麵、壽司、丼飯）、吃到飽、甜點麵包、其他餐廳。超商賣的咖啡算「超商」。
 - 文章根本不是在講優惠（新品開賣沒有折扣、店家展店、食安新聞），回空陣列。
 - brand：店家品牌，用一般人習慣的寫法（7-ELEVEN 寫「7-11」）。
 - title：一句話講清楚優惠，例如「大杯拿鐵第二杯半價」，20 字以內，不要加驚嘆號。
 - detail：條件、限制、適用品項、時段，沒有就空字串。
 - deal_type：discount 折扣／特價、spend_gift 滿額送、bogo 買一送一或買 N 送 N、gift 免費贈送、card_cashback 刷卡或支付回饋、points 點數加倍。
-- payment_req：限定付款方式才寫（「限 LINE Pay」「限 OO 銀行信用卡」），不限就空字串。
+- payment_req：限定付款方式才寫，寫細節（「限 LINE Pay」「限玉山銀行信用卡」），不限就空字串。
+- pay_methods：限定的付款方式歸類，可複選（任一種都能用就全列）：LINE Pay、街口支付、全支付、悠遊付、icash Pay、iPASS MONEY、台灣 Pay、Apple Pay、信用卡、店家 App 支付（OPENPOINT、全家 Pay 這類店家自己的 App 付款）。不限付款就空陣列。
 - membership：要加會員、下載 APP、加 LINE 好友才能用就寫，不用就空字串。
 - starts_at / ends_at：YYYY-MM-DD。文章沒寫年份就用發布日期推算（11 月發的文章寫 1/5，是隔年）。只寫「即日起」的開始日用發布日期；沒寫結束日填空字串。
 - time_from / time_to：優惠限定一天中的某段時間才寫，HH:MM 24 小時制（「晚上 5 點到 8 點 59 分」寫 17:00、20:59）；全天都能用就都填空字串。
@@ -164,8 +167,15 @@ def validate(o: dict) -> dict:
     brand, title = str(o.get("brand", "")).strip(), str(o.get("title", "")).strip()
     if not brand or not title:
         raise ValueError("缺品牌或標題")
-    if o.get("category") not in CATEGORIES:
-        raise ValueError(f"分類不在範圍內：{o.get('category')!r}")
+    category = o.get("category")
+    if category not in CATEGORIES:
+        if category in ("餐飲", "超商", "", None):   # 舊格式或沒給：用關鍵字猜，不要整筆丟掉
+            category = guess_kind(brand, title, str(o.get("detail", "")), old=category or "")
+        else:
+            raise ValueError(f"分類不在範圍內：{category!r}")
+    pay_methods = [p for p in PAYS if p in (o.get("pay_methods") or [])]
+    if not pay_methods and str(o.get("payment_req", "")).strip():
+        pay_methods = guess_pays(str(o.get("payment_req")))   # AI 沒歸類就從文字猜
     if o.get("deal_type") not in DEAL_TYPES:
         raise ValueError(f"優惠類型不對：{o.get('deal_type')!r}")
     starts, ends = _date(o.get("starts_at")), _date(o.get("ends_at"))
@@ -185,7 +195,7 @@ def validate(o: dict) -> dict:
     if not regions:
         raise ValueError(f"縣市名稱都對不上：{o.get('regions')!r}")
     return {
-        "brand_name": brand, "category": o["category"], "title": title,
+        "brand_name": brand, "category": category, "title": title, "pay_methods": pay_methods,
         "detail": str(o.get("detail", "")).strip(), "deal_type": o["deal_type"],
         "payment_req": str(o.get("payment_req", "")).strip(), "membership": str(o.get("membership", "")).strip(),
         "starts_at": starts, "ends_at": ends, "regions": regions,

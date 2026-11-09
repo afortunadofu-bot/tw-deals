@@ -18,6 +18,9 @@
 | `schema_v2_crawl.sql` | 記錄爬蟲整理過哪些文章 |
 | `schema_v3_meal_slots.sql` | 用餐時段（早餐／午餐／下午茶／晚餐／宵夜）跟優惠限定時間 |
 | `schema_v4_auth_favorites.sql` | 收藏（跟著帳號）、管理員、審核權限 |
+| `schema_v5_submissions.sql` | 網友投稿：一律待審核、記到投稿人名下、每天 10 筆上限 |
+| `schema_v6_kinds_payments.sql` | 11 種分類、付款方式欄位 |
+| `crawler/kinds.py` | 分類、付款方式清單（跟前端同一份），舊資料用關鍵字猜分類 |
 | `vendor/supabase.min.js` | Supabase SDK（登入用，跟壽星日同一版 2.117.3） |
 | `logo.svg` | logo：地圖釘＋％ |
 | `crawler/` | 新聞優惠爬蟲：`sources.py` 來源、`prefilter.py` 標題初篩、`extract.py` AI 整理、`store.py` 寫入、`crawl.py` 入口 |
@@ -50,6 +53,7 @@ python -m crawler.crawl --limit 3        # 真的整理 3 篇（需要 ANTHROPIC
 
 ## 版本紀錄
 
+- 2026-11-09：分類細分成 11 種（超商、量販超市、手搖飲、咖啡、速食、早餐早午餐、火鍋燒肉、日式、吃到飽、甜點麵包、其他餐廳），可以複選；「任何付款都能用」改成選自己有的付款方式；網友投稿表單＋「你最近投稿的」；審核頁標網友投稿；爬蟲也收量販超市；data/crawled 舊資料重新分類；schema_v5、v6
 - 2026-11-09：爬蟲結果每天存回 repo（data/crawled，先補回 11/5～11/9 共 166 筆）；資料庫開好後用 import_backlog 匯入；build.py --preview 用真實資料預覽
 - 2026-11-05：新 logo（地圖釘＋％）；Google 登入，收藏改成跟著帳號；管理員審核頁（上架／不要／全部上架，標出可能重複）；schema_v4
 - 2026-11-05：篩選區改版（每行一個問題：吃什麼／幾點吃／哪一天／其他，按鈕樣式統一、選中用深色）；加地圖（Leaflet＋OpenStreetMap）、收藏（存在這台裝置）、離我最近＋導航；介面用字改白話；拿掉「優惠類型」下拉

@@ -20,7 +20,7 @@ await db.exec(`create role anon nologin; create role authenticated nologin; crea
   grant usage on schema auth to anon, authenticated;
   grant execute on function auth.uid() to anon, authenticated;`);
 
-for (const f of ['schema_v1.sql', 'schema_v2_crawl.sql', 'schema_v3_meal_slots.sql', 'schema_v4_auth_favorites.sql']) {
+for (const f of ['schema_v1.sql', 'schema_v2_crawl.sql', 'schema_v3_meal_slots.sql', 'schema_v4_auth_favorites.sql', 'schema_v5_submissions.sql', 'schema_v6_kinds_payments.sql']) {
   const sql = fs.readFileSync(ROOT + f, 'utf8');
   for (const round of [1, 2]) {
     const err = await throws(sql);
@@ -43,9 +43,10 @@ let titles = (await q(`select title from offers_active order by id`)).map(r => r
 ok('offers_active：已核可、還沒結束的才出現（含今天最後一天、還沒開始的）',
   JSON.stringify(titles) === JSON.stringify(['進行中', '今天最後一天', '沒結束日', '還沒開始']), titles);
 
-ok('content_hash 重複會被擋', !!(await throws(`insert into offers(brand_name,category,title,content_hash) values ('x','餐飲','y','h1')`)));
+ok('content_hash 重複會被擋', !!(await throws(`insert into offers(brand_name,category,title,content_hash) values ('x','超商','y','h1')`)));
 ok('分類不在範圍內會被擋', !!(await throws(`insert into offers(brand_name,category,title) values ('x','百貨','y')`)));
-ok('開始日在結束日之後會被擋', !!(await throws(`insert into offers(brand_name,category,title,starts_at,ends_at) values ('x','餐飲','y','2026-11-10','2026-11-01')`)));
+ok('舊分類「餐飲」也會被擋', !!(await throws(`insert into offers(brand_name,category,title) values ('x','餐飲','y')`)));
+ok('開始日在結束日之後會被擋', !!(await throws(`insert into offers(brand_name,category,title,starts_at,ends_at) values ('x','其他餐廳','y','2026-11-10','2026-11-01')`)));
 
 const before = (await q(`select updated_at::text u from offers where content_hash='h4'`))[0].u;
 await db.exec(`select pg_sleep(0.01); update offers set detail='改了' where content_hash='h4'`);
@@ -66,7 +67,7 @@ await db.exec(`set role anon`);
 titles = (await q(`select title from offers order by id`)).map(r => r.title);
 ok('anon 讀 offers 只看得到已核可的', !titles.includes('待審核') && !titles.includes('昨天結束'), titles);
 ok('anon 讀得到 offers_active', (await q(`select count(*)::int c from offers_active`))[0].c === 4);
-ok('anon 不能寫 offers', !!(await throws(`insert into offers(brand_name,category,title) values ('x','餐飲','y')`)));
+ok('anon 不能寫 offers', !!(await throws(`insert into offers(brand_name,category,title) values ('x','其他餐廳','y')`)));
 ok('anon 讀不到 crawl_articles', !!(await throws(`select * from crawl_articles`)));
 ok('anon 不能呼叫 expire_offers', !!(await throws(`select public.expire_offers()`)));
 await db.exec(`reset role`);
@@ -97,6 +98,34 @@ await as(ADM, () => db.exec(`update offers set status='approved' where id=${h5}`
 ok('管理員可以上架', (await q(`select status from offers where id=${h5}`))[0].status === 'approved');
 ok('沒有人能從網站把自己加成管理員', !!(await as(A, () => throws(`insert into admins(user_id) values ('${A}')`))));
 ok('anon 讀不到收藏', !!(await (async () => { await db.exec('set role anon'); try { return await throws('select * from favorites'); } finally { await db.exec('reset role'); } })()));
+
+// ---- v5：網友投稿 ----
+const sub = (title = '投稿測試') => `insert into offers(brand_name, category, title, status, submitted_by, source_tier)
+  values ('示範店', '手搖飲', '${title}', 'pending', '${A}', 4)`;
+ok('登入的人可以投稿', !(await as(A, () => throws(sub()))));
+const mine = (await q(`select status, submitted_by, source_tier, content_hash from offers where title='投稿測試'`))[0];
+ok('投稿是 pending、記到自己名下、可信度 4', mine.status === 'pending' && mine.submitted_by === A && mine.source_tier === 4, mine);
+// 資料庫不是擋下來，而是在存進去之前直接改掉：想自己上架的會變回待審核、冒名的會記回自己名下
+await as(A, () => db.exec(`insert into offers(brand_name, category, title, status, submitted_by) values ('x','咖啡','偷上架','approved','${A}')`));
+ok('想投稿成已上架：存進去還是待審核', (await q(`select status from offers where title='偷上架'`))[0].status === 'pending');
+await as(A, () => db.exec(`insert into offers(brand_name, category, title, status, submitted_by) values ('x','咖啡','冒名','pending','${B}')`));
+ok('冒用別人名義投稿：存進去記回自己名下', (await q(`select submitted_by from offers where title='冒名'`))[0].submitted_by === A);
+ok('投稿的人看得到自己審核中的', (await as(A, () => q(`select id from offers where title='投稿測試'`))).length === 1);
+ok('別人看不到我審核中的投稿', (await as(B, () => q(`select id from offers where title='投稿測試'`))).length === 0);
+ok('管理員看得到投稿', (await as(ADM, () => q(`select id from offers where title='投稿測試'`))).length === 1);
+for (let i = 0; i < 7; i++) await as(A, () => db.exec(sub('投稿' + i)));
+const limitErr = await as(A, () => throws(sub('第十一筆')));
+ok('一天第 11 筆被擋，錯誤是中文', !!limitErr && /今天投稿太多次了/.test(limitErr), limitErr);
+ok('爬蟲（沒登入身分）不受投稿限制、content_hash 留著',
+   !(await throws(`insert into offers(brand_name, category, title, status, content_hash, source_tier) values ('7-11','超商','爬蟲寫的','pending','crawl-x', 2)`)) &&
+   (await q(`select content_hash from offers where title='爬蟲寫的'`))[0].content_hash === 'crawl-x');
+
+// ---- v6：分類、付款方式 ----
+ok('新分類「量販超市」可以存', !(await throws(`insert into offers(brand_name,category,title,content_hash) values ('全聯','量販超市','美式14杯369元','v6a')`)));
+ok('付款方式可以存，而且 offers_active 帶得出來',
+   !(await throws(`update offers set pay_methods='{LINE Pay,信用卡}' where content_hash='h1'`)) &&
+   JSON.stringify((await q(`select pay_methods from offers_active where title='進行中'`))[0].pay_methods) === '["LINE Pay","信用卡"]');
+ok('不認得的付款方式會被擋', !!(await throws(`update offers set pay_methods='{比特幣}' where content_hash='h1'`)));
 
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 過 / ${fail} 失敗（台灣今天 ${today}）`);
 process.exit(fail ? 1 : 0);

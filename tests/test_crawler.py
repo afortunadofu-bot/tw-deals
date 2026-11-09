@@ -173,6 +173,25 @@ class MealSlotTest(unittest.TestCase):
             validate(offer(time_from="5pm", time_to="9pm"))
 
 
+class KindPayTest(unittest.TestCase):
+    def test_guess_kind_by_brand_first(self):
+        from crawler.kinds import guess_kind
+        self.assertEqual(guess_kind("全家", "拿鐵第二杯半價"), "超商")            # 超商的咖啡算超商
+        self.assertEqual(guess_kind("全聯", "美式14杯369元"), "量販超市")
+        self.assertEqual(guess_kind("德克士", "黑金紅茶買一送一"), "速食")        # 品牌先比，不被「紅茶」拉去手搖
+        self.assertEqual(guess_kind("吉豚屋", "雙11套餐611元"), "日式")
+        self.assertEqual(guess_kind("不知名小店", "珍奶買一送一"), "手搖飲")
+        self.assertEqual(guess_kind("不知名小店", "主餐加購"), "其他餐廳")
+
+    def test_validate_kinds_and_pays(self):
+        v = validate(offer(category="手搖飲", pay_methods=["LINE Pay", "比特幣"]))
+        self.assertEqual((v["category"], v["pay_methods"]), ("手搖飲", ["LINE Pay"]))
+        v = validate(offer(brand="CoCo都可", category="餐飲", payment_req="限街口支付付款"))
+        self.assertEqual((v["category"], v["pay_methods"]), ("手搖飲", ["街口支付"]))   # 舊分類＋沒歸類付款：用猜的
+        with self.assertRaises(ValueError):
+            validate(offer(category="百貨"))
+
+
 class HashTest(unittest.TestCase):
     def test_same_deal_same_hash(self):
         a = validate(offer(title="拿鐵第二杯25元！"))
