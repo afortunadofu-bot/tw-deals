@@ -376,5 +376,34 @@ class ArchiveImportTest(unittest.TestCase):
             self.assertNotIn("brand", rows[0])                        # 只送資料表有的欄位
 
 
+class StoresTest(unittest.TestCase):
+    def test_canon_brand(self):
+        from crawler.kinds import canon_brand
+        self.assertEqual([canon_brand(x) for x in ["OKmart", "7-Eleven", "全家便利商店", "福勝亭"]],
+                         ["OK超商", "7-11", "全家", "福勝亭"])
+
+    def test_osm_build_keeps_known_brands_and_fills_county(self):
+        from crawler.osm_stores import build
+        el = lambda i, brand, lat, lng, **t: {"type": "node", "id": i, "lat": lat, "lon": lng,
+                                              "tags": {"brand": brand, **t}}
+        raw = {"elements": [
+            el(1, "7-Eleven", 25.0478, 121.5170, name="7-ELEVEN 北車門市", **{"addr:city": "臺北市"}),
+            el(2, "7-Eleven", 25.0480, 121.5172),                                   # 沒寫縣市，旁邊那家是台北
+            el(3, "蝦皮店到店", 25.05, 121.52),                                       # 不是吃的，不收
+            el(4, "隔壁小吃", 25.05, 121.52),                                         # 小店不收
+        ]}
+        rows = build(raw)
+        self.assertEqual([r["brand"] for r in rows], ["7-11", "7-11"])
+        self.assertEqual(rows[0]["name"], "北車門市")
+        self.assertEqual({r["county"] for r in rows}, {"台北市"})
+
+    def test_import_plan(self):
+        from crawler.import_stores import plan
+        brands, stores = plan([{"brand": "全家", "name": "", "county": "台北市", "lat": 25.0, "lng": 121.5, "osm": "n9"}])
+        self.assertEqual(brands, [{"name": "全家", "category": "超商"}])
+        self.assertEqual(stores[0]["place_id"], "osm:n9")
+        self.assertNotIn("hidden", stores[0])                    # 不送 hidden，管理員藏掉的不會被打開
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -13,6 +13,8 @@
 
 import json
 import sys
+
+from crawler.kinds import BRAND_ALIASES, canon_brand
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -75,23 +77,29 @@ def main() -> None:
         })
 
     preview = "--preview" in sys.argv
+    stores = data.get("stores", [])
     if preview:
         offers = crawled_offers(today)
+        # 預覽用 OpenStreetMap 的真實分店，只放這批優惠有用到的品牌（全部 2 萬多家塞進去太大）
+        brands = {canon_brand(o["brand"]) for o in offers}
+        osm = json.loads((HERE / "data" / "stores_osm.json").read_text(encoding="utf-8"))
+        stores = [s for s in osm if s["brand"] in brands]
     payload = {
         "meta": {**data["meta"], "builtOn": today.isoformat(), "preview": preview},
         "offers": offers,
         # 分店：照品牌名稱對到優惠，地圖跟「離我最近」用
         "stores": [{"brand": s["brand"], "name": s["name"], "county": s.get("county"),
-                    "lat": s["lat"], "lng": s["lng"]} for s in data.get("stores", [])],
+                    "lat": s["lat"], "lng": s["lng"]} for s in stores],
     }
     html = (HERE / "template.html").read_text(encoding="utf-8")
     if "/*__OFFERS_DATA__*/" not in html:
         raise SystemExit("template.html 裡找不到 /*__OFFERS_DATA__*/，沒辦法注入資料")
     html = html.replace("/*__OFFERS_DATA__*/",
                         json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+    html = html.replace("/*__BRAND_ALIASES__*/", json.dumps(BRAND_ALIASES, ensure_ascii=False, separators=(",", ":")))
     out = "preview.html" if preview else "index.html"
     (HERE / out).write_text(html, encoding="utf-8")
-    print(f"{out} 已產生，共 {len(offers)} 筆優惠（{today.isoformat()} 台灣時間）。")
+    print(f"{out} 已產生，共 {len(offers)} 筆優惠、{len(stores)} 家分店（{today.isoformat()} 台灣時間）。")
 
 
 if __name__ == "__main__":

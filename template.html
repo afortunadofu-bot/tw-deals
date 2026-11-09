@@ -369,8 +369,15 @@ function whenLabel(o, p){
 
 /* ---- 位置：離我最近、地圖都用。window.__GEO 給測試用 ---- */
 let ME = null;            // {lat, lng}
-let STORES = {};          // 品牌 key → [{name, lat, lng}]
-const brandKey = o => o.brandId != null ? 'id:' + o.brandId : 'name:' + o.brand;
+let STORES = {};          // 品牌（統一後的名字）→ [{name, county, lat, lng}]
+/* 品牌別名：新聞寫「7-11」、OpenStreetMap 寫「7-Eleven」、有人寫「OKmart」，比對前先換成同一個名字。
+   這份表來自 crawler/kinds.py 的 BRAND_ALIASES，build.py 塞進來，兩邊不會對不起來。 */
+const BRAND_ALIASES = /*__BRAND_ALIASES__*/;
+const nb = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const ALIAS_INDEX = {};
+for (const [canon, names] of Object.entries(BRAND_ALIASES)) for (const n of names) ALIAS_INDEX[nb(n)] = canon;
+const canonBrand = name => ALIAS_INDEX[nb(name)] || String(name || '').trim();
+const brandKey = o => canonBrand(o.brand);
 function distKm(a, b){
   const R = 6371, rad = x => x * Math.PI / 180;
   const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
@@ -380,7 +387,7 @@ function distKm(a, b){
 /* 這筆優惠能去的地點：單點活動本身的座標＋這個品牌的分店（限定縣市的只算那幾個縣市的店） */
 function placesOf(o){
   const out = [];
-  if (o.lat != null && o.lng != null) out.push({name: o.venueName || o.brand, lat: o.lat, lng: o.lng});
+  if (o.lat != null && o.lng != null) out.push({name: o.venueName || '', lat: o.lat, lng: o.lng});
   for (const s of STORES[brandKey(o)] || []) {
     if (o.regions.includes('全台') || !s.county || o.regions.includes(s.county)) out.push(s);
   }
@@ -619,7 +626,7 @@ function card(o, p, near){
   const srcHtml = o.sourceUrl && /^https?:\/\//i.test(o.sourceUrl)
     ? `<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener">資料來源：${esc(src)}</a>` : `資料來源：${esc(src)}`;
   const where = near
-    ? `<span class="dist">📍 ${esc(fmtDist(near.km))}・${esc(near.name)}</span>
+    ? `<span class="dist">📍 ${esc(fmtDist(near.km))}・${esc(near.name || o.brand)}</span>
        <a class="nav" href="https://www.google.com/maps/dir/?api=1&destination=${near.lat},${near.lng}" target="_blank" rel="noopener">導航</a>`
     : `<span>📍 ${esc(o.venueName ? o.venueName + '・' + regions : regions)}</span>`;
   return `<article class="card" data-id="${esc(o.id)}">
@@ -650,22 +657,32 @@ async function drawMap(){
   if (!(await loadLeaflet())) { LEAFLET_LOADING = null; box.textContent = '地圖載不出來，可能是網路不穩，等一下再切過來試試。'; return; }
   if (!MAP) {
     box.textContent = '';
-    MAP = L.map(box, {zoomControl: true}).setView([23.7, 120.95], 7);
+    MAP = L.map(box, {zoomControl: true, preferCanvas: true}).setView([23.7, 120.95], 7);   // 點很多，用 canvas 畫才不會卡
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(MAP);
     LAYER = L.layerGroup().addTo(MAP);
   }
   LAYER.clearLayers();
-  const pts = [];
+  /* 同一家店可能有好幾個優惠（7-11 一週十幾檔），一優惠一個點會疊出幾十萬個點、手機直接卡死。
+     改成一家店一個點，點下去列出這家店能用的優惠。 */
+  const atPlace = new Map();
   for (const [, o] of SHOWN) {
     for (const pl of placesOf(o)) {
-      pts.push([pl.lat, pl.lng]);
-      L.circleMarker([pl.lat, pl.lng], {radius: 7, weight: 2, color: '#fff', fillColor: '#ff5a36', fillOpacity: 1})
-        .bindPopup(`<b>${esc(o.brand)}</b><br>${esc(o.title)}<br><span style="color:#888">${esc(pl.name)}</span><br>` +
-          `<a href="https://www.google.com/maps/dir/?api=1&destination=${pl.lat},${pl.lng}" target="_blank" rel="noopener">導航</a>`)
-        .addTo(LAYER);
+      const k = pl.lat.toFixed(5) + ',' + pl.lng.toFixed(5);
+      if (!atPlace.has(k)) atPlace.set(k, {pl, brand: o.brand, offers: []});
+      atPlace.get(k).offers.push(o);
     }
+  }
+  const pts = [];
+  const r = atPlace.size > 2000 ? 4 : 7;
+  for (const {pl, brand, offers} of atPlace.values()) {
+    pts.push([pl.lat, pl.lng]);
+    const list = offers.slice(0, 5).map(o => `・${esc(o.title)}`).join('<br>') + (offers.length > 5 ? `<br>還有 ${offers.length - 5} 個` : '');
+    L.circleMarker([pl.lat, pl.lng], {radius: r, weight: r > 4 ? 2 : 1, color: '#fff', fillColor: '#ff5a36', fillOpacity: 1})
+      .bindPopup(`<b>${esc(brand)}${pl.name ? ' ' + esc(pl.name) : ''}</b><br>${list}<br>` +
+        `<a href="https://www.google.com/maps/dir/?api=1&destination=${pl.lat},${pl.lng}" target="_blank" rel="noopener">導航</a>`)
+      .addTo(LAYER);
   }
   if (ME) {
     L.marker([ME.lat, ME.lng], {icon: L.divIcon({className: '', html: '<div class="me-dot"></div>', iconSize: [20, 20]})})
@@ -704,7 +721,7 @@ const fromRow = r => ({
 });
 function useSeedStores(){
   STORES = {};
-  for (const s of SEED.stores || []) (STORES['name:' + s.brand] ||= []).push(s);
+  for (const s of SEED.stores || []) (STORES[canonBrand(s.brand)] ||= []).push(s);
 }
 async function loadOffers(){
   const mb = $('#modeBanner');
@@ -746,11 +763,31 @@ async function loadOffers(){
     LIVE = false;   // 讀不到資料庫就不開放登入，免得收藏存到一半失敗
     return useSeed(`連不上資料庫（${zhErr(e)}），先給你看示範資料。`);
   }
-  // 分店讀不到不影響清單，只是地圖跟離我最近少了連鎖店的分店
-  try {
-    STORES = {};
-    for (const s of await get('stores?select=brand_id,name,county,lat,lng')) (STORES['id:' + s.brand_id] ||= []).push(s);
-  } catch (e) { STORES = {}; }
+  STORES = {}; STORES_LOADED = false;
+  GET = get;
+}
+/* 分店很多（光 7-11 就快 6,000 家），開頁面時不載，等到要用「離我最近」或地圖才載。
+   Supabase 一次最多回 1000 筆，所以分頁拿。讀不到不影響清單，只是地圖跟離我最近少了分店。 */
+let GET = null, STORES_LOADED = false, STORES_LOADING = null;
+async function ensureStores(){
+  if (!LIVE || STORES_LOADED || !GET) return;
+  if (STORES_LOADING) return STORES_LOADING;
+  STORES_LOADING = (async () => {
+    try {
+      const names = {};
+      for (const b of await GET('brands?select=id,name')) names[b.id] = canonBrand(b.name);
+      const out = {};
+      for (let off = 0; ; off += 1000) {
+        const page = await GET(`stores?select=brand_id,name,county,lat,lng&order=id&limit=1000&offset=${off}`);
+        for (const s of page) (out[names[s.brand_id]] ||= []).push(s);
+        if (page.length < 1000) break;
+      }
+      STORES = out; STORES_LOADED = true;
+    } catch (e) {
+      toast('分店位置讀不到：' + zhErr(e));
+    } finally { STORES_LOADING = null; }
+  })();
+  return STORES_LOADING;
 }
 
 /* ---- 篩選列 ---- */
@@ -824,6 +861,7 @@ function initFilters(){
   $('#sort').addEventListener('change', async e => {
     state.sort = e.target.value;
     if (state.sort === 'near' && !ME && !(await locate())) { state.sort = 'ending'; e.target.value = 'ending'; }
+    if (state.sort === 'near') await ensureStores();
     render();
   });
   $('#viewSeg').addEventListener('click', e => {
@@ -833,6 +871,7 @@ function initFilters(){
     $('#list').hidden = state.view !== 'list';
     $('#mapWrap').hidden = state.view !== 'map';
     render();
+    if (state.view === 'map' && LIVE && !STORES_LOADED) ensureStores().then(render);
   });
   // 收藏、清除條件：卡片會重畫，所以掛在外層
   $('#list').addEventListener('click', e => {

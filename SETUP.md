@@ -81,6 +81,12 @@ python -m crawler.import_backlog --dry-run
 python -m crawler.import_backlog
 ```
 
+分店位置（地圖、離我最近要用）也匯一次，同樣只放環境變數：
+
+```bash
+python -m crawler.import_stores
+```
+
 ## 7. 開 Google 登入（收藏要用）
 
 步驟跟壽星日一樣（壽星日的 SETUP.md「步驟 3：開啟 Google 登入」），差別只有網址：

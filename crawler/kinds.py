@@ -15,6 +15,13 @@ KINDS = ("超商", "量販超市", "手搖飲", "咖啡", "速食", "早餐早�
 
 # 照順序比對，先中先贏：品牌比品項準，所以品牌規則放前面
 _KIND_RULES = [
+    # 名字裡的字會誤判的品牌，直接指定（「胖老爹美式炸雞」不是咖啡、「弘爺漢堡」是早餐店不是速食）
+    ("早餐早午餐", r"弘爺|拉亞|麥味登|早安美芝城|呷尚寶|Qburger|美而美|永和豆漿"),
+    ("速食", r"胖老爹|繼光香香雞|丹丹"),
+    ("手搖飲", r"茶的魔手|茶湯會|鮮茶道|天仁茗茶|五桐號|春水堂"),
+    ("火鍋燒肉", r"臭臭鍋|涮涮鍋|六扇門|築間|石二鍋"),
+    ("日式", r"食其家|大戶屋"),
+    ("量販超市", r"里仁|楓康"),
     ("超商", r"7-?11|7-?ELEVEN|統一超|全家|萊爾富|OK ?超商|OK mart"),
     ("量販超市", r"全聯|家樂福|好市多|Costco|大潤發|愛買|美廉社|楓康|頂好|量販|超市"),
     ("速食", r"麥當勞|肯德基|摩斯|漢堡王|頂呱呱|拿坡里|必勝客|達美樂|德克士|丹丹|Subway"),
@@ -41,3 +48,48 @@ def guess_kind(brand: str, title: str = "", detail: str = "", old: str = "") -> 
         if re.search(pat, text, re.I):
             return kind
     return "其他餐廳"
+
+
+# ---- 品牌別名：新聞、OpenStreetMap、網友投稿寫法都不一樣，比對前先換成同一個名字 ----
+# 前端也用這一份（build.py 塞進 template.html 的 /*__BRAND_ALIASES__*/）。
+BRAND_ALIASES = {
+    "7-11": ["7-Eleven", "7-ELEVEN", "7-11", "711", "統一超商", "小七"],
+    "全家": ["全家便利商店", "全家", "FamilyMart", "Family Mart"],
+    "萊爾富": ["萊爾富", "Hi-Life", "HiLife"],
+    "OK超商": ["OK超商", "OKmart", "OK mart", "OK便利商店"],
+    "全聯": ["全聯福利中心", "全聯", "PX Mart"],
+    "家樂福": ["家樂福", "家樂福超市", "家樂福量販", "Carrefour"],
+    "美廉社": ["美廉社", "Simple Mart"],
+    "好市多": ["好市多", "Costco"],
+    "大潤發": ["大潤發", "RT-Mart"],
+    "星巴克": ["星巴克", "Starbucks", "星巴克 Starbucks"],
+    "路易莎": ["路易莎", "路易莎咖啡", "Louisa Coffee"],
+    "85度C": ["85度C", "85°C"],
+    "麥當勞": ["麥當勞", "McDonald's"],
+    "肯德基": ["肯德基", "KFC"],
+    "摩斯漢堡": ["摩斯漢堡", "MOS Burger", "摩斯"],
+    "漢堡王": ["漢堡王", "Burger King"],
+    "必勝客": ["必勝客", "Pizza Hut"],
+    "達美樂": ["達美樂", "Domino's", "達美樂披薩"],
+    "拿坡里": ["拿坡里", "拿坡里披薩", "拿坡里披薩·炸雞"],
+    "頂呱呱": ["頂呱呱", "TKK"],
+    "CoCo都可": ["CoCo都可", "CoCo", "COCO都可"],
+    "50嵐": ["50嵐", "五十嵐"],
+    "清心福全": ["清心福全", "清心"],
+}
+_ALIAS_INDEX = {}
+
+
+def _nb(s: str) -> str:
+    import unicodedata
+    return "".join(ch for ch in unicodedata.normalize("NFKC", s or "").lower() if ch.isalnum())
+
+
+for _canon, _names in BRAND_ALIASES.items():
+    for _n in _names:
+        _ALIAS_INDEX[_nb(_n)] = _canon
+
+
+def canon_brand(name: str) -> str:
+    """「OKmart」「OK超商」都變成「OK超商」；不在表上的照原樣（去頭尾空白）。"""
+    return _ALIAS_INDEX.get(_nb(name), (name or "").strip())
