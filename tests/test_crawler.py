@@ -472,6 +472,11 @@ class DedupeTest(unittest.TestCase):
         self.assertTrue(same_offer(base, self.o("指定飲品39元，2杯69元", brand="OKmart")))   # 品牌別名
         self.assertFalse(same_offer(base, self.o("指定飲品39元、2杯59元")))          # 價錢不同
         self.assertFalse(same_offer(base, self.o("指定飲品39元、2杯69元", e="2026-11-18")))   # 檔期不同
+        self.assertTrue(same_offer(base, self.o("指定飲品39元、2杯69元", s="2026-11-07")))     # 別篇新聞開始日寫晚兩天
+        self.assertTrue(same_offer(base, self.o("指定飲品39元、2杯69元", s=None)))             # 別篇沒寫開始日
+        self.assertFalse(same_offer(base, self.o("指定飲品39元、2杯69元", s="2026-10-01")))    # 開始日差太多：可能是上一檔
+        self.assertTrue(same_offer(self.o("門市指定咖啡買1送1"), self.o("門市指定咖啡買一送一")))   # 中文數字
+        self.assertTrue(same_offer(self.o("湖池屋指定洋芋片加11元多1件"), self.o("湖池屋指定洋芋片加價11元多1件")))
         self.assertFalse(same_offer(self.o("雪淋霜霜淇淋買一送一", brand="7-11"),
                                     self.o("酷聖霜霜淇淋買一送一", brand="7-11")))   # 同天同品牌但不同活動
         self.assertFalse(same_offer(self.o("門市濃萃美式、精品咖啡買2送2", brand="7-11"),

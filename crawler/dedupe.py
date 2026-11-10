@@ -6,9 +6,9 @@
 判斷「是同一筆」要很保守，因為同品牌、同檔期也可能真的是不同活動
 （2026-11-05：7-11 雪淋霜、酷聖霜霜淇淋都買一送一、都是 11/4～11/9，是兩個活動）：
   - 品牌一樣（用 canon_brand 統一，OKmart＝OK超商）
-  - 開始、結束日都一樣
+  - 結束日一樣；開始日一樣、或其中一篇沒寫、或差 7 天以內（不同新聞報的開始日常常差兩三天，2026-11-10 實際資料）
   - 標題裡的數字一樣（39、2、69）
-  - 標題字面很像：有數字時兩字一組重疊 ≥ 50%，沒有數字時要 ≥ 80%
+  - 標題字面很像：有 10 以上的數字（價錢）時兩字一組重疊 ≥ 50%，其他要 ≥ 80%
 都符合才算重複。不確定的還是交給審核頁的「可能是同一檔」讓人判斷。
 """
 
@@ -16,14 +16,24 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from .kinds import canon_brand
 
 
+CN_DIGITS = str.maketrans("一二兩三四五六七八九", "1223456789")
+
+
 def _norm(s: str | None) -> str:
-    s = unicodedata.normalize("NFKC", s or "").lower()
+    """全半形、大小寫、標點不管；中文數字換成阿拉伯數字（買一送一＝買1送1）。"""
+    s = unicodedata.normalize("NFKC", s or "").lower().translate(CN_DIGITS)
     return "".join(ch for ch in s if ch.isalnum())
+
+
+def _close_start(a: str | None, b: str | None) -> bool:
+    if not a or not b or a == b:
+        return True
+    return abs((date.fromisoformat(a) - date.fromisoformat(b)).days) <= 7
 
 
 def _bigrams(s: str) -> set[str]:
@@ -33,7 +43,7 @@ def _bigrams(s: str) -> set[str]:
 def same_offer(a: dict, b: dict) -> bool:
     if canon_brand(a.get("brand_name")) != canon_brand(b.get("brand_name")):
         return False
-    if (a.get("starts_at") or None) != (b.get("starts_at") or None) or (a.get("ends_at") or None) != (b.get("ends_at") or None):
+    if (a.get("ends_at") or None) != (b.get("ends_at") or None) or not _close_start(a.get("starts_at"), b.get("starts_at")):
         return False
     ta, tb = _norm(a.get("title")), _norm(b.get("title"))
     if ta == tb:
@@ -43,7 +53,9 @@ def same_offer(a: dict, b: dict) -> bool:
         return False
     ga, gb = _bigrams(ta), _bigrams(tb)
     sim = len(ga & gb) / len(ga | gb)
-    return sim >= (0.5 if na else 0.8)
+    # 有價錢這種 10 以上的數字，標題就很具體，字面像一半就夠；只有「買1送1」這種小數字的要像八成
+    #（雪淋霜霜淇淋買1送1、酷聖霜霜淇淋買1送1 是兩個活動）
+    return sim >= (0.5 if any(int(x) >= 10 for x in na) else 0.8)
 
 
 def _rank(o: dict) -> tuple:
