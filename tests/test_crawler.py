@@ -454,12 +454,19 @@ class D1ClientTest(unittest.TestCase):
         from unittest import mock
         from crawler import d1
         env = {"CLOUDFLARE_API_TOKEN": "t", "CLOUDFLARE_ACCOUNT_ID": "a", "D1_DATABASE_ID": ""}
-        with mock.patch.dict(os.environ, env):
-            self.assertFalse(d1.configured())                                       # wrangler.toml 還是預設的 0000…
-        with mock.patch.dict(os.environ, {**env, "D1_DATABASE_ID": "abc"}):
-            self.assertTrue(d1.configured())
-        with mock.patch.dict(os.environ, {**env, "D1_DATABASE_ID": "abc", "CLOUDFLARE_API_TOKEN": ""}):
-            self.assertFalse(d1.configured())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            toml = '[[d1_databases]]\nbinding = "DB"\ndatabase_id = "%s"\n'
+            (root / "wrangler.toml").write_text(toml % d1.PLACEHOLDER, "utf-8")
+            with mock.patch.dict(os.environ, env):
+                self.assertFalse(d1.configured(root))                               # wrangler.toml 還是預設的 0000…
+            (root / "wrangler.toml").write_text(toml % "9425381e-real", "utf-8")
+            with mock.patch.dict(os.environ, env):
+                self.assertTrue(d1.configured(root))
+            with mock.patch.dict(os.environ, {**env, "CLOUDFLARE_API_TOKEN": ""}):
+                self.assertFalse(d1.configured(root))                               # 沒有 Token 不算接上
+            with mock.patch.dict(os.environ, {**env, "D1_DATABASE_ID": "abc"}):
+                self.assertEqual(d1.database_id(root), "abc")                       # 環境變數可以蓋過
 
     def test_query_sends_token_and_reports_errors_in_chinese(self):
         from crawler.d1 import D1, D1Error

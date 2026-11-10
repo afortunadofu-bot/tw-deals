@@ -13,4 +13,4 @@ GOOGLE_CLIENT_ID = ""
 binding = "DB"
 database_name = "tw-deals"
 # Cloudflare → D1 → tw-deals 的 Database ID（SETUP.md 步驟 2）
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "9425381e-3c1f-4e0c-b92d-203ae1f63e47"

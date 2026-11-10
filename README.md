@@ -71,6 +71,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 
 ## 版本紀錄
 
+- 2026-11-10：開好 Cloudflare D1 資料庫 tw-deals，`wrangler.toml` 填上 database_id
 - 2026-11-10：後端從 Supabase 改成 Cloudflare（Pages＋Functions＋D1）：清單改讀每小時匯出的 `offers.json`（靜態檔，流量不限、不會暫停）；Google 登入改用 Google 官方按鈕＋後端驗證，不用用戶端密鑰；收藏、投稿、審核改打 `/api`，權限在 `worker/api.mjs` 檢查（後端測試 54 項）；爬蟲改寫 D1；新增 `deploy.yml` 自動部署；拿掉 Supabase 的 schema、SDK、config.js；SETUP.md 改寫成 Cloudflare 版
 - 2026-11-10：長期免費方案規劃（FREE_TIER_PLAN.md）：壽星日 Supabase 額度用爆，比較另開 Supabase 帳號、全放 Cloudflare（Workers＋D1）、完全不要後端三條路，建議全放 Cloudflare；SETUP.md 先標暫停
 - 2026-11-10：為了不超過免費額度：分店改放網站自己的 `stores.json`（Cloudflare 靜態檔，流量不限），不從 Supabase 讀；讀優惠只拿要用的欄位；`python build.py --site` 產生要上傳的 `site/` 資料夾；SETUP.md 改寫成完整上線步驟，附 Supabase、Cloudflare、GitHub、Claude API 的用量估算
