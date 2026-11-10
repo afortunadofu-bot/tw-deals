@@ -169,6 +169,33 @@ export async function handle(req, env, deps = {}) {
       return res;
     }
 
+    /* 網站熱度（不用登入，一分鐘快取）：目前約幾人在看、今天幾人來過、每筆優惠幾人收藏、最近動態。
+       收藏只顯示「有人收藏了」，不顯示是誰。 */
+    if (path === 'pulse' && req.method === 'GET') {
+      const cache = deps.cache !== undefined ? deps.cache : (globalThis.caches && caches.default);
+      const key = new Request(url.origin + '/api/pulse', {method: 'GET'});
+      if (cache) { const hit = await cache.match(key); if (hit) return hit; }
+      const b = Math.floor(Date.now() / 300e3);
+      const [pres, day, favs, rf, ra] = await db.batch([
+        db.prepare('select bucket, n from presence where bucket >= ?').bind(b - 1),
+        db.prepare('select visits from daily_visits where day = ?').bind(todayTW()),
+        db.prepare("select f.offer_id as id, count(*) as n from favorites f join offers o on o.id = f.offer_id where o.status = 'approved' group by f.offer_id"),
+        db.prepare("select f.created_at as t, o.id, o.title, o.brand_name from favorites f join offers o on o.id = f.offer_id where o.status = 'approved' order by f.created_at desc limit 6"),
+        db.prepare("select reviewed_at as t, id, title, brand_name from offers where status = 'approved' and reviewed_at is not null and (ends_at is null or ends_at >= ?) order by reviewed_at desc limit 6").bind(todayTW()),
+      ]);
+      const n = Object.fromEntries(pres.results.map(r => [r.bucket, r.n]));
+      // 這一格才剛開始的話人數還沒到齊，跟上一格取大的
+      const online = Math.max(n[b] || 0, n[b - 1] || 0);
+      const norm = t => String(t || '').replace(' ', 'T').replace(/(\d{2}:\d{2}:\d{2})Z$/, '$1.000Z');
+      const recent = [...rf.results.map(r => ({...r, kind: 'fav'})), ...ra.results.map(r => ({...r, kind: 'new'}))]
+        .map(r => ({kind: r.kind, t: norm(r.t), id: r.id, title: r.title, brand: r.brand_name}))
+        .sort((x, y) => (x.t < y.t ? 1 : -1)).slice(0, 8);
+      const res = json({online, today: day.results[0] ? day.results[0].visits : 0,
+        favs: Object.fromEntries(favs.results.map(r => [r.id, r.n])), recent}, 200, {'Cache-Control': 'public, max-age=60'});
+      if (cache) await cache.put(key, res.clone());
+      return res;
+    }
+
     if (req.method === 'POST') {
       const origin = req.headers.get('Origin');
       if (origin && origin !== url.origin) throw new HttpError(403, '不是從這個網站送出的，擋下來了');
@@ -178,6 +205,18 @@ export async function handle(req, env, deps = {}) {
     const needAdmin = async () => { needUser(); if (!(await isAdmin(db, user))) throw new HttpError(403, '只有管理員可以審核'); };
 
     if (path === 'me' && req.method === 'GET') return json(await me(db, user));
+
+    /* 「我在」：網頁開著的時候每 5 分鐘送一次。first＝這個瀏覽器今天第一次來，算進今天的人數。
+       一個人一小時最多寫 12 次，遠低於 D1 一天 10 萬次寫入的免費額度。 */
+    if (path === 'ping' && req.method === 'POST') {
+      const b = await readBody(req);
+      const bucket = Math.floor(Date.now() / 300e3);
+      const stmts = [db.prepare('insert into presence(bucket, n) values (?, 1) on conflict(bucket) do update set n = n + 1').bind(bucket)];
+      if (b && b.first === true) stmts.push(db.prepare('insert into daily_visits(day, visits) values (?, 1) on conflict(day) do update set visits = visits + 1').bind(todayTW()));
+      if (bucket % 12 === 0) stmts.push(db.prepare('delete from presence where bucket < ?').bind(bucket - 24));   // 兩小時前的不用留
+      await db.batch(stmts);
+      return json({ok: true});
+    }
 
     if (path === 'login' && req.method === 'POST') {
       const {credential} = await readBody(req);

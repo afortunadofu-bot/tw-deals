@@ -14,20 +14,23 @@ const { JSDOM } = require('jsdom');
 
 const INDEX = path.join(__dirname, '..', 'index.html');
 
-async function boot({ today, fetchImpl, nowMin, geo, google, clientId, patchHtml } = {}) {
+async function boot({ today, fetchImpl, nowMin, geo, google, clientId, patchHtml, url = 'http://localhost/', storage } = {}) {
   let html = fs.readFileSync(INDEX, 'utf8');
   if (patchHtml) html = patchHtml(html);   // 模擬部署時對 index.html 做的處理（例如 publish.py 塞進去的清單）
   // index.html 裡的 Google 用戶端 ID 是 wrangler.toml 的真實值；測試時可以換成假的，或傳 '' 模擬還沒設定
   if (clientId !== undefined) html = html.replace(/const GOOGLE_CLIENT_ID = "[^"]*";/, `const GOOGLE_CLIENT_ID = ${JSON.stringify(clientId)};`);
   const builtOn = (html.match(/"builtOn":"(\d{4}-\d{2}-\d{2})"/) || [])[1];
   const dom = new JSDOM(html, {
-    url: 'http://localhost/',
+    url,
     runScripts: 'dangerously',
     pretendToBeVisual: true,
     beforeParse(window) {
       window.__TODAY = today || builtOn;
       window.__NOW_MIN = nowMin == null ? 12 * 60 : nowMin;   // 「現在」固定成中午，測試不受跑的時間影響
       if (geo) window.__GEO = geo;
+      if (storage) for (const [k, v] of Object.entries(storage)) window.localStorage.setItem(k, v);   // 模擬上次來過
+      window.__scrolls = [];
+      window.HTMLElement.prototype.scrollIntoView = function () { window.__scrolls.push(this.dataset.id || this.id); };   // jsdom 沒有，記下捲到哪
       if (google) window.google = google;   // 假的 Google 登入（google.accounts.id）
       // 沒傳 fetchImpl＝本機開發：offers.json 不存在（404），走示範資料
       window.fetch = fetchImpl || (async () => ({ ok: false, status: 404, json: async () => ({}) }));

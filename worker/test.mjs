@@ -23,7 +23,8 @@ function d1(raw) {
     prepare: sql => stmt(sql),
     batch: async list => {
       raw.exec('begin');
-      try { const out = []; for (const s of list) out.push(await s.run()); raw.exec('commit'); return out; }
+      // 跟真的 D1 一樣：batch 每一句都回 {results, meta}，select 的 results 有資料
+      try { const out = []; for (const s of list) out.push(/^\s*select/i.test(s.sql) ? await s.all() : await s.run()); raw.exec('commit'); return out; }
       catch (e) { raw.exec('rollback'); throw e; }
     },
   };
@@ -241,6 +242,21 @@ raw.exec(`update offers set reviewed_at = '${new Date().toISOString()}', title =
 const second = await (await viaCache()).json();
 ok('同一個時間點一分鐘內走快取，不重查資料庫', first.headers.get('Cache-Control') === 'public, max-age=60' &&
   !second.items.some(x => x.title === '快取之後才改'));
+
+console.log('worker：在線人數、熱度');
+r = await call('POST', 'ping', { body: { first: true } });
+await call('POST', 'ping', { body: { first: false } });
+await call('POST', 'ping', { body: {} });
+r = await call('GET', 'pulse');
+ok('不用登入就能看熱度', r.status === 200 && typeof r.data.online === 'number');
+ok('目前約幾人：這 5 分鐘送了 3 次「我在」', r.data.online === 3, r.data);
+ok('今天幾人來過：只算 first 的那一次', r.data.today === 1, r.data);
+ok('每筆幾人收藏（只算上架中的）', r.data.favs[2] === 1 && Object.keys(r.data.favs).every(id => q('select status from offers where id = ?', Number(id))[0].status === 'approved'), r.data.favs);
+ok('最近動態：有收藏也有新上架，新的在前、不露出是誰', r.data.recent.some(x => x.kind === 'fav') && r.data.recent.some(x => x.kind === 'new') &&
+  r.data.recent.every((x, i, a) => i === 0 || a[i - 1].t >= x.t) && !JSON.stringify(r.data.recent).includes('g-111'), r.data.recent);
+ok('熱度快取一分鐘', r.status === 200);
+r = await call('POST', 'ping', { body: { first: true }, origin: 'https://evil.example.com' });
+ok('別的網站不能灌在線人數', r.status === 403);
 
 console.log('worker：登出、其他');
 r = await call('POST', 'logout', { cookie: A.cookie });

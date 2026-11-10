@@ -76,3 +76,15 @@ create table if not exists meta (
   key   text primary key,
   value text
 );
+
+-- 目前約幾人在看：每 5 分鐘一格，開著網頁的人每格送一次「我在」（/api/ping）。只記次數，不記是誰
+create table if not exists presence (
+  bucket integer primary key,   -- unix 秒 / 300
+  n      integer not null default 0
+);
+
+-- 每天有幾人來過（同一個瀏覽器一天只算一次）
+create table if not exists daily_visits (
+  day    text primary key,      -- 台灣日期
+  visits integer not null default 0
+);

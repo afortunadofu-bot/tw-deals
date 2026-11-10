@@ -28,7 +28,8 @@ ROOT = Path(__file__).resolve().parent.parent
 TW = timezone(timedelta(hours=8))
 OUT = ROOT / "site" / "offers.json"
 FIELDS = ("id", "brand_name", "category", "title", "detail", "deal_type", "payment_req", "membership", "starts_at",
-          "ends_at", "regions", "venue_name", "lat", "lng", "source_url", "source_tier", "meal_slots", "time_from", "time_to")
+          "ends_at", "regions", "venue_name", "lat", "lng", "source_url", "source_tier", "meal_slots", "time_from", "time_to",
+          "reviewed_at")   # reviewed_at：上架時間，網頁拿來標「新」
 
 
 def _arr(s) -> list:

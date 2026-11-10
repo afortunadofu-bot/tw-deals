@@ -18,9 +18,16 @@ module.exports = async function () {
   check('選早餐看不到火鍋、拉麵', !t.includes('加麵免費'));
   check('按鈕狀態跟著換', slot('breakfast').getAttribute('aria-pressed') === 'true' && slot('').getAttribute('aria-pressed') === 'false');
 
-  // 宵夜：拉麵有、咖啡沒有
+  // 可以複選：早餐＋宵夜，兩個時段的都列出來
   click(win, slot('late'));
   t = titles(doc);
+  check('複選早餐＋宵夜：兩個都按下去', slot('breakfast').getAttribute('aria-pressed') === 'true' && slot('late').getAttribute('aria-pressed') === 'true');
+  check('複選早餐＋宵夜：拉麵（宵夜）跟早午餐（早餐）都有', t.includes('加麵免費') && t.includes('平日早上 9 點前套餐 85 折'));
+  check('複選的提示寫出兩個時段', /早餐：05:00–10:30、宵夜：/.test(doc.querySelector('#slotHint').textContent), doc.querySelector('#slotHint').textContent);
+  // 只選宵夜：拉麵有、咖啡沒有
+  click(win, slot('breakfast'));
+  t = titles(doc);
+  check('再按一次早餐就取消，剩宵夜', slot('breakfast').getAttribute('aria-pressed') === 'false');
   check('選宵夜看得到拉麵', t.includes('加麵免費'));
   check('選宵夜看不到咖啡', !t.includes('大杯拿鐵第二杯半價'));
 

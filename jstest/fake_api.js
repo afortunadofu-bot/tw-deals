@@ -7,7 +7,7 @@ const row = (id, title, extra = {}) => ({
 });
 
 function fakeApi({ offers = [], user = null, admin = false, favorites = [], pending = [], approved = [], rejected = [], mine = [],
-  stores = null, fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z', since = null, changes = [], submitApproved = false } = {}) {
+  stores = null, fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z', since = null, changes = [], submitApproved = false, pulse = null } = {}) {
   const lists = {
     pending: pending.map(o => ({ status: 'pending', ...o })),
     approved: approved.map(o => ({ status: 'approved', ...o })),
@@ -34,6 +34,8 @@ function fakeApi({ offers = [], user = null, admin = false, favorites = [], pend
     const params = new URLSearchParams(qs || '');
     if (fail[path]) return res(fail[path][0], { error: fail[path][1] });
     if (path === 'changes') return res(200, { items: changes });
+    if (path === 'ping') { log.pings = (log.pings || []).concat([body]); return res(200, { ok: true }); }
+    if (path === 'pulse') return pulse ? res(200, pulse) : res(404, { error: '找不到這個功能' });
     if (fail[path]) return res(fail[path][0], { error: fail[path][1] });
     if (path === 'me') return res(200, me());
     if (path === 'login') {
