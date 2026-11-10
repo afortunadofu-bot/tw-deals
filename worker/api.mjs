@@ -143,6 +143,60 @@ const REVIEW_QUERY = {
 };
 const ISO_MS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
+/* ---- 網友提議、信任名單 ----
+   每個人都能提議「改內容」或「下架」，一定要寫理由跟資料來源，管理員審。
+   管理員可以打開「信任名單」：被採用過 N 次（投稿上架＋提議被採用）的人，之後的投稿、提議自動通過，
+   審核頁「網友提議」分頁看得到自動通過的紀錄，可以復原。也可以把特定的人設成一律通過／一律要審。 */
+export const PROPOSAL_DAILY_LIMIT = 20;
+const EDIT_FIELDS = ['brand_name', 'category', 'title', 'detail', 'deal_type', 'payment_req', 'membership', 'starts_at', 'ends_at',
+  'regions', 'meal_slots', 'time_from', 'time_to', 'source_url'];
+async function trustSettings(db) {
+  const r = await db.prepare("select key, value from meta where key in ('trust_auto', 'trust_threshold')").all();
+  const m = Object.fromEntries(r.results.map(x => [x.key, x.value]));
+  return {auto: m.trust_auto === '1', threshold: Math.max(1, Number(m.trust_threshold) || 3)};
+}
+async function approvedCount(db, userId) {
+  const r = await db.prepare(`select
+      (select count(*) from proposals where user_id = ? and status = 'approved' and auto = 0) +
+      (select count(*) from offers where submitted_by = ? and status in ('approved', 'expired')) as n`).bind(userId, userId).first();
+  return r.n || 0;
+}
+async function isTrusted(db, user) {
+  const o = await db.prepare('select mode from trust where user_id = ?').bind(user.id).first();
+  if (o) return o.mode === 'always';
+  const t = await trustSettings(db);
+  return t.auto && (await approvedCount(db, user.id)) >= t.threshold;
+}
+const nowIso = () => new Date().toISOString();
+/* 套用一筆提議，回傳原本的值（復原用） */
+async function applyProposal(db, kind, offerId, payload) {
+  const cur = await db.prepare('select * from offers where id = ?').bind(offerId).first();
+  if (!cur) throw new HttpError(404, '這個優惠不存在');
+  if (kind === 'remove') {
+    await db.prepare("update offers set status = 'rejected', reviewed_at = ? where id = ?").bind(nowIso(), offerId).run();
+    return {status: cur.status};
+  }
+  const before = Object.fromEntries(EDIT_FIELDS.map(k => [k, cur[k]]));
+  await db.prepare(`update offers set ${EDIT_FIELDS.map(k => k + ' = ?').join(', ')}, reviewed_at = ? where id = ?`)
+    .bind(...EDIT_FIELDS.map(k => payload[k] ?? null), nowIso(), offerId).run();
+  return before;
+}
+async function undoProposal(db, pr) {
+  const before = JSON.parse(pr.before || '{}');
+  if (pr.kind === 'remove') {
+    await db.prepare('update offers set status = ?, reviewed_at = ? where id = ?').bind(before.status || 'approved', nowIso(), pr.offer_id).run();
+  } else {
+    await db.prepare(`update offers set ${EDIT_FIELDS.map(k => k + ' = ?').join(', ')}, reviewed_at = ? where id = ?`)
+      .bind(...EDIT_FIELDS.map(k => before[k] ?? null), nowIso(), pr.offer_id).run();
+  }
+}
+function proposalOut(pr, offer, who) {
+  const arr = s => { try { return JSON.parse(s || 'null'); } catch { return null; } };
+  return {id: pr.id, offer_id: pr.offer_id, kind: pr.kind, payload: arr(pr.payload), reason: pr.reason, source: pr.source,
+    status: pr.status, auto: !!pr.auto, created_at: pr.created_at, reviewed_at: pr.reviewed_at,
+    offer: offer ? rowOut(offer) : null, by: who || null};
+}
+
 /* ---- 路由 ---- */
 async function readBody(req) {
   try { return await req.json(); } catch { throw new HttpError(400, '送來的資料格式不對'); }
@@ -262,7 +316,7 @@ export async function handle(req, env, deps = {}) {
       const o = cleanSubmission(await readBody(req), todayTW());
       const n = await db.prepare('select count(*) as n from offers where submitted_by = ? and created_at >= ?')
         .bind(user.id, twMidnightUTC()).first();
-      const admin = await isAdmin(db, user);
+      const admin = (await isAdmin(db, user)) || (await isTrusted(db, user));   // 管理員、信任名單的人直接上架
       if (!admin && n.n >= DAILY_SUBMIT_LIMIT) throw new HttpError(429, '今天投稿太多次了，明天再來');
       // 狀態、投稿人、來源等級由這裡決定，不管前端送什麼。管理員自己投的直接上架
       await db.prepare(`insert into offers(brand_name, category, title, detail, deal_type, payment_req, membership,
@@ -278,12 +332,49 @@ export async function handle(req, env, deps = {}) {
       needUser();
       const r = await db.prepare('select id, title, status, created_at from offers where submitted_by = ? order by created_at desc, id desc limit 5')
         .bind(user.id).all();
-      return json({items: r.results});
+      const pr = await db.prepare(`select p.id, p.kind, p.status, p.created_at, o.title from proposals p left join offers o on o.id = p.offer_id
+          where p.user_id = ? order by p.created_at desc, p.id desc limit 5`).bind(user.id).all();
+      return json({items: r.results, proposals: pr.results, approved: await approvedCount(db, user.id)});
+    }
+
+    if (path === 'propose' && req.method === 'POST') {
+      needUser();
+      const b = await readBody(req);
+      const offerId = Number(b.offer_id);
+      if (!Number.isInteger(offerId) || offerId <= 0) throw new HttpError(400, '這個優惠不存在');
+      if (!['edit', 'remove'].includes(b.kind)) throw new HttpError(400, '只能提議修改或下架');
+      const reason = str(b.reason, 300), source = str(b.source, 500);
+      if (!reason) throw new HttpError(400, '理由要寫');
+      if (!source) throw new HttpError(400, '資料來源要寫（網址，或在哪裡看到的）');
+      const offer = await db.prepare("select id from offers where id = ? and status in ('approved', 'pending')").bind(offerId).first();
+      if (!offer) throw new HttpError(404, '這個優惠已經下架或不存在');
+      const payload = b.kind === 'edit' ? cleanSubmission(b.fields || {}, '0000-00-00') : null;
+      const n = await db.prepare('select count(*) as n from proposals where user_id = ? and created_at >= ?').bind(user.id, twMidnightUTC()).first();
+      const trusted = (await isAdmin(db, user)) || (await isTrusted(db, user));
+      if (!trusted && n.n >= PROPOSAL_DAILY_LIMIT) throw new HttpError(429, '今天提議太多次了，明天再來');
+      let before = null;
+      if (trusted) before = JSON.stringify(await applyProposal(db, b.kind, offerId, payload));
+      await db.prepare(`insert into proposals(offer_id, user_id, kind, payload, before, reason, source, status, auto, reviewed_at)
+          values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .bind(offerId, user.id, b.kind, payload ? JSON.stringify(payload) : null, before, reason, source,
+          trusted ? 'approved' : 'pending', trusted ? 1 : 0, trusted ? nowIso() : null).run();
+      return json({ok: true, applied: trusted});
     }
 
     if (path === 'review' && req.method === 'GET') {
       await needAdmin();
       const status = url.searchParams.get('status') || 'pending';
+      if (status === 'proposals') {
+        const r = await db.prepare(`select p.*, u.name as by_name, u.email as by_email from proposals p left join users u on u.id = p.user_id
+            where p.status = 'pending' or (p.auto = 1 and p.status = 'approved') order by p.status = 'pending' desc, p.created_at desc limit 200`).all();
+        const items = [];
+        for (const pr of r.results) {
+          const offer = await db.prepare('select * from offers where id = ?').bind(pr.offer_id).first();
+          items.push(proposalOut(pr, offer, {name: pr.by_name || '', email: pr.by_email || '', approved: await approvedCount(db, pr.user_id)}));
+        }
+        const c = await db.prepare("select count(*) as n from proposals where status = 'pending'").first();
+        return json({items, counts: {proposals: c.n}});
+      }
       if (!REVIEW_QUERY[status]) throw new HttpError(400, '沒有這個分類');
       const q = db.prepare(REVIEW_QUERY[status]);
       const r = await (status === 'approved' ? q.bind(todayTW()) : q).all();
@@ -291,7 +382,8 @@ export async function handle(req, env, deps = {}) {
           sum(status = 'pending') as pending,
           sum(status = 'approved' and (ends_at is null or ends_at >= ?)) as approved,
           sum(status = 'rejected') as rejected from offers`).bind(todayTW()).first();
-      return json({items: r.results.map(rowOut), counts: {pending: c.pending || 0, approved: c.approved || 0, rejected: c.rejected || 0}});
+      const pc = await db.prepare("select count(*) as n from proposals where status = 'pending'").first();
+      return json({items: r.results.map(rowOut), counts: {pending: c.pending || 0, approved: c.approved || 0, rejected: c.rejected || 0, proposals: pc.n || 0}});
     }
 
     /* 管理員編輯一筆優惠（任何狀態都可以改）。欄位檢查跟投稿一樣，只是不擋「已經結束」（改舊資料用） */
@@ -323,6 +415,61 @@ export async function handle(req, env, deps = {}) {
       // 已上架的也可以改（下架＝改成 rejected）；過期的不動
       await db.batch(ids.map(id => db.prepare("update offers set status = ?, reviewed_at = ? where id = ? and status != 'expired'").bind(b.status, now, id)));
       return json({ok: true, count: ids.length});
+    }
+
+    if (path === 'proposal' && req.method === 'POST') {
+      await needAdmin();
+      const b = await readBody(req);
+      const pr = await db.prepare('select * from proposals where id = ?').bind(Number(b.id)).first();
+      if (!pr) throw new HttpError(404, '這個提議不存在');
+      if (b.action === 'approve') {
+        if (pr.status !== 'pending') throw new HttpError(409, '這個提議已經處理過了');
+        const before = await applyProposal(db, pr.kind, pr.offer_id, JSON.parse(pr.payload || 'null'));
+        await db.prepare("update proposals set status = 'approved', before = ?, reviewed_at = ? where id = ?").bind(JSON.stringify(before), nowIso(), pr.id).run();
+      } else if (b.action === 'reject') {
+        if (pr.status !== 'pending') throw new HttpError(409, '這個提議已經處理過了');
+        await db.prepare("update proposals set status = 'rejected', reviewed_at = ? where id = ?").bind(nowIso(), pr.id).run();
+      } else if (b.action === 'undo') {
+        if (pr.status !== 'approved') throw new HttpError(409, '只有已經套用的提議能復原');
+        await undoProposal(db, pr);
+        await db.prepare("update proposals set status = 'rejected', reviewed_at = ? where id = ?").bind(nowIso(), pr.id).run();
+      } else throw new HttpError(400, '只能採用、不採用或復原');
+      const offer = await db.prepare('select * from offers where id = ?').bind(pr.offer_id).first();
+      return json({ok: true, offer: offer ? rowOut(offer) : null});
+    }
+
+    if (path === 'trust' && req.method === 'GET') {
+      await needAdmin();
+      const t = await trustSettings(db);
+      // 有投稿或提議過的人，照被採用的次數排
+      const r = await db.prepare(`select u.id, u.name, u.email, t.mode from users u left join trust t on t.user_id = u.id
+          where u.id in (select user_id from proposals union select submitted_by from offers where submitted_by is not null) limit 200`).all();
+      const users = [];
+      for (const u of r.results) {
+        const rej = await db.prepare(`select (select count(*) from proposals where user_id = ? and status = 'rejected') +
+            (select count(*) from offers where submitted_by = ? and status = 'rejected') as n`).bind(u.id, u.id).first();
+        users.push({id: u.id, name: u.name || '', email: u.email, mode: u.mode || null, approved: await approvedCount(db, u.id), rejected: rej.n});
+      }
+      users.sort((a, b) => b.approved - a.approved);
+      return json({...t, users});
+    }
+
+    if (path === 'trust' && req.method === 'POST') {
+      await needAdmin();
+      const b = await readBody(req);
+      if (b.auto !== undefined || b.threshold !== undefined) {
+        const th = Math.min(50, Math.max(1, Math.round(Number(b.threshold) || 3)));
+        await db.batch([
+          db.prepare("insert into meta(key, value) values ('trust_auto', ?) on conflict(key) do update set value = excluded.value").bind(b.auto ? '1' : '0'),
+          db.prepare("insert into meta(key, value) values ('trust_threshold', ?) on conflict(key) do update set value = excluded.value").bind(String(th)),
+        ]);
+      }
+      if (b.user_id) {
+        if (b.mode === 'always' || b.mode === 'never')
+          await db.prepare('insert into trust(user_id, mode) values (?, ?) on conflict(user_id) do update set mode = excluded.mode').bind(String(b.user_id), b.mode).run();
+        else await db.prepare('delete from trust where user_id = ?').bind(String(b.user_id)).run();
+      }
+      return json({ok: true, ...(await trustSettings(db))});
     }
 
     throw new HttpError(404, '找不到這個功能');

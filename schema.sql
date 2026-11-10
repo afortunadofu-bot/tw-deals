@@ -88,3 +88,27 @@ create table if not exists daily_visits (
   day    text primary key,      -- 台灣日期
   visits integer not null default 0
 );
+
+-- 網友提議：修改某個優惠的內容、或回報要下架（已結束、不存在、重複）。一定要寫理由跟資料來源
+create table if not exists proposals (
+  id          integer primary key autoincrement,
+  offer_id    integer not null,
+  user_id     text not null,
+  kind        text not null check (kind in ('edit', 'remove')),
+  payload     text,                       -- edit：想改成的欄位（JSON）
+  before      text,                       -- 採用時原本的欄位（JSON），按「復原」用
+  reason      text not null,
+  source      text not null,              -- 網址或「在哪裡看到的」
+  status      text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  auto        integer not null default 0, -- 1＝信任名單自動通過
+  created_at  text not null default (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  reviewed_at text
+);
+create index if not exists proposals_status on proposals(status, created_at);
+create index if not exists proposals_user on proposals(user_id, status);
+
+-- 信任名單的例外：always＝一律自動通過、never＝一律要審（其他人照「通過幾次」自動判斷）
+create table if not exists trust (
+  user_id text primary key,
+  mode    text not null check (mode in ('always', 'never'))
+);

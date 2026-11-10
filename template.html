@@ -204,6 +204,21 @@ header .titles{flex:1;min-width:0}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--brand)}100%{box-shadow:var(--shadow)}}
 .favmode{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 input.chip[type=date]{padding:0 10px;font:inherit;font-size:14px}
+.pr .diff{margin:6px 0;font-size:13.5px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.pr .diff dt{color:var(--muted)}
+.pr .diff dd{margin:0}
+.pr .diff del{color:var(--muted)}
+.pr .diff ins{text-decoration:none;color:var(--ok);font-weight:600}
+.pr .why{font-size:13.5px;margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--soft)}
+.tag.auto{background:var(--info-soft);color:var(--info)}
+.trust-box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.trust-box label{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14.5px}
+.trust-box input[type=number]{width:64px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;font:inherit}
+.trust-box table{width:100%;border-collapse:collapse;font-size:13.5px}
+.trust-box th,.trust-box td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.trust-box select{height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px}
+.more{border:0;background:transparent;cursor:pointer;font-size:16px;line-height:1;padding:4px;color:var(--muted)}
+.report-opts label{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:15px}
 .linkbtn{border:0;background:none;color:var(--info);cursor:pointer;font:inherit;font-size:inherit;padding:0;text-decoration:underline;text-underline-offset:3px}
 .gbtn{display:flex;justify-content:center;min-height:44px;margin:12px 0 4px}
 .form-msg.ok{color:var(--ok)}
@@ -363,6 +378,8 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
       <button type="button" role="tab" data-tab="pending" aria-selected="true">待審核<b id="cnt-pending"></b></button>
       <button type="button" role="tab" data-tab="approved" aria-selected="false">已上架<b id="cnt-approved"></b></button>
       <button type="button" role="tab" data-tab="rejected" aria-selected="false">不要的<b id="cnt-rejected"></b></button>
+      <button type="button" role="tab" data-tab="proposals" aria-selected="false">網友提議<b id="cnt-proposals"></b></button>
+      <button type="button" role="tab" data-tab="trust" aria-selected="false">信任名單</button>
     </div>
     <p class="rv-note" id="rvNote"></p>
     <div class="rv-tools">
@@ -420,6 +437,32 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
   </div>
 </div>
 <button class="fab" id="submitBtn">＋ 投稿優惠</button>
+<div class="overlay" id="moreDlg" hidden role="dialog" aria-modal="true" aria-labelledby="moreTitle">
+  <div class="modal">
+    <h2 id="moreTitle">這個優惠怎麼了？</h2>
+    <p id="moreWhat"></p>
+    <button class="btn" id="moreEdit">內容有錯，我要提議修改</button>
+    <button class="btn" id="moreRemove">要下架（已經結束、沒有這個優惠、重複了）</button>
+    <button class="btn ghost" id="moreClose">算了</button>
+  </div>
+</div>
+<div class="overlay" id="reportDlg" hidden role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <form class="modal form" id="reportForm" novalidate>
+    <h2 id="reportTitle">回報要下架</h2>
+    <p id="reportWhat"></p>
+    <div class="report-opts" role="radiogroup" aria-label="為什麼要下架">
+      <label><input type="radio" name="rWhy" value="活動已經結束" checked> 活動已經結束</label>
+      <label><input type="radio" name="rWhy" value="沒有這個優惠／資訊錯誤"> 沒有這個優惠／資訊錯誤</label>
+      <label><input type="radio" name="rWhy" value="跟別筆重複"> 跟別筆重複</label>
+      <label><input type="radio" name="rWhy" value="其他"> 其他</label>
+    </div>
+    <div class="field"><label for="rNote">補充說明 <span class="opt">（選填）</span></label><textarea id="rNote" maxlength="200" placeholder="例如：門市店員說 11/8 就提早結束了"></textarea></div>
+    <div class="field"><label for="rSource">資料來源</label><input type="text" id="rSource" maxlength="500" placeholder="網址，或在哪裡看到的（例如：問了門市店員）"></div>
+    <div class="form-msg" id="rMsg" role="alert"></div>
+    <button class="btn primary" type="submit" id="rSend">送出</button>
+    <button class="btn ghost" type="button" id="rCancel">算了</button>
+  </form>
+</div>
 <button class="round totop" id="toTop" hidden aria-label="回到最上方" title="回到最上方">↑</button>
 <button class="round coffee" id="coffeeBtn" aria-label="請我喝杯咖啡" title="請我喝杯咖啡">☕</button>
 <div class="overlay" id="coffeeDlg" hidden role="dialog" aria-modal="true" aria-labelledby="coffeeTitle">
@@ -448,7 +491,9 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
     <div class="field"><label for="fRegion">哪裡</label><select id="fRegion"></select></div>
     <div class="field"><label for="fPay">付款限制 <span class="opt">（選填）</span></label><input type="text" id="fPay" maxlength="40" placeholder="例如：限 LINE Pay"></div>
     <div class="field"><label for="fMember">要加會員嗎 <span class="opt">（選填）</span></label><input type="text" id="fMember" maxlength="40" placeholder="例如：要下載品牌 App"></div>
-    <div class="field"><label for="fUrl">在哪裡看到的 <span class="opt">（選填，貼網址）</span></label><input type="url" id="fUrl" maxlength="500" placeholder="https://"></div>
+    <div class="field"><label for="fUrl">在哪裡看到的 <span class="opt">（選填，貼網址）</span></label><input type="url" id="fUrl" maxlength="500" placeholder="https://（官網、FB、IG、PTT、Dcard 都可以）"></div>
+    <div class="field" id="fReasonWrap" hidden><label for="fReason">為什麼要改</label><textarea id="fReason" maxlength="300" placeholder="例如：價錢寫錯了，海報上是 59 元"></textarea></div>
+    <div class="field" id="fSourceWrap" hidden><label for="fSource">資料來源</label><input type="text" id="fSource" maxlength="500" placeholder="網址，或在哪裡看到的（例如：全家門市海報）"></div>
     <div class="form-msg" id="fMsg" role="alert"></div>
     <button class="btn primary" type="submit" id="fSend">送出</button>
     <button class="btn" type="button" id="fSaveApprove" hidden>存檔並上架</button>
@@ -722,10 +767,19 @@ const RV_TABS = {
   rejected: {note: '按過「不要」或下架的，最近 200 筆。按錯了可以改回上架。', acts: [['approved', '改回上架', 'primary'], ['edit', '編輯']],
              bulk: [['approved', '改回上架', 'primary']], empty: '沒有不要的優惠'},
 };
-const RV = {tab: 'pending', items: [], counts: {pending: 0, approved: 0, rejected: 0}, sel: new Set(), q: '', kind: ''};
+const RV = {tab: 'pending', items: [], counts: {pending: 0, approved: 0, rejected: 0, proposals: 0}, sel: new Set(), q: '', kind: '', props: [], trust: null};
 let PENDING = [];   // 待審核的（重複提醒用）
 async function loadReview(tab = RV.tab){
   RV.tab = tab;
+  if (tab === 'proposals') {
+    try { const d = await api('review?status=proposals'); RV.props = d.items; RV.counts.proposals = d.counts.proposals; }
+    catch (error) { RV.props = []; toast('讀不到網友提議：' + zhErr(error)); }
+    return;
+  }
+  if (tab === 'trust') {
+    try { RV.trust = await api('trust'); } catch (error) { RV.trust = null; toast('讀不到信任名單：' + zhErr(error)); }
+    return;
+  }
   try {
     const d = await api('review?status=' + tab);
     RV.items = d.items.map(r => ({...fromRow(r), status: r.status}));
@@ -750,9 +804,13 @@ function rvShown(){
     (!q || norm(o.brand).includes(q) || norm(o.title).includes(q) || norm(o.detail).includes(q)));
 }
 function renderReview(){
-  const t = RV_TABS[RV.tab];
   for (const b of document.querySelectorAll('.rv-tabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === RV.tab));
-  for (const k of Object.keys(RV.counts)) $('#cnt-' + k).textContent = RV.counts[k] ? ' ' + RV.counts[k] : '';
+  for (const k of Object.keys(RV.counts)) if ($('#cnt-' + k)) $('#cnt-' + k).textContent = RV.counts[k] ? ' ' + RV.counts[k] : '';
+  const special = RV.tab === 'proposals' || RV.tab === 'trust';
+  $('.rv-tools').hidden = special; $('.rv-bulk').hidden = special;
+  if (RV.tab === 'proposals') return renderProposals();
+  if (RV.tab === 'trust') return renderTrust();
+  const t = RV_TABS[RV.tab];
   $('#rvNote').textContent = t.note;
   const shown = rvShown();
   const sel = shown.filter(o => RV.sel.has(String(o.id)));
@@ -783,6 +841,162 @@ function renderReview(){
   </article>`;
   }).join('');
 }
+/* ---- 網友提議（管理員）：看原本的跟想改成的差在哪、理由、來源、誰提的，採用／不採用；自動通過的可以復原 ---- */
+const FIELD_LABEL = {brand_name: '店名', category: '類型', title: '優惠', detail: '條件', deal_type: '優惠種類', starts_at: '開始',
+  ends_at: '結束', time_from: '幾點開始', time_to: '幾點結束', regions: '哪裡', payment_req: '付款限制', membership: '會員', source_url: '原文網址'};
+function fieldText(k, v){
+  if (k === 'regions') { try { v = Array.isArray(v) ? v : JSON.parse(v || '[]'); } catch {} return (v && v.length ? v : ['全台']).join('、'); }
+  if (k === 'deal_type') return DEAL_TYPES[v] || v || '';
+  return v == null ? '' : String(v);
+}
+function renderProposals(){
+  $('#rvNote').textContent = '網友提議修改或下架的。採用就會改到網站上；自動通過的（信任名單）也列在這裡，有問題可以復原。';
+  const box = $('#reviewList');
+  if (!RV.props.length) { box.innerHTML = '<div class="empty">沒有網友提議</div>'; return; }
+  const src = v => /^https?:\/\//i.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v);
+  box.innerHTML = RV.props.map(p => {
+    const o = p.offer || {};
+    let body = '';
+    if (p.kind === 'edit' && p.payload) {
+      const rows = Object.keys(FIELD_LABEL).filter(k => fieldText(k, o[k]) !== fieldText(k, p.payload[k]))
+        .map(k => `<dt>${FIELD_LABEL[k]}</dt><dd><del>${esc(fieldText(k, o[k])) || '（空白）'}</del> → <ins>${esc(fieldText(k, p.payload[k])) || '（空白）'}</ins></dd>`);
+      body = rows.length ? `<dl class="diff">${rows.join('')}</dl>` : '<p class="rv-meta">（內容跟現在一樣）</p>';
+    } else body = '<p class="diff"><b>要下架</b></p>';
+    const acts = p.status === 'pending'
+      ? `<button class="btn primary" data-prop="approve">採用</button><button class="btn" data-prop="reject">不採用</button>`
+      : `<button class="btn" data-prop="undo">復原</button>`;
+    return `<article class="rv pr" data-pid="${esc(p.id)}"><span></span><div>
+      <div class="rv-meta">${p.auto ? '<span class="tag auto">信任名單自動通過</span> ' : ''}${p.kind === 'edit' ? '提議修改' : '回報下架'}・${esc(o.brand_name || '')}・${esc(ago(p.created_at))}</div>
+      <h3>${esc(o.title || '（優惠已經不在了）')}</h3>
+      ${body}
+      <div class="why"><b>理由</b>：${esc(p.reason)}<br><b>資料來源</b>：${src(p.source)}</div>
+      <div class="rv-meta">${esc(p.by && (p.by.name || p.by.email) || '')}・被採用過 ${p.by ? p.by.approved : 0} 次</div>
+      <div class="rv-act">${acts}</div></div></article>`;
+  }).join('');
+}
+async function actProposal(id, action){
+  let d;
+  try { d = await api('proposal', {id: Number(id), action}); } catch (error) { return toast('沒改成功：' + zhErr(error)); }
+  if (d.offer) syncOffer(fromRow(d.offer), d.offer.status);
+  RV.props = RV.props.filter(p => String(p.id) !== String(id));
+  if (action !== 'undo') RV.counts.proposals = Math.max(0, RV.counts.proposals - 1);
+  toast({approve: '採用了，網站一分鐘內更新', reject: '不採用', undo: '復原了'}[action]);
+  renderReview(); render();
+}
+/* ---- 信任名單（管理員）：打開之後，被採用過 N 次的人投稿、提議自動通過 ---- */
+function renderTrust(){
+  $('#rvNote').textContent = '被採用過幾次（投稿上架＋提議被採用）以上的人，之後的投稿、提議直接通過，不用等你審。也可以把特定的人設成一律通過、一律要審。';
+  const t = RV.trust;
+  const box = $('#reviewList');
+  if (!t) { box.innerHTML = '<div class="empty">讀取中…</div>'; return; }
+  const mode = u => `<select data-trust-user="${esc(u.id)}" aria-label="${esc(u.name || u.email)} 的設定">
+      <option value="" ${!u.mode ? 'selected' : ''}>照次數</option><option value="always" ${u.mode === 'always' ? 'selected' : ''}>一律通過</option>
+      <option value="never" ${u.mode === 'never' ? 'selected' : ''}>一律要審</option></select>`;
+  box.innerHTML = `<div class="trust-box">
+      <label><input type="checkbox" id="trustAuto" ${t.auto ? 'checked' : ''}> 打開信任名單</label>
+      <label>被採用過 <input type="number" id="trustN" min="1" max="50" value="${t.threshold}"> 次以上就自動通過</label>
+      <button class="btn primary" id="trustSave">存檔</button>
+    </div>
+    <div class="trust-box"><b>投稿、提議過的人</b>
+      ${t.users.length ? `<table><tr><th>誰</th><th>採用</th><th>沒採用</th><th>設定</th></tr>${t.users.map(u =>
+        `<tr><td>${esc(u.name || u.email)}</td><td>${u.approved}</td><td>${u.rejected}</td><td>${mode(u)}</td></tr>`).join('')}</table>`
+      : '<p class="rv-meta">還沒有人投稿或提議</p>'}
+    </div>`;
+}
+
+/* ---- 回報、提議（所有登入的人）----
+   卡片右上角 ⚑：內容有錯 → 借用投稿表單改好送出；要下架 → 選原因。都要寫理由跟資料來源，管理員看過才會改。 */
+let PROPOSING = null, REPORTING = null;
+function openMore(id){
+  const o = OFFERS.find(x => String(x.id) === String(id));
+  if (!o) return;
+  if (!LIVE) return toast('示範模式不能回報。網站上線之後就可以了');
+  if (!USER) return openLogin('登入才能回報', '登入之後可以提議修改、回報要下架，管理員看過就會更新。');
+  REPORTING = o;
+  $('#moreWhat').textContent = `${o.brand}：${o.title}`;
+  $('#moreDlg').hidden = false;
+}
+function openPropose(o){
+  PROPOSING = o;
+  openSubmit();
+  $('#submitTitle').textContent = '提議修改';
+  $('#submitIntro').textContent = '把要改的地方改好，寫理由跟資料來源，管理員看過就會更新。';
+  $('#mySubs').hidden = true;
+  fillForm(o);
+  $('#fReasonWrap').hidden = false; $('#fSourceWrap').hidden = false;
+  $('#fReason').value = ''; $('#fSource').value = '';
+  $('#fSend').textContent = '送出提議';
+}
+function fillForm(o){
+  const set = (id, v) => { $(id).value = v == null ? '' : v; };
+  set('#fBrand', o.brand); set('#fKind', o.category); set('#fTitle', o.title); set('#fType', o.dealType);
+  set('#fDetail', o.detail); set('#fStart', o.startsAt); set('#fEnd', o.endsAt);
+  set('#fFrom', o.timeFrom); set('#fTo', o.timeTo); set('#fPay', o.paymentReq); set('#fMember', o.membership); set('#fUrl', o.sourceUrl);
+  const reg = (o.regions || ['全台']).join('、');
+  $('#fRegion').querySelector('[data-multi]')?.remove();
+  if (![...$('#fRegion').options].some(op => op.value === reg)) $('#fRegion').insertAdjacentHTML('beforeend', `<option data-multi value="${esc(reg)}">${esc(reg)}</option>`);
+  $('#fRegion').value = reg;
+}
+async function sendPropose(){
+  const msg = $('#fMsg');
+  const [o, err] = readSubmit(true);
+  if (err) { msg.textContent = err; return; }
+  const reason = $('#fReason').value.trim(), source = $('#fSource').value.trim();
+  if (!reason) { msg.textContent = '寫一下為什麼要改'; return; }
+  if (!source) { msg.textContent = '資料來源要寫（網址，或在哪裡看到的）'; return; }
+  $('#fSend').disabled = true;
+  let d = null, error = null;
+  try { d = await api('propose', {offer_id: Number(PROPOSING.id), kind: 'edit', fields: o, reason, source}); } catch (e) { error = e; }
+  $('#fSend').disabled = false;
+  if (error) { msg.textContent = '沒送出去：' + zhErr(error); return; }
+  $('#submitDlg').hidden = true;
+  endEdit();
+  toast(d && d.applied ? '改好了！（你在信任名單，直接套用）' : '收到了，管理員看過就會更新');
+}
+async function sendReport(e){
+  e.preventDefault();
+  const why = (document.querySelector('input[name="rWhy"]:checked') || {}).value || '其他';
+  const note = $('#rNote').value.trim(), source = $('#rSource').value.trim();
+  if (!source) { $('#rMsg').textContent = '資料來源要寫（網址，或在哪裡看到的）'; return; }
+  if (why === '其他' && !note) { $('#rMsg').textContent = '選「其他」的話，補充說明要寫'; return; }
+  $('#rSend').disabled = true;
+  let d = null, error = null;
+  try { d = await api('propose', {offer_id: Number(REPORTING.id), kind: 'remove', reason: note ? `${why}：${note}` : why, source}); } catch (e2) { error = e2; }
+  $('#rSend').disabled = false;
+  if (error) { $('#rMsg').textContent = '沒送出去：' + zhErr(error); return; }
+  $('#reportDlg').hidden = true;
+  if (d && d.applied) { OFFERS = OFFERS.filter(x => String(x.id) !== String(REPORTING.id)); render(); }
+  toast(d && d.applied ? '下架了（你在信任名單，直接套用）' : '收到了，管理員看過就會處理');
+}
+function initPropose(){
+  $('#moreClose').addEventListener('click', () => { $('#moreDlg').hidden = true; });
+  $('#moreDlg').addEventListener('click', e => { if (e.target.id === 'moreDlg') $('#moreDlg').hidden = true; });
+  $('#moreEdit').addEventListener('click', () => { $('#moreDlg').hidden = true; openPropose(REPORTING); });
+  $('#moreRemove').addEventListener('click', () => {
+    $('#moreDlg').hidden = true;
+    $('#reportForm').reset(); $('#rMsg').textContent = '';
+    $('#reportWhat').textContent = `${REPORTING.brand}：${REPORTING.title}`;
+    $('#reportDlg').hidden = false;
+  });
+  $('#rCancel').addEventListener('click', () => { $('#reportDlg').hidden = true; });
+  $('#reportDlg').addEventListener('click', e => { if (e.target.id === 'reportDlg') $('#reportDlg').hidden = true; });
+  $('#reportForm').addEventListener('submit', sendReport);
+  $('#reviewList').addEventListener('click', async e => {
+    const b = e.target.closest('[data-prop]');
+    if (b) return actProposal(b.closest('[data-pid]').dataset.pid, b.dataset.prop);
+    if (e.target.id === 'trustSave') {
+      try { RV.trust = {...RV.trust, ...(await api('trust', {auto: $('#trustAuto').checked, threshold: Number($('#trustN').value)}))}; toast('存好了'); }
+      catch (error) { toast('沒存到：' + zhErr(error)); }
+      renderReview();
+    }
+  });
+  $('#reviewList').addEventListener('change', async e => {
+    const sel = e.target.closest('[data-trust-user]'); if (!sel) return;
+    try { await api('trust', {user_id: sel.dataset.trustUser, mode: sel.value || null}); toast('改好了'); }
+    catch (error) { toast('沒改成功：' + zhErr(error)); }
+  });
+}
+
 /* 上架、下架之後，首頁清單（OFFERS）跟著改：管理員自己馬上看得到 */
 function syncOffer(o, status){
   OFFERS = OFFERS.filter(x => String(x.id) !== String(o.id));
@@ -855,21 +1069,14 @@ function openEdit(o){
   $('#submitTitle').textContent = '編輯優惠';
   $('#submitIntro').textContent = o.submittedBy ? '網友投稿的優惠。改完存檔。' : '爬蟲整理的內容不一定對，對照原文改。';
   $('#mySubs').hidden = true;
-  const set = (id, v) => { $(id).value = v == null ? '' : v; };
-  set('#fBrand', o.brand); set('#fKind', o.category); set('#fTitle', o.title); set('#fType', o.dealType);
-  set('#fDetail', o.detail); set('#fStart', o.startsAt); set('#fEnd', o.endsAt);
-  set('#fFrom', o.timeFrom); set('#fTo', o.timeTo); set('#fPay', o.paymentReq); set('#fMember', o.membership); set('#fUrl', o.sourceUrl);
-  // 好幾個縣市的優惠：下拉選單多一個「原本那幾個」的選項
-  const reg = (o.regions || ['全台']).join('、');
-  $('#fRegion').querySelector('[data-multi]')?.remove();
-  if (![...$('#fRegion').options].some(op => op.value === reg)) $('#fRegion').insertAdjacentHTML('beforeend', `<option data-multi value="${esc(reg)}">${esc(reg)}</option>`);
-  $('#fRegion').value = reg;
+  fillForm(o);   // 好幾個縣市的優惠：下拉選單多一個「原本那幾個」的選項
   $('#fSend').textContent = '存檔';
   $('#fSaveApprove').hidden = RV.tab === 'approved';
   $('#fSaveApprove').textContent = RV.tab === 'pending' ? '存檔並上架' : '存檔並改回上架';
 }
 function endEdit(){
-  EDITING = null;
+  EDITING = null; PROPOSING = null;
+  $('#fReasonWrap').hidden = true; $('#fSourceWrap').hidden = true;
   $('#submitTitle').textContent = '投稿優惠';
   $('#submitIntro').textContent = '看到這裡沒有的優惠？填一下，審核過就會出現。';
   $('#fSend').textContent = '送出';
@@ -976,7 +1183,8 @@ function card(o, p, near){
     : `<span>📍 ${esc(o.venueName ? o.venueName + '・' + regions : regions)}</span>`;
   return `<article class="card${String(o.id) === FLASH_ID ? ' flash' : ''}" data-id="${esc(o.id)}">
     <div class="card-top"><span class="brand">${isN ? '<span class="tag new">新</span> ' : ''}${esc(o.brand)}</span>
-      <span class="card-acts"><button class="share" data-share="${esc(o.id)}" aria-label="分享這個優惠" title="分享">↗</button>
+      <span class="card-acts"><button class="more" data-more="${esc(o.id)}" aria-label="回報這個優惠有錯或要下架" title="有錯／要下架">⚑</button>
+      <button class="share" data-share="${esc(o.id)}" aria-label="分享這個優惠" title="分享">↗</button>
       <button class="fav" data-fav="${esc(o.id)}" aria-pressed="${fav}" aria-label="${fav ? '取消收藏' : '收藏'}" title="${fav ? '取消收藏' : '收藏'}">${fav ? '♥' : '♡'}</button></span></div>
     <h3>${esc(o.title)}</h3>
     <div class="when ${w.cls}">${esc(w.text)}</div>
@@ -1229,6 +1437,8 @@ function initFilters(){
     if (f) return toggleFav(f.dataset.fav);
     const sh = e.target.closest('[data-share]');
     if (sh) return shareOffer(sh.dataset.share);
+    const mo = e.target.closest('[data-more]');
+    if (mo) return openMore(mo.dataset.more);
     if (e.target.closest('#resetAll')) resetAll();
     if (e.target.closest('#favExit')) setFavMode(false);
   });
@@ -1263,7 +1473,7 @@ function resetAll(){
 const nkey = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
 let DUP_WARNED = '';
 function openSubmit(){
-  if (!EDITING) endEdit();
+  if (!EDITING && !PROPOSING) endEdit();
   if (LIVE && !USER) return openLogin('登入才能投稿', '登入之後可以投稿優惠，也看得到你投過的有沒有通過。');
   const f = $('#submitForm');
   f.reset(); DUP_WARNED = '';
@@ -1279,12 +1489,17 @@ async function loadMySubs(){
   const box = $('#mySubs');
   box.hidden = true;
   if (!LIVE || !USER) return;
-  let data = [];
-  try { data = (await api('my-submissions')).items; } catch { return; }
-  if (!data.length) return;
+  let d = null;
+  try { d = await api('my-submissions'); } catch { return; }
+  const data = d.items || [], props = d.proposals || [];
+  if (!data.length && !props.length) return;
   const label = {pending:'審核中', approved:'上架了', rejected:'沒通過', expired:'過期了'};
-  box.innerHTML = '<b>你最近投稿的</b><ul>' + data.map(r =>
-    `<li><span>${esc(r.title)}</span><span class="st ${esc(r.status)}">${label[r.status] || esc(r.status)}</span></li>`).join('') + '</ul>';
+  const plabel = {pending:'審核中', approved:'採用了', rejected:'沒採用'};
+  box.innerHTML = (data.length ? '<b>你最近投稿的</b><ul>' + data.map(r =>
+    `<li><span>${esc(r.title)}</span><span class="st ${esc(r.status)}">${label[r.status] || esc(r.status)}</span></li>`).join('') + '</ul>' : '') +
+    (props.length ? '<b>你最近的提議</b><ul>' + props.map(r =>
+    `<li><span>${r.kind === 'edit' ? '修改' : '下架'}：${esc(r.title || '')}</span><span class="st ${esc(r.status)}">${plabel[r.status] || esc(r.status)}</span></li>`).join('') + '</ul>' : '') +
+    (d.approved ? `<p class="rv-meta">你的投稿、提議已經被採用 ${d.approved} 次，謝謝！</p>` : '');
   box.hidden = false;
 }
 /* 跟 crawler/extract.py 的 slots_for_window 同一套：有寫時間就照時間算時段 */
@@ -1316,6 +1531,7 @@ function readSubmit(editing = false){
 async function sendSubmit(e){
   e.preventDefault();
   if (EDITING) return saveEdit(null);
+  if (PROPOSING) return sendPropose();
   const msg = $('#fMsg');
   msg.className = 'form-msg';
   const [o, err] = readSubmit();
@@ -1479,6 +1695,7 @@ initFilters();
 initSubmit();
 initReview();
 initChrome();
+initPropose();
 OFFERS = SEED.offers; useSeedStores();   // 先用示範資料把畫面畫出來，線上資料到了再換掉
 render();
 window.__ready = loadOffers().then(() => { render(); renderNewBar(); openDeepLink(); }).then(initAuth).then(initLive);

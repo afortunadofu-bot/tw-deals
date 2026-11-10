@@ -7,7 +7,7 @@ const row = (id, title, extra = {}) => ({
 });
 
 function fakeApi({ offers = [], user = null, admin = false, favorites = [], pending = [], approved = [], rejected = [], mine = [],
-  stores = null, fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z', since = null, changes = [], submitApproved = false, pulse = null } = {}) {
+  stores = null, fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z', since = null, changes = [], submitApproved = false, pulse = null, proposals = [], trust = null, proposeApplied = false } = {}) {
   const lists = {
     pending: pending.map(o => ({ status: 'pending', ...o })),
     approved: approved.map(o => ({ status: 'approved', ...o })),
@@ -50,6 +50,16 @@ function fakeApi({ offers = [], user = null, admin = false, favorites = [], pend
       log.favs.push(body);
       state.favorites = body.on ? [...new Set([...state.favorites, body.offer_id])] : state.favorites.filter(x => x !== body.offer_id);
       return res(200, { ok: true });
+    }
+    if (path === 'propose') { log.proposes = (log.proposes || []).concat([body]); return res(200, { ok: true, applied: proposeApplied }); }
+    if (path === 'trust' || path === 'proposal' || (path === 'review' && params.get('status') === 'proposals')) {
+      if (!state.admin) return res(403, { error: '只有管理員可以審核' });
+      if (path === 'review') return res(200, { items: proposals, counts: { proposals: proposals.filter(p => p.status === 'pending').length } });
+      if (path === 'trust' && !body) return res(200, trust);
+      if (path === 'trust') { log.trust = (log.trust || []).concat([body]); return res(200, { ok: true, auto: !!body.auto, threshold: body.threshold || 3 }); }
+      log.proposalActs = (log.proposalActs || []).concat([body]);
+      const pr = proposals.find(p => p.id === body.id);
+      return res(200, { ok: true, offer: pr && pr.offer ? { ...pr.offer, ...(body.action === 'approve' && pr.payload ? pr.payload : {}), status: 'approved' } : null });
     }
     if (path === 'submit') { log.submits.push(body); return res(200, { ok: true, approved: submitApproved }); }
     if (path === 'my-submissions') return res(200, { items: state.mine });
