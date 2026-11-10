@@ -1018,7 +1018,8 @@ async function setStatus(ids, status){
 }
 async function openReview(){
   $('#reviewWrap').hidden = false;
-  $('#submitBtn').hidden = true;   // 「＋ 投稿優惠」會蓋到審核頁的按鈕
+  $('#submitBtn').hidden = true;   // 「＋ 投稿優惠」、咖啡會蓋到審核頁的按鈕
+  $('#coffeeBtn').hidden = true;
   for (const el of ['.filters', '.toolbar', '#geoMsg', '#list', '#mapWrap']) $(el).hidden = true;
   renderReview();
   if (!RV.items.length && RV.tab !== 'pending') { await loadReview(); renderReview(); }
@@ -1027,6 +1028,7 @@ async function closeReview(){
   if ($('#reviewWrap').hidden) return;
   $('#reviewWrap').hidden = true;
   $('#submitBtn').hidden = false;
+  $('#coffeeBtn').hidden = false;
   for (const el of ['.filters', '.toolbar', '#geoMsg']) $(el).hidden = false;
   $('#list').hidden = state.view !== 'list';
   $('#mapWrap').hidden = state.view !== 'map';
