@@ -17,6 +17,10 @@ module.exports = async function () {
   const priv = doc.querySelector('footer a[href="/privacy"]');
   check('頁尾有隱私權政策連結（Google 登入發布要用）', !!priv && priv.textContent === '隱私權政策');
   check('Google 登入的用戶端 ID 有塞進網頁', /const GOOGLE_CLIENT_ID = "[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com";/.test(doc.documentElement.outerHTML));
+  const xsj = doc.querySelector('.xsj-footer');
+  check('最下面有小數據所的品牌頁尾，好康地圖標成目前這個', !!xsj && /小數據所/.test(xsj.textContent) &&
+    xsj.querySelector('[aria-current="page"]').textContent === '好康地圖' && xsj.querySelectorAll('.xsj-mark i').length === 16);
+  check('品牌頁尾的年份是今年', doc.querySelector('#xsjYear').textContent === doc.defaultView.__TODAY.slice(0, 4));
   check('沒有留下沒換掉的佔位字', !/__SITE_URL__|__GOOGLE_CLIENT_ID__/.test(doc.documentElement.outerHTML));
 
   // 部署時塞進去的清單（給搜尋引擎），網頁載入後要被完整卡片換掉，不會重複

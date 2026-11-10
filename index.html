@@ -201,6 +201,43 @@ header .titles{flex:1;min-width:0}
 .rv .dup{margin-top:6px;font-size:12.5px;color:var(--hot);background:var(--hot-soft);padding:4px 8px;border-radius:6px}
 .rv .rv-act{display:flex;gap:8px;margin-top:10px}
 footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
+/* 小數據所的共用頁尾：照品牌資料夾的 footer.html（Downloads\play商店\品牌化），跟壽星日同一個元件。
+   點陣是品牌標誌，點位固定不要改；品牌色只出現在這一塊。淺色底，深色模式用品牌的深色版。 */
+.xsj-footer{
+  --xsj-bg:#F7F6F3; --xsj-ink:#12161A; --xsj-muted:#6B6F76; --xsj-amber:#B4741C;
+  --xsj-dim:rgba(18,22,26,.20); --xsj-rule:rgba(18,22,26,.12);
+  background:var(--xsj-bg); color:var(--xsj-ink); border-top:1px solid var(--xsj-rule);
+  font-family:"Noto Sans TC","Helvetica Neue",Arial,sans-serif;
+  padding:28px 20px 96px;   /* 底下多留一點，右下角的「＋ 投稿優惠」才不會蓋到字 */
+}
+@media (prefers-color-scheme: dark){
+  .xsj-footer{--xsj-bg:#12161A; --xsj-ink:#ECEFF1; --xsj-muted:#8B97A2; --xsj-amber:#F2A73B;
+    --xsj-dim:rgba(236,239,241,.22); --xsj-rule:rgba(236,239,241,.12)}
+}
+.xsj-inner{max-width:720px;margin:0 auto;display:grid;gap:16px}
+.xsj-lockup{display:flex;align-items:center;gap:16px}
+/* width:max-content：不然整行右邊的空白也變成可點的連結，手機上容易誤觸開新分頁 */
+.xsj-home{text-decoration:none;color:inherit;border-radius:8px;width:max-content;max-width:100%}
+.xsj-home:hover .xsj-name{text-decoration:underline;text-underline-offset:4px}
+.xsj-home:focus-visible{outline:2px solid var(--xsj-amber);outline-offset:6px}
+.xsj-mark{display:grid;grid-template-columns:repeat(4,9px);gap:6px;flex:0 0 auto}
+.xsj-mark i{width:9px;height:9px;border-radius:50%;background:var(--xsj-dim);display:block}
+.xsj-mark i.on{background:var(--xsj-ink)}
+.xsj-mark i.hi{background:var(--xsj-amber)}
+.xsj-name{font-size:16px;font-weight:700;letter-spacing:.2em;line-height:1.5}
+.xsj-tag{font-size:13px;letter-spacing:.34em;color:var(--xsj-amber);line-height:1.5}
+.xsj-line{font-size:14.5px;line-height:1.75;color:var(--xsj-muted);margin:0;max-width:34em}
+.xsj-apps{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;
+  border-top:1px solid var(--xsj-rule);padding-top:18px;font-size:13px}
+.xsj-apps a{color:var(--xsj-ink);text-decoration:none;border-bottom:1px solid transparent}
+.xsj-apps a:hover,.xsj-apps a:focus-visible{border-bottom-color:var(--xsj-amber)}
+.xsj-apps [aria-current="page"]{color:var(--xsj-amber)}
+.xsj-apps .xsj-sep{color:var(--xsj-dim)}
+.xsj-follow{font-size:13px;color:var(--xsj-muted);margin:0}
+.xsj-follow a{color:var(--xsj-ink);text-decoration:none;border-bottom:1px solid var(--xsj-dim)}
+.xsj-follow a:hover,.xsj-follow a:focus-visible{border-bottom-color:var(--xsj-amber)}
+.xsj-meta{font-size:12px;color:var(--xsj-muted);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+@media (max-width:420px){ .xsj-name{font-size:15px} .xsj-line{font-size:14px} }
 </style>
 </head>
 <body>
@@ -273,8 +310,39 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
     </div>
     <div id="reviewList"></div>
   </section>
-  <footer><span id="foot"></span> <a href="/privacy">隱私權政策</a></footer>
+  <footer><span id="foot"></span> <a href="/privacy">隱私權政策</a>
+    <br>問題回報／合作聯絡：<a href="mailto:dayscount.tw@gmail.com">dayscount.tw@gmail.com</a></footer>
 </div>
+
+<!-- 小數據所的共用頁尾（品牌資料夾的 footer.html，淺色底版本），跟壽星日同一個。點陣是品牌標誌，點位固定不要改。 -->
+<section class="xsj-footer" aria-label="小數據所">
+  <div class="xsj-inner">
+    <a class="xsj-lockup xsj-home" href="https://afortunadofu-bot.github.io/celinefubrandpage/" target="_blank" rel="noopener">
+      <span class="xsj-mark" aria-hidden="true">
+        <i></i><i class="on"></i><i></i><i class="hi"></i>
+        <i class="on"></i><i class="hi"></i><i></i><i></i>
+        <i></i><i></i><i class="hi"></i><i class="on"></i>
+        <i class="hi"></i><i></i><i class="on"></i><i></i>
+      </span>
+      <div>
+        <div class="xsj-name">小數據所</div>
+        <div class="xsj-tag">日子有數</div>
+      </div>
+    </a>
+    <p class="xsj-line">把沒人在記的生活，變成你看得懂的數據。</p>
+    <nav class="xsj-apps" aria-label="小數據所的產品">
+      <a href="./" aria-current="page">好康地圖</a>
+      <span class="xsj-sep">·</span>
+      <a href="https://birthdaydeals.celine-fu-work.workers.dev/" target="_blank" rel="noopener">壽星日</a>
+      <span class="xsj-sep">·</span>
+      <a href="https://play.google.com/store/apps/details?id=com.bandary.app" target="_blank" rel="noopener">Bandary 聽團曆</a>
+      <span class="xsj-sep">·</span>
+      <a href="https://play.google.com/store/apps/details?id=com.relatestats.app" target="_blank" rel="noopener">RelateStats</a>
+    </nav>
+    <p class="xsj-follow">追蹤小數據所：<a href="https://www.threads.com/@dayscount" target="_blank" rel="noopener">Threads @dayscount</a></p>
+    <div class="xsj-meta">© <span id="xsjYear">2026</span> 小數據所 · Celine Fu</div>
+  </div>
+</section>
 
 <div class="overlay" id="loginDlg" hidden role="dialog" aria-modal="true" aria-labelledby="loginTitle">
   <div class="modal">
@@ -1025,6 +1093,7 @@ function initSubmit(){
   $('#submitDlg').addEventListener('click', e => { if (e.target.id === 'submitDlg') $('#submitDlg').hidden = true; });
 }
 
+$('#xsjYear').textContent = todayTW().slice(0, 4);
 initFilters();
 initSubmit();
 OFFERS = SEED.offers; useSeedStores();   // 先用示範資料把畫面畫出來，線上資料到了再換掉
