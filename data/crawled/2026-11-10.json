@@ -1243,5 +1243,822 @@
   "source_url": "https://www.setn.com/news/1936078",
   "source_tier": 2,
   "content_hash": "f87f8db8cb4abb415ab538ebb32a5f889c4a38f3"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "量販超市",
+  "title": "接種公費疫苗送當季水果和礦泉水",
+  "detail": "於全聯、大全聯指定門市（約120家）疫苗接種站完成公費流感或新冠疫苗接種，贈送1份當季水果及1瓶礦泉水；限符合公費疫苗施打資格者（長者、幼兒、孕婦、50至64歲無高風險慢性病成人等）",
+  "deal_type": "gift",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-08",
+  "ends_at": null,
+  "regions": [
+   "全台"
+  ],
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890420",
+  "source_tier": 2,
+  "content_hash": "fa50a4d14b568a93bb4d81ceca42328e9974951c"
+ },
+ {
+  "brand_name": "高雄福華飯店麗香苑",
+  "category": "吃到飽",
+  "title": "雙11晚餐自助餐兩人811元",
+  "detail": "11/11晚餐，兩人同行合計811元（每人約406元），人數以此類推，每組最多10人；不適用餐券及團體，不得與其他優惠合併",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "高雄市"
+  ],
+  "meal_slots": [
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "69dd5bfd3243d9c6f6518a8041458012d5c275d8"
+ },
+ {
+  "brand_name": "高雄福華飯店Smile One精緻涮涮鍋",
+  "category": "火鍋燒肉",
+  "title": "滿1000元加購肉盤或海鮮盤111元",
+  "detail": "內用同桌消費滿1000元，可加購美國牛五花、台灣黑蜜豬或綜合海鮮盤每份111元，每桌限一次",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-10",
+  "ends_at": "2026-11-30",
+  "regions": [
+   "高雄市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "18e9802bc5060cdf20aefae58fa7d160a7e80b4a"
+ },
+ {
+  "brand_name": "高雄福華飯店Smile One精緻涮涮鍋",
+  "category": "火鍋燒肉",
+  "title": "活體波士頓龍蝦單點65折",
+  "detail": "11/11當天，原價每份1780元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "高雄市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "60680d0a35fb5b0fdfe8b100dd9c1aef79618d93"
+ },
+ {
+  "brand_name": "高雄福華飯店江南春",
+  "category": "其他餐廳",
+  "title": "酸菜白肉鍋優惠價650元",
+  "detail": "11月整月，內用、外帶皆適用",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-10",
+  "ends_at": "2026-11-30",
+  "regions": [
+   "高雄市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "92522208f017989de9a5903b1c8fd834a9f5f600"
+ },
+ {
+  "brand_name": "高雄福華飯店江南春",
+  "category": "其他餐廳",
+  "title": "酸菜白肉鍋配蔥油餅組750元",
+  "detail": "11/11當天，原價980元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "高雄市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "4004cf641cc02e53f3025adb5434a450dc4c61da"
+ },
+ {
+  "brand_name": "高雄福華飯店珍珠坊",
+  "category": "其他餐廳",
+  "title": "古早味芋香米粉鍋優惠價440元",
+  "detail": "原價550元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-10",
+  "ends_at": null,
+  "regions": [
+   "高雄市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "dfe25a2b4ec90b6df283d6a119f508baafc70e25"
+ },
+ {
+  "brand_name": "高雄福華飯店珍珠坊",
+  "category": "其他餐廳",
+  "title": "外帶芋香米粉鍋配腐皮捲620元",
+  "detail": "11/11當天限外帶，原價740元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "高雄市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "c55a263d20ea3e8e67f64e58aa2ca604ab72e279"
+ },
+ {
+  "brand_name": "高雄洲際酒店SEEDS大地義式餐廳",
+  "category": "吃到飽",
+  "title": "龍蝦炙宴券買三送一",
+  "detail": "官方電商網站販售，每套2580元；買三送一共四套7740元，買十送二共十二套25800元，最優約75折",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-17",
+  "regions": [
+   "高雄市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "8f4e48ef672bf16281a1448bfcf55ce43c02b479"
+ },
+ {
+  "brand_name": "高雄洲際酒店湛露中餐廳",
+  "category": "其他餐廳",
+  "title": "片皮鴨兩吃餐券2580元",
+  "detail": "官方電商網站販售，招牌片皮鴨兩吃平日午餐品賞券，原價2980元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-17",
+  "regions": [
+   "高雄市"
+  ],
+  "meal_slots": [
+   "lunch"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "25246aa3729cd4c5a35ce9b49b28eb1173b19a09"
+ },
+ {
+  "brand_name": "台北遠東香格里拉",
+  "category": "其他餐廳",
+  "title": "中式平日午間單人套餐券1588元",
+  "detail": "官網11/11限定販售，香宮或上海醉月樓7道式套餐任選，原價2077元，約76折",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "台北市"
+  ],
+  "meal_slots": [
+   "lunch"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "a9171bcdcd35e67222bf68f35837edc4ae22b150"
+ },
+ {
+  "brand_name": "台北遠東香格里拉遠東Café",
+  "category": "吃到飽",
+  "title": "雙人自助餐券6折2340元",
+  "detail": "官網11/11限定販售，適用週一至週四自助午餐或晚餐2客，原價3916元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "台北市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "5f99fa84fc0cb0e541cc0c9e5a6c9ca72bcbe058"
+ },
+ {
+  "brand_name": "台北遠東香格里拉遠東Café",
+  "category": "吃到飽",
+  "title": "雙人下午茶券約67折",
+  "detail": "官網11/11限定販售；週三至週五1730元（原價2596元），週五至週日2020元（原價3036元）",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "台北市"
+  ],
+  "meal_slots": [
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "a7e309306dd3d822b2cd6eb92892ca55ee515a87"
+ },
+ {
+  "brand_name": "望月樓",
+  "category": "其他餐廳",
+  "title": "平日午間海陸個人套餐1111元",
+  "detail": "11/11當天開賣，原價2030元，約55折",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "新北市"
+  ],
+  "meal_slots": [
+   "lunch"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "c54aab8c2c9580c58d3971777c726815369338a2"
+ },
+ {
+  "brand_name": "台南遠東香格里拉",
+  "category": "其他餐廳",
+  "title": "聯合餐飲抵用券6000元抵7200元",
+  "detail": "官網限時販售，六張可跨遠東Café、醉月樓及大廳茶軒使用",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-10",
+  "ends_at": "2026-11-24",
+  "regions": [
+   "台南市"
+  ],
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "5d0042574e8d91a5c4e2e1f734d5a729f4e93a5d"
+ },
+ {
+  "brand_name": "台南遠東香格里拉遠東Café",
+  "category": "吃到飽",
+  "title": "平日自助午晚餐五張券5900元",
+  "detail": "官網販售，原價7590元，平均每人1180元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-10",
+  "ends_at": "2026-11-24",
+  "regions": [
+   "台南市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "61eadb83e45a01038b73400e7b944cd2ee65301f"
+ },
+ {
+  "brand_name": "台南遠東香格里拉遠東Café",
+  "category": "吃到飽",
+  "title": "自助早餐四張券2600元",
+  "detail": "官網販售，原價3080元，平均每人650元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-10",
+  "ends_at": "2026-11-24",
+  "regions": [
+   "台南市"
+  ],
+  "meal_slots": [
+   "breakfast"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "17c254447e835702b15c99c61040ca811e6c21d0"
+ },
+ {
+  "brand_name": "台南遠東香格里拉醉月樓",
+  "category": "其他餐廳",
+  "title": "烤鴨六人海陸美饌券7280元",
+  "detail": "官網販售，原價9999元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-10",
+  "ends_at": "2026-11-24",
+  "regions": [
+   "台南市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "b373de898a53eea7204b4c91b0ab87555a623c0b"
+ },
+ {
+  "brand_name": "台中日月千禧酒店旅覓酒吧",
+  "category": "甜點麵包",
+  "title": "指定單片蛋糕111元",
+  "detail": "11月份，約5.5折起",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-10",
+  "ends_at": "2026-11-30",
+  "regions": [
+   "台中市"
+  ],
+  "meal_slots": [
+   "afternoon",
+   "dinner",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "f088bbd62f571c02272b1a6c29ff449e30d7f42d"
+ },
+ {
+  "brand_name": "台中日月千禧酒店極炙牛排館",
+  "category": "其他餐廳",
+  "title": "午餐雙人套餐第2人加價2111元",
+  "detail": "雙人同行點用指定品味套餐，第2人加價2111元，五款主餐任選二",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-10",
+  "ends_at": "2026-11-13",
+  "regions": [
+   "台中市"
+  ],
+  "meal_slots": [
+   "lunch"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "fb045fdcfac6cffaa63c2cdbfef615ae45775fb4"
+ },
+ {
+  "brand_name": "台中日月千禧酒店極炙牛排館",
+  "category": "其他餐廳",
+  "title": "晚餐第2人加價2111元享肋眼套餐",
+  "detail": "點用套餐，第二人加價2111元享美國極佳級肋眼牛排8oz套餐（原價3718元）",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-10",
+  "ends_at": "2026-11-13",
+  "regions": [
+   "台中市"
+  ],
+  "meal_slots": [
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890834",
+  "source_tier": 2,
+  "content_hash": "4cd9b9d20f600bcc07f79aeeda0b0d7db23418a0"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "量販超市",
+  "title": "全電商每日限量11元商品",
+  "detail": "全聯全電商每天10:00、15:00、21:00各推出1款限量11元商品，含不沾鍋深湯鍋、雅詩蘭黛小棕瓶、Panasonic除濕機等，數量有限",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-07",
+  "ends_at": "2026-11-12",
+  "regions": [
+   "全台"
+  ],
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890238",
+  "source_tier": 2,
+  "content_hash": "0e799d3ff47863e37760b6b5060a54374cafb536"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "量販超市",
+  "title": "全電商飲料奶粉衛生紙箱購特價",
+  "detail": "黑松FIN補給飲料580ml×24瓶390元、克寧純生乳奶粉2.2kg×6罐3,510元、ARIEL洗衣精補充包×6包1,049元、春風抽取式衛生紙130抽×72包888元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-06",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "全台"
+  ],
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890238",
+  "source_tier": 2,
+  "content_hash": "3ae92fc0e359773b186c04f8b0f04516b29bf67e"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "量販超市",
+  "title": "全電商滿千享5折券限量搶",
+  "detail": "每天10:00、12:00、14:00、16:00、18:00、20:00限量開搶，單筆滿1,000元享5折，最高折抵511元，須領取當天使用",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-07",
+  "ends_at": "2026-11-12",
+  "regions": [
+   "全台"
+  ],
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890238",
+  "source_tier": 2,
+  "content_hash": "19904f73dd77002bfdc35f6c976fa23197647e16"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "量販超市",
+  "title": "全電商滿額折價券最高折300元",
+  "detail": "每天限量搶：滿1,500折111（00:00、12:00、15:00、18:00）、滿3,000折200（00:00、13:00、16:00、19:00）、滿4,500折300（00:00、14:00、17:00、20:00），須領取當天使用",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-07",
+  "ends_at": "2026-11-12",
+  "regions": [
+   "全台"
+  ],
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890238",
+  "source_tier": 2,
+  "content_hash": "d073f434e9b033eeb1e19a18dbcae930b332eb24"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "量販超市",
+  "title": "全電商折扣碼滿千享85折",
+  "detail": "輸入折扣碼「雙11就來全電商」，單筆滿1,000元享85折，最高折抵211元，數量有限",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-06",
+  "ends_at": "2026-11-12",
+  "regions": [
+   "全台"
+  ],
+  "meal_slots": [],
+  "time_from": "10:00",
+  "time_to": "23:59",
+  "source_url": "https://www.nownews.com/news/6890238",
+  "source_tier": 2,
+  "content_hash": "890d493a18ede2fd575696ac98b0e64527657c5f"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "量販超市",
+  "title": "全電商雙11滿1,111折111元",
+  "detail": "11/10 23:00至11/11 23:59，單筆消費滿1,111元折抵111元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-10",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "全台"
+  ],
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890238",
+  "source_tier": 2,
+  "content_hash": "c8006b54c6ce6974e56faa1cfd446704bbd15295"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "量販超市",
+  "title": "全電商雙11每小時搶1折券",
+  "detail": "每小時限量開搶，不限消費門檻，最高折抵211元，須領取當天使用",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "全台"
+  ],
+  "meal_slots": [
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": "11:00",
+  "time_to": "21:00",
+  "source_url": "https://www.nownews.com/news/6890238",
+  "source_tier": 2,
+  "content_hash": "e11b0854d8bb41aa746768145eae425d30266454"
+ },
+ {
+  "brand_name": "美廉社",
+  "category": "量販超市",
+  "title": "中杯經典美式買5送6只要175元",
+  "detail": "APP一日限時活動，冷/熱皆可，限量11,111組售完為止，兌換期限至2026/12/26，自備杯再省5元",
+  "deal_type": "bogo",
+  "payment_req": "限線上支付",
+  "membership": "需使用美廉社APP",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-11",
+  "regions": [
+   "全台"
+  ],
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6890238",
+  "source_tier": 2,
+  "content_hash": "757bf42c1913676ceb49b5e52de54633749b8652"
+ },
+ {
+  "brand_name": "台北文華東方酒店",
+  "category": "其他餐廳",
+  "title": "聖誕下午茶贈潘海利根淡香精",
+  "detail": "「青隅」《潘海利根 英倫爵旅》聖誕下午茶，經典下午茶每套1,580元+10%起，可獲潘海利根「運籌帷幄的女爵」1.5ML淡香精等香氛禮品，贈品數量有限，贈完為止",
+  "deal_type": "gift",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-07",
+  "ends_at": "2026-12-31",
+  "regions": [
+   "台北市"
+  ],
+  "meal_slots": [
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6889835",
+  "source_tier": 2,
+  "content_hash": "9370baa95c6763e199cc2b27be5222b8f5a37062"
+ },
+ {
+  "brand_name": "小滿上鍋",
+  "category": "火鍋燒肉",
+  "title": "開幕每餐期前20組享85折",
+  "detail": "板橋旗艦店開幕首3日，每餐期前20組用餐享85折",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-13",
+  "regions": [
+   "新北市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1936619",
+  "source_tier": 2,
+  "content_hash": "951d2ca1f4b07657bd733235f8d2c6f8da205e3b"
+ },
+ {
+  "brand_name": "小滿上鍋",
+  "category": "火鍋燒肉",
+  "title": "開幕驚喜時段參與送圓滿驚喜丸",
+  "detail": "板橋旗艦店開幕首3日，每天驚喜時段參與全場齊喊活動的顧客，每位獲贈一顆圓滿驚喜丸",
+  "deal_type": "gift",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-13",
+  "regions": [
+   "新北市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1936619",
+  "source_tier": 2,
+  "content_hash": "988c4e6f7909e0ac5efac20ac82f8093e4719745"
+ },
+ {
+  "brand_name": "貴族世家個人燒肉",
+  "category": "火鍋燒肉",
+  "title": "點套餐留5星好評送鮑魚",
+  "detail": "台北市大安區新店開幕活動，點套餐並於Google留下5星好評，送一顆鮑魚，每人每支手機限一顆",
+  "deal_type": "gift",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-12",
+  "ends_at": null,
+  "regions": [
+   "台北市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1936619",
+  "source_tier": 2,
+  "content_hash": "26c8a3757e10843c5df2701291c59f40726d95a6"
+ },
+ {
+  "brand_name": "老井麻神",
+  "category": "火鍋燒肉",
+  "title": "完成社群任務送18公分大長蝦",
+  "detail": "追蹤官方社群、於指定貼文留言標記2位好友並到店打卡，到店用餐每人限贈乙份；限台中北屯崇德路店",
+  "deal_type": "gift",
+  "payment_req": "",
+  "membership": "需追蹤官方社群",
+  "starts_at": "2026-11-09",
+  "ends_at": "2026-11-15",
+  "regions": [
+   "台中市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1936389",
+  "source_tier": 2,
+  "content_hash": "dad8d02799f831d6c2ad86b3ac694d027820c6ed"
+ },
+ {
+  "brand_name": "老井麻神",
+  "category": "火鍋燒肉",
+  "title": "追蹤IG到店用餐送冬令海味拼盤",
+  "detail": "追蹤官方Instagram並到店用餐即招待，詳細活動期限與兌換條件以品牌公告為準；限台中北屯崇德路店",
+  "deal_type": "gift",
+  "payment_req": "",
+  "membership": "需追蹤官方Instagram",
+  "starts_at": "2026-11-10",
+  "ends_at": null,
+  "regions": [
+   "台中市"
+  ],
+  "meal_slots": [
+   "lunch",
+   "dinner",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1936389",
+  "source_tier": 2,
+  "content_hash": "59e761651953fe82de897e691d00df130e96aab4"
  }
 ]
