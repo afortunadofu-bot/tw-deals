@@ -1,4 +1,7 @@
-"""資料庫開好之後跑一次：把 data/stores_osm.json（OpenStreetMap 的連鎖店位置）匯進 Supabase 的 brands、stores。
+"""（選用，網站不需要）把 data/stores_osm.json（OpenStreetMap 的連鎖店位置）匯進 Supabase 的 brands、stores。
+
+2026-11-10 起網站的分店改讀網站自己的 stores.json（build.py --site 產生、放 Cloudflare），
+不從 Supabase 讀，免得吃掉免費版一個月 5 GB 的流量。這支留著給之後想在資料庫裡查分店、做後台時用。
 
     $env:SUPABASE_URL="https://xxxx.supabase.co"; $env:SUPABASE_SERVICE_KEY="sb_secret_…"
     python -m crawler.import_stores --dry-run

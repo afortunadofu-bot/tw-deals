@@ -697,7 +697,8 @@ async function drawMap(){
 }
 
 /* ---- 讀資料 ----
-   有 config.js 就直接打 Supabase REST 讀 offers_active 跟分店，不載 supabase-js（這版只有讀）。
+   有 config.js 就直接打 Supabase REST 讀 offers_active，不載 supabase-js（登入才載）。
+   分店不放資料庫，是跟網頁一起放在 Cloudflare 的 stores.json（見 ensureStores）。
    沒有 config.js、從檔案直接開、或讀失敗，就用內建的示範資料。 */
 function loadScript(src, ms){
   return new Promise(res => {
@@ -709,6 +710,8 @@ function loadScript(src, ms){
     document.head.appendChild(s);
   });
 }
+const OFFER_COLS = 'id,brand_id,brand_name,category,title,detail,deal_type,payment_req,membership,starts_at,ends_at,regions,' +
+  'venue_name,lat,lng,source_url,source_tier,meal_slots,time_from,time_to';
 const fromRow = r => ({
   id: r.id, brandId: r.brand_id, brand: r.brand_name, category: r.category, title: r.title, detail: r.detail || '',
   dealType: r.deal_type, paymentReq: r.payment_req || '', membership: r.membership || '',
@@ -756,7 +759,8 @@ async function loadOffers(){
     } finally { clearTimeout(t); }
   };
   try {
-    OFFERS = (await get('offers_active?select=*')).map(fromRow);
+    // 只拿前端用得到的欄位：Supabase 免費版一個月 5 GB 流量，每次少傳一點，撐得比較久
+    OFFERS = (await get('offers_active?select=' + OFFER_COLS)).map(fromRow);
     mb.className = 'banner'; mb.textContent = '';
     $('#foot').textContent = '每天早上更新，過期的會自動拿掉。';
   } catch (e) {
@@ -764,24 +768,23 @@ async function loadOffers(){
     return useSeed(`連不上資料庫（${zhErr(e)}），先給你看示範資料。`);
   }
   STORES = {}; STORES_LOADED = false;
-  GET = get;
 }
-/* 分店很多（光 7-11 就快 6,000 家），開頁面時不載，等到要用「離我最近」或地圖才載。
-   Supabase 一次最多回 1000 筆，所以分頁拿。讀不到不影響清單，只是地圖跟離我最近少了分店。 */
-let GET = null, STORES_LOADED = false, STORES_LOADING = null;
+/* 分店很多（2 萬多家），開頁面時不載，等到要用「離我最近」或地圖才載。
+   放在網站自己的 stores.json（build.py --site 產生），不從 Supabase 讀：整包約 2 MB，
+   每個人讀一次就吃掉 Supabase 免費版一個月 5 GB 流量的一大塊；放 Cloudflare 的靜態檔流量不限。
+   格式：{b:[品牌], c:[縣市], s:[[品牌序號, 分店名, 縣市序號, lat, lng], …]}。讀不到不影響清單。 */
+let STORES_LOADED = false, STORES_LOADING = null;
 async function ensureStores(){
-  if (!LIVE || STORES_LOADED || !GET) return;
+  if (!LIVE || STORES_LOADED) return;
   if (STORES_LOADING) return STORES_LOADING;
   STORES_LOADING = (async () => {
     try {
-      const names = {};
-      for (const b of await GET('brands?select=id,name')) names[b.id] = canonBrand(b.name);
+      const res = await fetch('stores.json');
+      if (!res.ok) throw {message: String(res.status), code: res.status};
+      const d = await res.json();
       const out = {};
-      for (let off = 0; ; off += 1000) {
-        const page = await GET(`stores?select=brand_id,name,county,lat,lng&order=id&limit=1000&offset=${off}`);
-        for (const s of page) (out[names[s.brand_id]] ||= []).push(s);
-        if (page.length < 1000) break;
-      }
+      for (const [bi, name, ci, lat, lng] of d.s)
+        (out[canonBrand(d.b[bi])] ||= []).push({name, county: ci == null ? null : d.c[ci], lat, lng});
       STORES = out; STORES_LOADED = true;
     } catch (e) {
       toast('分店位置讀不到：' + zhErr(e));

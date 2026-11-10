@@ -18,6 +18,9 @@ crawl_out/
 crawl_state/
 crawl_report.md
 
+# build.py --site 的成品（上傳 Cloudflare 用，每次重新產生）
+site/
+
 # build.py --preview 的成品（拿真實爬蟲資料預覽用，不部署）
 preview.html
 preview-phone.jpg

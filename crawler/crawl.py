@@ -49,6 +49,9 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
             store = SupabaseStore(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
         else:
             store = LocalStore(ROOT)
+    # SETUP.md 步驟 6-3 靠這行確認有沒有接上資料庫
+    print("寫到：" + {"SupabaseStore": "Supabase 資料庫", "LocalStore": "本機檔案（沒設 SUPABASE_URL／SUPABASE_SERVICE_KEY）",
+                    "ManualStore": "本機檔案（指定文章模式）"}.get(type(store).__name__, type(store).__name__))
 
     rep = {"dry": dry, "listed": 0, "candidates": [], "skipped_seen": 0, "offers": [], "rejected": [],
            "errors": [], "usage": [], "saved": 0, "source_ok": 0}

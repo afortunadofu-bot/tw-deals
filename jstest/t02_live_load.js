@@ -17,7 +17,7 @@ module.exports = async function () {
     config: CFG,
     fetchImpl: async (url, opt) => { seen = seen || { url, opt }; return { ok: true, json: async () => (url.includes('/stores') ? [] : [row]) }; },
   });
-  check('打的是 offers_active', seen && seen.url === 'https://example.supabase.co/rest/v1/offers_active?select=*', seen && seen.url);
+  check('打的是 offers_active', seen && seen.url.startsWith('https://example.supabase.co/rest/v1/offers_active?select='), seen && seen.url);
   check('帶了 apikey header', seen && seen.opt.headers.apikey === 'anon-test');
   check('新格式金鑰不放進 Authorization', seen && !('Authorization' in seen.opt.headers));
 

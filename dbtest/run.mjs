@@ -67,6 +67,10 @@ await db.exec(`set role anon`);
 titles = (await q(`select title from offers order by id`)).map(r => r.title);
 ok('anon 讀 offers 只看得到已核可的', !titles.includes('待審核') && !titles.includes('昨天結束'), titles);
 ok('anon 讀得到 offers_active', (await q(`select count(*)::int c from offers_active`))[0].c === 4);
+// 前端只 select 這些欄位（template.html 的 OFFER_COLS）；有一個 view 裡沒有，整個網站就讀不到優惠
+const colsSrc = fs.readFileSync(ROOT + 'template.html', 'utf8').match(/const OFFER_COLS = ([^;]+);/)[1];
+const cols = [...colsSrc.matchAll(/'([^']*)'/g)].map(m => m[1]).join('');
+ok('前端要的欄位 offers_active 都有', !(await throws(`select ${cols} from offers_active`)), await throws(`select ${cols} from offers_active`));
 ok('anon 不能寫 offers', !!(await throws(`insert into offers(brand_name,category,title) values ('x','其他餐廳','y')`)));
 ok('anon 讀不到 crawl_articles', !!(await throws(`select * from crawl_articles`)));
 ok('anon 不能呼叫 expire_offers', !!(await throws(`select public.expire_offers()`)));

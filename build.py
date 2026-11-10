@@ -12,6 +12,7 @@
 """
 
 import json
+import shutil
 import sys
 
 from crawler.kinds import BRAND_ALIASES, canon_brand
@@ -39,6 +40,42 @@ def crawled_offers(today) -> list[dict]:
                 "timeFrom": o.get("time_from"), "timeTo": o.get("time_to"),
             }
     return list(rows.values())
+
+
+SITE_FILES = ["index.html", "logo.svg", "config.js"]
+
+
+def compact_stores(osm: list[dict]) -> dict:
+    """stores.json 的格式：品牌、縣市各存一次，分店只存序號，整包小一半多。"""
+    brands = sorted({s["brand"] for s in osm})
+    counties = sorted({s["county"] for s in osm if s.get("county")})
+    bi = {b: i for i, b in enumerate(brands)}
+    ci = {c: i for i, c in enumerate(counties)}
+    # 這份檔案放上網站就是公開了 OpenStreetMap 的衍生資料，ODbL 要求標出處、用同樣授權
+    return {"license": "Data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+            "b": brands, "c": counties,
+            "s": [[bi[s["brand"]], s.get("name") or "", ci.get(s.get("county")), s["lat"], s["lng"]] for s in osm]}
+
+
+def build_site() -> None:
+    """--site：把要上傳 Cloudflare 的檔案放進 site/，整個資料夾上傳就好。
+    只放公開的東西：網頁、logo、supabase-js、config.js（裡面只有公開的 Publishable key）、分店位置。
+    爬蟲程式、SQL、測試、預覽檔都不放。"""
+    site = HERE / "site"
+    if site.exists():
+        shutil.rmtree(site)
+    site.mkdir()
+    if not (HERE / "config.js").exists():
+        raise SystemExit("找不到 config.js：先照 SETUP.md 步驟 5 建好，不然上線的網站只會顯示示範資料")
+    for f in SITE_FILES:
+        shutil.copy2(HERE / f, site / f)
+    shutil.copytree(HERE / "vendor", site / "vendor")
+    osm = json.loads((HERE / "data" / "stores_osm.json").read_text(encoding="utf-8"))
+    (site / "stores.json").write_text(json.dumps(compact_stores(osm), ensure_ascii=False, separators=(",", ":")),
+                                      encoding="utf-8")
+    files = [p for p in site.rglob("*") if p.is_file()]
+    size = sum(p.stat().st_size for p in files)
+    print(f"site/ 已產生：{len(files)} 個檔案、{size / 1e6:.1f} MB。整個 site 資料夾上傳到 Cloudflare Pages。")
 
 
 def main() -> None:
@@ -100,6 +137,8 @@ def main() -> None:
     out = "preview.html" if preview else "index.html"
     (HERE / out).write_text(html, encoding="utf-8")
     print(f"{out} 已產生，共 {len(offers)} 筆優惠、{len(stores)} 家分店（{today.isoformat()} 台灣時間）。")
+    if "--site" in sys.argv and not preview:
+        build_site()
 
 
 if __name__ == "__main__":

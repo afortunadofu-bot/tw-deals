@@ -27,11 +27,12 @@
 | `tests/` | 爬蟲測試（不連網、不呼叫 AI） |
 | `data/crawled/` | 爬蟲每天整理出的優惠（資料庫開好前的備份，GitHub Actions 自動存回來） |
 | `crawler/osm_stores.py` | 從 OpenStreetMap 抓全台連鎖店位置 → `data/stores_osm.json`（每季重抓） |
-| `crawler/import_stores.py` | 資料庫開好後跑一次，把分店匯進 brands、stores |
+| `crawler/import_stores.py` | （選用）把分店匯進資料庫；網站不需要，網站讀 `stores.json` |
 | `crawler/import_backlog.py` | 資料庫開好後跑一次，把 `data/crawled/` 匯進去待審核 |
 | `dbtest/` | 用 PGlite 實際執行 schema，檢查可重複執行、過期判斷、權限（`cd dbtest && npm install && node run.mjs`） |
-| `SETUP.md` | 建 Supabase 專案、接上網站跟爬蟲的步驟 |
-| `.github/workflows/crawl.yml` | 每天台灣時間 07:30 自動跑爬蟲 |
+| `SETUP.md` | 上線步驟：Supabase、Cloudflare、Google 登入、管理員，含免費額度估算 |
+| `site/` | `python build.py --site` 產生，整個資料夾上傳 Cloudflare（不進 git） |
+| `.github/workflows/crawl.yml` | 每天自動跑爬蟲（排程寫 07:30，GitHub 常延遲，實際約 10:40～12:40） |
 
 ## 改前端的流程
 
@@ -56,9 +57,11 @@ python -m crawler.crawl --limit 3        # 真的整理 3 篇（需要 ANTHROPIC
 ## 資料授權
 
 分店位置來自 OpenStreetMap（© OpenStreetMap contributors，ODbL 授權）。網站地圖右下角已標出處；
-如果之後把 `data/stores_osm.json` 整包公開，也要用 ODbL 公開。
+網站上的 `stores.json` 就是這份資料的公開版本，檔案裡標了 ODbL 授權跟出處；之後改格式也要保留。
 
 ## 版本紀錄
+
+- 2026-11-10：為了不超過免費額度：分店改放網站自己的 `stores.json`（Cloudflare 靜態檔，流量不限），不從 Supabase 讀；讀優惠只拿要用的欄位；`python build.py --site` 產生要上傳的 `site/` 資料夾；SETUP.md 改寫成完整上線步驟，附 Supabase、Cloudflare、GitHub、Claude API 的用量估算
 
 - 2026-11-09：真實分店位置：從 OpenStreetMap 抓全台 80 個連鎖品牌、21,209 家店（7-11 5,954、全家 3,629、萊爾富 1,723、全聯 1,073…），沒寫縣市的用附近的店補；品牌別名統一（7-Eleven／OKmart…）；地圖一家店一個點、點下去列出能用的優惠；線上模式分店要用才載；預覽版用真實分店；import_stores 匯入資料庫
 - 2026-11-09：付款方式篩選先拿掉（篩選列、投稿勾選、爬蟲、資料庫欄位都拿掉；卡片上的付款限制文字照舊）；schema_v6 改名 schema_v6_kinds.sql、只留分類
