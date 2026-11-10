@@ -62,7 +62,7 @@ def seo_files(site: Path, url: str, today: str) -> None:
     (site / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f'  <url><loc>{url}</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq></url>\n'
-        f'  <url><loc>{url}privacy.html</loc></url>\n</urlset>\n', "utf-8")
+        f'  <url><loc>{url}privacy</loc></url>\n</urlset>\n', "utf-8")
     manifest = {"name": "好康地圖", "short_name": "好康地圖", "start_url": "/", "display": "standalone",
                 "lang": "zh-Hant-TW", "background_color": "#f7f5f2", "theme_color": "#ff5a36",
                 "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},

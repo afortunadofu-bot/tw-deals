@@ -14,7 +14,7 @@ module.exports = async function () {
     meta('meta[property="og:image"]') === 'https://tw-deals.pages.dev/og.png' && meta('meta[name="twitter:card"]') === 'summary_large_image');
   const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent);
   check('結構化資料（WebSite）格式正確', ld['@type'] === 'WebSite' && ld.name === '好康地圖');
-  const priv = doc.querySelector('footer a[href="privacy.html"]');
+  const priv = doc.querySelector('footer a[href="/privacy"]');
   check('頁尾有隱私權政策連結（Google 登入發布要用）', !!priv && priv.textContent === '隱私權政策');
   check('Google 登入的用戶端 ID 有塞進網頁', /const GOOGLE_CLIENT_ID = "[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com";/.test(doc.documentElement.outerHTML));
   check('沒有留下沒換掉的佔位字', !/__SITE_URL__|__GOOGLE_CLIENT_ID__/.test(doc.documentElement.outerHTML));

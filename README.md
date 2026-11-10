@@ -25,7 +25,7 @@ Cloudflare Pages
 | `index.html` | 成品（build.py 產生，不要手改） |
 | `offers.json` | 示範資料，品牌和優惠都是虛構的（線上的 `site/offers.json` 是另一個，從資料庫匯出） |
 | `logo.svg` | logo：地圖釘＋％ |
-| `privacy.html` | 隱私權政策（Google 登入的「品牌」頁要填這個網址） |
+| `privacy.html` | 隱私權政策，網址是 `/privacy`（Google 登入的「品牌」頁要填） |
 | `og.png`、`icon-*.png` | 分享預覽圖、手機主畫面圖示（`python tools/make_images.py` 產生） |
 | `schema.sql` | D1 資料表（全部 if not exists，部署、爬蟲時自動執行） |
 | `worker/api.mjs` | 後端：Google 登入驗證、收藏、投稿（每天 10 筆、一律待審）、審核（只有管理員）。權限都在這裡檢查 |
