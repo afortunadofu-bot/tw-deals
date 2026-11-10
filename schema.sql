@@ -1,0 +1,78 @@
+-- tw-deals 的 Cloudflare D1（SQLite）資料表。
+-- 部署時 GitHub Actions 會自動執行這支（deploy.yml），全部是 if not exists，重複跑不會出錯、不會清資料。
+-- 要加欄位：另外寫 alter table，並先確認重跑不會失敗（SQLite 沒有 add column if not exists，要寫在 migrate 步驟）。
+--
+-- 權限不靠資料庫（D1 沒有 Supabase 的 RLS），全部在 worker/api.mjs 檢查：
+-- 只能讀寫自己的收藏、投稿一律待審核、只有管理員能審核。網頁上的清單讀的是匯出的 offers.json，碰不到這裡。
+
+create table if not exists offers (
+  id           integer primary key autoincrement,
+  brand_name   text not null,
+  category     text not null check (category in ('超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳')),
+  title        text not null,
+  detail       text not null default '',
+  deal_type    text not null default 'discount' check (deal_type in ('discount','spend_gift','bogo','gift','card_cashback','points')),
+  payment_req  text not null default '',
+  membership   text not null default '',
+  starts_at    text,                         -- 'YYYY-MM-DD'，台灣日期
+  ends_at      text,
+  regions      text not null default '["全台"]',   -- JSON 陣列
+  meal_slots   text not null default '[]',         -- JSON 陣列：breakfast/lunch/afternoon/dinner/late
+  time_from    text,                         -- 'HH:MM'
+  time_to      text,
+  venue_name   text,
+  lat          real,
+  lng          real,
+  source_url   text,
+  source_tier  integer not null default 2,   -- 1 官方、2 新聞、3 示範、4 網友投稿
+  status       text not null default 'pending' check (status in ('pending','approved','rejected','expired')),
+  content_hash text unique,                  -- 爬蟲去重用；網友投稿是 null
+  submitted_by text,                         -- 投稿人的 users.id；爬蟲抓的是 null
+  created_at   text not null default (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  reviewed_at  text
+);
+create index if not exists offers_status_end on offers(status, ends_at);
+create index if not exists offers_submitter on offers(submitted_by, created_at);
+
+-- 爬蟲看過哪些新聞（看過就不再送 AI，省錢）
+create table if not exists crawl_articles (
+  url          text primary key,
+  offers_found integer not null default 0,
+  seen_at      text not null default (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+);
+
+-- 用 Google 登入過的人。id 是 Google 帳號的編號（sub），不會變
+create table if not exists users (
+  id          text primary key,
+  email       text not null,
+  name        text,
+  picture     text,
+  created_at  text not null default (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  last_login  text
+);
+
+-- 登入狀態。存的是 token 的 SHA-256，資料外流也拿不到能用的 token
+create table if not exists sessions (
+  token_hash  text primary key,
+  user_id     text not null,
+  expires_at  text not null
+);
+create index if not exists sessions_user on sessions(user_id);
+
+create table if not exists favorites (
+  user_id     text not null,
+  offer_id    integer not null,
+  created_at  text not null default (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  primary key (user_id, offer_id)
+);
+
+-- 管理員用 Gmail 指定，不用先登入過
+create table if not exists admins (
+  email text primary key
+);
+
+-- 雜項：上次發布的 offers.json 長怎樣（沒變就不重新部署，省 Cloudflare 部署次數）
+create table if not exists meta (
+  key   text primary key,
+  value text
+);

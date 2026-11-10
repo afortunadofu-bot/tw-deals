@@ -1,0 +1,206 @@
+/* worker/api.mjs 的測試：用 Node 內建的 SQLite 模擬 D1，真的跑 schema.sql；Google 登入用自己產的 RSA 金鑰簽假 token。
+   跑法：node worker/test.mjs（Node 22.13 以上，不用 npm install） */
+import { DatabaseSync } from 'node:sqlite';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { handle, resetJwksCache, todayTW, KINDS, DEAL_TYPES, MEAL_SLOTS } from './api.mjs';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+let pass = 0, fail = 0;
+const ok = (name, cond, extra) => { cond ? pass++ : fail++; console.log(`${cond ? '  ✓' : '  ✗'} ${name}${cond ? '' : '  → ' + JSON.stringify(extra)}`); };
+
+/* ---- 迷你 D1：prepare/bind/first/all/run/batch，跟 Cloudflare 的介面一樣 ---- */
+function d1(raw) {
+  const stmt = (sql, args = []) => ({
+    sql, args,
+    bind: (...a) => stmt(sql, a),
+    first: async () => raw.prepare(sql).get(...args) ?? null,
+    all: async () => ({ results: raw.prepare(sql).all(...args) }),
+    run: async () => ({ meta: { changes: raw.prepare(sql).run(...args).changes } }),
+  });
+  return {
+    prepare: sql => stmt(sql),
+    batch: async list => {
+      raw.exec('begin');
+      try { const out = []; for (const s of list) out.push(await s.run()); raw.exec('commit'); return out; }
+      catch (e) { raw.exec('rollback'); throw e; }
+    },
+  };
+}
+const raw = new DatabaseSync(':memory:');
+const schema = fs.readFileSync(path.join(ROOT, 'schema.sql'), 'utf8');
+for (const round of [1, 2]) {
+  let err = null; try { raw.exec(schema); } catch (e) { err = e.message; }
+  ok(`schema.sql 第 ${round} 次執行（可重複執行）`, !err, err);
+}
+const DB = d1(raw);
+const q = (sql, ...a) => raw.prepare(sql).all(...a);
+
+/* ---- 假的 Google：產一組 RSA 金鑰，公開的那半當 Google 的 JWKS ---- */
+const CLIENT = 'test-client.apps.googleusercontent.com';
+const enc = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
+async function keypair(kid) {
+  const k = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+  return { kid, priv: k.privateKey, jwk: { ...(await crypto.subtle.exportKey('jwk', k.publicKey)), kid, alg: 'RS256', use: 'sig' } };
+}
+const google = await keypair('k1');
+const stranger = await keypair('k1');   // 同一個 kid、不同金鑰：簽出來的要被擋
+async function token(claims = {}, key = google) {
+  const now = Math.floor(Date.now() / 1000);
+  const payload = { iss: 'https://accounts.google.com', aud: CLIENT, sub: 'g-111', email: 'Me@Example.com', email_verified: true,
+    name: '小明', picture: 'https://lh3.googleusercontent.com/a/x', iat: now, exp: now + 3600, ...claims };
+  const head = enc({ alg: 'RS256', kid: key.kid, typ: 'JWT' }) + '.' + enc(payload);
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key.priv, new TextEncoder().encode(head));
+  return head + '.' + Buffer.from(sig).toString('base64url');
+}
+let jwksCalls = 0;
+const fakeFetch = async url => { jwksCalls++; return { ok: true, json: async () => ({ keys: [google.jwk] }) }; };
+
+const ENV = { DB, GOOGLE_CLIENT_ID: CLIENT };
+const ORIGIN = 'https://tw-deals.pages.dev';
+async function call(method, p, { body, cookie, origin = ORIGIN, env = ENV } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (cookie) headers.Cookie = cookie;
+  if (origin && method === 'POST') headers.Origin = origin;
+  const res = await handle(new Request(ORIGIN + '/api/' + p, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }), env, { fetch: fakeFetch });
+  const data = await res.json();
+  return { status: res.status, data, setCookie: res.headers.get('Set-Cookie') };
+}
+const cookieFrom = r => (r.setCookie || '').split(';')[0];
+async function loginAs(claims) {
+  const r = await call('POST', 'login', { body: { credential: await token(claims) } });
+  return { r, cookie: cookieFrom(r) };
+}
+
+// 分類、優惠方式、時段要跟爬蟲（crawler/kinds.py、crawler/extract.py）同一份，不然投稿、上架會對不起來
+import { execFileSync } from 'child_process';
+const py = JSON.parse(execFileSync('python', ['-c',
+  'import json; from crawler.kinds import KINDS; from crawler.extract import DEAL_TYPES, MEAL_SLOTS; print(json.dumps([list(KINDS), list(DEAL_TYPES), list(MEAL_SLOTS)]))'],
+  { cwd: ROOT, encoding: 'utf8' }));
+ok('分類跟爬蟲同一份', JSON.stringify(KINDS) === JSON.stringify(py[0]), [KINDS, py[0]]);
+ok('優惠方式跟爬蟲同一份', JSON.stringify(DEAL_TYPES) === JSON.stringify(py[1]), [DEAL_TYPES, py[1]]);
+ok('時段跟爬蟲同一份', JSON.stringify(MEAL_SLOTS) === JSON.stringify(py[2]), [MEAL_SLOTS, py[2]]);
+let bad = null; try { raw.exec("insert into offers(brand_name, category, title) values ('x', '餐飲', 'y')"); } catch (e) { bad = e.message; }
+ok('資料庫擋掉不認得的分類', !!bad);
+
+console.log('worker：登入');
+let r = await call('GET', 'me');
+ok('沒登入：/api/me 回 user null', r.status === 200 && r.data.user === null && r.data.admin === false);
+const A = await loginAs();
+ok('Google token 對：登入成功、回名字', A.r.status === 200 && A.r.data.user.name === '小明' && A.r.data.user.email === 'Me@Example.com', A.r.data);
+ok('cookie：HttpOnly、Secure、SameSite=Lax、30 天', /HttpOnly/.test(A.r.setCookie) && /Secure/.test(A.r.setCookie) && /SameSite=Lax/.test(A.r.setCookie) && /Max-Age=2592000/.test(A.r.setCookie), A.r.setCookie);
+const rawToken = A.cookie.split('=')[1];
+ok('資料庫只存 token 的雜湊，不存 token 本身', q('select token_hash from sessions').every(s => s.token_hash !== rawToken) && q('select * from sessions').length === 1);
+r = await call('GET', 'me', { cookie: A.cookie });
+ok('帶 cookie：/api/me 認得我', r.data.user && r.data.user.name === '小明' && r.data.admin === false);
+await loginAs();
+ok('Google 金鑰有快取，不會每次登入都去抓', jwksCalls === 1, jwksCalls);
+
+for (const [name, claims, key, msg] of [
+  ['別的網站的 token（aud 不對）', { aud: 'other.apps.googleusercontent.com' }, google, /不是給這個網站/],
+  ['過期的 token', { exp: Math.floor(Date.now() / 1000) - 10 }, google, /過期/],
+  ['Email 沒驗證', { email_verified: false }, google, /還沒驗證/],
+  ['發行者不是 Google', { iss: 'https://evil.example.com' }, google, /不對/],
+  ['別人的金鑰簽的', {}, stranger, /不對/],
+]) {
+  const res = await call('POST', 'login', { body: { credential: await token(claims, key) } });
+  ok(`${name}：擋下來、中文訊息`, res.status === 401 && msg.test(res.data.error) && !res.setCookie, res);
+}
+r = await call('POST', 'login', { body: { credential: 'abc' } });
+ok('亂填的 token：400 中文', r.status === 400 && /登入資料不對/.test(r.data.error));
+r = await call('POST', 'login', { body: { credential: await token() }, env: { DB, GOOGLE_CLIENT_ID: '' } });
+ok('還沒設定 GOOGLE_CLIENT_ID：登不進去', r.status === 401);
+r = await call('POST', 'login', { body: { credential: await token() }, origin: 'https://evil.example.com' });
+ok('別的網站發的 POST：403', r.status === 403 && /不是從這個網站/.test(r.data.error));
+r = await call('GET', 'me', { cookie: 'tw_session=deadbeef' });
+ok('亂編的 cookie：當成沒登入', r.data.user === null);
+raw.prepare("insert into sessions(token_hash, user_id, expires_at) values ('x', 'g-111', '2000-01-01T00:00:00Z')").run();
+ok('過期的登入狀態下次登入時清掉', (await loginAs(), q("select * from sessions where token_hash = 'x'").length === 0));
+
+console.log('worker：收藏');
+raw.exec(`insert into offers(id, brand_name, category, title, status) values (1, '全家', '超商', '拿鐵第二杯半價', 'approved'), (2, '7-11', '超商', '美式買一送一', 'approved')`);
+r = await call('POST', 'favorites', { body: { offer_id: 1, on: true } });
+ok('沒登入不能收藏：401 要先登入', r.status === 401 && r.data.error === '要先登入');
+r = await call('POST', 'favorites', { body: { offer_id: 1, on: true }, cookie: A.cookie });
+ok('收藏成功', r.status === 200 && q('select * from favorites where user_id = ?', 'g-111').length === 1);
+await call('POST', 'favorites', { body: { offer_id: 1, on: true }, cookie: A.cookie });
+ok('重複收藏不會出錯也不會多一筆', q('select * from favorites').length === 1);
+r = await call('POST', 'favorites', { body: { offer_id: 999, on: true }, cookie: A.cookie });
+ok('收藏不存在的優惠：404 中文', r.status === 404 && /不存在/.test(r.data.error));
+const B = await loginAs({ sub: 'g-222', email: 'other@example.com', name: '小華' });
+await call('POST', 'favorites', { body: { offer_id: 2, on: true }, cookie: B.cookie });
+r = await call('GET', 'me', { cookie: A.cookie });
+ok('只看得到自己的收藏', JSON.stringify(r.data.favorites) === '[1]', r.data.favorites);
+await call('POST', 'favorites', { body: { offer_id: 1, on: false }, cookie: A.cookie });
+ok('取消收藏', q('select * from favorites where user_id = ?', 'g-111').length === 0 && q('select * from favorites').length === 1);
+
+console.log('worker：投稿');
+const sub = { brand_name: '迷客夏', category: '手搖飲', title: '珍珠鮮奶第二杯半價', deal_type: 'discount', detail: '',
+  starts_at: todayTW(), ends_at: null, time_from: '17:00', time_to: '20:00', regions: ['台北市'], meal_slots: ['dinner', 'brunch'],
+  payment_req: '限 LINE Pay', membership: '', source_url: 'https://www.instagram.com/p/abc' };
+r = await call('POST', 'submit', { body: sub });
+ok('沒登入不能投稿', r.status === 401);
+r = await call('POST', 'submit', { body: { ...sub, status: 'approved', source_tier: 1, submitted_by: 'g-222', content_hash: 'h' }, cookie: A.cookie });
+const mine = q("select * from offers where title = '珍珠鮮奶第二杯半價'")[0];
+ok('投稿成功', r.status === 200 && !!mine, r);
+ok('投稿一律待審核、記到自己名下、等級 4、沒有 content_hash（前端送什麼都沒用）',
+  mine && mine.status === 'pending' && mine.submitted_by === 'g-111' && mine.source_tier === 4 && mine.content_hash === null, mine);
+ok('不認得的時段丟掉、地區存成 JSON', mine && mine.meal_slots === '["dinner"]' && mine.regions === '["台北市"]', mine);
+for (const [name, patch, msg] of [
+  ['沒填店名', { brand_name: ' ' }, /店名要填/],
+  ['分類亂填', { category: '餐飲' }, /類型要從清單裡選/],
+  ['日期顛倒', { starts_at: '2099-12-10', ends_at: '2099-12-01' }, /結束那天比開始那天還早/],
+  ['已經結束', { starts_at: null, ends_at: '2000-01-01' }, /已經結束/],
+  ['時間只填一半', { time_to: null }, /開始跟結束/],
+  ['網址不對', { source_url: 'javascript:alert(1)' }, /https:\/\//],
+]) {
+  const res = await call('POST', 'submit', { body: { ...sub, ...patch }, cookie: A.cookie });
+  ok(`投稿${name}：400、${msg.source}`, res.status === 400 && msg.test(res.data.error), res.data);
+}
+for (let i = 0; i < 9; i++) await call('POST', 'submit', { body: { ...sub, title: '第' + i + '筆' }, cookie: A.cookie });
+r = await call('POST', 'submit', { body: { ...sub, title: '第 11 筆' }, cookie: A.cookie });
+ok('一天第 11 筆：擋下來，中文', r.status === 429 && r.data.error === '今天投稿太多次了，明天再來', r);
+raw.prepare("update offers set created_at = '2000-01-01T00:00:00Z' where submitted_by = 'g-111'").run();
+r = await call('POST', 'submit', { body: { ...sub, title: '隔天又能投' }, cookie: A.cookie });
+ok('昨天投的不算今天的額度', r.status === 200);
+r = await call('POST', 'submit', { body: { ...sub, title: '小華投的' }, cookie: B.cookie });
+ok('別人不受我的額度影響', r.status === 200);
+r = await call('GET', 'my-submissions', { cookie: A.cookie });
+ok('我投過的：最多 5 筆、只有自己的、最新的在前', r.data.items.length === 5 && r.data.items[0].title === '隔天又能投' &&
+  !r.data.items.some(x => x.title === '小華投的'), r.data.items.map(x => x.title));
+
+console.log('worker：審核');
+r = await call('GET', 'review', { cookie: A.cookie });
+ok('不是管理員：403 中文', r.status === 403 && /只有管理員/.test(r.data.error));
+raw.exec("insert into admins(email) values ('me@example.com')");
+r = await call('GET', 'me', { cookie: A.cookie });
+ok('admins 表有我的 Gmail（大小寫不同也算）：admin true', r.data.admin === true);
+r = await call('GET', 'review', { cookie: A.cookie });
+const pend = r.data.items;
+ok('管理員看得到全部待審核（含別人投的）', r.status === 200 && pend.length === 12 && pend.some(x => x.title === '小華投的'), pend.length);
+ok('待審核的格式跟 offers.json 一樣（地區是陣列、投稿人不露出帳號）', Array.isArray(pend[0].regions) && pend[0].submitted_by === true, pend[0]);
+const idA = pend.find(x => x.title === '隔天又能投').id, idB = pend.find(x => x.title === '小華投的').id;
+r = await call('POST', 'review', { body: { ids: [idA], status: 'approved' }, cookie: A.cookie });
+ok('上架', r.status === 200 && q('select status from offers where id = ?', idA)[0].status === 'approved');
+r = await call('POST', 'review', { body: { ids: [idA, idB], status: 'rejected' }, cookie: A.cookie });
+ok('已經上架的不會被「不要」改掉，只改還在待審的', q('select status from offers where id = ?', idA)[0].status === 'approved' &&
+  q('select status from offers where id = ?', idB)[0].status === 'rejected');
+r = await call('POST', 'review', { body: { ids: [idA], status: 'pending' }, cookie: A.cookie });
+ok('狀態只能上架或不要', r.status === 400);
+r = await call('POST', 'review', { body: { ids: [1], status: 'approved' }, cookie: B.cookie });
+ok('一般人不能審核', r.status === 403);
+
+console.log('worker：登出、其他');
+r = await call('POST', 'logout', { cookie: A.cookie });
+ok('登出：清掉 cookie', r.status === 200 && /Max-Age=0/.test(r.setCookie));
+r = await call('GET', 'me', { cookie: A.cookie });
+ok('登出後舊 cookie 沒用了', r.data.user === null);
+r = await call('GET', 'nope');
+ok('不存在的功能：404 中文', r.status === 404 && /找不到/.test(r.data.error));
+r = await handle(new Request(ORIGIN + '/api/me'), { GOOGLE_CLIENT_ID: CLIENT }, { fetch: fakeFetch });
+ok('資料庫沒綁上：503 中文', r.status === 503 && /資料庫還沒準備好/.test((await r.json()).error));
+resetJwksCache();
+
+console.log(`\n${fail ? '✗' : '✓'} ${pass} 過 / ${fail} 失敗（台灣今天 ${todayTW()}）`);
+process.exit(fail ? 1 : 0);

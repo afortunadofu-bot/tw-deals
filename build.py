@@ -14,6 +14,7 @@
 import json
 import shutil
 import sys
+import tomllib
 
 from crawler.kinds import BRAND_ALIASES, canon_brand
 from datetime import datetime, timedelta, timezone
@@ -42,7 +43,12 @@ def crawled_offers(today) -> list[dict]:
     return list(rows.values())
 
 
-SITE_FILES = ["index.html", "logo.svg", "config.js"]
+SITE_FILES = ["index.html", "logo.svg"]
+
+
+def google_client_id() -> str:
+    """Google 登入的用戶端 ID 寫在 wrangler.toml（後端驗證用同一個），這裡塞進網頁給登入按鈕用。不是祕密。"""
+    return tomllib.loads((HERE / "wrangler.toml").read_text(encoding="utf-8"))["vars"].get("GOOGLE_CLIENT_ID", "")
 
 
 def compact_stores(osm: list[dict]) -> dict:
@@ -58,24 +64,21 @@ def compact_stores(osm: list[dict]) -> dict:
 
 
 def build_site() -> None:
-    """--site：把要上傳 Cloudflare 的檔案放進 site/，整個資料夾上傳就好。
-    只放公開的東西：網頁、logo、supabase-js、config.js（裡面只有公開的 Publishable key）、分店位置。
-    爬蟲程式、SQL、測試、預覽檔都不放。"""
+    """--site：把要部署到 Cloudflare Pages 的靜態檔放進 site/。
+    只放公開的東西：網頁、logo、分店位置。優惠清單 offers.json 由 crawler/publish.py 從資料庫匯出後放進來。
+    後端（/api）是 functions/ 跟 worker/，wrangler 部署時自己會帶，不放這裡。爬蟲程式、SQL、測試、預覽檔都不放。"""
     site = HERE / "site"
     if site.exists():
         shutil.rmtree(site)
     site.mkdir()
-    if not (HERE / "config.js").exists():
-        raise SystemExit("找不到 config.js：先照 SETUP.md 步驟 5 建好，不然上線的網站只會顯示示範資料")
     for f in SITE_FILES:
         shutil.copy2(HERE / f, site / f)
-    shutil.copytree(HERE / "vendor", site / "vendor")
     osm = json.loads((HERE / "data" / "stores_osm.json").read_text(encoding="utf-8"))
     (site / "stores.json").write_text(json.dumps(compact_stores(osm), ensure_ascii=False, separators=(",", ":")),
                                       encoding="utf-8")
     files = [p for p in site.rglob("*") if p.is_file()]
     size = sum(p.stat().st_size for p in files)
-    print(f"site/ 已產生：{len(files)} 個檔案、{size / 1e6:.1f} MB。整個 site 資料夾上傳到 Cloudflare Pages。")
+    print(f"site/ 已產生：{len(files)} 個檔案、{size / 1e6:.1f} MB（offers.json 由 crawler.publish 補上）。")
 
 
 def main() -> None:
@@ -134,6 +137,7 @@ def main() -> None:
     html = html.replace("/*__OFFERS_DATA__*/",
                         json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     html = html.replace("/*__BRAND_ALIASES__*/", json.dumps(BRAND_ALIASES, ensure_ascii=False, separators=(",", ":")))
+    html = html.replace("/*__GOOGLE_CLIENT_ID__*/''", json.dumps(google_client_id()))
     out = "preview.html" if preview else "index.html"
     (HERE / out).write_text(html, encoding="utf-8")
     print(f"{out} 已產生，共 {len(offers)} 筆優惠、{len(stores)} 家分店（{today.isoformat()} 台灣時間）。")

@@ -1,15 +1,8 @@
-/* t06：投稿表單（登入才能送、填錯擋下、重複提醒、送出寫進 offers、看得到自己投過的、審核頁標網友投稿） */
+/* t06：投稿表單（登入才能送、填錯擋下、重複提醒、送到後端、後端擋下顯示中文、看得到自己投過的、審核頁標網友投稿） */
 const { boot, click, check, sleep } = require('./harness');
-const { fakeSdk } = require('./fake_sdk');
+const { fakeApi, row } = require('./fake_api');
 
-const CFG = { url: 'https://example.supabase.co', anonKey: 'sb_publishable_x' };
-const USER = { id: 'u1', email: 'me@example.com', user_metadata: { full_name: '小明' } };
-const row = (id, title, extra = {}) => ({
-  id, brand_id: null, brand_name: '全家', category: '超商', title, detail: '', deal_type: 'discount',
-  payment_req: '', membership: '', starts_at: null, ends_at: null, regions: ['全台'],
-  meal_slots: [], time_from: null, time_to: null, source_url: null, source_tier: 2, status: 'approved', ...extra,
-});
-const offersFetch = rows => async url => ({ ok: true, json: async () => (url.includes('/stores') ? [] : rows) });
+const ME = { email: 'me@example.com', name: '小明', picture: '' };
 
 module.exports = async function () {
   console.log('t06 投稿');
@@ -25,16 +18,15 @@ module.exports = async function () {
   check('開始日預設今天', D.doc.querySelector('#fStart').value === D.win.__TODAY);
 
   // ---- 沒登入：按投稿先跳登入框 ----
-  const a = fakeSdk({ offers: live });
-  const A = await boot({ config: CFG, fetchImpl: offersFetch(live), sdk: a.sdk });
+  const A = await boot({ fetchImpl: fakeApi({ offers: live }).fetch });
   click(A.win, A.doc.querySelector('#submitBtn'));
+  await sleep(10);
   check('沒登入按投稿：跳登入框，不開表單', !A.doc.querySelector('#loginDlg').hidden && A.doc.querySelector('#submitDlg').hidden &&
     /登入才能投稿/.test(A.doc.querySelector('#loginTitle').textContent));
 
   // ---- 登入了 ----
-  const b = fakeSdk({ session: { user: USER }, offers: [...live,
-    row(50, '我之前投的', { status: 'rejected', submitted_by: 'u1', created_at: '2026-11-01T00:00:00Z' })] });
-  const B = await boot({ config: CFG, fetchImpl: offersFetch(live), sdk: b.sdk });
+  const b = fakeApi({ offers: live, user: ME, mine: [{ id: 50, title: '我之前投的', status: 'rejected', created_at: '2026-11-01T00:00:00Z' }] });
+  const B = await boot({ fetchImpl: b.fetch });
   const { win, doc } = B;
   const $ = s => doc.querySelector(s);
   const set = (id, v) => { $(id).value = v; };
@@ -59,14 +51,15 @@ module.exports = async function () {
   set('#fTo', '20:00'); set('#fUrl', 'ftp://x');
   await send();
   check('網址不對：擋下來', /https:\/\//.test($('#fMsg').textContent));
+  check('填錯的都沒送到後端', b.log.submits.length === 0);
   set('#fUrl', 'https://www.instagram.com/p/abc');
   set('#fPay', '限 LINE Pay');
   await send();
-  const ins = b.log.inserts.find(x => x.table === 'offers');
-  check('送出：寫進 offers', !!ins, b.log.inserts);
-  check('送出的是待審核、記到自己名下', ins && ins.row.status === 'pending' && ins.row.submitted_by === 'u1' && ins.row.source_tier === 4);
-  check('送出的欄位對：分類、付款限制、時段', ins && ins.row.category === '手搖飲' && !('pay_methods' in ins.row) &&
-    ins.row.payment_req === '限 LINE Pay' && JSON.stringify(ins.row.meal_slots) === '["dinner"]', ins && ins.row);
+  const sent = b.log.submits[0];
+  check('送出：送到後端', !!sent, b.log.submits);
+  check('送出的欄位對：分類、付款限制、時段', sent && sent.category === '手搖飲' && sent.payment_req === '限 LINE Pay' &&
+    JSON.stringify(sent.meal_slots) === '["dinner"]' && JSON.stringify(sent.regions) === '["全台"]', sent);
+  check('狀態、投稿人交給後端決定，網頁不送', sent && !('status' in sent) && !('submitted_by' in sent) && !('source_tier' in sent));
   check('送出後關掉表單、跳提示', $('#submitDlg').hidden && /收到了/.test($('#toast').textContent));
 
   // ---- 重複提醒：同店、差不多的優惠，第一次提醒、第二次照送 ----
@@ -74,17 +67,26 @@ module.exports = async function () {
   await sleep(20);
   set('#fBrand', '全家'); set('#fTitle', '拿鐵第二杯半價！');
   await send();
-  check('跟已上架的很像：先提醒', /好像已經有了：「拿鐵第二杯半價」/.test($('#fMsg').textContent) &&
-    b.log.inserts.filter(x => x.table === 'offers').length === 1);
+  check('跟已上架的很像：先提醒', /好像已經有了：「拿鐵第二杯半價」/.test($('#fMsg').textContent) && b.log.submits.length === 1);
   await send();
-  check('再按一次就照送', b.log.inserts.filter(x => x.table === 'offers').length === 2);
+  check('再按一次就照送', b.log.submits.length === 2);
+
+  // ---- 後端擋下（每天上限）：表單不關、寫中文原因 ----
+  const c = fakeApi({ offers: live, user: ME, fail: { submit: [429, '今天投稿太多次了，明天再來'] } });
+  const C = await boot({ fetchImpl: c.fetch });
+  click(C.win, C.doc.querySelector('#submitBtn'));
+  await sleep(20);
+  C.doc.querySelector('#fBrand').value = '迷客夏'; C.doc.querySelector('#fTitle').value = '大杯買一送一';
+  C.doc.querySelector('#submitForm').dispatchEvent(new C.win.Event('submit', { cancelable: true }));
+  await sleep(20);
+  check('後端擋下：表單不關、寫中文原因', !C.doc.querySelector('#submitDlg').hidden && /沒送出去：今天投稿太多次了/.test(C.doc.querySelector('#fMsg').textContent), C.doc.querySelector('#fMsg').textContent);
 
   // ---- 審核頁：網友投稿標出來 ----
-  const c = fakeSdk({ session: { user: USER }, admin: true, offers: [...live,
-    row(60, '網友投的', { status: 'pending', submitted_by: 'u9', source_tier: 4 }),
-    row(61, '爬蟲抓的', { status: 'pending' })] });
-  const C = await boot({ config: CFG, fetchImpl: offersFetch(live), sdk: c.sdk });
-  click(C.win, C.doc.querySelector('#reviewBtn'));
-  check('審核頁：網友投稿有標記', !!C.doc.querySelector('.rv[data-id="60"] .tag.user'));
-  check('審核頁：爬蟲抓的沒有標記', !C.doc.querySelector('.rv[data-id="61"] .tag.user'));
+  const e = fakeApi({ offers: live, user: ME, admin: true, pending: [
+    row(60, '網友投的', { submitted_by: true, source_tier: 4 }),
+    row(61, '爬蟲抓的', { submitted_by: null })] });
+  const E = await boot({ fetchImpl: e.fetch });
+  click(E.win, E.doc.querySelector('#reviewBtn'));
+  check('審核頁：網友投稿有標記', !!E.doc.querySelector('.rv[data-id="60"] .tag.user'));
+  check('審核頁：爬蟲抓的沒有標記', !E.doc.querySelector('.rv[data-id="61"] .tag.user'));
 };

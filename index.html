@@ -161,6 +161,7 @@ header .titles{flex:1;min-width:0}
 .checks label{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
 .checks input{margin:0}
 .form-msg{font-size:13px;color:var(--hot);min-height:18px;margin:4px 0}
+.gbtn{display:flex;justify-content:center;min-height:44px;margin:12px 0 4px}
 .form-msg.ok{color:var(--ok)}
 .demo-note{font-size:13px;background:var(--info-soft);color:var(--info);border-radius:10px;padding:8px 10px;margin-bottom:12px}
 .mine{font-size:13px;margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--soft)}
@@ -261,7 +262,8 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
   <div class="modal">
     <h2 id="loginTitle">登入才能收藏</h2>
     <p id="loginWhy">登入之後，收藏會跟著你的 Google 帳號，換手機也看得到。</p>
-    <button class="btn primary" id="loginGo">用 Google 登入</button>
+    <div id="gBtn" class="gbtn"></div>
+    <p id="gMsg" class="form-msg"></p>
     <button class="btn ghost" id="loginCancel">先不要</button>
   </div>
 </div>
@@ -302,10 +304,10 @@ const COUNTIES = ['台北市','新北市','基隆市','桃園市','新竹市','�
   '雲林縣','嘉義市','嘉義縣','台南市','高雄市','屏東縣','宜蘭縣','花蓮縣','台東縣','澎湖縣','金門縣','連江縣'];
 const DEAL_TYPES = {discount:'特價', spend_gift:'滿額送', bogo:'買一送一', gift:'免費送', card_cashback:'刷卡回饋', points:'點數加倍'};
 const TIERS = {1:'官方', 2:'新聞', 3:'部落格', 4:'網友分享'};
-/* 分類：跟 crawler/kinds.py、schema_v6 同一份 */
+/* 分類：跟 crawler/kinds.py、worker/api.mjs、schema.sql 同一份 */
 const KINDS = ['超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳'];
 
-/* 用餐時段：跟 crawler/extract.py 的 MEAL_SLOTS、schema_v3 同一份切法。
+/* 用餐時段：跟 crawler/extract.py 的 MEAL_SLOTS、worker/api.mjs 同一份切法。
    優惠沒標時段（空陣列）＝全天都能用，選任何時段都會出現。 */
 const SLOTS = [
   {key:'breakfast', label:'早餐',   range:'05:00–10:30', from:300,  to:630},
@@ -422,18 +424,26 @@ function locate(){
 }
 
 /* ---- 登入狀態 ----
-   LIVE：接上了資料庫（有 config.js、不是直接開檔案）。只有 LIVE 才能登入。
-   示範模式沒有資料庫可以登入，收藏先存在這台裝置，讓人還是能試用。 */
-let CFG = null, LIVE = false, sb = null, USER = null, IS_ADMIN = false;
-const SDK_URLS = ['vendor/supabase.min.js', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js'];
-async function loadSdk(){
-  if (window.supabase) return true;
-  for (const u of SDK_URLS) { await loadScript(u, 10000); if (window.supabase) return true; }
-  return false;
+   LIVE：網站上線了（讀得到 offers.json）。只有 LIVE 才能登入、收藏、投稿。
+   示範模式沒有後端，收藏先存在這台裝置，讓人還是能試用。
+   後端是 Cloudflare 上的 /api（worker/api.mjs），登入狀態放在 cookie，網頁本身不碰任何金鑰。 */
+let LIVE = false, USER = null, IS_ADMIN = false;
+const GOOGLE_CLIENT_ID = "";
+async function api(path, body){
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const res = await fetch('/api/' + path, body === undefined
+      ? {credentials: 'same-origin', signal: ctl.signal}
+      : {method: 'POST', credentials: 'same-origin', signal: ctl.signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    let data = {}; try { data = await res.json(); } catch {}
+    if (!res.ok) throw {message: data.error || String(res.status), code: res.status};
+    return data;
+  } finally { clearTimeout(t); }
 }
 
 /* ---- 收藏 ----
-   登入後存在資料庫（favorites 表），換裝置也在；示範模式存在 localStorage（可能被擋，擋了就只記在這次） */
+   登入後存在資料庫（D1 的 favorites 表），換裝置也在；示範模式存在 localStorage（可能被擋，擋了就只記在這次） */
 const FAV_KEY = 'twdeals.favs';
 let FAVS = new Set();
 try { FAVS = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch {}
@@ -444,25 +454,16 @@ async function toggleFav(id){
   had ? FAVS.delete(id) : FAVS.add(id);
   render();
   if (!LIVE) return saveFavs();
-  const q = had
-    ? sb.from('favorites').delete().eq('user_id', USER.id).eq('offer_id', Number(id))
-    : sb.from('favorites').insert({user_id: USER.id, offer_id: Number(id)});
-  const {error} = await q;
-  if (error) {            // 存不進去就改回來，不要讓畫面騙人
+  try { await api('favorites', {offer_id: Number(id), on: !had}); }
+  catch (error) {         // 存不進去就改回來，不要讓畫面騙人
     had ? FAVS.add(id) : FAVS.delete(id);
     render();
     toast('收藏沒存到：' + zhErr(error));
   }
 }
-async function loadFavs(){
-  FAVS = new Set();
-  if (!USER) return;
-  const {data, error} = await sb.from('favorites').select('offer_id');
-  if (error) return toast('讀不到你的收藏：' + zhErr(error));
-  FAVS = new Set(data.map(r => String(r.offer_id)));
-}
 
-/* ---- 登入（Google，透過 Supabase Auth） ---- */
+/* ---- 登入（Google 官方登入按鈕 → 把 Google 給的身分證明送 /api/login 驗證） ----
+   Google 規定拿身分證明要用它的按鈕，按鈕的字它會自己顯示成中文。 */
 function toast(msg){
   const t = $('#toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 3500);
@@ -470,35 +471,60 @@ function toast(msg){
 function openLogin(title, why){
   $('#loginTitle').textContent = title;
   $('#loginWhy').textContent = why;
+  $('#gMsg').textContent = '';
   $('#loginDlg').hidden = false;
+  return showGoogleButton();
 }
-async function login(){
-  $('#loginDlg').hidden = true;
-  if (!sb) return toast('登入功能還沒準備好，等一下再試');
-  const {error} = await sb.auth.signInWithOAuth({provider: 'google', options: {redirectTo: location.origin + location.pathname}});
-  if (error) toast('登入沒成功：' + zhErr(error));
+let GIS_LOADING = null;
+const gisReady = () => !!(window.google && window.google.accounts && window.google.accounts.id);
+function loadGoogle(){
+  if (gisReady()) return Promise.resolve(true);
+  return GIS_LOADING ||= loadScript('https://accounts.google.com/gsi/client', 10000)
+    .then(() => { GIS_LOADING = null; return gisReady(); });
+}
+let GIS_INIT = false;
+async function showGoogleButton(){
+  const box = $('#gBtn'), msg = $('#gMsg');
+  if (!GOOGLE_CLIENT_ID) { msg.textContent = '登入還沒設定好，過幾天再來試試'; return; }
+  if (!(await loadGoogle())) { msg.textContent = 'Google 登入載不出來，確認網路之後再試一次'; return; }
+  const gid = window.google.accounts.id;
+  if (!GIS_INIT) { gid.initialize({client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential}); GIS_INIT = true; }
+  box.innerHTML = '';
+  gid.renderButton(box, {type: 'standard', theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'pill', locale: 'zh-TW'});
+}
+async function onGoogleCredential(resp){
+  const msg = $('#gMsg');
+  msg.textContent = '登入中…';
+  try {
+    const me = await api('login', {credential: resp && resp.credential});
+    $('#loginDlg').hidden = true;
+    await onMe(me);
+    toast('登入了');
+  } catch (e) {
+    msg.textContent = '登入沒成功：' + zhErr(e);
+  }
 }
 async function logout(){
-  if (sb) await sb.auth.signOut();
-  await onSession(null);
+  try { await api('logout', {}); } catch {}
+  try { if (gisReady()) window.google.accounts.id.disableAutoSelect(); } catch {}
+  await onMe({user: null});
 }
 function renderAuth(){
   const box = $('#authBox');
   if (!LIVE) { box.innerHTML = ''; return; }
   if (!USER) { box.innerHTML = '<button class="btn primary" id="loginBtn">登入</button>'; return; }
-  const meta = USER.user_metadata || {};
-  const name = meta.full_name || meta.name || USER.email || '我';
-  const pic = meta.avatar_url && /^https:\/\//.test(meta.avatar_url) ? `<img src="${esc(meta.avatar_url)}" alt="">` : esc([...name][0]);
+  const name = USER.name || USER.email || '我';
+  const pic = USER.picture && /^https:\/\//.test(USER.picture) ? `<img src="${esc(USER.picture)}" alt="" referrerpolicy="no-referrer">` : esc([...name][0]);
   box.innerHTML = (IS_ADMIN ? `<button class="btn" id="reviewBtn">審核${PENDING.length ? `<span class="badge">${PENDING.length}</span>` : ''}</button>` : '') +
     `<div class="avatar" title="${esc(name)}">${pic}</div><button class="btn ghost" id="logoutBtn">登出</button>`;
 }
-async function onSession(session){
-  USER = session ? session.user : null;
+/* /api/me、/api/login 回來的：{user, admin, favorites} */
+async function onMe(me){
+  USER = me && me.user || null;
   IS_ADMIN = false; PENDING = [];
   if (USER) {
-    await loadFavs();
-    const {data} = await sb.rpc('is_admin');
-    IS_ADMIN = data === true;
+    FAVS = new Set((me.favorites || []).map(String));
+    IS_ADMIN = me.admin === true;
     if (IS_ADMIN) await loadPending();
   } else {
     FAVS = new Set();
@@ -510,19 +536,17 @@ async function onSession(session){
 }
 async function initAuth(){
   if (!LIVE) return renderAuth();
-  if (!(await loadSdk())) { renderAuth(); return toast('登入功能載不出來，收藏暫時不能用'); }
-  sb = window.supabase.createClient(CFG.url, CFG.anonKey);
-  sb.auth.onAuthStateChange((event, session) => { if (event !== 'INITIAL_SESSION') onSession(session); });
-  const {data} = await sb.auth.getSession();
-  await onSession(data.session);
+  let me = {user: null};
+  try { me = await api('me'); }
+  catch (e) { toast('登入功能暫時不能用：' + zhErr(e)); }   // 後端掛了清單照樣能看，只是不能登入
+  await onMe(me);
 }
 
 /* ---- 審核（管理員）：爬蟲寫進來的 pending 優惠，看過再上架 ---- */
 let PENDING = [];
 async function loadPending(){
-  const {data, error} = await sb.from('offers').select('*').eq('status', 'pending').order('created_at', {ascending: true});
-  PENDING = error ? [] : data.map(fromRow);
-  if (error) toast('讀不到待審核的優惠：' + zhErr(error));
+  try { PENDING = (await api('review')).items.map(fromRow); }
+  catch (error) { PENDING = []; toast('讀不到待審核的優惠：' + zhErr(error)); }
 }
 /* 同品牌、同檔期的其他優惠（已上架的、或另一筆待審），提醒可能是同一檔被兩篇新聞各寫一次 */
 function dupHint(o){
@@ -546,10 +570,11 @@ function renderReview(){
   </article>`).join('');
 }
 async function setStatus(ids, status){
-  const {error} = await sb.from('offers').update({status}).in('id', ids.map(Number));
-  if (error) return toast('沒改成功：' + zhErr(error));
+  try { await api('review', {ids: ids.map(Number), status}); }
+  catch (error) { return toast('沒改成功：' + zhErr(error)); }
   PENDING = PENDING.filter(o => !ids.includes(String(o.id)));
-  toast(status === 'approved' ? `上架了 ${ids.length} 筆` : `拿掉了 ${ids.length} 筆`);
+  // 清單是每小時匯出一次的 offers.json，剛上架的要等下一次匯出才會出現
+  toast(status === 'approved' ? `上架了 ${ids.length} 筆，網站一小時內會更新` : `拿掉了 ${ids.length} 筆`);
   renderReview(); renderAuth();
 }
 function openReview(){
@@ -697,9 +722,9 @@ async function drawMap(){
 }
 
 /* ---- 讀資料 ----
-   有 config.js 就直接打 Supabase REST 讀 offers_active，不載 supabase-js（登入才載）。
-   分店不放資料庫，是跟網頁一起放在 Cloudflare 的 stores.json（見 ensureStores）。
-   沒有 config.js、從檔案直接開、或讀失敗，就用內建的示範資料。 */
+   優惠讀網站上的 offers.json：每小時由 GitHub Actions 從資料庫匯出「已上架、還沒過期」的，跟網頁一起放 Cloudflare。
+   靜態檔流量不限，看清單完全不經過後端，後端掛了也看得到。分店也是靜態檔 stores.json（見 ensureStores）。
+   從檔案直接開、沒有 offers.json（本機開發）、或讀失敗，就用內建的示範資料。 */
 function loadScript(src, ms){
   return new Promise(res => {
     const s = document.createElement('script');
@@ -710,8 +735,6 @@ function loadScript(src, ms){
     document.head.appendChild(s);
   });
 }
-const OFFER_COLS = 'id,brand_id,brand_name,category,title,detail,deal_type,payment_req,membership,starts_at,ends_at,regions,' +
-  'venue_name,lat,lng,source_url,source_tier,meal_slots,time_from,time_to';
 const fromRow = r => ({
   id: r.id, brandId: r.brand_id, brand: r.brand_name, category: r.category, title: r.title, detail: r.detail || '',
   dealType: r.deal_type, paymentReq: r.payment_req || '', membership: r.membership || '',
@@ -738,40 +761,29 @@ async function loadOffers(){
     $('#foot').textContent = `示範資料（${md(SEED.meta.builtOn)} 產生）`;
   };
   if (location.protocol === 'file:') return useSeed('');
-  if (!window.SUPABASE_CONFIG) await loadScript('config.js', 8000);
-  const cfg = window.SUPABASE_CONFIG;
-  if (!cfg || !cfg.url || !cfg.anonKey) return useSeed('');
-  CFG = cfg; LIVE = true;
-  // 新開的 Supabase 專案給的是 sb_publishable_… 新格式金鑰，它不是 JWT，
-  // 放進 Authorization: Bearer 會被擋；只有舊格式（eyJ… 開頭）才兩個 header 都帶。
-  const headers = {apikey: cfg.anonKey};
-  if (/^eyJ/.test(cfg.anonKey)) headers.Authorization = `Bearer ${cfg.anonKey}`;
-  const get = async path => {
-    const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 10000);
-    try {
-      const res = await fetch(`${cfg.url}/rest/v1/${path}`, {headers, signal: ctl.signal});
-      if (!res.ok){
-        let body = {}; try { body = await res.json(); } catch {}
-        throw {message: body.message || String(res.status), code: body.code || res.status};
-      }
-      return await res.json();
-    } finally { clearTimeout(t); }
-  };
+  let res;
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 10000);
+  try { res = await fetch('offers.json', {cache: 'no-cache', signal: ctl.signal}); }
+  catch (e) { clearTimeout(t); return useSeed(`讀不到優惠（${zhErr(e)}），先給你看示範資料。`); }
+  clearTimeout(t);
+  if (res.status === 404) return useSeed('');   // 本機開發、還沒發布過：示範模式
   try {
-    // 只拿前端用得到的欄位：Supabase 免費版一個月 5 GB 流量，每次少傳一點，撐得比較久
-    OFFERS = (await get('offers_active?select=' + OFFER_COLS)).map(fromRow);
+    if (!res.ok) throw {message: String(res.status), code: res.status};
+    const d = await res.json();
+    if (!d || !Array.isArray(d.offers)) throw {message: 'bad offers.json'};
+    OFFERS = d.offers.map(fromRow);   // 匯出之後才過期的，前端照樣會濾掉（phase）
+    LIVE = true;
     mb.className = 'banner'; mb.textContent = '';
-    $('#foot').textContent = '每天早上更新，過期的會自動拿掉。';
+    $('#foot').textContent = '優惠每小時更新，過期的會自動拿掉' + (d.builtAt ? `（最後更新 ${md(d.builtAt.slice(0, 10))} ${d.builtAt.slice(11, 16)}）。` : '。');
   } catch (e) {
-    LIVE = false;   // 讀不到資料庫就不開放登入，免得收藏存到一半失敗
-    return useSeed(`連不上資料庫（${zhErr(e)}），先給你看示範資料。`);
+    return useSeed(`讀不到優惠（${zhErr(e)}），先給你看示範資料。`);
   }
   STORES = {}; STORES_LOADED = false;
 }
 /* 分店很多（2 萬多家），開頁面時不載，等到要用「離我最近」或地圖才載。
-   放在網站自己的 stores.json（build.py --site 產生），不從 Supabase 讀：整包約 2 MB，
-   每個人讀一次就吃掉 Supabase 免費版一個月 5 GB 流量的一大塊；放 Cloudflare 的靜態檔流量不限。
+   放在網站自己的 stores.json（build.py --site 產生），不放資料庫：整包約 0.8 MB（傳輸時壓縮成 240 KB），
+   靜態檔在 Cloudflare 流量不限，也不佔後端的免費額度。
    格式：{b:[品牌], c:[縣市], s:[[品牌序號, 分店名, 縣市序號, lat, lng], …]}。讀不到不影響清單。 */
 let STORES_LOADED = false, STORES_LOADING = null;
 async function ensureStores(){
@@ -851,7 +863,6 @@ function initFilters(){
     if (e.target.closest('#logoutBtn')) logout();
     if (e.target.closest('#reviewBtn')) openReview();
   });
-  $('#loginGo').addEventListener('click', login);
   $('#loginCancel').addEventListener('click', () => { $('#loginDlg').hidden = true; });
   $('#loginDlg').addEventListener('click', e => { if (e.target.id === 'loginDlg') $('#loginDlg').hidden = true; });
   $('#closeReview').addEventListener('click', closeReview);
@@ -907,7 +918,7 @@ function resetAll(){
 
 /* ---- 投稿 ----
    登入的人才能送；示範模式可以打開來填，但不會送出（讓人先看看長怎樣）。
-   擋重複、擋自己上架、每天上限都在資料庫（schema_v5），這裡只做好填、先提醒。 */
+   擋自己上架、每天上限、欄位檢查都在後端（worker/api.mjs），這裡只做好填、先提醒。 */
 const nkey = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
 let DUP_WARNED = '';
 function openSubmit(){
@@ -926,9 +937,9 @@ async function loadMySubs(){
   const box = $('#mySubs');
   box.hidden = true;
   if (!LIVE || !USER) return;
-  const {data, error} = await sb.from('offers').select('id,title,status,created_at')
-    .eq('submitted_by', USER.id).order('created_at', {ascending: false}).limit(5);
-  if (error || !data || !data.length) return;
+  let data = [];
+  try { data = (await api('my-submissions')).items; } catch { return; }
+  if (!data.length) return;
   const label = {pending:'審核中', approved:'上架了', rejected:'沒通過', expired:'過期了'};
   box.innerHTML = '<b>你最近投稿的</b><ul>' + data.map(r =>
     `<li><span>${esc(r.title)}</span><span class="st ${esc(r.status)}">${label[r.status] || esc(r.status)}</span></li>`).join('') + '</ul>';
@@ -975,10 +986,11 @@ async function sendSubmit(e){
     msg.textContent = `好像已經有了：「${same.title}」。確定不一樣的話，再按一次送出。`;
     return;
   }
-  if (!LIVE) { msg.textContent = '示範模式不會真的送出。網站接上資料庫之後就能投稿了。'; return; }
+  if (!LIVE) { msg.textContent = '示範模式不會真的送出。網站上線之後就能投稿了。'; return; }
   if (!USER) return openLogin('登入才能投稿', '登入之後可以投稿優惠。');
   $('#fSend').disabled = true;
-  const {error} = await sb.from('offers').insert({...o, status: 'pending', submitted_by: USER.id, source_tier: 4});
+  let error = null;
+  try { await api('submit', o); } catch (e) { error = e; }
   $('#fSend').disabled = false;
   if (error) { msg.textContent = '沒送出去：' + zhErr(error); return; }
   $('#submitDlg').hidden = true;

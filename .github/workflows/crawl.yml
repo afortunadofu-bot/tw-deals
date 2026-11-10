@@ -1,9 +1,10 @@
 # 每天台灣時間早上 7:30 跑一次新聞優惠爬蟲。
 #
 # 需要在 GitHub repo → Settings → Secrets and variables → Actions 設定：
-#   ANTHROPIC_API_KEY     沒設的話只會試跑（列文章，不整理、不寫入）
-#   SUPABASE_URL          沒設的話結果只放在這次執行的 artifact（crawl_out/*.json）
-#   SUPABASE_SERVICE_KEY  service_role key。只放這裡，絕對不要寫進任何檔案
+#   Secrets：ANTHROPIC_API_KEY     沒設的話只會試跑（列文章，不整理、不寫入）
+#   Secrets：CLOUDFLARE_API_TOKEN  寫 D1 資料庫用。只放這裡，絕對不要寫進任何檔案
+#   Variables：CLOUDFLARE_ACCOUNT_ID
+#   （資料庫編號在 wrangler.toml。三樣都有才寫進資料庫，不然結果只存回 repo 的 data/crawled/）
 # 想換便宜的模型：Variables 加 TW_DEALS_MODEL = claude-haiku-5-5
 #
 # 每次執行的報告（crawl_report.md）在 Actions 那次執行的 Summary 頁面直接看得到。
@@ -30,9 +31,13 @@ on:
       urls:
         description: "只整理這幾篇（網址用空白隔開）。比較模型用：不記錄、不寫資料庫"
         default: ""
+      import_backlog:
+        description: "這次不爬，把 data/crawled 的舊優惠匯進資料庫（資料庫剛開好時跑一次）"
+        type: boolean
+        default: false
 
 permissions:
-  contents: write     # 每天把整理出的優惠存回 repo 的 data/crawled/（資料庫開好之前，artifact 30 天就會被刪）
+  contents: write     # 每天把整理出的優惠存回 repo 的 data/crawled/（git 裡多一份免費備份）
 
 concurrency:
   group: crawl
@@ -52,18 +57,26 @@ jobs:
       - run: pip install -r crawler/requirements.txt
 
       # 沒有資料庫的時候，「整理過哪些文章」記在 crawl_state/seen.json，靠 cache 帶到隔天，
-      # 不然每天都會把同一批文章重送 AI。有資料庫之後改記在 crawl_articles 表，這一步就沒作用了。
+      # 不然每天都會把同一批文章重送 AI。接上 D1 之後改記在 crawl_articles 表，這一步就沒作用了。
       - uses: actions/cache@v4
         with:
           path: crawl_state
           key: crawl-state-${{ github.run_id }}
           restore-keys: crawl-state-
 
+      - name: 把舊優惠匯進資料庫
+        if: inputs.import_backlog
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: python -m crawler.import_backlog
+
       - name: 跑爬蟲
+        if: ${{ !inputs.import_backlog }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           TW_DEALS_MODEL: ${{ vars.TW_DEALS_MODEL }}
           TW_DEALS_EFFORT: ${{ vars.TW_DEALS_EFFORT }}
           # 手動輸入的值走環境變數，不直接貼進指令，避免輸入內容被當成 shell 指令執行

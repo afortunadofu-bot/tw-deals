@@ -1,7 +1,7 @@
 """爬蟲測試：不連網、不呼叫 AI。用法：python -m unittest discover tests
 
 網頁用自己寫的迷你 HTML 模擬兩家來源的版型（不把真的新聞內文存進 repo），
-AI 用假的 client 回固定 JSON，資料庫用 LocalStore 寫到暫存資料夾。
+AI 用假的 client 回固定 JSON；資料庫用 LocalStore 寫暫存資料夾，或用 sqlite3 跑真的 schema.sql 模擬 D1。
 """
 
 import json
@@ -19,6 +19,8 @@ from crawler.extract import validate  # noqa: E402
 from crawler.prefilter import looks_like_deal  # noqa: E402
 from crawler.sources import Fetcher  # noqa: E402
 from crawler.store import LocalStore, content_hash  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
 
 NOW = datetime.now(timezone(timedelta(hours=8)))
 RECENT = NOW.isoformat(timespec="seconds")
@@ -335,14 +337,150 @@ class MaybeDupesTest(unittest.TestCase):
         self.assertIn("約 US$0.600", md)
 
 
-class SupabaseStoreTest(unittest.TestCase):
-    def test_key_headers(self):
-        from crawler.store import SupabaseStore
-        new = SupabaseStore("https://x.supabase.co", "sb_secret_abc", session=FakeSession())
-        self.assertEqual(new.s.headers["apikey"], "sb_secret_abc")
-        self.assertNotIn("Authorization", new.s.headers)        # 新格式不是 JWT，不能放 Bearer
-        old = SupabaseStore("https://x.supabase.co", "eyJabc", session=FakeSession())
-        self.assertEqual(old.s.headers["Authorization"], "Bearer eyJabc")
+class SqliteD1:
+    """假的 D1：跟 crawler/d1.py 的 D1 一樣有 query/rows/changes，底下用 sqlite3 跑真的 schema.sql。"""
+
+    def __init__(self):
+        import sqlite3
+        self.con = sqlite3.connect(":memory:")
+        self.con.row_factory = sqlite3.Row
+        self.con.executescript((ROOT / "schema.sql").read_text("utf-8"))
+
+    def query(self, sql, params=()):
+        cur = self.con.execute(sql, list(params))
+        rows = [dict(r) for r in cur.fetchall()] if cur.description else []
+        self.con.commit()
+        return {"results": rows, "meta": {"changes": cur.rowcount if cur.rowcount > 0 else 0}}
+
+    def rows(self, sql, params=()):
+        return self.query(sql, params)["results"]
+
+    def changes(self, sql, params=()):
+        return self.query(sql, params)["meta"]["changes"]
+
+
+def saved_offer(**kw):
+    o = validate(offer(**kw))
+    o.update(source_url="https://www.nownews.com/news/1", source_tier=2)
+    o["content_hash"] = content_hash(o)
+    return o
+
+
+class D1StoreTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.db = SqliteD1()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_save_dedupe_seen_and_backup(self):
+        from crawler.store import D1Store
+        st = D1Store(self.db, self.root)
+        a, b = saved_offer(ends_at="2099-01-01"), saved_offer(title="美式買2送2", ends_at="2099-01-01")
+        self.assertEqual(st.save_offers([a, b]), 2)
+        self.assertEqual(st.save_offers([a]), 0)                         # 同一筆不重複寫
+        row = self.db.rows("select * from offers where title = '拿鐵第二杯25元'")[0]
+        self.assertEqual(row["status"], "pending")
+        self.assertEqual(json.loads(row["regions"]), ["全台"])
+        self.assertEqual(row["submitted_by"], None)
+        self.assertEqual(len(json.loads(next((self.root / "crawl_out").glob("*.json")).read_text("utf-8"))), 2)   # git 備份
+        st.mark_seen("https://a", 2)
+        st.mark_seen("https://a", 3)
+        self.assertEqual(st.is_seen(["https://a", "https://b"]), {"https://a"})
+        self.assertEqual(self.db.rows("select offers_found from crawl_articles")[0]["offers_found"], 3)
+
+    def test_crawl_run_writes_to_d1(self):
+        from crawler.store import D1Store
+        client = FakeClient({"全家拿鐵25元": [offer(ends_at="2099-01-01")]})
+        rep = crawl_mod.run(args(), fetcher=fake_fetcher(), client=client, store=D1Store(self.db, self.root))
+        self.assertEqual(rep["saved"], 1)
+        self.assertEqual(len(self.db.rows("select * from crawl_articles")), 2)
+        rep2 = crawl_mod.run(args(), fetcher=fake_fetcher(), client=FakeClient({}), store=D1Store(self.db, self.root))
+        self.assertEqual(rep2["skipped_seen"], 2)                          # 看過的不再送 AI
+
+    def test_import_backlog_twice(self):
+        from crawler.import_backlog import run
+        (self.root / "data" / "crawled").mkdir(parents=True)
+        rows = [saved_offer(ends_at="2099-01-01"), saved_offer(title="美式買2送2", ends_at="2099-01-01")]
+        (self.root / "data" / "crawled" / "2026-11-05.json").write_text(json.dumps(rows, ensure_ascii=False), "utf-8")
+        self.assertEqual(run(self.db, self.root), 2)
+        self.assertEqual(run(self.db, self.root), 0)
+        self.assertEqual(self.db.rows("select offers_found from crawl_articles")[0]["offers_found"], 2)
+        self.assertFalse((self.root / "crawl_out").exists())                # 匯入不再多寫一份備份
+
+    def test_publish_exports_only_live_and_expires(self):
+        from crawler.publish import export, last_published, mark_published
+        st_rows = [("上架中", "approved", "2026-11-20"), ("昨天結束", "approved", "2026-11-09"), ("今天最後一天", "approved", "2026-11-10"),
+                   ("待審", "pending", "2026-11-20"), ("沒寫結束", "approved", None), ("不要的", "rejected", None)]
+        for t, status, end in st_rows:
+            self.db.query("insert into offers(brand_name, category, title, status, ends_at, regions, meal_slots) "
+                          "values ('全家', '超商', ?, ?, ?, '[]', ?)", [t, status, end, '["dinner"]'])
+        now = datetime(2026, 11, 10, 9, 0, tzinfo=timezone(timedelta(hours=8)))
+        payload, digest, expired = export(self.db, now)
+        self.assertEqual([o["title"] for o in payload["offers"]], ["上架中", "今天最後一天", "沒寫結束"])
+        self.assertEqual(expired, 1)
+        self.assertEqual(self.db.rows("select status from offers where title = '昨天結束'")[0]["status"], "expired")
+        o = payload["offers"][0]
+        self.assertEqual((o["regions"], o["meal_slots"]), (["全台"], ["dinner"]))    # JSON 字串轉回陣列，空的當全台
+        self.assertNotIn("submitted_by", o)                                         # 不露出投稿人
+        self.assertEqual(payload["builtAt"], "2026-11-10T09:00")
+        _, digest2, _ = export(self.db, now + timedelta(minutes=30))
+        self.assertEqual(digest, digest2)                                           # 只差匯出時間：當成沒變，不重新部署
+        self.assertIsNone(last_published(self.db))
+        mark_published(self.db, digest)
+        self.assertEqual(last_published(self.db), digest)
+        self.db.query("update offers set status = 'approved' where title = '待審'")
+        _, digest3, _ = export(self.db, now)
+        self.assertNotEqual(digest, digest3)                                        # 有新上架：要重新部署
+
+
+class D1ClientTest(unittest.TestCase):
+    def test_ensure_schema_statement_by_statement_twice(self):
+        import sqlite3
+        from crawler.d1 import ensure_schema, schema_statements
+        db = SqliteD1.__new__(SqliteD1)
+        db.con = sqlite3.connect(":memory:")
+        db.con.row_factory = sqlite3.Row
+        ensure_schema(db)
+        ensure_schema(db)                                                            # 重複跑不會出錯
+        tables = {r["name"] for r in db.rows("select name from sqlite_master where type = 'table'")}
+        self.assertTrue({"offers", "crawl_articles", "users", "sessions", "favorites", "admins", "meta"} <= tables, tables)
+        self.assertTrue(all(";" not in s for s in schema_statements()))
+
+    def test_configured_needs_token_account_and_real_db_id(self):
+        import os
+        from unittest import mock
+        from crawler import d1
+        env = {"CLOUDFLARE_API_TOKEN": "t", "CLOUDFLARE_ACCOUNT_ID": "a", "D1_DATABASE_ID": ""}
+        with mock.patch.dict(os.environ, env):
+            self.assertFalse(d1.configured())                                       # wrangler.toml 還是預設的 0000…
+        with mock.patch.dict(os.environ, {**env, "D1_DATABASE_ID": "abc"}):
+            self.assertTrue(d1.configured())
+        with mock.patch.dict(os.environ, {**env, "D1_DATABASE_ID": "abc", "CLOUDFLARE_API_TOKEN": ""}):
+            self.assertFalse(d1.configured())
+
+    def test_query_sends_token_and_reports_errors_in_chinese(self):
+        from crawler.d1 import D1, D1Error
+
+        class S:
+            def __init__(self, status, body):
+                self.headers, self.sent, self.status, self.body = {}, None, status, body
+
+            def post(self, url, json=None, timeout=None):
+                self.sent = (url, json)
+                return SimpleNamespace(status_code=self.status, json=lambda: self.body)
+
+        ok = S(200, {"success": True, "result": [{"results": [{"n": 1}], "meta": {"changes": 0}}]})
+        db = D1("acc", "dbid", "tok", session=ok)
+        self.assertEqual(db.rows("select ? as n", [1]), [{"n": 1}])
+        self.assertEqual(ok.headers["Authorization"], "Bearer tok")
+        self.assertEqual(ok.sent[0], "https://api.cloudflare.com/client/v4/accounts/acc/d1/database/dbid/query")
+        self.assertEqual(ok.sent[1], {"sql": "select ? as n", "params": [1]})
+        bad = D1("acc", "dbid", "tok", session=S(400, {"success": False, "errors": [{"message": "no such table: offers"}]}))
+        with self.assertRaisesRegex(D1Error, "D1 查詢失敗：no such table"):
+            bad.rows("select * from offers")
 
 
 class ArchiveImportTest(unittest.TestCase):
@@ -396,13 +534,6 @@ class StoresTest(unittest.TestCase):
         self.assertEqual([r["brand"] for r in rows], ["7-11", "7-11"])
         self.assertEqual(rows[0]["name"], "北車門市")
         self.assertEqual({r["county"] for r in rows}, {"台北市"})
-
-    def test_import_plan(self):
-        from crawler.import_stores import plan
-        brands, stores = plan([{"brand": "全家", "name": "", "county": "台北市", "lat": 25.0, "lng": 121.5, "osm": "n9"}])
-        self.assertEqual(brands, [{"name": "全家", "category": "超商"}])
-        self.assertEqual(stores[0]["place_id"], "osm:n9")
-        self.assertNotIn("hidden", stores[0])                    # 不送 hidden，管理員藏掉的不會被打開
 
 
 if __name__ == "__main__":

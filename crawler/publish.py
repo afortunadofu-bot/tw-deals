@@ -1,0 +1,91 @@
+"""把資料庫裡「已上架、還沒過期」的優惠匯出成 site/offers.json，網站的清單就讀這個檔。
+
+GitHub Actions（deploy.yml）每小時跑一次：
+    python build.py --site              # 先產生 site/
+    python -m crawler.publish           # 寫 site/offers.json；印出 changed=true/false
+    （changed 才部署到 Cloudflare）
+    python -m crawler.publish --mark 雜湊   # 部署成功後記下這次部署的內容，下次沒變就不部署
+
+為什麼匯出靜態檔、不讓網頁直接讀資料庫：靜態檔在 Cloudflare 流量不限、不會因為額度用完而看不到；
+後端（Workers）一天 10 萬次的免費額度只留給登入、收藏、投稿、審核。
+過期的順便改成 expired（取代 Supabase 時代的 pg_cron）。
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from . import d1
+
+ROOT = Path(__file__).resolve().parent.parent
+TW = timezone(timedelta(hours=8))
+OUT = ROOT / "site" / "offers.json"
+FIELDS = ("id", "brand_name", "category", "title", "detail", "deal_type", "payment_req", "membership", "starts_at",
+          "ends_at", "regions", "venue_name", "lat", "lng", "source_url", "source_tier", "meal_slots", "time_from", "time_to")
+
+
+def _arr(s) -> list:
+    try:
+        v = json.loads(s or "[]")
+    except (TypeError, ValueError):
+        return []
+    return v if isinstance(v, list) else []
+
+
+def export(db, now: datetime | None = None) -> tuple[dict, str, int]:
+    """回傳（offers.json 內容, 內容雜湊, 這次改成過期的筆數）。雜湊不含匯出時間，內容沒變就一樣。"""
+    now = now or datetime.now(TW)
+    today = now.date().isoformat()
+    expired = db.changes("update offers set status = 'expired' where status = 'approved' and ends_at is not null and ends_at < ?", [today])
+    rows = db.rows("select * from offers where status = 'approved' and (ends_at is null or ends_at >= ?) order by id", [today])
+    offers = []
+    for r in rows:
+        o = {k: r.get(k) for k in FIELDS}
+        o["regions"] = _arr(r.get("regions")) or ["全台"]
+        o["meal_slots"] = _arr(r.get("meal_slots"))
+        offers.append(o)
+    digest = hashlib.sha256(json.dumps(offers, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+    return {"builtAt": now.strftime("%Y-%m-%dT%H:%M"), "offers": offers}, digest, expired
+
+
+def last_published(db) -> str | None:
+    rows = db.rows("select value from meta where key = 'published_hash'")
+    return rows[0]["value"] if rows else None
+
+
+def mark_published(db, digest: str) -> None:
+    db.query("insert into meta(key, value) values ('published_hash', ?) on conflict(key) do update set value = excluded.value", [digest])
+
+
+def main(argv=None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    p = argparse.ArgumentParser(description="匯出已上架的優惠成 site/offers.json")
+    p.add_argument("--mark", metavar="DIGEST", help="部署成功後執行：記下部署出去的那份內容（用匯出時印的 digest，"
+                   "不重算：匯出到部署之間剛好有人上架的話，重算會記成沒部署到的版本）")
+    args = p.parse_args(argv)
+    db = d1.D1.from_env()
+    d1.ensure_schema(db)
+    if args.mark:
+        mark_published(db, args.mark)
+        print("記下了這次部署的內容")
+        return 0
+    payload, digest, expired = export(db)
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    changed = digest != last_published(db)
+    print(f"offers.json：{len(payload['offers'])} 筆上架中；這次改成過期 {expired} 筆；{'有變動' if changed else '跟上次一樣'}")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"changed={'true' if changed else 'false'}\ndigest={digest}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

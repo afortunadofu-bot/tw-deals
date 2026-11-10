@@ -2,58 +2,67 @@
 
 從「壽星日」分出來的新站：整理全台灣各種有檔期的優惠，每天自動爬蟲更新、過期自動下架，並在地圖上顯示附近有哪些優惠。
 
-規劃見 [PLAN.md](PLAN.md)。目前做完 P1（可以瀏覽、篩選示範資料，還不能登入），P2 爬蟲程式寫好了，還沒接上 AI 跟資料庫。
+規劃見 [PLAN.md](PLAN.md)，上線步驟見 [SETUP.md](SETUP.md)。整個站放在 Cloudflare 的免費方案（為什麼見 [FREE_TIER_PLAN.md](FREE_TIER_PLAN.md)）。
+
+## 架構
+
+```
+GitHub Actions
+  crawl.yml（每天）   新聞 → Claude 整理 → D1（待審核）＋ data/crawled/（git 備份）
+  deploy.yml（每小時） D1 已上架、沒過期的 → offers.json → 有變才部署到 Cloudflare Pages
+
+Cloudflare Pages
+  index.html、offers.json、stores.json   靜態檔，流量不限：看清單完全不經過後端
+  /api/*（functions/ → worker/api.mjs）  Google 登入、收藏、投稿、審核 → D1
+```
 
 ## 檔案
 
 | 檔案 | 用途 |
 |---|---|
 | `template.html` | 前端原始碼，改畫面改這裡 |
-| `build.py` | `offers.json` + `template.html` → `index.html` |
+| `build.py` | `offers.json`（示範資料）+ `template.html` → `index.html`；`--site` 產生要部署的 `site/`；`--preview` 用真實爬蟲資料 |
 | `index.html` | 成品（build.py 產生，不要手改） |
-| `offers.json` | 示範資料，品牌和優惠都是虛構的 |
-| `schema_v1.sql` | 資料表、權限、自動過期，貼進 Supabase SQL Editor 跑 |
-| `config.example.js` | 複製成 `config.js` 填 Supabase 網址和 anon key；沒有的話用示範資料 |
-| `jstest/` | jsdom 測試 |
-| `schema_v2_crawl.sql` | 記錄爬蟲整理過哪些文章 |
-| `schema_v3_meal_slots.sql` | 用餐時段（早餐／午餐／下午茶／晚餐／宵夜）跟優惠限定時間 |
-| `schema_v4_auth_favorites.sql` | 收藏（跟著帳號）、管理員、審核權限 |
-| `schema_v5_submissions.sql` | 網友投稿：一律待審核、記到投稿人名下、每天 10 筆上限 |
-| `schema_v6_kinds.sql` | 11 種分類 |
-| `crawler/kinds.py` | 分類清單（跟前端同一份），舊資料用關鍵字猜分類 |
-| `vendor/supabase.min.js` | Supabase SDK（登入用，跟壽星日同一版 2.117.3） |
+| `offers.json` | 示範資料，品牌和優惠都是虛構的（線上的 `site/offers.json` 是另一個，從資料庫匯出） |
 | `logo.svg` | logo：地圖釘＋％ |
+| `schema.sql` | D1 資料表（全部 if not exists，部署、爬蟲時自動執行） |
+| `worker/api.mjs` | 後端：Google 登入驗證、收藏、投稿（每天 10 筆、一律待審）、審核（只有管理員）。權限都在這裡檢查 |
+| `functions/api/[[path]].js` | Cloudflare Pages 把 `/api/*` 交給 `worker/api.mjs` |
+| `wrangler.toml` | Cloudflare 設定：D1 資料庫編號、Google 用戶端 ID（都不是祕密） |
 | `crawler/` | 新聞優惠爬蟲：`sources.py` 來源、`prefilter.py` 標題初篩、`extract.py` AI 整理、`store.py` 寫入、`crawl.py` 入口 |
-| `tests/` | 爬蟲測試（不連網、不呼叫 AI） |
-| `data/crawled/` | 爬蟲每天整理出的優惠（資料庫開好前的備份，GitHub Actions 自動存回來） |
+| `crawler/kinds.py` | 分類清單、品牌別名（前端、後端同一份，有測試檢查） |
+| `crawler/d1.py` | Python 連 D1（Cloudflare REST API）、自動建表 |
+| `crawler/publish.py` | 從 D1 匯出 `site/offers.json`、把過期的改成 expired |
+| `crawler/import_backlog.py` | 資料庫剛開好時跑一次，把 `data/crawled/` 匯進去待審核 |
 | `crawler/osm_stores.py` | 從 OpenStreetMap 抓全台連鎖店位置 → `data/stores_osm.json`（每季重抓） |
-| `crawler/import_stores.py` | （選用）把分店匯進資料庫；網站不需要，網站讀 `stores.json` |
-| `crawler/import_backlog.py` | 資料庫開好後跑一次，把 `data/crawled/` 匯進去待審核 |
-| `dbtest/` | 用 PGlite 實際執行 schema，檢查可重複執行、過期判斷、權限（`cd dbtest && npm install && node run.mjs`） |
-| `FREE_TIER_PLAN.md` | 長期免費方案規劃：Supabase 還是 Cloudflare |
-| `SETUP.md` | 上線步驟：Supabase、Cloudflare、Google 登入、管理員，含免費額度估算 |
-| `site/` | `python build.py --site` 產生，整個資料夾上傳 Cloudflare（不進 git） |
-| `.github/workflows/crawl.yml` | 每天自動跑爬蟲（排程寫 07:30，GitHub 常延遲，實際約 10:40～12:40） |
+| `data/crawled/` | 爬蟲每天整理出的優惠（GitHub Actions 自動存回來，等於免費備份） |
+| `jstest/` | 前端 jsdom 測試（假後端 `fake_api.js`、假 Google 登入） |
+| `worker/test.mjs` | 後端測試：Node 內建 SQLite 跑真的 `schema.sql`，自己產 RSA 金鑰簽假的 Google token |
+| `tests/` | 爬蟲測試（不連網、不呼叫 AI；用 sqlite3 模擬 D1） |
+| `.github/workflows/crawl.yml` | 每天自動跑爬蟲（排程寫 07:30，GitHub 常延遲，實際約 10:40～12:40）；也能手動匯入舊資料 |
+| `.github/workflows/deploy.yml` | 每小時匯出優惠、有變才部署；推程式上 main 也會部署 |
 
-## 改前端的流程
+## 開發
 
 ```bash
 python build.py
-cd jstest && npm install && node run_all.js
+cd jstest && npm install && node run_all.js     # 前端
 ```
 
-爬蟲：
+```bash
+node worker/test.mjs                             # 後端（Node 22.13 以上）
+```
 
 ```bash
 pip install -r crawler/requirements.txt
-python -m unittest discover tests        # 測試
-python -m crawler.crawl --dry-run        # 試跑：只列出會送去整理的文章，不花錢
-python -m crawler.crawl --limit 3        # 真的整理 3 篇（需要 ANTHROPIC_API_KEY）
+python -m unittest discover tests                # 爬蟲
+python -m crawler.crawl --dry-run                # 試跑：只列出會送去整理的文章，不花錢
 ```
 
-用真實爬蟲資料預覽（還沒審核的）：`python build.py --preview` → `preview.html`
+跑起跟線上一樣的環境（網頁＋/api＋本機 D1）：`npm install`，再 `npm run dev`，打開 http://localhost:8788 。
+只看畫面的話 `python -m http.server 8766` 也可以（沒有 offers.json，會顯示示範資料）。
 
-本機預覽：`python -m http.server 8766`，打開 http://localhost:8766/ 。
+用真實爬蟲資料預覽（還沒審核的）：`python build.py --preview` → `preview.html`
 
 ## 資料授權
 
@@ -62,6 +71,7 @@ python -m crawler.crawl --limit 3        # 真的整理 3 篇（需要 ANTHROPIC
 
 ## 版本紀錄
 
+- 2026-11-10：後端從 Supabase 改成 Cloudflare（Pages＋Functions＋D1）：清單改讀每小時匯出的 `offers.json`（靜態檔，流量不限、不會暫停）；Google 登入改用 Google 官方按鈕＋後端驗證，不用用戶端密鑰；收藏、投稿、審核改打 `/api`，權限在 `worker/api.mjs` 檢查（後端測試 54 項）；爬蟲改寫 D1；新增 `deploy.yml` 自動部署；拿掉 Supabase 的 schema、SDK、config.js；SETUP.md 改寫成 Cloudflare 版
 - 2026-11-10：長期免費方案規劃（FREE_TIER_PLAN.md）：壽星日 Supabase 額度用爆，比較另開 Supabase 帳號、全放 Cloudflare（Workers＋D1）、完全不要後端三條路，建議全放 Cloudflare；SETUP.md 先標暫停
 - 2026-11-10：為了不超過免費額度：分店改放網站自己的 `stores.json`（Cloudflare 靜態檔，流量不限），不從 Supabase 讀；讀優惠只拿要用的欄位；`python build.py --site` 產生要上傳的 `site/` 資料夾；SETUP.md 改寫成完整上線步驟，附 Supabase、Cloudflare、GitHub、Claude API 的用量估算
 

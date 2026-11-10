@@ -6,8 +6,8 @@
 
 需要的環境變數：
   ANTHROPIC_API_KEY        沒有的話自動變成 --dry-run
-  SUPABASE_URL             有這兩個就寫進資料庫，沒有就寫 crawl_out/日期.json
-  SUPABASE_SERVICE_KEY     （service_role key，只能放 GitHub Secrets 或本機環境變數）
+  CLOUDFLARE_API_TOKEN     有這兩個（加上 wrangler.toml 的 database_id）就寫進 D1 資料庫，
+  CLOUDFLARE_ACCOUNT_ID    沒有就只寫 crawl_out/日期.json。Token 只能放 GitHub Secrets 或本機環境變數
   TW_DEALS_MODEL           換模型用，預設 claude-opus-5-5
 
 每次跑完都會寫 crawl_report.md：看了幾篇、整理出幾筆、哪幾筆被擋掉、為什麼、花了多少 token。
@@ -27,7 +27,8 @@ from .prefilter import looks_like_deal
 from urllib.parse import urlparse
 
 from .sources import SOURCES, Article, Fetcher, parse_iso
-from .store import LocalStore, ManualStore, SupabaseStore, content_hash
+from . import d1
+from .store import D1Store, LocalStore, ManualStore, content_hash
 
 ROOT = Path(__file__).resolve().parent.parent
 TW = timezone(timedelta(hours=8))
@@ -45,12 +46,14 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
         # 不寫資料庫，免得同一篇用兩個模型各寫一份進去
         store = ManualStore(ROOT, f'{os.environ.get("TW_DEALS_MODEL") or "default"}-{os.environ.get("TW_DEALS_EFFORT") or "low"}')
     elif store is None:
-        if os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SERVICE_KEY"):
-            store = SupabaseStore(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
+        if d1.configured():
+            db = d1.D1.from_env()
+            d1.ensure_schema(db)
+            store = D1Store(db, ROOT)
         else:
             store = LocalStore(ROOT)
     # SETUP.md 步驟 6-3 靠這行確認有沒有接上資料庫
-    print("寫到：" + {"SupabaseStore": "Supabase 資料庫", "LocalStore": "本機檔案（沒設 SUPABASE_URL／SUPABASE_SERVICE_KEY）",
+    print("寫到：" + {"D1Store": "Cloudflare D1 資料庫", "LocalStore": "本機檔案（還沒接上 Cloudflare D1，見 SETUP.md）",
                     "ManualStore": "本機檔案（指定文章模式）"}.get(type(store).__name__, type(store).__name__))
 
     rep = {"dry": dry, "listed": 0, "candidates": [], "skipped_seen": 0, "offers": [], "rejected": [],

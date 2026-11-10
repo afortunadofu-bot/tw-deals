@@ -2,7 +2,8 @@
    jsdom 測試骨架，照壽星日 jstest/harness.js 的做法縮小版。
 
    載入的是 build.py 產生的 index.html（真正部署出去的那份），不是 template.html。
-   - 外部 <script src>（config.js）一律當成載入失敗，開場走示範資料，不打網路
+   - 外部 <script src>（Google 登入、Leaflet）一律當成載入失敗；要測 Google 登入就傳 google（假的 google.accounts.id）
+   - 沒傳 fetchImpl 的話讀 offers.json 會失敗 → 示範資料；傳了就是「網站上線」的狀況（fake_api.js）
    - 「今天」用 window.__TODAY 固定住，斷言才不會隔天就壞。示範資料的日期是
      build 那天換算的，所以這裡用 index.html 裡的 builtOn 當「今天」
    - 斷言一律問 runtime（畫面上實際畫出幾張卡、哪幾張），不比對原始碼排列
@@ -13,8 +14,10 @@ const { JSDOM } = require('jsdom');
 
 const INDEX = path.join(__dirname, '..', 'index.html');
 
-async function boot({ today, fetchImpl, config, nowMin, geo, sdk } = {}) {
-  const html = fs.readFileSync(INDEX, 'utf8');
+async function boot({ today, fetchImpl, nowMin, geo, google, clientId } = {}) {
+  let html = fs.readFileSync(INDEX, 'utf8');
+  // index.html 裡的 Google 用戶端 ID 是 wrangler.toml 的值（現在空白）；測登入時換成假的
+  if (clientId) html = html.replace('const GOOGLE_CLIENT_ID = "";', `const GOOGLE_CLIENT_ID = ${JSON.stringify(clientId)};`);
   const builtOn = (html.match(/"builtOn":"(\d{4}-\d{2}-\d{2})"/) || [])[1];
   const dom = new JSDOM(html, {
     url: 'http://localhost/',
@@ -23,10 +26,10 @@ async function boot({ today, fetchImpl, config, nowMin, geo, sdk } = {}) {
     beforeParse(window) {
       window.__TODAY = today || builtOn;
       window.__NOW_MIN = nowMin == null ? 12 * 60 : nowMin;   // 「現在」固定成中午，測試不受跑的時間影響
-      if (config) window.SUPABASE_CONFIG = config;
       if (geo) window.__GEO = geo;
-      if (sdk) window.supabase = sdk;   // 假的 supabase-js（登入、收藏、審核的測試用）
-      if (fetchImpl) window.fetch = fetchImpl;
+      if (google) window.google = google;   // 假的 Google 登入（google.accounts.id）
+      // 沒傳 fetchImpl＝本機開發：offers.json 不存在（404），走示範資料
+      window.fetch = fetchImpl || (async () => ({ ok: false, status: 404, json: async () => ({}) }));
       const proto = window.HTMLScriptElement.prototype;
       Object.defineProperty(proto, 'src', {
         configurable: true,

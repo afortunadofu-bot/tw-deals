@@ -1,0 +1,13 @@
+{
+  "name": "tw-deals",
+  "private": true,
+  "description": "本機開發用：wrangler 跑 Cloudflare Pages + D1；後端測試",
+  "type": "module",
+  "scripts": {
+    "test:worker": "node worker/test.mjs",
+    "dev": "python build.py --site && wrangler d1 execute tw-deals --local --file schema.sql && wrangler pages dev --port 8788"
+  },
+  "devDependencies": {
+    "wrangler": "4.159.0"
+  }
+}

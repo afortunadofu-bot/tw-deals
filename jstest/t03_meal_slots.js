@@ -44,14 +44,13 @@ module.exports = async function () {
   check('選了晚餐，提示寫出晚餐時間', /晚餐：17:00–21:00/.test(doc.querySelector('#slotHint').textContent));
   click(win, slot(''));
 
-  // 資料庫回來的 time 欄位是 17:00:00，要切成 17:00
+  // offers.json 的時間欄位萬一帶了秒（17:00:00），也要切成 17:00
   const live = await boot({
-    config: { url: 'https://example.supabase.co', anonKey: 'sb_publishable_x' },
-    fetchImpl: async () => ({ ok: true, json: async () => [{
+    fetchImpl: async url => ({ ok: true, status: 200, json: async () => (url === 'offers.json' ? { offers: [{
       id: 1, brand_name: '全家', category: '超商', title: '晚間霜淇淋29元', detail: '', deal_type: 'discount',
       payment_req: '', membership: '', starts_at: null, ends_at: null, regions: ['全台'],
       meal_slots: ['dinner'], time_from: '17:00:00', time_to: '20:59:00', source_tier: 2,
-    }] }),
+    }] } : {}) }),
   });
   check('線上資料的時間顯示成 17:00–20:59', /⏰ 17:00–20:59/.test(live.doc.querySelector('.card').textContent));
 };

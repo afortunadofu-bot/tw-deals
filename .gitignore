@@ -4,21 +4,18 @@ __pycache__/
 node_modules/
 .places_cache/
 
-# 祕密檔：Supabase service_role key、Google / Claude API key 只放環境變數或 GitHub Secrets。
+# 祕密檔：Cloudflare API Token、Claude API key 只放環境變數或 GitHub Secrets。
 .env
 .env.*
 *-service-account*.json
 client_secret_*.json
-
-# Supabase 設定，每台機器自己複製 config.example.js
-config.js
 
 # 爬蟲每次跑的輸出（GitHub Actions 會存成 artifact）
 crawl_out/
 crawl_state/
 crawl_report.md
 
-# build.py --site 的成品（上傳 Cloudflare 用，每次重新產生）
+# build.py --site 的成品（GitHub Actions 部署時重新產生）
 site/
 
 # build.py --preview 的成品（拿真實爬蟲資料預覽用，不部署）
@@ -26,3 +23,6 @@ preview.html
 preview-phone.jpg
 preview-form.jpg
 preview-map.jpg
+
+# wrangler 本機開發的資料（本機 D1 等）
+.wrangler/

@@ -1,0 +1,16 @@
+# Cloudflare Pages 專案設定（deploy.yml 用 wrangler pages deploy 部署時讀這份）。
+# 這裡的值都不是祕密：資料庫編號、Google 用戶端 ID 本來就會出現在網頁或網址上。
+# 祕密（Cloudflare API Token）只放 GitHub Secrets。
+name = "tw-deals"
+pages_build_output_dir = "site"
+compatibility_date = "2026-10-01"
+
+[vars]
+# Google Cloud → 用戶端 ID（SETUP.md 步驟 4）。空白＝網站上的登入按鈕會說「登入還沒設定好」
+GOOGLE_CLIENT_ID = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tw-deals"
+# Cloudflare → D1 → tw-deals 的 Database ID（SETUP.md 步驟 2）
+database_id = "00000000-0000-0000-0000-000000000000"

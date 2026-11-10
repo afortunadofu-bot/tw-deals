@@ -1,0 +1,105 @@
+# 把網站部署到 Cloudflare Pages：網頁、分店（stores.json）、優惠清單（offers.json，從 D1 匯出）、後端（functions/）。
+#
+# 什麼時候跑：
+#   - 改了程式推上 main：一定部署
+#   - 每小時（台灣 08:00～23:00）：重新匯出 offers.json，有變（新上架、有過期）才部署
+#   - 爬蟲跑完：同上
+#   - Actions 頁面手動按：一定部署
+#
+# 需要（SETUP.md 步驟 3、5）：
+#   Secrets：CLOUDFLARE_API_TOKEN（權限：D1 Edit、Cloudflare Pages Edit）
+#   Variables：CLOUDFLARE_ACCOUNT_ID
+#   wrangler.toml：database_id
+# 還沒設好之前，這個 workflow 會直接跳過，不會失敗。
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "data/crawled/**"
+      - "**.md"
+  schedule:
+    - cron: "5 0-15 * * *"     # UTC 00:05～15:05 = 台灣 08:05～23:05，每小時一次
+  workflow_run:
+    workflows: [crawl]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  WRANGLER: wrangler@4.159.0
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 檢查 Cloudflare 設定好了沒
+        id: cfg
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || grep -q '00000000-0000-0000-0000-000000000000' wrangler.toml; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "還沒設定好 Cloudflare（見 SETUP.md），這次先不部署。" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          python-version: "3.12"
+      - if: steps.cfg.outputs.ready == 'true'
+        run: pip install requests
+
+      # publish 會先建資料表（schema.sql 全是 if not exists），再匯出
+      - name: 匯出 offers.json
+        id: pub
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          python build.py --site
+          python -m crawler.publish
+
+      - name: 判斷要不要部署
+        id: go
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+          CHANGED: ${{ steps.pub.outputs.changed }}
+        run: |
+          if [ "$EVENT" = "push" ] || [ "$EVENT" = "workflow_dispatch" ] || [ "$CHANGED" = "true" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "優惠清單跟上次一樣，不用重新部署。" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.go.outputs.deploy == 'true'
+        with:
+          node-version: "22"
+
+      - name: 部署到 Cloudflare Pages
+        if: steps.go.outputs.deploy == 'true'
+        run: |
+          npx --yes "$WRANGLER" pages project create tw-deals --production-branch main 2>/dev/null || true
+          npx --yes "$WRANGLER" pages deploy --project-name tw-deals --branch main --commit-dirty=true
+
+      - name: 記下這次部署的內容
+        if: steps.go.outputs.deploy == 'true'
+        env:
+          DIGEST: ${{ steps.pub.outputs.digest }}
+        run: |
+          python -m crawler.publish --mark "$DIGEST"
+          echo "部署完成：$(python -c 'import json; print(len(json.load(open("site/offers.json", encoding="utf-8"))["offers"]))') 筆優惠上架中。" >> "$GITHUB_STEP_SUMMARY"

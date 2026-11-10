@@ -1,9 +1,9 @@
-"""爬蟲結果存到哪裡：有 Supabase 的 service_role key 就寫進資料庫，沒有就寫本機檔案。
+"""爬蟲結果存到哪裡：接上 Cloudflare D1（crawler/d1.py）就寫進資料庫，沒有就寫本機檔案。
 
 兩邊都要記「哪些文章已經整理過」：同一篇新聞每天都還掛在分類頁上，不記的話每天都會
-重新送 AI 整理一次，白花錢。資料庫那邊的表在 schema_v2_crawl.sql。
+重新送 AI 整理一次，白花錢。資料庫那邊的表是 schema.sql 的 crawl_articles。
 
-優惠一律以 pending 寫入，等管理員審核（P4 做審核後台之前，先在 Supabase 後台直接改 status）。
+優惠一律以 pending 寫入，等管理員在網站的「審核」上架。
 同一檔活動被兩家媒體都報導的話，content_hash 一樣，第二筆會被略過。
 """
 
@@ -14,8 +14,6 @@ import json
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
-
-import requests
 
 
 def _norm(s: str | None) -> str:
@@ -55,42 +53,44 @@ class LocalStore:
         self.state.write_text(json.dumps(self.seen, ensure_ascii=False, indent=0), "utf-8")
 
 
-class SupabaseStore:
-    """用 PostgREST 直接打，不裝 supabase-py：只用到 select / insert 兩個動作。"""
+class D1Store(LocalStore):
+    """Cloudflare D1（crawler/d1.py）。優惠一律 pending，同一筆（content_hash 一樣）重送會略過。
 
-    def __init__(self, url: str, service_key: str, session: requests.Session | None = None):
-        self.base = url.rstrip("/") + "/rest/v1"
-        self.s = session or requests.Session()
-        self.s.headers.update({"apikey": service_key, "Content-Type": "application/json"})
-        # 新格式的 sb_secret_… 不是 JWT，放進 Authorization 會被擋；舊格式（eyJ…）才兩個都帶
-        if service_key.startswith("eyJ"):
-            self.s.headers["Authorization"] = f"Bearer {service_key}"
+    也照 LocalStore 寫一份 crawl_out/日期.json：GitHub Actions 會把它存進 repo 的 data/crawled/，
+    等於每天在 git 裡多一份免費備份。「看過哪些文章」記在 D1 的 crawl_articles，不靠 cache。"""
+
+    COLUMNS = ("brand_name", "category", "title", "detail", "deal_type", "payment_req", "membership", "starts_at",
+               "ends_at", "regions", "meal_slots", "time_from", "time_to", "source_url", "source_tier", "content_hash")
+
+    def __init__(self, db, root: Path):
+        super().__init__(root)
+        self.db = db
 
     def is_seen(self, urls: list[str]) -> set[str]:
         seen: set[str] = set()
-        for i in range(0, len(urls), 50):   # 網址太長會被擋，分批問
+        for i in range(0, len(urls), 50):
             chunk = urls[i:i + 50]
-            inlist = ",".join('"' + u.replace('"', "") + '"' for u in chunk)
-            r = self.s.get(f"{self.base}/crawl_articles", params={"select": "url", "url": f"in.({inlist})"}, timeout=30)
-            r.raise_for_status()
-            seen |= {row["url"] for row in r.json()}
+            rows = self.db.rows(f"select url from crawl_articles where url in ({','.join('?' * len(chunk))})", chunk)
+            seen |= {r["url"] for r in rows}
         return seen
 
     def mark_seen(self, url: str, n_offers: int) -> None:
-        r = self.s.post(f"{self.base}/crawl_articles", params={"on_conflict": "url"},
-                        headers={"Prefer": "resolution=merge-duplicates,return=minimal"},
-                        data=json.dumps({"url": url, "offers_found": n_offers}), timeout=30)
-        r.raise_for_status()
+        self.db.query("insert into crawl_articles(url, offers_found) values (?, ?) "
+                      "on conflict(url) do update set offers_found = excluded.offers_found", [url, n_offers])
 
     def save_offers(self, offers: list[dict]) -> int:
         if not offers:
             return 0
-        rows = [{**o, "status": "pending", "crawled_at": datetime.now(timezone.utc).isoformat()} for o in offers]
-        r = self.s.post(f"{self.base}/offers", params={"on_conflict": "content_hash"},
-                        headers={"Prefer": "resolution=ignore-duplicates,return=representation"},
-                        data=json.dumps(rows, ensure_ascii=False).encode("utf-8"), timeout=30)
-        r.raise_for_status()
-        return len(r.json())
+        super().save_offers(offers)      # crawl_out/ 的備份
+        saved = 0
+        cols = ", ".join(self.COLUMNS)
+        marks = ", ".join("?" * len(self.COLUMNS))
+        for o in offers:
+            vals = [json.dumps(o.get(c) or (["全台"] if c == "regions" else []), ensure_ascii=False)
+                    if c in ("regions", "meal_slots") else o.get(c) for c in self.COLUMNS]
+            vals = ["" if v is None and c in ("detail", "payment_req", "membership") else v for c, v in zip(self.COLUMNS, vals)]
+            saved += self.db.changes(f"insert or ignore into offers({cols}, status) values ({marks}, 'pending')", vals)
+        return saved
 
     def close(self) -> None:
         pass
