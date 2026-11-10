@@ -52,7 +52,10 @@ def export(db, now: datetime | None = None) -> tuple[dict, str, int]:
         o["meal_slots"] = _arr(r.get("meal_slots"))
         offers.append(o)
     digest = hashlib.sha256(json.dumps(offers, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
-    return {"builtAt": now.strftime("%Y-%m-%dT%H:%M"), "offers": offers}, digest, expired
+    # since：這份清單是什麼時候從資料庫拿的（UTC，到毫秒，跟 reviewed_at 同格式）。網頁會拿它去問 /api/changes
+    # 「這之後上架、改過、下架了哪些」，所以按了上架馬上看得到，不用等下一次匯出。取在查詢之前，寧可重複不要漏
+    since = now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.") + f"{now.microsecond // 1000:03d}Z"
+    return {"builtAt": now.strftime("%Y-%m-%dT%H:%M"), "since": since, "offers": offers}, digest, expired
 
 
 KIND_LABEL = {"discount": "特價", "spend_gift": "滿額送", "bogo": "買一送一", "gift": "免費送", "card_cashback": "刷卡回饋", "points": "點數加倍"}

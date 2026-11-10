@@ -183,13 +183,64 @@ ok('待審核的格式跟 offers.json 一樣（地區是陣列、投稿人不露
 const idA = pend.find(x => x.title === '隔天又能投').id, idB = pend.find(x => x.title === '小華投的').id;
 r = await call('POST', 'review', { body: { ids: [idA], status: 'approved' }, cookie: A.cookie });
 ok('上架', r.status === 200 && q('select status from offers where id = ?', idA)[0].status === 'approved');
-r = await call('POST', 'review', { body: { ids: [idA, idB], status: 'rejected' }, cookie: A.cookie });
-ok('已經上架的不會被「不要」改掉，只改還在待審的', q('select status from offers where id = ?', idA)[0].status === 'approved' &&
-  q('select status from offers where id = ?', idB)[0].status === 'rejected');
-r = await call('POST', 'review', { body: { ids: [idA], status: 'pending' }, cookie: A.cookie });
-ok('狀態只能上架或不要', r.status === 400);
-r = await call('POST', 'review', { body: { ids: [1], status: 'approved' }, cookie: B.cookie });
+const st = id => q('select status from offers where id = ?', id)[0].status;
+ok('上架時記下時間（網頁靠這個馬上看到新上架的）', /^\d{4}-.*\.\d{3}Z$/.test(q('select reviewed_at from offers where id = ?', idA)[0].reviewed_at));
+r = await call('POST', 'review', { body: { ids: [idB], status: 'rejected' }, cookie: A.cookie });
+ok('不要', st(idB) === 'rejected');
+r = await call('POST', 'review', { body: { ids: [idA], status: 'rejected' }, cookie: A.cookie });
+ok('已上架的可以下架', r.status === 200 && st(idA) === 'rejected');
+r = await call('POST', 'review', { body: { ids: [idA], status: 'approved' }, cookie: A.cookie });
+ok('不要的可以改回上架', st(idA) === 'approved');
+raw.exec("update offers set status = 'expired' where id = 1");
+await call('POST', 'review', { body: { ids: [1], status: 'approved' }, cookie: A.cookie });
+ok('過期的不會被改回上架', st(1) === 'expired');
+r = await call('POST', 'review', { body: { ids: [idA], status: 'bogus' }, cookie: A.cookie });
+ok('不認得的狀態：400', r.status === 400);
+r = await call('POST', 'review', { body: { ids: [2], status: 'approved' }, cookie: B.cookie });
 ok('一般人不能審核', r.status === 403);
+
+console.log('worker：審核分頁、編輯');
+r = await call('GET', 'review?status=approved', { cookie: A.cookie });
+ok('已上架分頁：列出上架中的、附上各分頁數量', r.status === 200 && r.data.items.some(x => x.id === idA) &&
+  r.data.items.every(x => x.status === 'approved') && r.data.counts.approved === r.data.items.length && r.data.counts.rejected === 1, r.data.counts);
+r = await call('GET', 'review?status=rejected', { cookie: A.cookie });
+ok('不要的分頁', r.data.items.length === 1 && r.data.items[0].id === idB);
+r = await call('GET', 'review?status=hack', { cookie: A.cookie });
+ok('不存在的分頁：400', r.status === 400);
+r = await call('POST', 'offer', { body: { ...sub, id: idB, title: '改過的標題', starts_at: '2000-01-01', ends_at: '2000-01-02', status: 'approved' }, cookie: A.cookie });
+const edited = q('select * from offers where id = ?', idB)[0];
+ok('管理員編輯：欄位改了、可以順便上架、舊日期也能存', r.status === 200 && edited.title === '改過的標題' && edited.status === 'approved' &&
+  edited.ends_at === '2000-01-02' && r.data.item.title === '改過的標題', r.data);
+ok('編輯不會改到投稿人跟來源等級', edited.submitted_by === 'g-222' && edited.source_tier === 4);
+r = await call('POST', 'offer', { body: { ...sub, id: idB, category: '亂填' }, cookie: A.cookie });
+ok('編輯也檢查欄位', r.status === 400 && /類型/.test(r.data.error));
+r = await call('POST', 'offer', { body: { ...sub, id: 99999 }, cookie: A.cookie });
+ok('編輯不存在的：404', r.status === 404);
+r = await call('POST', 'offer', { body: { ...sub, id: idB }, cookie: B.cookie });
+ok('一般人不能編輯', r.status === 403);
+const before = q("select count(*) n from offers where submitted_by = 'g-111' and status = 'approved'")[0].n;
+for (let i = 0; i < 11; i++) r = await call('POST', 'submit', { body: { ...sub, title: '管理員自己投 ' + i }, cookie: A.cookie });
+ok('管理員投稿直接上架、不受每天 10 筆限制', r.status === 200 && r.data.approved === true &&
+  q("select count(*) n from offers where submitted_by = 'g-111' and status = 'approved'")[0].n === before + 11);
+
+console.log('worker：剛上架的馬上看得到');
+const since = '2000-01-01T00:00:00.000Z';
+r = await call('GET', 'changes?since=' + since);
+ok('不用登入就能問「這之後改過哪些」', r.status === 200 && r.data.items.some(x => x.id === idA && x.status === 'approved') &&
+  r.data.items.some(x => x.id === idB), r.data.items.length);
+const future = new Date(Date.now() + 60e3).toISOString();
+r = await call('GET', 'changes?since=' + future);
+ok('之後沒改過：空的', r.data.items.length === 0);
+r = await call('GET', 'changes?since=yesterday');
+ok('時間格式不對：400', r.status === 400);
+const store = new Map();
+const fakeCache = { match: async k => store.get(k.url), put: async (k, v) => { store.set(k.url, v); } };
+const viaCache = async () => handle(new Request(ORIGIN + '/api/changes?since=' + since), ENV, { fetch: fakeFetch, cache: fakeCache });
+const first = await viaCache();
+raw.exec(`update offers set reviewed_at = '${new Date().toISOString()}', title = '快取之後才改' where id = ${idA}`);
+const second = await (await viaCache()).json();
+ok('同一個時間點一分鐘內走快取，不重查資料庫', first.headers.get('Cache-Control') === 'public, max-age=60' &&
+  !second.items.some(x => x.title === '快取之後才改'));
 
 console.log('worker：登出、其他');
 r = await call('POST', 'logout', { cookie: A.cookie });

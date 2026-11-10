@@ -88,6 +88,7 @@ def _meta(soup: BeautifulSoup, prop: str) -> str | None:
 class Source:
     name = ""
     tier = 2            # 1 官方 2 新聞媒體 3 部落格 4 社群
+    need_store_word = True   # prefilter 要不要求標題有店家／吃的字眼（見 prefilter.looks_like_deal）
     body_selector = ""
 
     def list_articles(self, f: Fetcher) -> list[Article]:
@@ -108,14 +109,29 @@ class Source:
 
 
 class NowNews(Source):
-    """NOWnews「生活消費」分類頁，一頁大約 18 篇，超商、咖啡、速食的優惠新聞大多在這裡。"""
+    """NOWnews「生活消費」分類頁，一頁大約 18～21 篇，超商、咖啡、速食的優惠新聞大多在這裡。
+    2026-11-10 起看前 3 頁（之前只看第 1 頁，三天內的文章會漏掉一半）；整個分類都是消費新聞，
+    所以標題有優惠字眼就收，不用另外有店家字眼。"""
     name = "nownews"
     list_url = "https://www.nownews.com/cat/life/smart-life/"
+    pages = 3
+    need_store_word = False
     body_selector = "#articleContent"
 
     def list_articles(self, f: Fetcher) -> list[Article]:
-        soup = BeautifulSoup(f.get(self.list_url), "lxml")
         seen, out = set(), []
+        for n in range(1, self.pages + 1):
+            url = self.list_url if n == 1 else f"{self.list_url}page/{n}/"
+            try:
+                html = f.get(url)
+            except Exception:
+                if n == 1:
+                    raise          # 第 1 頁讀不到才算這個來源壞了；後面幾頁讀不到就算了
+                break
+            self._collect(BeautifulSoup(html, "lxml"), seen, out)
+        return out
+
+    def _collect(self, soup, seen: set, out: list) -> None:
         for a in soup.select('a[href*="/news/"]'):
             url = a.get("href", "").split("?")[0]
             if not re.fullmatch(r"https://www\.nownews\.com/news/\d+", url) or url in seen:
@@ -126,7 +142,6 @@ class NowNews(Source):
             if title:
                 seen.add(url)
                 out.append(Article(self.name, url, title))
-        return out
 
 
 class Setn(Source):

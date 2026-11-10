@@ -13,7 +13,9 @@ import re
 DEAL = re.compile(
     r"優惠|買[一1]送[一1]|買\d+送\d+|買\d+[\+＋]\d+|半價|第[二2]件|第[二2]杯|\d+折|現折|折價|折抵|打折|"
     r"免費|免錢|請喝|請吃|特價|下殺|現省|省\d+|寄杯|加價購|\d+元起|只要\d+元|限時|限定|回饋|點數|"
-    r"[優折]惠碼|雙11|雙十一|週年慶|感謝祭"
+    r"[優折]惠碼|雙11|雙十一|週年慶|感謝祭|"
+    # 2026-11-10 補：「最低199元就能吃到飽」「整桌5折」「50元有找」這種寫法之前漏掉
+    r"最低\d+元|\d+元有找|\d+元吃到飽|\d+元就能|開幕慶|新開幕|試營運|壽星|生日優惠|加碼|再送|抽獎|免費送"
 )
 FOOD_STORE = re.compile(
     r"超商|7-?11|7-?ELEVEN|小七|統一超|全家|萊爾富|OK超商|美廉社|"
@@ -21,12 +23,18 @@ FOOD_STORE = re.compile(
     r"速食|麥當勞|肯德基|摩斯|漢堡王|頂呱呱|拿坡里|必勝客|達美樂|披薩|比薩|炸雞|雞排|鹽酥雞|"
     r"餐廳|吃到飽|火鍋|燒肉|拉麵|壽司|早餐|早午餐|甜點|蛋糕|霜淇淋|冰淇淋|麵包|便當|飯糰|御飯糰|茶葉蛋|"
     r"外送|Uber ?Eats|foodpanda|熊貓|美食|"
-    r"全聯|家樂福|好市多|Costco|大潤發|愛買|量販|超市",
+    r"全聯|家樂福|好市多|Costco|大潤發|愛買|量販|超市|"
+    # 2026-11-10 補：新聞標題常只寫店名（老井麻神、貴族世家…），三立的關鍵字欄位會帶「餐飲集團」「吃到飽」這種字
+    r"餐飲|用餐|餐點|飲品|料理|小吃|鍋物|個人鍋|牛排|義大利麵|丼|定食|烤肉|居酒屋|餐酒館|自助餐|buffet",
     re.IGNORECASE,
 )
 # 有這些字的標題通常不是消費優惠（樂透、股票、發票、食安、停水…）
-EXCLUDE = re.compile(r"樂透|今彩|威力彩|統一發票|發票中獎|股價|ETF|台股|農藥|食安|停水|停電|地震|颱風|車禍|命案|詐騙")
+EXCLUDE = re.compile(r"補助|通車|國道|樂透|今彩|威力彩|統一發票|發票中獎|股價|ETF|台股|農藥|食安|停水|停電|地震|颱風|車禍|命案|詐騙")
 
 
-def looks_like_deal(title: str) -> bool:
-    return bool(DEAL.search(title) and FOOD_STORE.search(title) and not EXCLUDE.search(title))
+def looks_like_deal(title: str, need_store_word: bool = True) -> bool:
+    """need_store_word=False：來源本身就是消費分類（NOWnews 生活消費），標題有優惠字眼就收，
+    不用再要求店家字眼——新聞標題常只寫店名，店名列不完。"""
+    if EXCLUDE.search(title) or not DEAL.search(title):
+        return False
+    return not need_store_word or bool(FOOD_STORE.search(title))

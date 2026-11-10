@@ -84,7 +84,7 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
             pub = parse_iso(a.published)
             if pub and pub < cutoff:
                 continue
-            if looks_like_deal(a.title):
+            if looks_like_deal(a.title, src.need_store_word):
                 todo.append((src, a))
 
     seen = store.is_seen([a.url for _, a in todo]) if todo else set()

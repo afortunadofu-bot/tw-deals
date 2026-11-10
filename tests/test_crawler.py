@@ -120,8 +120,18 @@ def args(**kw):
 class PrefilterTest(unittest.TestCase):
     def test_deal_titles(self):
         for t in ["全家拿鐵25元「只有5天」！寄杯咖啡10元多一杯", "5大手搖飲「買1送1、現折10元」",
-                  "超商雙11出手了！萊爾富咖啡+茶葉蛋免30元", "星巴克那堤半價多1杯"]:
+                  "超商雙11出手了！萊爾富咖啡+茶葉蛋免30元", "星巴克那堤半價多1杯",
+                  # 2026-11-10 之前漏掉的
+                  "貴族世家個人燒肉即將開幕 最低199元就能吃到飽（貴族世家個人燒肉,萬家福）",
+                  "生日這樣過！老井麻神推「擲筊挑戰」拚優惠 最高可享整桌5折大放送（老井麻神,壽星優惠,餐飲集團）"]:
             self.assertTrue(looks_like_deal(t), t)
+
+    def test_consumer_category_needs_only_deal_word(self):
+        t = "老井麻神週年慶 全品項買一送一"           # 只有店名，沒有「餐廳」這種字
+        self.assertFalse(looks_like_deal(t))                         # 一般來源（三立全站）還是要有店家字眼
+        self.assertTrue(looks_like_deal(t, need_store_word=False))
+        self.assertFalse(looks_like_deal("台股大漲 ETF買一送一", need_store_word=False))   # 排除字眼照樣擋
+        self.assertFalse(looks_like_deal("黃仁勳新聞", need_store_word=False))             # 沒有優惠字眼不收
 
     def test_not_deal_titles(self):
         for t in ["0050跌破百元！郭哲榮賭年底沒5萬點發萬份雞排", "大樂透頭獎飆1.6億",
@@ -426,6 +436,7 @@ class D1StoreTest(unittest.TestCase):
         self.assertEqual((o["regions"], o["meal_slots"]), (["全台"], ["dinner"]))    # JSON 字串轉回陣列，空的當全台
         self.assertNotIn("submitted_by", o)                                         # 不露出投稿人
         self.assertEqual(payload["builtAt"], "2026-11-10T09:00")
+        self.assertEqual(payload["since"], "2026-11-10T01:00:00.000Z")                 # UTC、到毫秒，跟 reviewed_at 同格式
         _, digest2, _ = export(self.db, now + timedelta(minutes=30))
         self.assertEqual(digest, digest2)                                           # 只差匯出時間：當成沒變，不重新部署
         self.assertIsNone(last_published(self.db))

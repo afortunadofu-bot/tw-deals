@@ -55,7 +55,8 @@ header{padding:20px 0 4px;display:flex;align-items:center;gap:10px}
 .logo svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(255,90,54,.25))}
 header h1{margin:0;font-size:20px;line-height:1.2}
 header h1 .h1sub{font-size:.75em;font-weight:600;color:var(--muted);white-space:nowrap}
-@media (max-width:480px){header h1 .h1sub{display:block;font-size:.68em;margin-top:2px}header h1 .dash{display:none}}
+@media (max-width:480px){header h1 .h1sub{display:block;font-size:.68em;margin-top:2px}header h1 .dash{display:none}
+  header .titles p{display:none}   /* 手機上副標已經說了「全台優惠整理」，說明那行會被右邊的按鈕擠成細長一條 */}
 header p{margin:2px 0 0;color:var(--muted);font-size:13px}
 .banner{margin:12px 0 0;padding:10px 14px;border-radius:12px;font-size:13.5px;background:var(--info-soft);color:var(--info)}
 .banner.alert{background:var(--hot-soft);color:var(--hot)}
@@ -199,7 +200,27 @@ header .titles{flex:1;min-width:0}
 .rv h3{margin:2px 0 4px;font-size:16px}
 .rv .rv-meta{font-size:12.5px;color:var(--muted)}
 .rv .dup{margin-top:6px;font-size:12.5px;color:var(--hot);background:var(--hot-soft);padding:4px 8px;border-radius:6px}
-.rv .rv-act{display:flex;gap:8px;margin-top:10px}
+.rv .rv-act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+/* 審核頁：分頁、搜尋、全選、每張卡片左邊一個勾選框 */
+.rv-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.rv-tabs button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font:inherit;font-size:14px;cursor:pointer}
+.rv-tabs button[aria-selected="true"]{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+.rv-tabs b{font-weight:700;margin-left:4px;font-variant-numeric:tabular-nums}
+.rv-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.rv-tools input,.rv-tools select{height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  padding:0 10px;font:inherit;font-size:14px}
+.rv-tools input{flex:1 1 200px;min-width:0}
+.rv-bulk{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);
+  padding:8px 0;margin:0 0 6px;border-bottom:1px solid var(--line)}
+.rv-bulk label{display:flex;align-items:center;gap:6px;font-size:14px;margin-right:auto;cursor:pointer}
+.rv-bulk .btn[disabled]{opacity:.45;cursor:default}
+.rv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.rv > input[type=checkbox]{width:20px;height:20px;margin:3px 0 0;cursor:pointer}
+.rv.sel{border-color:var(--sel)}
+.rv .tag.soon{background:var(--hot-soft);color:var(--hot)}
+.rv .tag.past{background:var(--soft);color:var(--muted)}
+.rv-note{font-size:13px;color:var(--muted);margin:0 0 10px}
 footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
 /* 小數據所的共用頁尾：照品牌資料夾的 footer.html（Downloads\play商店\品牌化），跟壽星日同一個元件。
    點陣是品牌標誌，點位固定不要改；品牌色只出現在這一塊。淺色底，深色模式用品牌的深色版。 */
@@ -305,8 +326,22 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
   </div>
   <section id="reviewWrap" hidden>
     <div class="review-head">
-      <h2>審核爬蟲抓到的優惠</h2>
-      <div class="auth"><button class="btn" id="approveAll">這頁全部上架</button><button class="btn ghost" id="closeReview">回到優惠</button></div>
+      <h2>管理優惠</h2>
+      <div class="auth"><button class="btn ghost" id="closeReview">回到優惠</button></div>
+    </div>
+    <div class="rv-tabs" role="tablist" aria-label="優惠狀態">
+      <button type="button" role="tab" data-tab="pending" aria-selected="true">待審核<b id="cnt-pending"></b></button>
+      <button type="button" role="tab" data-tab="approved" aria-selected="false">已上架<b id="cnt-approved"></b></button>
+      <button type="button" role="tab" data-tab="rejected" aria-selected="false">不要的<b id="cnt-rejected"></b></button>
+    </div>
+    <p class="rv-note" id="rvNote"></p>
+    <div class="rv-tools">
+      <input type="search" id="rvQ" placeholder="搜尋店名或優惠" aria-label="搜尋店名或優惠">
+      <select id="rvKind" aria-label="類型"></select>
+    </div>
+    <div class="rv-bulk">
+      <label><input type="checkbox" id="rvAll"> 全選<span id="rvSelN"></span></label>
+      <span id="rvBulk"></span>
     </div>
     <div id="reviewList"></div>
   </section>
@@ -357,12 +392,12 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
 <div class="overlay" id="submitDlg" hidden role="dialog" aria-modal="true" aria-labelledby="submitTitle">
   <form class="modal form" id="submitForm" novalidate>
     <h2 id="submitTitle">投稿優惠</h2>
-    <p style="text-align:center">看到這裡沒有的優惠？填一下，審核過就會出現。</p>
+    <p style="text-align:center" id="submitIntro">看到這裡沒有的優惠？填一下，審核過就會出現。</p>
     <div class="demo-note" id="submitDemo" hidden>示範模式：可以填看看，但不會真的送出。</div>
     <div class="mine" id="mySubs" hidden></div>
     <div class="field"><label for="fBrand">店名</label><input type="text" id="fBrand" list="brandList" maxlength="40" placeholder="例如：全家" autocomplete="off"><datalist id="brandList"></datalist></div>
     <div class="field"><label for="fKind">類型</label><select id="fKind"></select></div>
-    <div class="field"><label for="fTitle">優惠是什麼</label><input type="text" id="fTitle" maxlength="40" placeholder="例如：大杯拿鐵第二杯半價"></div>
+    <div class="field"><label for="fTitle">優惠是什麼</label><input type="text" id="fTitle" maxlength="80" placeholder="例如：大杯拿鐵第二杯半價"></div>
     <div class="field"><label for="fType">優惠種類</label><select id="fType"></select></div>
     <div class="field"><label for="fDetail">條件、限制 <span class="opt">（選填）</span></label><textarea id="fDetail" maxlength="300" placeholder="例如：限門市、外送不適用"></textarea></div>
     <div class="field"><span class="lbl">哪幾天</span><div class="pair"><input type="date" id="fStart" aria-label="開始日"><span>到</span><input type="date" id="fEnd" aria-label="結束日"></div></div>
@@ -373,6 +408,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
     <div class="field"><label for="fUrl">在哪裡看到的 <span class="opt">（選填，貼網址）</span></label><input type="url" id="fUrl" maxlength="500" placeholder="https://"></div>
     <div class="form-msg" id="fMsg" role="alert"></div>
     <button class="btn primary" type="submit" id="fSend">送出</button>
+    <button class="btn" type="button" id="fSaveApprove" hidden>存檔並上架</button>
     <button class="btn ghost" type="button" id="fCancel">先不要</button>
   </form>
 </div>
@@ -601,13 +637,13 @@ function renderAuth(){
   if (!USER) { box.innerHTML = '<button class="btn primary" id="loginBtn">登入</button>'; return; }
   const name = USER.name || USER.email || '我';
   const pic = USER.picture && /^https:\/\//.test(USER.picture) ? `<img src="${esc(USER.picture)}" alt="" referrerpolicy="no-referrer">` : esc([...name][0]);
-  box.innerHTML = (IS_ADMIN ? `<button class="btn" id="reviewBtn">審核${PENDING.length ? `<span class="badge">${PENDING.length}</span>` : ''}</button>` : '') +
+  box.innerHTML = (IS_ADMIN ? `<button class="btn" id="reviewBtn">審核${RV.counts.pending ? `<span class="badge">${RV.counts.pending}</span>` : ''}</button>` : '') +
     `<div class="avatar" title="${esc(name)}">${pic}</div><button class="btn ghost" id="logoutBtn">登出</button>`;
 }
 /* /api/me、/api/login 回來的：{user, admin, favorites} */
 async function onMe(me){
   USER = me && me.user || null;
-  IS_ADMIN = false; PENDING = [];
+  IS_ADMIN = false; PENDING = []; RV.items = []; RV.counts = {pending: 0, approved: 0, rejected: 0}; RV.tab = 'pending';
   if (USER) {
     FAVS = new Set((me.favorites || []).map(String));
     IS_ADMIN = me.admin === true;
@@ -628,53 +664,190 @@ async function initAuth(){
   await onMe(me);
 }
 
-/* ---- 審核（管理員）：爬蟲寫進來的 pending 優惠，看過再上架 ---- */
-let PENDING = [];
-async function loadPending(){
-  try { PENDING = (await api('review')).items.map(fromRow); }
-  catch (error) { PENDING = []; toast('讀不到待審核的優惠：' + zhErr(error)); }
+/* ---- 管理優惠（管理員）----
+   三個分頁：待審核（爬蟲、網友投稿）、已上架（還沒過期的）、不要的。每一筆都能編輯，已上架的可以下架。
+   可以勾好幾筆一起處理。按了上架，網站上馬上看得到（清單讀完 offers.json 會再問 /api/changes）。 */
+const RV_TABS = {
+  pending: {note: '爬蟲抓到的、網友投稿的，看過再上架。', acts: [['approved', '上架', 'primary'], ['edit', '編輯'], ['rejected', '不要']],
+            bulk: [['approved', '上架', 'primary'], ['rejected', '不要']], empty: '沒有要審核的優惠了'},
+  approved: {note: '網站上看得到的。有錯可以直接改，活動取消了就下架。', acts: [['edit', '編輯'], ['rejected', '下架']],
+             bulk: [['rejected', '下架']], empty: '還沒有上架的優惠'},
+  rejected: {note: '按過「不要」或下架的，最近 200 筆。按錯了可以改回上架。', acts: [['approved', '改回上架', 'primary'], ['edit', '編輯']],
+             bulk: [['approved', '改回上架', 'primary']], empty: '沒有不要的優惠'},
+};
+const RV = {tab: 'pending', items: [], counts: {pending: 0, approved: 0, rejected: 0}, sel: new Set(), q: '', kind: ''};
+let PENDING = [];   // 待審核的（重複提醒用）
+async function loadReview(tab = RV.tab){
+  RV.tab = tab;
+  try {
+    const d = await api('review?status=' + tab);
+    RV.items = d.items.map(r => ({...fromRow(r), status: r.status}));
+    RV.counts = d.counts || RV.counts;
+    if (tab === 'pending') PENDING = RV.items;
+  } catch (error) { RV.items = []; toast('讀不到優惠：' + zhErr(error)); }
+  RV.sel.clear();
 }
+const loadPending = () => loadReview('pending');
 /* 同品牌、同檔期的其他優惠（已上架的、或另一筆待審），提醒可能是同一檔被兩篇新聞各寫一次 */
 function dupHint(o){
   if (!o.startsAt && !o.endsAt) return '';
-  const same = [...OFFERS, ...PENDING].filter(x => x.id !== o.id && x.brand === o.brand &&
+  const same = [...OFFERS, ...PENDING].filter(x => String(x.id) !== String(o.id) && x.brand === o.brand &&
     x.startsAt === o.startsAt && x.endsAt === o.endsAt);
-  return same.length ? `<div class="dup">可能跟這幾筆是同一檔：${same.map(x => '「' + esc(x.title) + '」').join('、')}</div>` : '';
+  const names = [...new Set(same.map(x => '「' + esc(x.title) + '」'))];
+  // 超商一檔活動常常有十幾個品項，全列出來太長：列 3 個，其他寫「等 N 筆」
+  return names.length ? `<div class="dup">可能跟這幾筆是同一檔：${names.slice(0, 3).join('、')}${names.length > 3 ? `等 ${names.length} 筆` : ''}</div>` : '';
+}
+function rvShown(){
+  const q = norm(RV.q);
+  return RV.items.filter(o => (!RV.kind || o.category === RV.kind) &&
+    (!q || norm(o.brand).includes(q) || norm(o.title).includes(q) || norm(o.detail).includes(q)));
 }
 function renderReview(){
+  const t = RV_TABS[RV.tab];
+  for (const b of document.querySelectorAll('.rv-tabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === RV.tab));
+  for (const k of Object.keys(RV.counts)) $('#cnt-' + k).textContent = RV.counts[k] ? ' ' + RV.counts[k] : '';
+  $('#rvNote').textContent = t.note;
+  const shown = rvShown();
+  const sel = shown.filter(o => RV.sel.has(String(o.id)));
+  $('#rvAll').checked = !!shown.length && sel.length === shown.length;
+  $('#rvAll').indeterminate = !!sel.length && sel.length < shown.length;
+  $('#rvSelN').textContent = sel.length ? `（選了 ${sel.length} 筆）` : '';
+  $('#rvBulk').innerHTML = t.bulk.map(([v, label, cls]) =>
+    `<button class="btn ${cls || ''}" data-bulk="${v}" ${sel.length ? '' : 'disabled'}>${label}${sel.length ? ' ' + sel.length + ' 筆' : ''}</button>`).join(' ');
   const box = $('#reviewList');
-  $('#approveAll').hidden = !PENDING.length;
-  if (!PENDING.length) { box.innerHTML = '<div class="empty">沒有要審核的優惠了</div>'; return; }
+  if (!shown.length) { box.innerHTML = `<div class="empty">${RV.items.length ? '沒有符合的' : t.empty}</div>`; return; }
+  const today = todayTW();
   const when = o => `${o.startsAt ? md(o.startsAt) : '即日起'} ～ ${o.endsAt ? md(o.endsAt) : '沒寫結束日'}`;
-  box.innerHTML = PENDING.map(o => `<article class="rv" data-id="${esc(o.id)}">
-    <div class="rv-meta">${o.submittedBy ? '<span class="tag user">網友投稿</span> ' : ''}${esc(o.brand)}・${esc(o.category)}・${esc(when(o))}・${esc(o.regions.join('、'))}</div>
-    <h3>${esc(o.title)}</h3>
-    ${o.detail ? `<p class="detail">${esc(o.detail)}</p>` : ''}
-    <div class="rv-meta">${o.timeFrom ? `⏰ ${esc(o.timeFrom)}–${esc(o.timeTo)}・` : ''}${o.paymentReq ? esc(o.paymentReq) + '・' : ''}${o.membership ? '限' + esc(o.membership) + '・' : ''}${o.sourceUrl && /^https?:\/\//i.test(o.sourceUrl) ? `<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener">看原文</a>` : '沒有原文連結'}</div>
-    ${dupHint(o)}
-    <div class="rv-act"><button class="btn primary" data-review="approved">上架</button><button class="btn" data-review="rejected">不要</button></div>
-  </article>`).join('');
+  const days = o => o.endsAt ? Math.round((Date.parse(o.endsAt) - Date.parse(today)) / 864e5) : null;
+  box.innerHTML = shown.map(o => {
+    const id = String(o.id), d = days(o);
+    const tags = [o.submittedBy ? '<span class="tag user">網友投稿</span>' : '',
+      d != null && d < 0 ? '<span class="tag past">已經結束</span>' : d != null && d <= 2 ? `<span class="tag soon">${d === 0 ? '今天' : d + ' 天後'}結束</span>` : ''].join(' ');
+    return `<article class="rv${RV.sel.has(id) ? ' sel' : ''}" data-id="${esc(id)}">
+    <input type="checkbox" data-pick aria-label="選這筆" ${RV.sel.has(id) ? 'checked' : ''}>
+    <div>
+      <div class="rv-meta">${tags} ${esc(o.brand)}・${esc(o.category)}・${esc(DEAL_TYPES[o.dealType] || '優惠')}・${esc(when(o))}・${esc(o.regions.join('、'))}</div>
+      <h3>${esc(o.title)}</h3>
+      ${o.detail ? `<p class="detail">${esc(o.detail)}</p>` : ''}
+      <div class="rv-meta">${o.timeFrom ? `⏰ ${esc(o.timeFrom)}–${esc(o.timeTo)}・` : ''}${o.paymentReq ? esc(o.paymentReq) + '・' : ''}${o.membership ? '限' + esc(o.membership) + '・' : ''}${o.sourceUrl && /^https?:\/\//i.test(o.sourceUrl) ? `<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener">看原文</a>` : '沒有原文連結'}</div>
+      ${RV.tab === 'approved' ? '' : dupHint(o)}
+      <div class="rv-act">${t.acts.map(([v, label, cls]) => `<button class="btn ${cls || ''}" data-review="${v}">${label}</button>`).join('')}</div>
+    </div>
+  </article>`;
+  }).join('');
 }
+/* 上架、下架之後，首頁清單（OFFERS）跟著改：管理員自己馬上看得到 */
+function syncOffer(o, status){
+  OFFERS = OFFERS.filter(x => String(x.id) !== String(o.id));
+  if (status === 'approved' && !(o.endsAt && o.endsAt < todayTW())) OFFERS.push(o);
+}
+const RV_DONE = {approved: '上架了', rejected: '拿掉了', pending: '改回待審核了'};
 async function setStatus(ids, status){
   try { await api('review', {ids: ids.map(Number), status}); }
   catch (error) { return toast('沒改成功：' + zhErr(error)); }
-  PENDING = PENDING.filter(o => !ids.includes(String(o.id)));
-  // 清單是每小時匯出一次的 offers.json，剛上架的要等下一次匯出才會出現
-  toast(status === 'approved' ? `上架了 ${ids.length} 筆，網站一小時內會更新` : `拿掉了 ${ids.length} 筆`);
-  renderReview(); renderAuth();
+  const moved = RV.items.filter(o => ids.includes(String(o.id)));
+  RV.items = RV.items.filter(o => !ids.includes(String(o.id)));
+  for (const o of moved) syncOffer(o, status);
+  RV.counts[RV.tab] = Math.max(0, (RV.counts[RV.tab] || 0) - moved.length);
+  if (RV.counts[status] != null) RV.counts[status] += moved.length;
+  for (const id of ids) RV.sel.delete(id);
+  if (RV.tab === 'pending') PENDING = RV.items;
+  toast(`${RV_DONE[status]} ${ids.length} 筆` + (status === 'approved' ? '，一分鐘內網站上就看得到' : ''));
+  renderReview(); renderAuth(); render();
 }
-function openReview(){
+async function openReview(){
   $('#reviewWrap').hidden = false;
+  $('#submitBtn').hidden = true;   // 「＋ 投稿優惠」會蓋到審核頁的按鈕
   for (const el of ['.filters', '.toolbar', '#geoMsg', '#list', '#mapWrap']) $(el).hidden = true;
   renderReview();
+  if (!RV.items.length && RV.tab !== 'pending') { await loadReview(); renderReview(); }
 }
 async function closeReview(){
   if ($('#reviewWrap').hidden) return;
   $('#reviewWrap').hidden = true;
+  $('#submitBtn').hidden = false;
   for (const el of ['.filters', '.toolbar', '#geoMsg']) $(el).hidden = false;
   $('#list').hidden = state.view !== 'list';
   $('#mapWrap').hidden = state.view !== 'map';
-  if (LIVE) { await loadOffers(); render(); }   // 剛上架的要出現在清單上
+  render();
+}
+function initReview(){
+  $('#rvKind').innerHTML = '<option value="">全部類型</option>' + KINDS.map(k => `<option>${k}</option>`).join('');
+  $('#closeReview').addEventListener('click', closeReview);
+  $('.rv-tabs').addEventListener('click', async e => {
+    const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === RV.tab) return;
+    RV.tab = b.dataset.tab; RV.items = []; renderReview();
+    $('#reviewList').innerHTML = '<div class="empty">讀取中…</div>';
+    await loadReview(b.dataset.tab); renderReview();
+  });
+  $('#rvQ').addEventListener('input', e => { RV.q = e.target.value; renderReview(); });
+  $('#rvKind').addEventListener('change', e => { RV.kind = e.target.value; renderReview(); });
+  $('#rvAll').addEventListener('change', e => {
+    for (const o of rvShown()) e.target.checked ? RV.sel.add(String(o.id)) : RV.sel.delete(String(o.id));
+    renderReview();
+  });
+  $('#rvBulk').addEventListener('click', e => {
+    const b = e.target.closest('[data-bulk]'); if (!b || b.disabled) return;
+    setStatus(rvShown().map(o => String(o.id)).filter(id => RV.sel.has(id)), b.dataset.bulk);
+  });
+  $('#reviewList').addEventListener('click', e => {
+    const card = e.target.closest('.rv'); if (!card) return;
+    const id = card.dataset.id;
+    if (e.target.matches('[data-pick]')) { e.target.checked ? RV.sel.add(id) : RV.sel.delete(id); return renderReview(); }
+    const b = e.target.closest('[data-review]'); if (!b) return;
+    if (b.dataset.review === 'edit') return openEdit(RV.items.find(o => String(o.id) === id));
+    setStatus([id], b.dataset.review);
+  });
+}
+
+/* ---- 編輯（管理員）：借用投稿表單，填好原本的內容 ---- */
+let EDITING = null;
+function openEdit(o){
+  EDITING = o;
+  openSubmit();
+  $('#submitTitle').textContent = '編輯優惠';
+  $('#submitIntro').textContent = o.submittedBy ? '網友投稿的優惠。改完存檔。' : '爬蟲整理的內容不一定對，對照原文改。';
+  $('#mySubs').hidden = true;
+  const set = (id, v) => { $(id).value = v == null ? '' : v; };
+  set('#fBrand', o.brand); set('#fKind', o.category); set('#fTitle', o.title); set('#fType', o.dealType);
+  set('#fDetail', o.detail); set('#fStart', o.startsAt); set('#fEnd', o.endsAt);
+  set('#fFrom', o.timeFrom); set('#fTo', o.timeTo); set('#fPay', o.paymentReq); set('#fMember', o.membership); set('#fUrl', o.sourceUrl);
+  // 好幾個縣市的優惠：下拉選單多一個「原本那幾個」的選項
+  const reg = (o.regions || ['全台']).join('、');
+  $('#fRegion').querySelector('[data-multi]')?.remove();
+  if (![...$('#fRegion').options].some(op => op.value === reg)) $('#fRegion').insertAdjacentHTML('beforeend', `<option data-multi value="${esc(reg)}">${esc(reg)}</option>`);
+  $('#fRegion').value = reg;
+  $('#fSend').textContent = '存檔';
+  $('#fSaveApprove').hidden = RV.tab === 'approved';
+  $('#fSaveApprove').textContent = RV.tab === 'pending' ? '存檔並上架' : '存檔並改回上架';
+}
+function endEdit(){
+  EDITING = null;
+  $('#submitTitle').textContent = '投稿優惠';
+  $('#submitIntro').textContent = '看到這裡沒有的優惠？填一下，審核過就會出現。';
+  $('#fSend').textContent = '送出';
+  $('#fSaveApprove').hidden = true;
+  $('#fRegion').querySelector('[data-multi]')?.remove();
+}
+async function saveEdit(status){
+  const msg = $('#fMsg');
+  const [o, err] = readSubmit(true);
+  if (err) { msg.textContent = err; return; }
+  for (const b of ['#fSend', '#fSaveApprove']) $(b).disabled = true;
+  let d = null, error = null;
+  try { d = await api('offer', {...o, id: Number(EDITING.id), ...(status ? {status} : {})}); } catch (e) { error = e; }
+  for (const b of ['#fSend', '#fSaveApprove']) $(b).disabled = false;
+  if (error) { msg.textContent = '沒存到：' + zhErr(error); return; }
+  const item = {...fromRow(d.item), status: d.item.status};
+  const stays = item.status === RV.tab;
+  RV.items = stays ? RV.items.map(x => String(x.id) === String(item.id) ? item : x) : RV.items.filter(x => String(x.id) !== String(item.id));
+  if (!stays) { RV.counts[RV.tab] = Math.max(0, RV.counts[RV.tab] - 1); if (RV.counts[item.status] != null) RV.counts[item.status]++; }
+  if (RV.tab === 'pending') PENDING = RV.items;
+  syncOffer(item, item.status);
+  $('#submitDlg').hidden = true;
+  endEdit();
+  toast(status === 'approved' ? '存好了，也上架了' : '存好了');
+  renderReview(); renderAuth(); render();
 }
 
 /* ---- 篩選 ---- */
@@ -860,12 +1033,20 @@ async function loadOffers(){
     if (!d || !Array.isArray(d.offers)) throw {message: 'bad offers.json'};
     OFFERS = d.offers.map(fromRow);   // 匯出之後才過期的，前端照樣會濾掉（phase）
     LIVE = true;
+    if (d.since) await applyChanges(d.since);
     mb.className = 'banner'; mb.textContent = '';
     $('#foot').textContent = '優惠每小時更新，過期的會自動拿掉' + (d.builtAt ? `（最後更新 ${md(d.builtAt.slice(0, 10))} ${d.builtAt.slice(11, 16)}）。` : '。');
   } catch (e) {
     return useSeed(`讀不到優惠（${zhErr(e)}），先給你看示範資料。`);
   }
   STORES = {}; STORES_LOADED = false;
+}
+/* offers.json 每小時匯出一次。匯出之後才上架、改過、下架的，跟後端要一份補上，所以按了上架馬上就看得到。
+   後端讀不到就算了，清單照樣用 offers.json。 */
+async function applyChanges(since){
+  let items = [];
+  try { items = (await api('changes?since=' + encodeURIComponent(since))).items || []; } catch { return; }
+  for (const r of items) syncOffer(fromRow(r), r.status);
 }
 /* 分店很多（2 萬多家），開頁面時不載，等到要用「離我最近」或地圖才載。
    放在網站自己的 stores.json（build.py --site 產生），不放資料庫：整包約 0.8 MB（傳輸時壓縮成 240 KB），
@@ -951,12 +1132,6 @@ function initFilters(){
   });
   $('#loginCancel').addEventListener('click', () => { $('#loginDlg').hidden = true; });
   $('#loginDlg').addEventListener('click', e => { if (e.target.id === 'loginDlg') $('#loginDlg').hidden = true; });
-  $('#closeReview').addEventListener('click', closeReview);
-  $('#approveAll').addEventListener('click', () => setStatus(PENDING.map(o => String(o.id)), 'approved'));
-  $('#reviewList').addEventListener('click', e => {
-    const b = e.target.closest('[data-review]'); if (!b) return;
-    setStatus([b.closest('.rv').dataset.id], b.dataset.review);
-  });
   $('#county').addEventListener('change', e => { state.county = e.target.value; render(); });
   $('#sort').addEventListener('change', async e => {
     state.sort = e.target.value;
@@ -1008,6 +1183,7 @@ function resetAll(){
 const nkey = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
 let DUP_WARNED = '';
 function openSubmit(){
+  if (!EDITING) endEdit();
   if (LIVE && !USER) return openLogin('登入才能投稿', '登入之後可以投稿優惠，也看得到你投過的有沒有通過。');
   const f = $('#submitForm');
   f.reset(); DUP_WARNED = '';
@@ -1039,19 +1215,19 @@ function slotsForWindow(from, to){
   const out = SLOTS.filter(s => [0, 1440, -1440].some(sh => a < s.to + sh && s.from + sh < b)).map(s => s.key);
   return out.length === SLOTS.length ? [] : out;
 }
-function readSubmit(){
+function readSubmit(editing = false){
   const v = id => $(id).value.trim();
   const o = {
     brand_name: v('#fBrand'), category: v('#fKind'), title: v('#fTitle'), deal_type: v('#fType'),
     detail: v('#fDetail'), starts_at: v('#fStart') || null, ends_at: v('#fEnd') || null,
     time_from: v('#fFrom') || null, time_to: v('#fTo') || null,
-    regions: [v('#fRegion') || '全台'], payment_req: v('#fPay'),
+    regions: (v('#fRegion') || '全台').split('、'), payment_req: v('#fPay'),
     membership: v('#fMember'), source_url: v('#fUrl') || null,
   };
   if (!o.brand_name) return [null, '店名要填'];
   if (!o.title) return [null, '優惠是什麼要填'];
   if (o.starts_at && o.ends_at && o.starts_at > o.ends_at) return [null, '結束那天比開始那天還早，再看一下日期'];
-  if (o.ends_at && o.ends_at < todayTW()) return [null, '這個優惠已經結束了'];
+  if (!editing && o.ends_at && o.ends_at < todayTW()) return [null, '這個優惠已經結束了'];
   if ((o.time_from && !o.time_to) || (!o.time_from && o.time_to)) return [null, '幾點能用要填開始跟結束，或兩個都不填'];
   if (o.source_url && !/^https?:\/\/\S+\.\S+/i.test(o.source_url)) return [null, '網址要是 https:// 開頭的完整網址'];
   o.meal_slots = o.time_from ? slotsForWindow(o.time_from, o.time_to) : [];
@@ -1059,6 +1235,7 @@ function readSubmit(){
 }
 async function sendSubmit(e){
   e.preventDefault();
+  if (EDITING) return saveEdit(null);
   const msg = $('#fMsg');
   msg.className = 'form-msg';
   const [o, err] = readSubmit();
@@ -1075,12 +1252,12 @@ async function sendSubmit(e){
   if (!LIVE) { msg.textContent = '示範模式不會真的送出。網站上線之後就能投稿了。'; return; }
   if (!USER) return openLogin('登入才能投稿', '登入之後可以投稿優惠。');
   $('#fSend').disabled = true;
-  let error = null;
-  try { await api('submit', o); } catch (e) { error = e; }
+  let error = null, res = null;
+  try { res = await api('submit', o); } catch (e) { error = e; }
   $('#fSend').disabled = false;
   if (error) { msg.textContent = '沒送出去：' + zhErr(error); return; }
   $('#submitDlg').hidden = true;
-  toast('收到了！審核通過就會出現在網站上');
+  toast(res && res.approved ? '上架了！重新整理就看得到' : '收到了！審核通過就會出現在網站上');
   if (IS_ADMIN) { await loadPending(); renderAuth(); }
 }
 function initSubmit(){
@@ -1089,13 +1266,15 @@ function initSubmit(){
   $('#fRegion').innerHTML = '<option value="全台">全台都有</option>' + COUNTIES.map(c => `<option>${c}</option>`).join('');
   $('#submitBtn').addEventListener('click', openSubmit);
   $('#submitForm').addEventListener('submit', sendSubmit);
-  $('#fCancel').addEventListener('click', () => { $('#submitDlg').hidden = true; });
-  $('#submitDlg').addEventListener('click', e => { if (e.target.id === 'submitDlg') $('#submitDlg').hidden = true; });
+  $('#fCancel').addEventListener('click', () => { $('#submitDlg').hidden = true; endEdit(); });
+  $('#fSaveApprove').addEventListener('click', () => saveEdit('approved'));
+  $('#submitDlg').addEventListener('click', e => { if (e.target.id === 'submitDlg') { $('#submitDlg').hidden = true; endEdit(); } });
 }
 
 $('#xsjYear').textContent = todayTW().slice(0, 4);
 initFilters();
 initSubmit();
+initReview();
 OFFERS = SEED.offers; useSeedStores();   // 先用示範資料把畫面畫出來，線上資料到了再換掉
 render();
 window.__ready = loadOffers().then(render).then(initAuth);

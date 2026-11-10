@@ -6,19 +6,34 @@ const row = (id, title, extra = {}) => ({
   meal_slots: [], time_from: null, time_to: null, source_url: 'https://www.nownews.com/news/1', source_tier: 2, ...extra,
 });
 
-function fakeApi({ offers = [], user = null, admin = false, favorites = [], pending = [], mine = [], stores = null,
-  fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z' } = {}) {
-  const state = { user, admin, favorites: favorites.map(Number), pending: pending.map(o => ({ ...o })), mine };
-  const log = { calls: [], submits: [], reviews: [], favs: [], logins: 0, logouts: 0 };
+function fakeApi({ offers = [], user = null, admin = false, favorites = [], pending = [], approved = [], rejected = [], mine = [],
+  stores = null, fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z', since = null, changes = [], submitApproved = false } = {}) {
+  const lists = {
+    pending: pending.map(o => ({ status: 'pending', ...o })),
+    approved: approved.map(o => ({ status: 'approved', ...o })),
+    rejected: rejected.map(o => ({ status: 'rejected', ...o })),
+  };
+  const state = { user, admin, favorites: favorites.map(Number), lists, mine };
+  const log = { calls: [], submits: [], reviews: [], edits: [], favs: [], logins: 0, logouts: 0 };
   const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
   const me = () => ({ user: state.user, admin: !!state.user && state.admin, favorites: state.user ? state.favorites : [] });
+  const counts = () => ({ pending: lists.pending.length, approved: lists.approved.length, rejected: lists.rejected.length });
+  const move = (id, status) => {
+    let row = null;
+    for (const k of Object.keys(lists)) { const i = lists[k].findIndex(o => o.id === id); if (i >= 0) row = lists[k].splice(i, 1)[0]; }
+    if (row) lists[status].push({ ...row, status });
+    return row;
+  };
   const fetch = async (url, opt = {}) => {
     log.calls.push(url);
     const body = opt.body ? JSON.parse(opt.body) : undefined;
-    if (url === 'offers.json') return offersStatus === 200 ? res(200, { builtAt, offers }) : res(offersStatus, {});
+    if (url === 'offers.json') return offersStatus === 200 ? res(200, { builtAt, since, offers }) : res(offersStatus, {});
     if (url === 'stores.json') return res(200, stores || { b: [], c: [], s: [] });
-    const path = url.replace(/^\/api\//, '');
     if (!url.startsWith('/api/')) return res(404, {});
+    const [path, qs] = url.replace(/^\/api\//, '').split('?');
+    const params = new URLSearchParams(qs || '');
+    if (fail[path]) return res(fail[path][0], { error: fail[path][1] });
+    if (path === 'changes') return res(200, { items: changes });
     if (fail[path]) return res(fail[path][0], { error: fail[path][1] });
     if (path === 'me') return res(200, me());
     if (path === 'login') {
@@ -34,14 +49,23 @@ function fakeApi({ offers = [], user = null, admin = false, favorites = [], pend
       state.favorites = body.on ? [...new Set([...state.favorites, body.offer_id])] : state.favorites.filter(x => x !== body.offer_id);
       return res(200, { ok: true });
     }
-    if (path === 'submit') { log.submits.push(body); return res(200, { ok: true }); }
+    if (path === 'submit') { log.submits.push(body); return res(200, { ok: true, approved: submitApproved }); }
     if (path === 'my-submissions') return res(200, { items: state.mine });
-    if (path === 'review') {
+    if (path === 'review' || path === 'offer') {
       if (!state.admin) return res(403, { error: '只有管理員可以審核' });
-      if (!body) return res(200, { items: state.pending });
-      log.reviews.push(body);
-      state.pending = state.pending.filter(o => !body.ids.includes(o.id));
-      return res(200, { ok: true, count: body.ids.length });
+      if (path === 'review' && !body) return res(200, { items: lists[params.get('status') || 'pending'], counts: counts() });
+      if (path === 'review') {
+        log.reviews.push(body);
+        for (const id of body.ids) move(id, body.status);
+        return res(200, { ok: true, count: body.ids.length });
+      }
+      log.edits.push(body);
+      const { id, status, ...fields } = body;
+      const k = Object.keys(lists).find(k => lists[k].some(o => o.id === id));
+      if (!k) return res(404, { error: '這個優惠不存在' });
+      Object.assign(lists[k].find(o => o.id === id), fields);
+      const row = status ? move(id, status) : lists[k].find(o => o.id === id);
+      return res(200, { ok: true, item: { ...lists[status || k].find(o => o.id === id) || row } });
     }
     return res(404, { error: '找不到這個功能' });
   };

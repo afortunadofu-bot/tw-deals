@@ -131,8 +131,17 @@ export function rowOut(r) {
     regions: arr(r.regions), venue_name: r.venue_name, lat: r.lat, lng: r.lng, source_url: r.source_url,
     source_tier: r.source_tier, meal_slots: arr(r.meal_slots), time_from: r.time_from, time_to: r.time_to,
     submitted_by: r.submitted_by ? true : null, created_at: r.created_at,
+    status: r.status, reviewed_at: r.reviewed_at,
   };
 }
+
+/* 審核頁看得到的狀態。approved 只列還沒過期的；rejected 列最近審過的 */
+const REVIEW_QUERY = {
+  pending: "select * from offers where status = 'pending' order by created_at, id limit 500",
+  approved: "select * from offers where status = 'approved' and (ends_at is null or ends_at >= ?) order by coalesce(ends_at, '9999-12-31'), id limit 500",
+  rejected: "select * from offers where status = 'rejected' order by reviewed_at desc, id desc limit 200",
+};
+const ISO_MS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
 /* ---- 路由 ---- */
 async function readBody(req) {
@@ -145,6 +154,21 @@ export async function handle(req, env, deps = {}) {
   const path = url.pathname.replace(/^\/api\/?/, '').replace(/\/$/, '');
   try {
     if (!db) throw new HttpError(503, '資料庫還沒準備好');
+
+    /* 匯出 offers.json 之後才上架、改過、下架的優惠。網頁讀完 offers.json 會來問一次，所以按了上架馬上就看得到，
+       不用等下一次匯出（每小時）。不用登入；同一個 since 一分鐘內的請求由 Cloudflare 快取回答，不會每次都查資料庫。 */
+    if (path === 'changes' && req.method === 'GET') {
+      const since = url.searchParams.get('since') || '';
+      if (!ISO_MS.test(since)) throw new HttpError(400, '時間格式不對');
+      const cache = deps.cache !== undefined ? deps.cache : (globalThis.caches && caches.default);
+      const key = new Request(url.toString(), {method: 'GET'});
+      if (cache) { const hit = await cache.match(key); if (hit) return hit; }
+      const r = await db.prepare('select * from offers where reviewed_at > ? order by reviewed_at limit 500').bind(since).all();
+      const res = json({items: r.results.map(rowOut)}, 200, {'Cache-Control': 'public, max-age=60'});
+      if (cache) await cache.put(key, res.clone());
+      return res;
+    }
+
     if (req.method === 'POST') {
       const origin = req.headers.get('Origin');
       if (origin && origin !== url.origin) throw new HttpError(403, '不是從這個網站送出的，擋下來了');
@@ -199,14 +223,16 @@ export async function handle(req, env, deps = {}) {
       const o = cleanSubmission(await readBody(req), todayTW());
       const n = await db.prepare('select count(*) as n from offers where submitted_by = ? and created_at >= ?')
         .bind(user.id, twMidnightUTC()).first();
-      if (n.n >= DAILY_SUBMIT_LIMIT) throw new HttpError(429, '今天投稿太多次了，明天再來');
-      // 狀態、投稿人、來源等級由這裡決定，不管前端送什麼
+      const admin = await isAdmin(db, user);
+      if (!admin && n.n >= DAILY_SUBMIT_LIMIT) throw new HttpError(429, '今天投稿太多次了，明天再來');
+      // 狀態、投稿人、來源等級由這裡決定，不管前端送什麼。管理員自己投的直接上架
       await db.prepare(`insert into offers(brand_name, category, title, detail, deal_type, payment_req, membership,
-          starts_at, ends_at, regions, meal_slots, time_from, time_to, source_url, source_tier, status, submitted_by)
-          values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 4, 'pending', ?)`)
+          starts_at, ends_at, regions, meal_slots, time_from, time_to, source_url, source_tier, status, submitted_by, reviewed_at)
+          values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 4, ?, ?, ?)`)
         .bind(o.brand_name, o.category, o.title, o.detail, o.deal_type, o.payment_req, o.membership,
-          o.starts_at, o.ends_at, o.regions, o.meal_slots, o.time_from, o.time_to, o.source_url, user.id).run();
-      return json({ok: true});
+          o.starts_at, o.ends_at, o.regions, o.meal_slots, o.time_from, o.time_to, o.source_url,
+          admin ? 'approved' : 'pending', user.id, admin ? new Date().toISOString() : null).run();
+      return json({ok: true, approved: admin});
     }
 
     if (path === 'my-submissions' && req.method === 'GET') {
@@ -218,18 +244,45 @@ export async function handle(req, env, deps = {}) {
 
     if (path === 'review' && req.method === 'GET') {
       await needAdmin();
-      const r = await db.prepare("select * from offers where status = 'pending' order by created_at, id limit 300").all();
-      return json({items: r.results.map(rowOut)});
+      const status = url.searchParams.get('status') || 'pending';
+      if (!REVIEW_QUERY[status]) throw new HttpError(400, '沒有這個分類');
+      const q = db.prepare(REVIEW_QUERY[status]);
+      const r = await (status === 'approved' ? q.bind(todayTW()) : q).all();
+      const c = await db.prepare(`select
+          sum(status = 'pending') as pending,
+          sum(status = 'approved' and (ends_at is null or ends_at >= ?)) as approved,
+          sum(status = 'rejected') as rejected from offers`).bind(todayTW()).first();
+      return json({items: r.results.map(rowOut), counts: {pending: c.pending || 0, approved: c.approved || 0, rejected: c.rejected || 0}});
+    }
+
+    /* 管理員編輯一筆優惠（任何狀態都可以改）。欄位檢查跟投稿一樣，只是不擋「已經結束」（改舊資料用） */
+    if (path === 'offer' && req.method === 'POST') {
+      await needAdmin();
+      const b = await readBody(req);
+      const id = Number(b.id);
+      if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, '這個優惠不存在');
+      const o = cleanSubmission(b, '0000-00-00');
+      const status = b.status == null ? null : String(b.status);
+      if (status && !['approved', 'rejected', 'pending'].includes(status)) throw new HttpError(400, '只能上架、不要或待審核');
+      const r = await db.prepare(`update offers set brand_name = ?, category = ?, title = ?, detail = ?, deal_type = ?, payment_req = ?,
+          membership = ?, starts_at = ?, ends_at = ?, regions = ?, meal_slots = ?, time_from = ?, time_to = ?, source_url = ?,
+          status = coalesce(?, status), reviewed_at = ? where id = ?`)
+        .bind(o.brand_name, o.category, o.title, o.detail, o.deal_type, o.payment_req, o.membership, o.starts_at, o.ends_at,
+          o.regions, o.meal_slots, o.time_from, o.time_to, o.source_url, status, new Date().toISOString(), id).run();
+      if (!r.meta || !r.meta.changes) throw new HttpError(404, '這個優惠不存在');
+      const row = await db.prepare('select * from offers where id = ?').bind(id).first();
+      return json({ok: true, item: rowOut(row)});
     }
 
     if (path === 'review' && req.method === 'POST') {
       await needAdmin();
       const b = await readBody(req);
       const ids = (Array.isArray(b.ids) ? b.ids : []).map(Number).filter(n => Number.isInteger(n) && n > 0).slice(0, 300);
-      if (!['approved', 'rejected'].includes(b.status)) throw new HttpError(400, '只能上架或不要');
+      if (!['approved', 'rejected', 'pending'].includes(b.status)) throw new HttpError(400, '只能上架、不要或待審核');
       if (!ids.length) throw new HttpError(400, '沒有選要審核的優惠');
       const now = new Date().toISOString();
-      await db.batch(ids.map(id => db.prepare("update offers set status = ?, reviewed_at = ? where id = ? and status = 'pending'").bind(b.status, now, id)));
+      // 已上架的也可以改（下架＝改成 rejected）；過期的不動
+      await db.batch(ids.map(id => db.prepare("update offers set status = ?, reviewed_at = ? where id = ? and status != 'expired'").bind(b.status, now, id)));
       return json({ok: true, count: ids.length});
     }
 
