@@ -1,5 +1,8 @@
 # tw-deals 上線步驟
 
+> **2026-11-10 暫停**：壽星日把 Supabase 免費額度用爆了，正在考慮 tw-deals 改放 Cloudflare、不用 Supabase，見 [FREE_TIER_PLAN.md](FREE_TIER_PLAN.md)。
+> 決定之前先不要照這份開 Supabase 專案。
+
 從零到網站上線的完整步驟，照順序做，全部約 1 小時。每一步最後都有「做完會看到什麼」，對得上再往下。
 
 這個站用的服務都跟壽星日**分開**：Supabase 開新專案、Cloudflare 開新的 Pages 專案、Google 登入建新的 Google Cloud 專案。

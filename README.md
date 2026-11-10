@@ -30,6 +30,7 @@
 | `crawler/import_stores.py` | （選用）把分店匯進資料庫；網站不需要，網站讀 `stores.json` |
 | `crawler/import_backlog.py` | 資料庫開好後跑一次，把 `data/crawled/` 匯進去待審核 |
 | `dbtest/` | 用 PGlite 實際執行 schema，檢查可重複執行、過期判斷、權限（`cd dbtest && npm install && node run.mjs`） |
+| `FREE_TIER_PLAN.md` | 長期免費方案規劃：Supabase 還是 Cloudflare |
 | `SETUP.md` | 上線步驟：Supabase、Cloudflare、Google 登入、管理員，含免費額度估算 |
 | `site/` | `python build.py --site` 產生，整個資料夾上傳 Cloudflare（不進 git） |
 | `.github/workflows/crawl.yml` | 每天自動跑爬蟲（排程寫 07:30，GitHub 常延遲，實際約 10:40～12:40） |
@@ -61,6 +62,7 @@ python -m crawler.crawl --limit 3        # 真的整理 3 篇（需要 ANTHROPIC
 
 ## 版本紀錄
 
+- 2026-11-10：長期免費方案規劃（FREE_TIER_PLAN.md）：壽星日 Supabase 額度用爆，比較另開 Supabase 帳號、全放 Cloudflare（Workers＋D1）、完全不要後端三條路，建議全放 Cloudflare；SETUP.md 先標暫停
 - 2026-11-10：為了不超過免費額度：分店改放網站自己的 `stores.json`（Cloudflare 靜態檔，流量不限），不從 Supabase 讀；讀優惠只拿要用的欄位；`python build.py --site` 產生要上傳的 `site/` 資料夾；SETUP.md 改寫成完整上線步驟，附 Supabase、Cloudflare、GitHub、Claude API 的用量估算
 
 - 2026-11-09：真實分店位置：從 OpenStreetMap 抓全台 80 個連鎖品牌、21,209 家店（7-11 5,954、全家 3,629、萊爾富 1,723、全聯 1,073…），沒寫縣市的用附近的店補；品牌別名統一（7-Eleven／OKmart…）；地圖一家店一個點、點下去列出能用的優惠；線上模式分店要用才載；預覽版用真實分店；import_stores 匯入資料庫
