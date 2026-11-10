@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "好康地圖"
-TAG = ("全台超商、手搖飲、速食、餐廳", "今天附近有什麼好康，一次看完")
+TAG = ("全台優惠整理", "超商、手搖飲、速食、餐廳今天的好康")
 BRAND = (255, 90, 54)
 INK = (28, 28, 30)
 MUTED = (110, 110, 115)
@@ -39,10 +39,9 @@ def og() -> None:
     d = ImageDraw.Draw(img)
     logo = pin(220)
     img.paste(logo, (90, 205), logo)
-    d.text((350, 200), NAME, font=ImageFont.truetype(FONT_BOLD, 112), fill=INK)
-    f = ImageFont.truetype(FONT, 40)
-    for i, line in enumerate(TAG):
-        d.text((356, 360 + i * 56), line, font=f, fill=MUTED)
+    d.text((350, 180), NAME, font=ImageFont.truetype(FONT_BOLD, 112), fill=INK)
+    d.text((356, 335), TAG[0], font=ImageFont.truetype(FONT_BOLD, 56), fill=BRAND)
+    d.text((358, 420), TAG[1], font=ImageFont.truetype(FONT, 36), fill=MUTED)
     d.rectangle([0, 600, 1200, 630], fill=BRAND)
     img.save(ROOT / "og.png", optimize=True)
 
