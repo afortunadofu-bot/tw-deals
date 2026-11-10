@@ -8,8 +8,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-NAME = "全台優惠整理"
-TAG = ("超商、手搖飲、速食、餐廳", "今天有什麼優惠，一次看完")
+NAME = "好康地圖"
+TAG = ("全台超商、手搖飲、速食、餐廳", "今天附近有什麼好康，一次看完")
 BRAND = (255, 90, 54)
 INK = (28, 28, 30)
 MUTED = (110, 110, 115)

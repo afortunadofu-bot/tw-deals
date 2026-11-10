@@ -62,7 +62,7 @@ def seo_files(site: Path, url: str, today: str) -> None:
     (site / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f'  <url><loc>{url}</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq></url>\n</urlset>\n', "utf-8")
-    manifest = {"name": "全台優惠整理", "short_name": "優惠整理", "start_url": "/", "display": "standalone",
+    manifest = {"name": "好康地圖", "short_name": "好康地圖", "start_url": "/", "display": "standalone",
                 "lang": "zh-Hant-TW", "background_color": "#f7f5f2", "theme_color": "#ff5a36",
                 "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
                           {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
@@ -70,9 +70,9 @@ def seo_files(site: Path, url: str, today: str) -> None:
     (site / "404.html").write_text(
         '<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
-        '<title>找不到這一頁｜全台優惠整理</title><style>body{font-family:system-ui,sans-serif;background:#f7f5f2;color:#1c1c1e;'
+        '<title>找不到這一頁｜好康地圖</title><style>body{font-family:system-ui,sans-serif;background:#f7f5f2;color:#1c1c1e;'
         'display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;text-align:center}a{color:#ff5a36}</style></head>'
-        '<body><div><h1>找不到這一頁</h1><p><a href="/">回到全台優惠整理</a></p></div></body></html>', "utf-8")
+        '<body><div><h1>找不到這一頁</h1><p><a href="/">回到好康地圖</a></p></div></body></html>', "utf-8")
 
 
 def compact_stores(osm: list[dict]) -> dict:

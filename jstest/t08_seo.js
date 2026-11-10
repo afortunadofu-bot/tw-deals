@@ -6,14 +6,14 @@ module.exports = async function () {
   console.log('t08 SEO');
   const { doc } = await boot();
   const meta = sel => (doc.querySelector(sel) || {}).content;
-  check('網頁標題有站名跟關鍵字', /^全台優惠整理｜/.test(doc.title) && /超商/.test(doc.title), doc.title);
-  check('頁面上的大標題是站名', doc.querySelector('h1').textContent === '全台優惠整理');
+  check('網頁標題有站名跟關鍵字', /^好康地圖｜/.test(doc.title) && /超商/.test(doc.title), doc.title);
+  check('頁面上的大標題是站名', doc.querySelector('h1').textContent === '好康地圖');
   check('有搜尋結果用的說明', (meta('meta[name="description"]') || '').length > 40);
   check('canonical 是正式網址', doc.querySelector('link[rel="canonical"]').href === 'https://tw-deals.pages.dev/');
-  check('分享預覽：標題、圖片（完整網址）、大圖卡片', /全台優惠整理/.test(meta('meta[property="og:title"]')) &&
+  check('分享預覽：標題、圖片（完整網址）、大圖卡片', /好康地圖/.test(meta('meta[property="og:title"]')) &&
     meta('meta[property="og:image"]') === 'https://tw-deals.pages.dev/og.png' && meta('meta[name="twitter:card"]') === 'summary_large_image');
   const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent);
-  check('結構化資料（WebSite）格式正確', ld['@type'] === 'WebSite' && ld.name === '全台優惠整理');
+  check('結構化資料（WebSite）格式正確', ld['@type'] === 'WebSite' && ld.name === '好康地圖');
   check('沒有留下沒換掉的佔位字', !/__SITE_URL__|__GOOGLE_CLIENT_ID__/.test(doc.documentElement.outerHTML));
 
   // 部署時塞進去的清單（給搜尋引擎），網頁載入後要被完整卡片換掉，不會重複

@@ -1,7 +1,7 @@
 > **2026-11-10 更新**：後端從 Supabase 改成 Cloudflare（Pages＋Functions＋D1），原因跟比較見 [FREE_TIER_PLAN.md](FREE_TIER_PLAN.md)。
 > 下面提到 Supabase、RLS、pg_cron 的地方是當初的規劃，實作以 README 跟 SETUP.md 為準。
 
-# 全台優惠整理站：規劃
+# 好康地圖（全台優惠整理站）：規劃
 
 寫於 2026-11-04。從「壽星日」（birthday-deals）分出來的新站，暫定名稱 `tw-deals`，正式名稱未定。
 

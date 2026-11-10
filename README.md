@@ -1,4 +1,4 @@
-# 全台優惠整理（repo：tw-deals）
+# 好康地圖（repo：tw-deals）
 
 從「壽星日」分出來的新站：整理全台灣各種有檔期的優惠，每天自動爬蟲更新、過期自動下架，並在地圖上顯示附近有哪些優惠。
 
@@ -72,6 +72,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 
 ## 版本紀錄
 
+- 2026-11-10：站名改成「好康地圖」（比「全台優惠整理」好記；網路上沒找到同名，haokangmap.com／.tw 當時都還沒人註冊）；標題、分享預覽圖、主畫面圖示跟著換
 - 2026-11-10：站名定為「全台優惠整理」；SEO：網頁標題跟說明、canonical、分享預覽（og.png）、結構化資料、robots.txt、sitemap.xml、404 頁、手機主畫面圖示；部署時把上架中的優惠先寫進網頁（搜尋引擎不跑 JavaScript 也讀得到）；Search Console 驗證碼可以在 wrangler.toml 設
 - 2026-11-10：開好 Cloudflare D1 資料庫 tw-deals，`wrangler.toml` 填上 database_id
 - 2026-11-10：後端從 Supabase 改成 Cloudflare（Pages＋Functions＋D1）：清單改讀每小時匯出的 `offers.json`（靜態檔，流量不限、不會暫停）；Google 登入改用 Google 官方按鈕＋後端驗證，不用用戶端密鑰；收藏、投稿、審核改打 `/api`，權限在 `worker/api.mjs` 檢查（後端測試 54 項）；爬蟲改寫 D1；新增 `deploy.yml` 自動部署；拿掉 Supabase 的 schema、SDK、config.js；SETUP.md 改寫成 Cloudflare 版
