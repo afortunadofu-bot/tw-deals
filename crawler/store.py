@@ -85,7 +85,13 @@ class D1Store(LocalStore):
         saved = 0
         cols = ", ".join(self.COLUMNS)
         marks = ", ".join("?" * len(self.COLUMNS))
+        from .dedupe import same_offer
         for o in offers:
+            # 同一檔活動被別篇新聞寫過（標題差一兩個字）就不再寫一筆，見 crawler/dedupe.py
+            near = self.db.rows("select id, brand_name, title, starts_at, ends_at from offers "
+                                "where ends_at is ? and status in ('approved', 'pending')", [o.get("ends_at")])
+            if any(same_offer(o, r) for r in near):
+                continue
             vals = [json.dumps(o.get(c) or (["全台"] if c == "regions" else []), ensure_ascii=False)
                     if c in ("regions", "meal_slots") else o.get(c) for c in self.COLUMNS]
             vals = ["" if v is None and c in ("detail", "payment_req", "membership") else v for c, v in zip(self.COLUMNS, vals)]

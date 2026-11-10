@@ -461,6 +461,46 @@ class D1StoreTest(unittest.TestCase):
         self.assertNotIn("__PRERENDER__", page)
 
 
+class DedupeTest(unittest.TestCase):
+    def o(self, title, brand="OK超商", s="2026-11-05", e="2026-11-11", **kw):
+        return {"brand_name": brand, "title": title, "starts_at": s, "ends_at": e, **kw}
+
+    def test_same_offer(self):
+        from crawler.dedupe import same_offer
+        base = self.o("指定飲品39元、2杯69元")
+        self.assertTrue(same_offer(base, self.o("指定飲品單杯39元、2杯69元")))      # 2026-11-10 截圖的情況
+        self.assertTrue(same_offer(base, self.o("指定飲品39元，2杯69元", brand="OKmart")))   # 品牌別名
+        self.assertFalse(same_offer(base, self.o("指定飲品39元、2杯59元")))          # 價錢不同
+        self.assertFalse(same_offer(base, self.o("指定飲品39元、2杯69元", e="2026-11-18")))   # 檔期不同
+        self.assertFalse(same_offer(self.o("雪淋霜霜淇淋買一送一", brand="7-11"),
+                                    self.o("酷聖霜霜淇淋買一送一", brand="7-11")))   # 同天同品牌但不同活動
+        self.assertFalse(same_offer(self.o("門市濃萃美式、精品咖啡買2送2", brand="7-11"),
+                                    self.o("門市現煮咖啡飲品買2送2", brand="7-11")))  # 不確定的留給人判斷
+
+    def test_dedupe_db_keeps_approved_and_longest(self):
+        from crawler.dedupe import dedupe_db
+        db = SqliteD1()
+        for t, st, d in [("指定飲品39元、2杯69元", "pending", "很長的說明很長的說明"), ("指定飲品單杯39元、2杯69元", "approved", ""),
+                         ("指定飲品39元，2杯69元", "pending", "短"), ("霜淇淋買一送一", "approved", "")]:
+            db.query("insert into offers(brand_name, category, title, detail, status, starts_at, ends_at) "
+                     "values ('OK超商', '超商', ?, ?, ?, '2026-11-05', '2026-11-11')", [t, d, st])
+        self.assertEqual(dedupe_db(db), 2)
+        left = [r["title"] for r in db.rows("select title from offers where status in ('approved', 'pending') order by id")]
+        self.assertEqual(left, ["指定飲品單杯39元、2杯69元", "霜淇淋買一送一"])          # 已上架的那筆留下
+        self.assertTrue(all(r["reviewed_at"] for r in db.rows("select reviewed_at from offers where status = 'rejected'")))
+        self.assertEqual(dedupe_db(db), 0)
+
+    def test_store_skips_near_duplicate(self):
+        from crawler.store import D1Store
+        db = SqliteD1()
+        with tempfile.TemporaryDirectory() as tmp:
+            st = D1Store(db, Path(tmp))
+            a = saved_offer(brand="OK超商", title="指定飲品39元、2杯69元", starts_at="2026-11-05", ends_at="2099-11-11")
+            b = saved_offer(brand="OKmart", title="指定飲品單杯39元、2杯69元", starts_at="2026-11-05", ends_at="2099-11-11")
+            self.assertEqual(st.save_offers([a]), 1)
+            self.assertEqual(st.save_offers([b]), 0)
+
+
 class D1ClientTest(unittest.TestCase):
     def test_ensure_schema_statement_by_statement_twice(self):
         import sqlite3

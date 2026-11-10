@@ -102,6 +102,10 @@ def main(argv=None) -> int:
         mark_published(db, args.mark)
         print("記下了這次部署的內容")
         return 0
+    from .dedupe import dedupe_db
+    dup = dedupe_db(db)
+    if dup:
+        print(f"拿掉重複的優惠 {dup} 筆（同品牌、同檔期、標題幾乎一樣，見 crawler/dedupe.py）")
     payload, digest, expired = export(db)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), "utf-8")
