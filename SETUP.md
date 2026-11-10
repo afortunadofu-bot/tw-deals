@@ -1,4 +1,4 @@
-# tw-deals 上線步驟（Cloudflare）
+# 全台優惠整理 上線步驟（Cloudflare）
 
 從零到網站上線，照順序做，全部約 40 分鐘。每一步最後都有「做完會看到什麼」，對得上再往下。
 
@@ -16,6 +16,7 @@ Cloudflare 帳號可以跟壽星日用同一個，tw-deals 是另外一個 Pages
 | 6 | 匯入已經抓到的優惠 | 按一個鈕 | 2 分 |
 | 7 | 把自己設成管理員 | 你 | 2 分 |
 | 8 | 上線後檢查 | 你 | 5 分 |
+| 9 | Google Search Console（SEO） | 你 → 驗證碼貼給 Claude | 10 分 |
 
 可以貼給 Claude 的：帳號編號、資料庫編號、Google 用戶端 ID、網站網址，這些本來就不是祕密。
 **不要貼給 Claude 的**：Cloudflare API Token、Google 用戶端密鑰（這個站根本用不到密鑰）。
@@ -134,7 +135,7 @@ Google 登入畫面上的應用程式名稱是整個專案共用的，共用的�
 
 1. 打開 https://console.cloud.google.com ，上方專案選單 → **新增專案** → 名稱 `tw-deals` → **建立**，建好後切到這個專案
 2. 左邊選單 → **API 和服務 → OAuth 同意畫面**（新介面叫 **Google Auth Platform**）→ **開始使用**：
-   - **應用程式名稱**：網站要叫的名字（暫定 tw-deals，之後可以改）
+   - **應用程式名稱**：`全台優惠整理`（大家登入時會看到這個名字）
    - **使用者支援電子郵件**：你的 Gmail
    - **目標對象**：**外部**
    - **聯絡資訊**：你的 Gmail
@@ -190,6 +191,24 @@ insert into admins(email) values ('你的 Gmail');
 - [ ] 隔天中午前：GitHub Actions 的 crawl 是綠勾，審核頁有新的待審核
 
 有一項不對，把畫面截圖貼給 Claude。
+
+## 9. Google Search Console（讓 Google 搜得到）
+
+網站已經有的 SEO（不用動）：網頁標題跟說明、分享到 LINE／FB 的預覽圖（`og.png`）、sitemap、robots.txt、
+結構化資料、404 頁，還有每次部署會把上架中的優惠直接寫進網頁，搜尋引擎不跑 JavaScript 也讀得到。
+
+還差的是跟 Google 說「這個網站是我的，來收錄」：
+
+1. 打開 https://search.google.com/search-console ，用你的 Gmail 登入
+2. 左上角 **新增資源** → 右邊 **網址前置字元** → 填 `https://tw-deals.pages.dev/` → **繼續**
+3. 驗證方式選 **HTML 標記**，會給你一行 `<meta name="google-site-verification" content="一串字">`
+4. **把 content 裡那串字貼給 Claude**（不是祕密），它會填進 `wrangler.toml` 的 `GOOGLE_SITE_VERIFICATION` 推上去，自動重新部署
+5. 等部署完（約 3 分鐘）回到 Search Console 按 **驗證**
+6. 左邊 **Sitemap** → 填 `sitemap.xml` → **提交**
+
+做完會看到：Sitemap 狀態「成功」。Google 收錄要幾天到幾週，之後可以在 **成效** 看到大家搜什麼字找到網站。
+
+之後買了自己的網域：`wrangler.toml` 的 `SITE_URL` 改成新網址，Search Console 再加一次新網址。
 
 ---
 

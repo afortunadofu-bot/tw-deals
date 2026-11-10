@@ -1,4 +1,4 @@
-# tw-deals（暫定名）— 全台優惠整理站
+# 全台優惠整理（repo：tw-deals）
 
 從「壽星日」分出來的新站：整理全台灣各種有檔期的優惠，每天自動爬蟲更新、過期自動下架，並在地圖上顯示附近有哪些優惠。
 
@@ -25,6 +25,7 @@ Cloudflare Pages
 | `index.html` | 成品（build.py 產生，不要手改） |
 | `offers.json` | 示範資料，品牌和優惠都是虛構的（線上的 `site/offers.json` 是另一個，從資料庫匯出） |
 | `logo.svg` | logo：地圖釘＋％ |
+| `og.png`、`icon-*.png` | 分享預覽圖、手機主畫面圖示（`python tools/make_images.py` 產生） |
 | `schema.sql` | D1 資料表（全部 if not exists，部署、爬蟲時自動執行） |
 | `worker/api.mjs` | 後端：Google 登入驗證、收藏、投稿（每天 10 筆、一律待審）、審核（只有管理員）。權限都在這裡檢查 |
 | `functions/api/[[path]].js` | Cloudflare Pages 把 `/api/*` 交給 `worker/api.mjs` |
@@ -71,6 +72,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 
 ## 版本紀錄
 
+- 2026-11-10：站名定為「全台優惠整理」；SEO：網頁標題跟說明、canonical、分享預覽（og.png）、結構化資料、robots.txt、sitemap.xml、404 頁、手機主畫面圖示；部署時把上架中的優惠先寫進網頁（搜尋引擎不跑 JavaScript 也讀得到）；Search Console 驗證碼可以在 wrangler.toml 設
 - 2026-11-10：開好 Cloudflare D1 資料庫 tw-deals，`wrangler.toml` 填上 database_id
 - 2026-11-10：後端從 Supabase 改成 Cloudflare（Pages＋Functions＋D1）：清單改讀每小時匯出的 `offers.json`（靜態檔，流量不限、不會暫停）；Google 登入改用 Google 官方按鈕＋後端驗證，不用用戶端密鑰；收藏、投稿、審核改打 `/api`，權限在 `worker/api.mjs` 檢查（後端測試 54 項）；爬蟲改寫 D1；新增 `deploy.yml` 自動部署；拿掉 Supabase 的 schema、SDK、config.js；SETUP.md 改寫成 Cloudflare 版
 - 2026-11-10：長期免費方案規劃（FREE_TIER_PLAN.md）：壽星日 Supabase 額度用爆，比較另開 Supabase 帳號、全放 Cloudflare（Workers＋D1）、完全不要後端三條路，建議全放 Cloudflare；SETUP.md 先標暫停

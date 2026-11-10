@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import os
 import sys
@@ -54,6 +55,28 @@ def export(db, now: datetime | None = None) -> tuple[dict, str, int]:
     return {"builtAt": now.strftime("%Y-%m-%dT%H:%M"), "offers": offers}, digest, expired
 
 
+KIND_LABEL = {"discount": "特價", "spend_gift": "滿額送", "bogo": "買一送一", "gift": "免費送", "card_cashback": "刷卡回饋", "points": "點數加倍"}
+
+
+def prerender(offers: list[dict], limit: int = 120) -> str:
+    """上架中的優惠先寫成 HTML，塞進 index.html 的清單位置：搜尋引擎不跑 JavaScript 也讀得到內容。
+    網頁載入後 render() 會用完整的卡片換掉這裡，所以一般人看不到差別。快結束的排前面。"""
+    e = lambda s: html.escape(str(s or ""))
+    md = lambda d: f"{int(d[5:7])}/{int(d[8:10])}" if d else ""
+    rows = sorted(offers, key=lambda o: (o.get("ends_at") or "9999", o["id"]))[:limit]
+    out = []
+    for o in rows:
+        when = f"到 {md(o['ends_at'])}" if o.get("ends_at") else "沒寫結束日"
+        out.append(f'<article class="card"><h3>{e(o["title"])}</h3><p class="meta">{e(o["brand_name"])}・{e(o["category"])}・'
+                   f'{e(KIND_LABEL.get(o.get("deal_type"), "優惠"))}・{e(when)}・{e("、".join(o.get("regions") or ["全台"]))}</p>'
+                   + (f'<p class="detail">{e(o["detail"])}</p>' if o.get("detail") else "") + "</article>")
+    return "".join(out)
+
+
+def inject(index_html: str, offers: list[dict]) -> str:
+    return index_html.replace("<!--__PRERENDER__-->", prerender(offers), 1)
+
+
 def last_published(db) -> str | None:
     rows = db.rows("select value from meta where key = 'published_hash'")
     return rows[0]["value"] if rows else None
@@ -79,6 +102,9 @@ def main(argv=None) -> int:
     payload, digest, expired = export(db)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    index = OUT.parent / "index.html"
+    if index.exists():
+        index.write_text(inject(index.read_text("utf-8"), payload["offers"]), "utf-8")
     changed = digest != last_published(db)
     print(f"offers.json：{len(payload['offers'])} 筆上架中；這次改成過期 {expired} 筆；{'有變動' if changed else '跟上次一樣'}")
     if os.environ.get("GITHUB_OUTPUT"):

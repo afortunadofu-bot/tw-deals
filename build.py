@@ -43,12 +43,36 @@ def crawled_offers(today) -> list[dict]:
     return list(rows.values())
 
 
-SITE_FILES = ["index.html", "logo.svg"]
+SITE_FILES = ["index.html", "logo.svg", "og.png", "icon-180.png", "icon-512.png"]
+
+
+def site_vars() -> dict:
+    """wrangler.toml 的 [vars]：Google 登入用戶端 ID（後端驗證用同一個）、網站網址、Search Console 驗證碼。都不是祕密。"""
+    return tomllib.loads((HERE / "wrangler.toml").read_text(encoding="utf-8")).get("vars", {})
 
 
 def google_client_id() -> str:
-    """Google 登入的用戶端 ID 寫在 wrangler.toml（後端驗證用同一個），這裡塞進網頁給登入按鈕用。不是祕密。"""
-    return tomllib.loads((HERE / "wrangler.toml").read_text(encoding="utf-8"))["vars"].get("GOOGLE_CLIENT_ID", "")
+    return site_vars().get("GOOGLE_CLIENT_ID", "")
+
+
+def seo_files(site: Path, url: str, today: str) -> None:
+    """robots.txt、sitemap.xml、manifest、404 頁。沒有 404.html 的話 Cloudflare 會把亂打的網址都回首頁，
+    搜尋引擎會當成一堆重複頁面。"""
+    (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {url}sitemap.xml\n", "utf-8")
+    (site / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f'  <url><loc>{url}</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq></url>\n</urlset>\n', "utf-8")
+    manifest = {"name": "全台優惠整理", "short_name": "優惠整理", "start_url": "/", "display": "standalone",
+                "lang": "zh-Hant-TW", "background_color": "#f7f5f2", "theme_color": "#ff5a36",
+                "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
+                          {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+    (site / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False), "utf-8")
+    (site / "404.html").write_text(
+        '<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
+        '<title>找不到這一頁｜全台優惠整理</title><style>body{font-family:system-ui,sans-serif;background:#f7f5f2;color:#1c1c1e;'
+        'display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;text-align:center}a{color:#ff5a36}</style></head>'
+        '<body><div><h1>找不到這一頁</h1><p><a href="/">回到全台優惠整理</a></p></div></body></html>', "utf-8")
 
 
 def compact_stores(osm: list[dict]) -> dict:
@@ -76,6 +100,7 @@ def build_site() -> None:
     osm = json.loads((HERE / "data" / "stores_osm.json").read_text(encoding="utf-8"))
     (site / "stores.json").write_text(json.dumps(compact_stores(osm), ensure_ascii=False, separators=(",", ":")),
                                       encoding="utf-8")
+    seo_files(site, site_vars().get("SITE_URL", "/"), datetime.now(TW).date().isoformat())
     files = [p for p in site.rglob("*") if p.is_file()]
     size = sum(p.stat().st_size for p in files)
     print(f"site/ 已產生：{len(files)} 個檔案、{size / 1e6:.1f} MB（offers.json 由 crawler.publish 補上）。")
@@ -138,6 +163,11 @@ def main() -> None:
                         json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     html = html.replace("/*__BRAND_ALIASES__*/", json.dumps(BRAND_ALIASES, ensure_ascii=False, separators=(",", ":")))
     html = html.replace("/*__GOOGLE_CLIENT_ID__*/''", json.dumps(google_client_id()))
+    v = site_vars()
+    html = html.replace("__SITE_URL__", v.get("SITE_URL", "/"))
+    if v.get("GOOGLE_SITE_VERIFICATION"):
+        html = html.replace("<!--__SITE_VERIFICATION__-->",
+                            f'<meta name="google-site-verification" content="{v["GOOGLE_SITE_VERIFICATION"]}">')
     out = "preview.html" if preview else "index.html"
     (HERE / out).write_text(html, encoding="utf-8")
     print(f"{out} 已產生，共 {len(offers)} 筆優惠、{len(stores)} 家分店（{today.isoformat()} 台灣時間）。")

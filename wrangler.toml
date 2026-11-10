@@ -6,6 +6,10 @@ pages_build_output_dir = "site"
 compatibility_date = "2026-10-01"
 
 [vars]
+# 網站正式網址（結尾要有 /）。canonical、分享預覽、sitemap 用。之後買網域要改這裡
+SITE_URL = "https://tw-deals.pages.dev/"
+# Google Search Console 的驗證碼（HTML 標記那種，只填 content 裡的值）。空白＝不放
+GOOGLE_SITE_VERIFICATION = ""
 # Google Cloud → 用戶端 ID（SETUP.md 步驟 4）。空白＝網站上的登入按鈕會說「登入還沒設定好」
 GOOGLE_CLIENT_ID = ""
 

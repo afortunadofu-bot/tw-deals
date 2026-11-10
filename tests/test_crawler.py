@@ -435,6 +435,20 @@ class D1StoreTest(unittest.TestCase):
         _, digest3, _ = export(self.db, now)
         self.assertNotEqual(digest, digest3)                                        # 有新上架：要重新部署
 
+    def test_prerender_for_search_engines(self):
+        from crawler.publish import inject
+        offers = [{"id": 2, "title": "<script>x</script>買一送一", "brand_name": "全家", "category": "超商", "deal_type": "bogo",
+                   "ends_at": "2026-11-20", "regions": ["台北市"], "detail": ""},
+                  {"id": 1, "title": "拿鐵半價", "brand_name": "7-11", "category": "超商", "deal_type": "discount",
+                   "ends_at": "2026-11-12", "regions": [], "detail": "限 App"}]
+        page = inject('<main id="list"><!--__PRERENDER__--></main>', offers)
+        self.assertNotIn("<script>x", page)                                         # 標題裡的 HTML 要轉義
+        self.assertIn("&lt;script&gt;x&lt;/script&gt;買一送一", page)
+        self.assertLess(page.index("拿鐵半價"), page.index("買一送一"))               # 快結束的排前面
+        self.assertIn("到 11/12", page)
+        self.assertIn("全台", page)                                                  # 沒寫地區當全台
+        self.assertNotIn("__PRERENDER__", page)
+
 
 class D1ClientTest(unittest.TestCase):
     def test_ensure_schema_statement_by_statement_twice(self):
