@@ -34,7 +34,7 @@ module.exports = async function () {
   check('登入成功：框關掉、右上角變頭像跟登出', A.doc.querySelector('#loginDlg').hidden && A.doc.querySelector('.avatar').textContent === '小' && !!A.doc.querySelector('#logoutBtn'));
 
   // ---- 沒設定 Google 用戶端 ID：登入框說還沒設定好，不會壞 ----
-  const N = await boot({ fetchImpl: fakeApi({ offers: live }).fetch });
+  const N = await boot({ fetchImpl: fakeApi({ offers: live }).fetch, clientId: '' });
   click(N.win, N.doc.querySelector('#loginBtn'));
   await sleep(10);
   check('還沒設定 Google 登入：說還沒設定好', /登入還沒設定好/.test(N.doc.querySelector('#gMsg').textContent));

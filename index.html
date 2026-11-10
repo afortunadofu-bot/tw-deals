@@ -271,7 +271,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
     </div>
     <div id="reviewList"></div>
   </section>
-  <footer id="foot"></footer>
+  <footer><span id="foot"></span> <a href="privacy.html">隱私權政策</a></footer>
 </div>
 
 <div class="overlay" id="loginDlg" hidden role="dialog" aria-modal="true" aria-labelledby="loginTitle">
@@ -444,7 +444,7 @@ function locate(){
    示範模式沒有後端，收藏先存在這台裝置，讓人還是能試用。
    後端是 Cloudflare 上的 /api（worker/api.mjs），登入狀態放在 cookie，網頁本身不碰任何金鑰。 */
 let LIVE = false, USER = null, IS_ADMIN = false;
-const GOOGLE_CLIENT_ID = "";
+const GOOGLE_CLIENT_ID = "116230782173-cnl3ho827n8v1ldhc9hpohj8mh44li3l.apps.googleusercontent.com";
 async function api(path, body){
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 15000);

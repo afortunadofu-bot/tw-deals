@@ -25,6 +25,7 @@ Cloudflare Pages
 | `index.html` | 成品（build.py 產生，不要手改） |
 | `offers.json` | 示範資料，品牌和優惠都是虛構的（線上的 `site/offers.json` 是另一個，從資料庫匯出） |
 | `logo.svg` | logo：地圖釘＋％ |
+| `privacy.html` | 隱私權政策（Google 登入的「品牌」頁要填這個網址） |
 | `og.png`、`icon-*.png` | 分享預覽圖、手機主畫面圖示（`python tools/make_images.py` 產生） |
 | `schema.sql` | D1 資料表（全部 if not exists，部署、爬蟲時自動執行） |
 | `worker/api.mjs` | 後端：Google 登入驗證、收藏、投稿（每天 10 筆、一律待審）、審核（只有管理員）。權限都在這裡檢查 |
@@ -72,6 +73,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 
 ## 版本紀錄
 
+- 2026-11-10：填上 Google 登入用戶端 ID（登入開始能用）；新增隱私權政策頁 `privacy.html`（Google 登入要發布給所有人用，必填），頁尾加連結、放進 sitemap
 - 2026-11-10：站名改成「好康地圖」（比「全台優惠整理」好記；網路上沒找到同名，haokangmap.com／.tw 當時都還沒人註冊）；標題、分享預覽圖、主畫面圖示跟著換
 - 2026-11-10：站名定為「全台優惠整理」；SEO：網頁標題跟說明、canonical、分享預覽（og.png）、結構化資料、robots.txt、sitemap.xml、404 頁、手機主畫面圖示；部署時把上架中的優惠先寫進網頁（搜尋引擎不跑 JavaScript 也讀得到）；Search Console 驗證碼可以在 wrangler.toml 設
 - 2026-11-10：開好 Cloudflare D1 資料庫 tw-deals，`wrangler.toml` 填上 database_id

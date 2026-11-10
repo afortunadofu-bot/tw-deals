@@ -43,7 +43,7 @@ def crawled_offers(today) -> list[dict]:
     return list(rows.values())
 
 
-SITE_FILES = ["index.html", "logo.svg", "og.png", "icon-180.png", "icon-512.png"]
+SITE_FILES = ["index.html", "privacy.html", "logo.svg", "og.png", "icon-180.png", "icon-512.png"]
 
 
 def site_vars() -> dict:
@@ -61,7 +61,8 @@ def seo_files(site: Path, url: str, today: str) -> None:
     (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {url}sitemap.xml\n", "utf-8")
     (site / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f'  <url><loc>{url}</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq></url>\n</urlset>\n', "utf-8")
+        f'  <url><loc>{url}</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq></url>\n'
+        f'  <url><loc>{url}privacy.html</loc></url>\n</urlset>\n', "utf-8")
     manifest = {"name": "好康地圖", "short_name": "好康地圖", "start_url": "/", "display": "standalone",
                 "lang": "zh-Hant-TW", "background_color": "#f7f5f2", "theme_color": "#ff5a36",
                 "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},

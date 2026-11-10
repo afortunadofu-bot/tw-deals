@@ -11,7 +11,7 @@ SITE_URL = "https://tw-deals.pages.dev/"
 # Google Search Console 的驗證碼（HTML 標記那種，只填 content 裡的值）。空白＝不放
 GOOGLE_SITE_VERIFICATION = ""
 # Google Cloud → 用戶端 ID（SETUP.md 步驟 4）。空白＝網站上的登入按鈕會說「登入還沒設定好」
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "116230782173-cnl3ho827n8v1ldhc9hpohj8mh44li3l.apps.googleusercontent.com"
 
 [[d1_databases]]
 binding = "DB"
