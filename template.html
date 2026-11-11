@@ -215,9 +215,12 @@ header .titles{flex:1;min-width:0}
 @keyframes pulse{50%{opacity:.75}}
 @media (prefers-reduced-motion:reduce){.cd{animation:none}}
 .tag.hot{background:linear-gradient(90deg,#ff6b00,#f03e3e);color:#fff;font-weight:700}
-.pick-one{display:block;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1.5px dashed var(--hot);background:var(--hot-soft);
-  color:var(--hot);font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-align:center}
-.pick-one:hover{border-style:solid}
+.pick-one{margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1.5px dashed var(--hot);background:var(--hot-soft);color:var(--hot);text-align:center}
+.pick-one .pk-t{display:block;font-size:15px;font-weight:700;margin-bottom:8px}
+.pick-one .pk-btns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.pick-one .pk-btns button{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--hot);background:var(--card);color:var(--hot);
+  font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pick-one .pk-btns button:hover{background:var(--hot);color:#fff}
 .picked{background:var(--hot-soft);color:var(--hot);border-radius:12px;padding:8px 10px;margin:0 0 10px;font-weight:700;
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .picked .cf{border-color:var(--hot);color:var(--hot)}
@@ -447,7 +450,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
     </div>
   </div>
   <div class="active-f" id="activeF" hidden aria-label="目前的篩選條件"></div>
-  <button class="pick-one" id="pickOne" hidden></button>
+  <div class="pick-one" id="pickOne" hidden></div>
   <div class="asuser" id="asUserBar" hidden role="status">👀 你正在看一般使用者的畫面<button id="asUserExit">回到管理員</button></div>
   <p class="geo-msg" id="geoMsg" role="status"></p>
 
@@ -1032,7 +1035,7 @@ const BTN_LABEL = {detail: '打開詳細頁', fav: '收藏', share: '分享優�
   fix: '✏️ 有錯／結束了', propose: '提議修改', report: '回報下架', submit: '投稿優惠', login: '登入', map: '看地圖', near: '找最近的分店',
   nav: '導航', source: '看原文／資料來源', coffee: '請我喝咖啡', install: '加到主畫面', filter_cat: '篩「吃什麼」', filter_slot: '篩「幾點吃」',
   filter_when: '篩「哪一天」', county: '選縣市', fav_only: '我的收藏', sort: '換排序', search: '搜尋', related: '點「其他優惠」',
-  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', pick: '🎲 幫我抽一個'};
+  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
 function statBars(rows, label){
   const max = Math.max(1, ...rows.map(r => r.n));
   return `<table class="st"><tbody>${rows.map(r => `<tr><td>${label(r)}</td><td class="st-n">${r.n}</td>
@@ -1369,20 +1372,45 @@ function countdownHtml(o, p){
   return `<span class="cd">⏳ ${left < 60 ? '不到 1 小時' : `還剩 ${Math.floor(left / 60)} 小時`}</span>`;
 }
 
-/* 🎲 不知道吃什麼？從現在清單裡（今天能用的）隨機抽一個，打開詳細頁 */
-let PICK_ID = null;
-function pickPool(){ return SHOWN.filter(([, , p]) => !p.upcoming).map(([, o]) => o); }
+/* 🎲 不知道吃什麼？隨機抽一個，打開詳細頁。三種抽法：
+   list＝現在清單上的（照上面的篩選，今天能用的）；fav＝我的收藏裡今天能用的；near＝現在清單上、離我 2 公里內的（沒有就放寬到 5 公里） */
+let PICK_ID = null, PICK_MODE = 'list', PICK_NOTE = '';
+const PICK_LABEL = {list: '', fav: '從你的收藏', near: '從你附近'};
+function pickPool(mode = 'list'){
+  const today = todayTW();
+  if (mode === 'fav') return OFFERS.filter(o => FAVS.has(String(o.id)) && (p => !p.expired && !p.upcoming)(phase(o, today)));
+  const rows = SHOWN.filter(([, , p]) => !p.upcoming);
+  if (mode !== 'near') return rows.map(([, o]) => o);
+  for (const km of [2, 5]) {
+    const near = rows.filter(([, , , n]) => n && n.km <= km).map(([, o]) => o);
+    if (near.length) return near;
+  }
+  return [];
+}
 function renderPickOne(){
   const n = pickPool().length, b = $('#pickOne');
-  b.hidden = n < 2 || state.view !== 'list' || !$('#reviewWrap').hidden;
-  if (!b.hidden) b.textContent = `🎲 不知道吃什麼？從這 ${n} 個幫你抽一個`;
+  b.hidden = state.view !== 'list' || !$('#reviewWrap').hidden || (!n && !FAVS.size);
+  if (b.hidden) return;
+  b.innerHTML = `<span class="pk-t">🎲 不知道吃什麼？幫你抽一個</span><span class="pk-btns">
+    ${n ? `<button data-pick="list">從這 ${n} 個${state.favOnly ? '收藏' : ''}</button>` : ''}
+    ${state.favOnly ? '' : '<button data-pick="fav">♥ 從收藏</button>'}
+    <button data-pick="near">📍 從附近</button></span>`;
 }
-function pickOne(except){
-  let pool = pickPool();
+async function pickOne(mode = PICK_MODE, except = null){
+  PICK_MODE = mode;
+  if (mode === 'fav' && LIVE && !USER) return openLogin('登入才能從收藏抽', '登入之後，收藏會跟著你的 Google 帳號，換手機也看得到。');
+  if (mode === 'near') {
+    if (!ME && !(await locate())) return toast('拿不到你的位置，先從清單上的抽吧');
+    await ensureStores();
+    render();
+  }
+  let pool = pickPool(mode);
   if (except && pool.length > 1) pool = pool.filter(o => String(o.id) !== String(except));
-  if (!pool.length) return toast('沒有可以抽的，少選幾個條件試試看');
+  if (!pool.length) return toast({fav: '收藏裡沒有今天能用的。先去收藏幾個吧', near: '附近 5 公里內沒有符合的優惠，少選幾個條件試試看'}[mode] || '沒有可以抽的，少選幾個條件試試看');
   const o = pool[Math.floor(Math.random() * pool.length)];
   PICK_ID = String(o.id);
+  const n = mode === 'near' ? nearestOf(o) : null;
+  PICK_NOTE = mode === 'near' && n ? `從你附近抽到這個（${fmtDist(n.km)}）！` : `${PICK_LABEL[mode]}${PICK_LABEL[mode] ? '抽' : '幫你抽'}到這個！`;
   showDetail(o.id);
 }
 
@@ -1635,7 +1663,7 @@ function initFilters(){
     $('#worksOnly').setAttribute('aria-pressed', String(state.works));
     render();
   });
-  $('#pickOne').addEventListener('click', () => pickOne());
+  $('#pickOne').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) pickOne(b.dataset.pick); });
   $('#favOnly').addEventListener('click', () => {
     if (LIVE && !USER) return openLogin('登入才能看收藏', '登入之後，收藏會跟著你的 Google 帳號，換手機也看得到。');
     setFavMode(!state.favOnly);
@@ -1910,7 +1938,7 @@ const TRACK_MAP = [
   ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['#coffeeBtn', 'coffee'],
   ['#installYes', 'install'], ['#catChips .chip', 'filter_cat'], ['#slotChips .chip', 'filter_slot'], ['#whenChips .chip', 'filter_when'],
   ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
-  ['#activeF [data-af], #activeF .clear, #resetAll', 'clear_filters'], ['#worksOnly', 'works_only'], ['#pickOne, [data-repick]', 'pick'],
+  ['#activeF [data-af], #activeF .clear, #resetAll', 'clear_filters'], ['#worksOnly', 'works_only'], ['[data-pick="fav"]', 'pick_fav'], ['[data-pick="near"]', 'pick_near'], ['[data-pick], [data-repick]', 'pick'],
 ];
 function initTrack(){
   document.addEventListener('click', e => {
@@ -2073,7 +2101,7 @@ function openDetail(id){
   const src = o.sourceUrl && /^https?:\/\//i.test(o.sourceUrl) ? `<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener">看原文 ↗</a>` : '';
   $('#detailBox').innerHTML = `<button class="x" id="dClose" aria-label="關掉">×</button>
     <div class="d-brand">${esc(o.brand)}${isNew(o) ? ' <span class="tag new">新</span>' : ''}</div>
-    ${PICK_ID === String(o.id) ? `<div class="picked">🎲 幫你抽到這個！<button class="cf" data-repick>再抽一次</button></div>` : ''}
+    ${PICK_ID === String(o.id) ? `<div class="picked">🎲 ${esc(PICK_NOTE)}<button class="cf" data-repick>再抽一次</button></div>` : ''}
     <h2 id="dTitle">${esc(o.title)}</h2>
     <div class="when ${w.cls}">${esc(w.text)}</div>
     ${o.detail ? `<p class="detail">${esc(o.detail)}</p>` : ''}
@@ -2156,7 +2184,7 @@ function initDetail(){
     if (!o) return;
     const vt = e.target.closest('[data-vote]');
     if (vt) return vote(id, vt.dataset.vote);
-    if (e.target.closest('[data-repick]')) return pickOne(id);
+    if (e.target.closest('[data-repick]')) return pickOne(PICK_MODE, id);
     const rel = e.target.closest('[data-rel]');
     if (rel) return showDetail(rel.dataset.rel);
     if (e.target.closest('[data-dfav]')) { await toggleFav(String(id)); if (!$('#detailDlg').hidden) openDetail(id); return; }

@@ -49,8 +49,9 @@ module.exports = async function () {
 
   // 🎲 幫我抽一個
   const pick = $('#pickOne');
-  check('清單上面有「幫我抽一個」，寫出從幾個抽（還沒開始的不算）', !pick.hidden && /從這 3 個幫你抽一個/.test(pick.textContent), pick.textContent);
-  click(A.win, pick);
+  check('清單上面有「幫我抽一個」：從這幾個（還沒開始的不算）、從收藏、從附近', !pick.hidden && /從這 3 個/.test(pick.textContent) &&
+    /從收藏/.test(pick.textContent) && /從附近/.test(pick.textContent), pick.textContent);
+  click(A.win, pick.querySelector('[data-pick="list"]'));
   const dd = $('#detailDlg');
   check('抽一個：打開詳細頁、寫「幫你抽到這個」', !dd.hidden && /幫你抽到這個/.test(dd.textContent));
   const first = $('#dTitle').textContent;
@@ -58,8 +59,47 @@ module.exports = async function () {
   check('再抽一次：換一個不一樣的', $('#dTitle').textContent !== first && /幫你抽到這個/.test(dd.textContent));
   A.win.dispatchEvent(new A.win.KeyboardEvent('keydown', { key: 'Escape' }));
   click(A.win, cardOf('超商霜淇淋').querySelector('h3'));
-  check('自己點開的詳細頁不會寫「抽到」', !/幫你抽到這個/.test(dd.textContent));
+  check('自己點開的詳細頁不會寫「抽到」', !/抽到這個/.test(dd.textContent));
   A.win.dispatchEvent(new A.win.KeyboardEvent('keydown', { key: 'Escape' }));
+
+  // 從收藏抽：只抽收藏裡今天能用的（還沒開始的不算），再抽一次也從收藏
+  click(A.win, $('#catChips .chip[data-v="超商"]'));   // 上面的篩選不影響從收藏抽
+  for (let i = 0; i < 6; i++) {
+    click(A.win, $('#pickOne [data-pick="fav"]'));
+    await sleep(5);
+    if (!['今天最後一天的拿鐵', '超商霜淇淋'].includes($('#dTitle').textContent)) break;
+    A.win.dispatchEvent(new A.win.KeyboardEvent('keydown', { key: 'Escape' }));
+  }
+  check('從我的收藏抽：只會抽到收藏裡今天能用的', ['今天最後一天的拿鐵', '超商霜淇淋'].includes($('#dTitle').textContent) && /從你的收藏抽到這個/.test(dd.textContent));
+  const f1 = $('#dTitle').textContent;
+  click(A.win, $('[data-repick]'));
+  await sleep(5);
+  check('再抽一次：還是從收藏、換另一個', $('#dTitle').textContent !== f1 && ['今天最後一天的拿鐵', '超商霜淇淋'].includes($('#dTitle').textContent));
+  A.win.dispatchEvent(new A.win.KeyboardEvent('keydown', { key: 'Escape' }));
+  click(A.win, $('#catChips .chip[data-v="超商"]'));
+
+  // 從附近抽：2 公里內的；沒登入也能用
+  const HERE = { lat: 25.04, lng: 121.56 };
+  const nearOffers = [row(11, '樓下的咖啡', { lat: 25.041, lng: 121.561, venue_name: '樓下' }), row(12, '台中的豆花', { lat: 24.15, lng: 120.67, venue_name: '台中' }),
+    row(13, '隔壁巷子的便當', { lat: 25.045, lng: 121.565, venue_name: '巷口' })];
+  const N = await boot({ fetchImpl: fakeApi({ offers: nearOffers }).fetch, geo: HERE });
+  await sleep(20);
+  const got = new Set();
+  for (let i = 0; i < 12; i++) {
+    click(N.win, N.doc.querySelector('#pickOne [data-pick="near"]'));
+    await sleep(5);
+    got.add(N.doc.querySelector('#dTitle').textContent);
+    N.win.dispatchEvent(new N.win.KeyboardEvent('keydown', { key: 'Escape' }));
+  }
+  check('從我附近抽：只抽 2 公里內的，台中的不會出現', !got.has('台中的豆花') && got.size >= 1 && [...got].every(t => /樓下|隔壁/.test(t)), [...got]);
+  click(N.win, N.doc.querySelector('#pickOne [data-pick="near"]'));
+  await sleep(5);
+  check('寫出從附近抽到、離多遠', /從你附近抽到這個（\d+ 公尺）/.test(N.doc.querySelector('#detailDlg').textContent));
+  N.win.dispatchEvent(new N.win.KeyboardEvent('keydown', { key: 'Escape' }));
+  const L = await boot({ fetchImpl: fakeApi({ offers: nearOffers }).fetch });
+  await sleep(20);
+  click(L.win, L.doc.querySelector('#pickOne [data-pick="fav"]'));
+  check('沒登入按從收藏抽：請他登入', !L.doc.querySelector('#loginDlg').hidden);
 
   // 管理員：看使用者畫面
   const ad = fakeApi({ offers, user: ME, admin: true });
