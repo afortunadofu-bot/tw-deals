@@ -194,6 +194,11 @@ header .titles{flex:1;min-width:0}
 @keyframes blink{50%{opacity:.35}}
 .live .feed{flex:1 1 220px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live .feed b{color:var(--ink);font-weight:600}
+.feed-link{all:unset;cursor:pointer;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.feed-link:hover b,.feed-link:focus-visible b{text-decoration:underline}
+.new-peek{display:flex;gap:6px;overflow-x:auto;flex-basis:100%;scrollbar-width:none;padding-bottom:2px}
+.new-peek::-webkit-scrollbar{display:none}
+.new-peek .chip{flex:none;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:30px}
 .newbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--ok-soft);color:var(--ok)}
 .newbar .chip{height:30px}
 .soonbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--hot-soft);color:var(--hot)}
@@ -1035,7 +1040,7 @@ const BTN_LABEL = {detail: '打開詳細頁', fav: '收藏', share: '分享優�
   fix: '✏️ 有錯／結束了', propose: '提議修改', report: '回報下架', submit: '投稿優惠', login: '登入', map: '看地圖', near: '找最近的分店',
   nav: '導航', source: '看原文／資料來源', coffee: '請我喝咖啡', install: '加到主畫面', filter_cat: '篩「吃什麼」', filter_slot: '篩「幾點吃」',
   filter_when: '篩「哪一天」', county: '選縣市', fav_only: '我的收藏', sort: '換排序', search: '搜尋', related: '點「其他優惠」',
-  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
+  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
 function statBars(rows, label){
   const max = Math.max(1, ...rows.map(r => r.n));
   return `<table class="st"><tbody>${rows.map(r => `<tr><td>${label(r)}</td><td class="st-n">${r.n}</td>
@@ -1611,13 +1616,21 @@ function syncSlots(){
 }
 function bindChips(sel, key){
   $(sel).addEventListener('click', e => {
-    const b = e.target.closest('.chip'); if (!b) return;
+    // 只認有 data-when 的按鈕：旁邊的日曆（input）也長得像 chip，點它不能當成換條件
+    const b = e.target.closest(`.chip[data-${key}]`); if (!b) return;
     state[key] = b.dataset[key];
-    for (const x of $(sel).querySelectorAll('.chip')) x.setAttribute('aria-pressed', String(x === b));
+    for (const x of $(sel).querySelectorAll(`.chip[data-${key}]`)) x.setAttribute('aria-pressed', String(x === b));
     if (key === 'when') {
-      // 選日期：旁邊出現日曆，預設今天
-      $('#whenDate').hidden = state.when !== 'date';
-      if (state.when === 'date') { if (!$('#whenDate').value) $('#whenDate').value = todayTW(); state.date = $('#whenDate').value; }
+      // 選日期：旁邊出現日曆，預設今天，順便直接打開日曆
+      const d = $('#whenDate');
+      d.hidden = state.when !== 'date';
+      if (state.when === 'date') {
+        if (!d.value) d.value = todayTW();
+        d.min = todayTW();
+        state.date = d.value;
+        try { d.scrollIntoView({block: 'nearest', inline: 'nearest'}); } catch {}
+        try { if (d.showPicker) d.showPicker(); } catch {}
+      }
     }
     render();
   });
@@ -1860,9 +1873,13 @@ function renderNewBar(){
   const bar = $('#newBar');
   bar.hidden = !n;
   if (!n) return;
+  const fresh = OFFERS.filter(o => isNew(o) && !(o.endsAt && o.endsAt < todayTW()))
+    .sort((a, b) => String(b.approvedAt || '').localeCompare(String(a.approvedAt || ''))).slice(0, 3);
+  const peek = state.onlyNew ? '' : `<span class="new-peek">${fresh.map(o =>
+    `<button class="chip" data-open="${esc(o.id)}" title="看這個優惠">${esc(o.brand)}：${esc(o.title)}</button>`).join('')}</span>`;
   bar.innerHTML = state.onlyNew
     ? `<span>正在看上次來之後新上架的 <b>${n}</b> 個</span><button class="chip" id="newToggle">看全部</button>`
-    : `<span>上次來之後新上架 <b>${n}</b> 個優惠</span><button class="chip" id="newToggle">只看新的</button>`;
+    : `<span>上次來之後新上架 <b>${n}</b> 個優惠</span><button class="chip" id="newToggle">${n > 3 ? `看全部 ${n} 個新的` : '只看新的'}</button>${peek}`;
 }
 
 /* ---- 分享：手機用系統的分享選單，電腦複製連結。連結帶 ?o=編號，打開會直接跳到那張卡片 ---- */
@@ -1937,7 +1954,7 @@ const TRACK_MAP = [
   ['[data-dreport], #moreRemove', 'report'], ['#submitBtn', 'submit'], ['#loginBtn', 'login'], ['#viewSeg [data-view="map"]', 'map'],
   ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['#coffeeBtn', 'coffee'],
   ['#installYes', 'install'], ['#catChips .chip', 'filter_cat'], ['#slotChips .chip', 'filter_slot'], ['#whenChips .chip', 'filter_when'],
-  ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
+  ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
   ['#activeF [data-af], #activeF .clear, #resetAll', 'clear_filters'], ['#worksOnly', 'works_only'], ['[data-pick="fav"]', 'pick_fav'], ['[data-pick="near"]', 'pick_near'], ['[data-pick], [data-repick]', 'pick'],
 ];
 function initTrack(){
@@ -1980,9 +1997,11 @@ function showFeed(){
   const items = (PULSE && PULSE.recent) || [];
   if (!items.length) { $('#liveFeed').textContent = ''; return; }
   const r = items[FEED_I++ % items.length];
-  $('#liveFeed').innerHTML = r.kind === 'works'
+  const has = OFFERS.some(o => String(o.id) === String(r.id));
+  const text = r.kind === 'works'
     ? `${esc(ago(r.t))}有人說<b>「${esc(r.brand)} ${esc(r.title)}」</b>還能用`
     : `${esc(ago(r.t))}${r.kind === 'fav' ? '有人收藏了' : '新上架'}<b>「${esc(r.brand)} ${esc(r.title)}」</b>`;
+  $('#liveFeed').innerHTML = has ? `<button class="feed-link" data-open="${esc(r.id)}" title="看這個優惠">${text} ›</button>` : text;
 }
 function initLive(){
   if (!LIVE) return;
@@ -1990,6 +2009,7 @@ function initLive(){
   setInterval(ping, 60e3);
   setInterval(() => { if (!document.hidden) loadPulse(); }, 120e3);
   setInterval(() => { if (!document.hidden) showFeed(); }, 5000);
+  $('#liveFeed').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) showDetail(b.dataset.open); });
   document.addEventListener('visibilitychange', ping);
 }
 
@@ -2289,6 +2309,8 @@ function initChrome(){
   });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
   $('#newBar').addEventListener('click', e => {
+    const op = e.target.closest('[data-open]');
+    if (op) return showDetail(op.dataset.open);
     if (!e.target.closest('#newToggle')) return;
     state.onlyNew = !state.onlyNew; renderNewBar(); render();
   });
