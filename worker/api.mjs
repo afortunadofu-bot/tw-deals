@@ -230,22 +230,24 @@ export async function handle(req, env, deps = {}) {
       const key = new Request(url.origin + '/api/pulse', {method: 'GET'});
       if (cache) { const hit = await cache.match(key); if (hit) return hit; }
       const b = Math.floor(Date.now() / 300e3);
-      const [pres, day, favs, rf, ra] = await db.batch([
+      const [pres, day, favs, rf, ra, vs, rv] = await db.batch([
         db.prepare('select bucket, n from presence where bucket >= ?').bind(b - 1),
         db.prepare('select visits from daily_visits where day = ?').bind(todayTW()),
         db.prepare("select f.offer_id as id, count(*) as n from favorites f join offers o on o.id = f.offer_id where o.status = 'approved' group by f.offer_id"),
         db.prepare("select f.created_at as t, o.id, o.title, o.brand_name from favorites f join offers o on o.id = f.offer_id where o.status = 'approved' order by f.created_at desc limit 6"),
         db.prepare("select reviewed_at as t, id, title, brand_name from offers where status = 'approved' and reviewed_at is not null and (ends_at is null or ends_at >= ?) order by reviewed_at desc limit 6").bind(todayTW()),
+        db.prepare("select v.offer_id as id, v.up, v.down from votes v join offers o on o.id = v.offer_id where o.status = 'approved' and (v.up > 0 or v.down > 0)"),
+        db.prepare("select v.last_up as t, o.id, o.title, o.brand_name from votes v join offers o on o.id = v.offer_id where o.status = 'approved' and v.last_up is not null order by v.last_up desc limit 4"),
       ]);
       const n = Object.fromEntries(pres.results.map(r => [r.bucket, r.n]));
       // 這一格才剛開始的話人數還沒到齊，跟上一格取大的
       const online = Math.max(n[b] || 0, n[b - 1] || 0);
       const norm = t => String(t || '').replace(' ', 'T').replace(/(\d{2}:\d{2}:\d{2})Z$/, '$1.000Z');
-      const recent = [...rf.results.map(r => ({...r, kind: 'fav'})), ...ra.results.map(r => ({...r, kind: 'new'}))]
+      const recent = [...rf.results.map(r => ({...r, kind: 'fav'})), ...ra.results.map(r => ({...r, kind: 'new'})), ...rv.results.map(r => ({...r, kind: 'works'}))]
         .map(r => ({kind: r.kind, t: norm(r.t), id: r.id, title: r.title, brand: r.brand_name}))
         .sort((x, y) => (x.t < y.t ? 1 : -1)).slice(0, 8);
       const res = json({online, today: day.results[0] ? day.results[0].visits : 0,
-        favs: Object.fromEntries(favs.results.map(r => [r.id, r.n])), recent}, 200, {'Cache-Control': 'public, max-age=60'});
+        favs: Object.fromEntries(favs.results.map(r => [r.id, r.n])), votes: Object.fromEntries(vs.results.map(r => [r.id, [r.up, r.down]])), recent}, 200, {'Cache-Control': 'public, max-age=60'});
       if (cache) await cache.put(key, res.clone());
       return res;
     }
@@ -262,6 +264,21 @@ export async function handle(req, env, deps = {}) {
 
     /* 「我在」：網頁開著的時候每 5 分鐘送一次。first＝這個瀏覽器今天第一次來，算進今天的人數。
        一個人一小時最多寫 12 次，遠低於 D1 一天 10 萬次寫入的免費額度。 */
+    /* 「還能用嗎」：up＝還能用、down＝不能用了；undo＝改按另一個或收回。同一台裝置只算一次由網頁記著，這裡不記是誰 */
+    if (path === 'vote' && req.method === 'POST') {
+      const b = await readBody(req);
+      const id = Number(b.offer_id);
+      if (!Number.isInteger(id) || id <= 0 || !['up', 'down'].includes(b.v)) throw new HttpError(400, '送來的資料格式不對');
+      const ok = await db.prepare("select 1 as ok from offers where id = ? and status = 'approved'").bind(id).first();
+      if (!ok) throw new HttpError(404, '這個優惠已經下架或不存在');
+      const col = b.v, d = b.undo ? -1 : 1, now = new Date().toISOString();
+      await db.prepare(`insert into votes(offer_id, ${col}, last_${col}) values (?, ?, ?)
+          on conflict(offer_id) do update set ${col} = max(0, ${col} + ?), last_${col} = coalesce(?, last_${col})`)
+        .bind(id, Math.max(0, d), d > 0 ? now : null, d, d > 0 ? now : null).run();
+      const r = await db.prepare('select up, down from votes where offer_id = ?').bind(id).first();
+      return json({ok: true, up: r.up, down: r.down});
+    }
+
     if (path === 'ping' && req.method === 'POST') {
       const b = await readBody(req);
       const bucket = Math.floor(Date.now() / 300e3);
@@ -383,7 +400,10 @@ export async function handle(req, env, deps = {}) {
           sum(status = 'approved' and (ends_at is null or ends_at >= ?)) as approved,
           sum(status = 'rejected') as rejected from offers`).bind(todayTW()).first();
       const pc = await db.prepare("select count(*) as n from proposals where status = 'pending'").first();
-      return json({items: r.results.map(rowOut), counts: {pending: c.pending || 0, approved: c.approved || 0, rejected: c.rejected || 0, proposals: pc.n || 0}});
+      const vr = await db.prepare('select offer_id, up, down from votes').all();
+      const vmap = Object.fromEntries(vr.results.map(v => [v.offer_id, v]));
+      const items = r.results.map(x => ({...rowOut(x), votes_up: (vmap[x.id] || {}).up || 0, votes_down: (vmap[x.id] || {}).down || 0}));
+      return json({items, counts: {pending: c.pending || 0, approved: c.approved || 0, rejected: c.rejected || 0, proposals: pc.n || 0}});
     }
 
     /* 管理員編輯一筆優惠（任何狀態都可以改）。欄位檢查跟投稿一樣，只是不擋「已經結束」（改舊資料用） */

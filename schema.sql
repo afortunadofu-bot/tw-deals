@@ -112,3 +112,12 @@ create table if not exists trust (
   user_id text primary key,
   mode    text not null check (mode in ('always', 'never'))
 );
+
+-- 「這個優惠還能用嗎？」不用登入就能按。只記次數，不記是誰（同一台裝置重複按由網頁擋）
+create table if not exists votes (
+  offer_id  integer primary key,
+  up        integer not null default 0,
+  down      integer not null default 0,
+  last_up   text,
+  last_down text
+);

@@ -317,6 +317,28 @@ ok('一般人不能改信任名單', r.status === 403);
 r = await call('GET', 'my-submissions', { cookie: B.cookie });
 ok('我投過的也列出提議跟被採用幾次', Array.isArray(r.data.proposals) && r.data.proposals.length > 0 && r.data.approved >= 1, r.data);
 
+console.log('worker：還能用嗎');
+const okId = q("select id from offers where status = 'approved' order by id limit 1")[0].id;
+r = await call('POST', 'vote', { body: { offer_id: okId, v: 'up' } });
+ok('不用登入就能按「還能用」', r.status === 200 && r.data.up === 1 && r.data.down === 0, r.data);
+await call('POST', 'vote', { body: { offer_id: okId, v: 'down' } });
+await call('POST', 'vote', { body: { offer_id: okId, v: 'down' } });
+r = await call('POST', 'vote', { body: { offer_id: okId, v: 'down', undo: true } });
+ok('「不能用了」也算、可以收回', r.data.down === 1 && r.data.up === 1, r.data);
+r = await call('POST', 'vote', { body: { offer_id: okId, v: 'up', undo: true } });
+r = await call('POST', 'vote', { body: { offer_id: okId, v: 'up', undo: true } });
+ok('收回不會變成負的', r.data.up === 0, r.data);
+r = await call('POST', 'vote', { body: { offer_id: okId, v: 'meh' } });
+ok('亂送：400', r.status === 400);
+const pendId = q("select id from offers where status = 'pending' limit 1")[0];
+if (pendId) { r = await call('POST', 'vote', { body: { offer_id: pendId.id, v: 'up' } }); ok('還沒上架的不能投', r.status === 404); }
+r = await call('POST', 'vote', { body: { offer_id: okId, v: 'up' }, origin: 'https://evil.example.com' });
+ok('別的網站不能灌票', r.status === 403);
+r = await call('GET', 'pulse');
+ok('熱度裡有每筆的票數、最近動態有「有人說還能用」', r.data.votes && JSON.stringify(r.data.votes[okId]) === '[0,1]' && r.data.recent.some(x => x.kind === 'works'), r.data.votes);
+r = await call('GET', 'review?status=approved', { cookie: A.cookie });
+ok('管理員已上架分頁看得到票數', r.data.items.find(x => x.id === okId).votes_down === 1);
+
 console.log('worker：登出、其他');
 r = await call('POST', 'logout', { cookie: A.cookie });
 ok('登出：清掉 cookie', r.status === 200 && /Max-Age=0/.test(r.setCookie));
