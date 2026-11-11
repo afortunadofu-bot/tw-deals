@@ -446,6 +446,14 @@ class D1StoreTest(unittest.TestCase):
         _, digest3, _ = export(self.db, now)
         self.assertNotEqual(digest, digest3)                                        # 有新上架：要重新部署
 
+    def test_publish_unifies_brand_names(self):
+        from crawler.publish import export
+        for b in ("OKmart", "OK超商", "統一超商", "沒在別名表的店"):
+            self.db.query("insert into offers(brand_name, category, title, status, regions, meal_slots) "
+                          "values (?, '超商', ?, 'approved', '[]', '[]')", [b, b + "的優惠"])
+        payload, _, _ = export(self.db, datetime(2026, 11, 10, 9, 0, tzinfo=timezone(timedelta(hours=8))))
+        self.assertEqual([o["brand_name"] for o in payload["offers"]], ["OK超商", "OK超商", "7-11", "沒在別名表的店"])
+
     def test_prerender_for_search_engines(self):
         from crawler.publish import inject
         offers = [{"id": 2, "title": "<script>x</script>買一送一", "brand_name": "全家", "category": "超商", "deal_type": "bogo",

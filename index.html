@@ -210,6 +210,8 @@ header .titles{flex:1;min-width:0}
 .cf[aria-pressed="true"] b{color:var(--sel-ink)}
 .cf.fix{margin-left:auto;border-color:var(--hot);color:var(--hot)}
 .warn{font-size:13px;color:var(--hot);background:var(--hot-soft);border-radius:8px;padding:4px 8px}
+.warn+.warn{margin-top:4px}
+.warn.wk,.warn.old{color:var(--ink);background:var(--bg);border:1px dashed var(--line)}
 /* 詳細頁 */
 .detail-modal{max-width:520px;text-align:left;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
 .detail-modal h2{text-align:left;margin:4px 0 6px;font-size:20px}
@@ -835,7 +837,8 @@ async function loadReview(tab = RV.tab){
     const d = await api('review?status=' + tab);
     RV.items = d.items.map(r => ({...fromRow(r), status: r.status, votesUp: r.votes_up || 0, votesDown: r.votes_down || 0}));
     // 已上架：很多人說不能用了的排最前面，先看
-    if (tab === 'approved') RV.items.sort((a, b) => (badSign(b) - badSign(a)) || ((b.votesDown || 0) - (a.votesDown || 0)));
+    if (tab === 'approved') RV.items.sort((a, b) => (badSign(b) - badSign(a)) || ((b.votesDown || 0) - (a.votesDown || 0)) ||
+      (staleDays(b) - staleDays(a)));
     RV.counts = d.counts || RV.counts;
     if (tab === 'pending') PENDING = RV.items;
   } catch (error) { RV.items = []; toast('讀不到優惠：' + zhErr(error)); }
@@ -881,6 +884,7 @@ function renderReview(){
     const id = String(o.id), d = days(o);
     const tags = [o.submittedBy ? '<span class="tag user">網友投稿</span>' : '',
       badSign(o) ? `<span class="tag soon">${o.votesDown} 人說不能用了</span>` : '',
+      staleDays(o) ? `<span class="tag soon">上架 ${staleDays(o)} 天、沒寫結束日</span>` : '',
       d != null && d < 0 ? '<span class="tag past">已經結束</span>' : d != null && d <= 2 ? `<span class="tag soon">${d === 0 ? '今天' : d + ' 天後'}結束</span>` : ''].join(' ');
     return `<article class="rv${RV.sel.has(id) ? ' sel' : ''}" data-id="${esc(id)}">
     <input type="checkbox" data-pick aria-label="選這筆" ${RV.sel.has(id) ? 'checked' : ''}>
@@ -1229,6 +1233,7 @@ function card(o, p, near){
     o.timeFrom && o.timeTo ? `<span class="tag time">⏰ ${esc(o.timeFrom)}–${esc(o.timeTo)}</span>` : '',
     o.paymentReq ? `<span class="tag pay">${esc(o.paymentReq)}</span>` : '',
     o.membership ? `<span class="tag">限${esc(o.membership)}</span>` : '',
+    weekdaysOf(o) ? `<span class="tag time">📅 ${esc(wdLabel(weekdaysOf(o)))}才有</span>` : '',
   ].join('');
   const isN = isNew(o);
   const src = TIERS[o.sourceTier] || '不明';
@@ -1323,7 +1328,7 @@ function loadScript(src, ms){
   });
 }
 const fromRow = r => ({
-  id: r.id, brandId: r.brand_id, brand: r.brand_name, category: r.category, title: r.title, detail: r.detail || '',
+  id: r.id, brandId: r.brand_id, brand: canonBrand(r.brand_name), category: r.category, title: r.title, detail: r.detail || '',
   dealType: r.deal_type, paymentReq: r.payment_req || '', membership: r.membership || '',
   startsAt: r.starts_at, endsAt: r.ends_at, regions: r.regions && r.regions.length ? r.regions : ['全台'],
   venueName: r.venue_name, lat: r.lat, lng: r.lng, sourceUrl: r.source_url, sourceTier: r.source_tier,
@@ -1750,8 +1755,53 @@ const VOTE_KEY = 'twdeals.votes';
 let VOTED = {};
 try { VOTED = JSON.parse(localStorage.getItem(VOTE_KEY) || '{}') || {}; } catch {}
 const badSign = o => (o.votesDown || 0) >= 3 && (o.votesDown || 0) > (o.votesUp || 0);
+
+/* 沒寫結束日、上架超過 30 天：可能早就結束了，提醒一下（管理員那邊也排前面） */
+const STALE_DAYS = 30;
+function staleDays(o){
+  if (o.endsAt || !o.approvedAt) return 0;
+  const d = Math.floor((Date.parse(todayTW()) - Date.parse(String(o.approvedAt).slice(0, 10))) / 864e5);
+  return d >= STALE_DAYS ? d : 0;
+}
+
+/* 「每週三會員日」「平日咖啡 7 折」這種：從標題、條件找出星期幾才有。
+   「11/12（週三）」這種日期後面的星期不算。找不到或七天都有就當作每天都能用。 */
+const WD = '日一二三四五六';
+const wdIdx = c => c === '天' ? 0 : WD.indexOf(c);
+function weekdaysOf(o){
+  if (o._wd !== undefined) return o._wd;
+  const t = (o.title + ' ' + (o.detail || '')).normalize('NFKC');
+  const set = new Set();
+  const re = /(?:每|逢)?(?:週|周|星期|禮拜)([一二三四五六日天](?:\s*[、,及和與]\s*(?:週|周|星期|禮拜)?[一二三四五六日天])*)(?:\s*[至到~～\-–]\s*(?:週|周|星期|禮拜)?([一二三四五六日天]))?/g;
+  let m;
+  while ((m = re.exec(t))) {
+    const before = t.slice(Math.max(0, m.index - 8), m.index);
+    if (/\d{1,2}\s*[\/月]\s*\d{1,2}\s*日?\s*\(?\s*$/.test(before) || /\($/.test(before)) continue;   // 日期後面的（週三）
+    const days = m[1].match(/[一二三四五六日天]/g).map(wdIdx);
+    if (m[2] != null) { const a = days[days.length - 1], b = wdIdx(m[2]); for (let d = a; d !== b; d = (d + 1) % 7) set.add(d); set.add(b); }
+    days.forEach(d => set.add(d));
+  }
+  if (/平日/.test(t) && !/平日價/.test(t)) [1, 2, 3, 4, 5].forEach(d => set.add(d));
+  if (/週末|周末/.test(t)) [6, 0].forEach(d => set.add(d));
+  o._wd = set.size && set.size < 7 ? [...set].sort((a, b) => a - b) : null;
+  return o._wd;
+}
+function wdLabel(days){
+  const k = days.join('');
+  if (k === '12345') return '平日';
+  if (k === '06') return '週末';
+  return '週' + days.map(d => WD[d]).join('、');
+}
+const todayWd = () => new Date(todayTW() + 'T00:00:00Z').getUTCDay();
 function warnHtml(o){
-  return badSign(o) ? `<div class="warn">⚠️ ${o.votesDown} 人說不能用了，去之前先確認一下</div>` : '';
+  const out = [];
+  if (badSign(o)) out.push(`<div class="warn">⚠️ ${o.votesDown} 人說不能用了，去之前先確認一下</div>`);
+  const wd = weekdaysOf(o);
+  if (wd && !wd.includes(todayWd()) && !phase(o, todayTW()).upcoming)
+    out.push(`<div class="warn wk">📅 今天週${WD[todayWd()]}不能用，${wdLabel(wd)}才有</div>`);
+  const st = staleDays(o);
+  if (st) out.push(`<div class="warn old">🕰 ${st} 天前整理的，沒寫結束日，可能已經結束了，去之前確認一下</div>`);
+  return out.join('');
 }
 function footHtml(o){
   const id = esc(o.id), my = VOTED[o.id];

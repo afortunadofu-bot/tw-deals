@@ -23,6 +23,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import d1
+from .kinds import canon_brand
 
 ROOT = Path(__file__).resolve().parent.parent
 TW = timezone(timedelta(hours=8))
@@ -49,6 +50,7 @@ def export(db, now: datetime | None = None) -> tuple[dict, str, int]:
     offers = []
     for r in rows:
         o = {k: r.get(k) for k in FIELDS}
+        o["brand_name"] = canon_brand(o["brand_name"])   # OKmart、OK超商 顯示成同一家
         o["regions"] = _arr(r.get("regions")) or ["全台"]
         o["meal_slots"] = _arr(r.get("meal_slots"))
         offers.append(o)
