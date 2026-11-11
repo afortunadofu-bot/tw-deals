@@ -42,6 +42,21 @@ module.exports = async function () {
   check('按 Esc 關掉', dd.hidden);
   click(A.win, cardOf(A.doc, '拿鐵第二杯半價').querySelector('.share'));
   check('點卡片上的按鈕不會打開詳細頁', dd.hidden);
+  await sleep(50);
+  check('詳細頁關掉：網址整理乾淨、後面的清單可以捲', !/o=/.test(A.win.location.search) && !A.doc.documentElement.classList.contains('modal-open'));
+
+  // 詳細頁下面：同一家的其他優惠；點了換成那一筆；手機按返回關掉
+  const R = await boot();
+  const rc = R.doc.querySelector('.card');
+  click(R.win, rc.querySelector('h3'));
+  check('打開詳細頁：網址記著是哪一筆、後面不捲', R.win.location.search === '?o=' + rc.dataset.id && R.doc.documentElement.classList.contains('modal-open'));
+  const rel = [...R.doc.querySelectorAll('#detailBox [data-rel]')];
+  check('詳細頁下面列出其他優惠，不含自己', rel.length > 0 && rel.length <= 3 && !rel.some(x => x.dataset.rel === rc.dataset.id) && /的其他優惠|你可能也會喜歡/.test(R.doc.querySelector('#detailBox').textContent));
+  click(R.win, rel[0]);
+  check('點其他優惠：換成那一筆', R.doc.querySelector('#detailBox').dataset.id === rel[0].dataset.rel && R.win.location.search === '?o=' + rel[0].dataset.rel);
+  R.win.history.back();
+  await sleep(50);
+  check('按返回：關掉詳細頁，不是離開網站', R.doc.querySelector('#detailDlg').hidden && !/o=/.test(R.win.location.search));
 
   // 登入了：不能用了 → 直接問要不要回報下架；詳細頁的提議修改
   const b = fakeApi({ offers, user: ME, pulse });

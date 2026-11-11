@@ -211,7 +211,7 @@ header .titles{flex:1;min-width:0}
 .cf.fix{margin-left:auto;border-color:var(--hot);color:var(--hot)}
 .warn{font-size:13px;color:var(--hot);background:var(--hot-soft);border-radius:8px;padding:4px 8px}
 /* 詳細頁 */
-.detail-modal{max-width:520px;text-align:left}
+.detail-modal{max-width:520px;text-align:left;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
 .detail-modal h2{text-align:left;margin:4px 0 6px;font-size:20px}
 .detail-modal .d-brand{color:var(--muted);font-size:14px;font-weight:600}
 .detail-modal dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;margin:10px 0}
@@ -219,10 +219,20 @@ header .titles{flex:1;min-width:0}
 .detail-modal dd{margin:0}
 .detail-modal .d-stores{font-size:14px;margin:8px 0;padding:0;list-style:none}
 .detail-modal .d-stores li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
-.detail-modal .d-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.detail-modal .d-row .cf{height:36px;font-size:14px}
+.detail-modal .d-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.detail-modal .d-row .cf{height:40px;font-size:14px;margin:0;justify-content:center}
+.detail-modal .d-row.fixes{grid-template-columns:1fr;border-top:1px dashed var(--line);padding-top:10px}
+@media (min-width:480px){.detail-modal .d-row.fixes{grid-template-columns:1fr 1fr}}
 .detail-modal .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--muted)}
 .modal{position:relative}
+html.modal-open{overflow:hidden}
+.detail-modal .d-sub{font-size:14px;color:var(--muted);margin:14px 0 6px}
+.detail-modal .d-rel{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.detail-modal .rel{width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 10px;
+  font:inherit;color:var(--ink);cursor:pointer;display:grid;gap:2px}
+.detail-modal .rel b{font-size:14px}
+.detail-modal .rel small{color:var(--muted);font-size:12px}
+.detail-modal .rel:hover{border-color:var(--hot)}
 /* 目前篩了哪些條件 */
 .active-f{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px}
 .active-f button{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
@@ -1494,14 +1504,12 @@ function initFilters(){
     if (e.target.closest('#favExit')) return setFavMode(false);
     if (e.target.closest('a, button, select, input')) return;
     const c = e.target.closest('.card');
-    if (c) openDetail(c.dataset.id);
-    if (e.target.closest('#resetAll')) resetAll();
-    if (e.target.closest('#favExit')) setFavMode(false);
+    if (c) showDetail(c.dataset.id);
   });
   $('#count').addEventListener('click', e => { if (e.target.closest('#favExit')) setFavMode(false); });
   $('#list').addEventListener('keydown', e => {
     if (e.key !== 'Enter' || !e.target.classList || !e.target.classList.contains('card')) return;
-    openDetail(e.target.dataset.id);
+    showDetail(e.target.dataset.id);
   });
   let t; $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; render(); }, 150); });
 }
@@ -1780,7 +1788,7 @@ function openDetail(id){
   const p = phase(o, todayTW()), w = whenLabel(o, p), fav = FAVS.has(String(o.id));
   const regions = o.regions.includes('全台') ? '全台' : o.regions.join('、');
   const rows = [
-    ['什麼時候', `${o.startsAt ? md(o.startsAt) : '即日起'} ～ ${o.endsAt ? md(o.endsAt) : '沒寫結束日'}（${w.text}）`],
+    ['什麼時候', `${o.startsAt ? md(o.startsAt) : '即日起'} ～ ${o.endsAt ? md(o.endsAt) : '沒寫結束日'}`],
     o.timeFrom && o.timeTo ? ['幾點能用', `${o.timeFrom}–${o.timeTo}`] : null,
     ['哪裡', o.venueName ? `${o.venueName}・${regions}` : regions],
     ['類型', `${o.category}・${DEAL_TYPES[o.dealType] || '優惠'}`],
@@ -1810,17 +1818,67 @@ function openDetail(id){
     <div class="d-row">
       <button class="cf" data-dfav aria-pressed="${fav}">${fav ? '♥ 已收藏' : '♡ 收藏'}</button>
       <button class="cf" data-dshare>↗ 分享</button>
+    </div>
+    <div class="d-row">
       <button class="cf" data-vote="up" data-id="${esc(o.id)}" aria-pressed="${VOTED[o.id] === 'up'}">👍 還能用</button>
       <button class="cf" data-vote="down" data-id="${esc(o.id)}" aria-pressed="${VOTED[o.id] === 'down'}">👎 不能用了</button>
     </div>
-    <div class="d-row">
+    <div class="d-row fixes">
       <button class="cf fix" data-dedit>✏️ 內容有錯，提議修改</button>
       <button class="cf fix" data-dreport>🚩 活動結束了，回報下架</button>
-    </div>`;
+    </div>
+    ${relatedHtml(o)}`;
   $('#detailBox').dataset.id = o.id;
+  $('#detailBox').scrollTop = 0;
   $('#detailDlg').hidden = false;
+  document.documentElement.classList.add('modal-open');   // 後面的清單不要跟著捲
 }
-function closeDetail(){ $('#detailDlg').hidden = true; }
+
+/* 同一家的其他優惠優先，不夠再補同類型的；過期的不放 */
+function relatedOffers(o, n = 3){
+  const today = todayTW();
+  const ok = x => String(x.id) !== String(o.id) && !phase(x, today).expired;
+  const same = OFFERS.filter(x => ok(x) && brandKey(x) === brandKey(o));
+  const cat = OFFERS.filter(x => ok(x) && brandKey(x) !== brandKey(o) && x.category === o.category);
+  const byFav = (a, b) => (b.favCount || 0) - (a.favCount || 0);
+  return {same: same.sort(byFav).slice(0, n), more: cat.sort(byFav).slice(0, Math.max(0, n - same.length))};
+}
+function relatedHtml(o){
+  const {same, more} = relatedOffers(o);
+  const li = x => `<li><button class="rel" data-rel="${esc(x.id)}"><b>${esc(x.title)}</b><small>${esc(x.brand)}・${esc(whenLabel(x, phase(x, todayTW())).text)}</small></button></li>`;
+  let h = '';
+  if (same.length) h += `<h3 class="d-sub">${esc(o.brand)}的其他優惠</h3><ul class="d-rel">${same.map(li).join('')}</ul>`;
+  if (more.length) h += `<h3 class="d-sub">你可能也會喜歡</h3><ul class="d-rel">${more.map(li).join('')}</ul>`;
+  return h;
+}
+
+/* 手機按「返回」要關掉詳細頁，不是離開網站：使用者點開的時候在上一頁裡多記一筆 */
+let DETAIL_PUSHED = false;
+function showDetail(id){
+  const was = !$('#detailDlg').hidden;
+  openDetail(id);
+  try {
+    const url = location.pathname + '?o=' + encodeURIComponent(id) + location.hash;
+    if (was && DETAIL_PUSHED) history.replaceState({d: String(id)}, '', url);
+    else { history.pushState({d: String(id)}, '', url); DETAIL_PUSHED = true; }
+  } catch {}
+}
+function hideDetail(){
+  $('#detailDlg').hidden = true;
+  document.documentElement.classList.remove('modal-open');
+}
+function closeDetail(){
+  if ($('#detailDlg').hidden) return;
+  hideDetail();
+  try {
+    if (DETAIL_PUSHED) { DETAIL_PUSHED = false; history.back(); }
+    else if (/[?&]o=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);   // 分享連結進來的：關掉就把網址整理乾淨
+  } catch {}
+}
+addEventListener('popstate', e => {
+  if ($('#detailDlg').hidden) return;
+  if (!(e.state && e.state.d)) { DETAIL_PUSHED = false; hideDetail(); }
+});
 function initDetail(){
   $('#detailDlg').addEventListener('click', async e => {
     if (e.target.id === 'detailDlg' || e.target.closest('#dClose')) return closeDetail();
@@ -1829,6 +1887,8 @@ function initDetail(){
     if (!o) return;
     const vt = e.target.closest('[data-vote]');
     if (vt) return vote(id, vt.dataset.vote);
+    const rel = e.target.closest('[data-rel]');
+    if (rel) return showDetail(rel.dataset.rel);
     if (e.target.closest('[data-dfav]')) { await toggleFav(String(id)); if (!$('#detailDlg').hidden) openDetail(id); return; }
     if (e.target.closest('[data-dshare]')) return shareOffer(id);
     if (e.target.closest('[data-dedit]')) { closeDetail(); return needLoginThen(o, () => openPropose(o)); }
