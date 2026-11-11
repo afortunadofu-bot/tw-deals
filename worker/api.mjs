@@ -145,7 +145,7 @@ const REVIEW_QUERY = {
 /* 點閱統計記得到的按鈕（網頁 TRACK_MAP 對應到這些名字）。不在清單上的直接丟掉，免得被塞爆 */
 export const TRACK_BUTTONS = new Set(['detail', 'fav', 'share', 'share_site', 'vote_up', 'vote_down', 'fix', 'propose', 'report',
   'submit', 'login', 'map', 'near', 'nav', 'source', 'coffee', 'install', 'filter_cat', 'filter_slot', 'filter_when', 'county',
-  'fav_only', 'sort', 'search', 'related', 'soon', 'newbar', 'totop', 'clear_filters', 'works_only', 'pick', 'pick_fav', 'pick_near', 'feed', 'coffee_go', 'coffee_seen', 'coffee_nudge', 'promo_bday', 'promo_brand', 'promo_seen', 'feedback', 'tab_home', 'tab_map', 'tab_fav', 'tab_me', 'filter_sheet', 'tab_pick', 'rail_last', 'rail_hot']);
+  'fav_only', 'sort', 'search', 'related', 'soon', 'newbar', 'totop', 'clear_filters', 'works_only', 'pick', 'pick_fav', 'pick_near', 'feed', 'coffee_go', 'coffee_seen', 'coffee_nudge', 'promo_bday', 'promo_brand', 'promo_seen', 'feedback', 'tab_home', 'tab_map', 'tab_fav', 'tab_me', 'filter_sheet', 'tab_pick', 'rail_last', 'rail_hot', 'support_x', 'more']);
 const STATS_KEEP_DAYS = 180;
 /* 網頁送來的 {t: ['o:12', 'btn:share', ...]} → 每個 +1 的 upsert（最多 40 個） */
 function trackStmts(db, t) {

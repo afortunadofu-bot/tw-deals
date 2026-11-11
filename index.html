@@ -498,6 +498,27 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .tb-dice .ic{width:26px;height:26px}
 .tb-dot{position:absolute;top:12px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--brand)}
 html.reviewing .tabbar,html.reviewing .hello,html.reviewing .home-top{display:none}
+/* QA 2026-11-11：提示訊息被底部那排蓋住 → 往上移 */
+.toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+html.reviewing .toast{bottom:24px}
+/* 卡片上的分享、收藏、還能用：手指點得到（至少 40px） */
+.share,.fav{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+.fav{margin:-8px -10px -8px 0}
+.share{margin:-8px 0}
+.card-foot .cf{height:36px}
+/* 清單上的說明最多兩行，完整的在詳細頁 */
+.card .detail{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 上面的提示一次只出現一條：收藏快結束 ＞ 新上架 ＞ 加到主畫面 */
+.wrap:has(#soonBar:not([hidden])) #newBar,
+.wrap:has(#soonBar:not([hidden])) #installBar,
+.wrap:has(#newBar:not([hidden])) #installBar{display:none}
+.more-row{text-align:center;margin:14px 0 4px}
+.more-row .btn{height:44px;padding:0 22px}
+.support{border-color:#e9b949}
+.cost-t{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 10px;text-align:left}
+.cost-t td{padding:5px 4px;border-bottom:1px solid var(--line)}
+.cost-t td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cost-t .plan td{color:var(--muted)}
 /* 投稿、咖啡收進「我的」；回到最上面、提示往上移，不被底部那排擋住 */
 .fab,.coffee-pill{display:none}
 @media (max-width:640px){#viewSeg{display:none}}   /* 手機上地圖在底部那排，不用兩個地方切 */
@@ -749,6 +770,11 @@ html.reviewing .tabbar,html.reviewing .hello,html.reviewing .home-top{display:no
   <div class="modal">
     <h2 id="coffeeTitle">☕ 請我喝杯咖啡</h2>
     <p class="coffee-lead">好康地圖是我一個人做的，全部免費、沒有廣告，也不賣你的資料。</p>
+    <table class="cost-t" aria-label="一個月的花費">
+      <tr><td>AI 每天讀新聞、整理優惠（Claude）</td><td id="costAi">約 NT$300</td></tr>
+      <tr><td>網站主機、資料庫（Cloudflare 免費方案）</td><td>NT$0</td></tr>
+      <tr class="plan"><td>想做：一天整理三次，優惠更新更快</td><td id="costGoal">約 NT$900／月</td></tr>
+    </table>
     <ul class="coffee-uses">
       <li><b>每天讀新聞的 AI</b>：網站上的優惠是 AI 每天讀幾十篇新聞整理出來的，這個是按次付費的</li>
       <li><b>人多也不卡</b>：現在整個跑在免費方案上，想升級成付費方案，尖峰時段比較穩</li>
@@ -1241,7 +1267,7 @@ const BTN_LABEL = {detail: '打開詳細頁', fav: '收藏', share: '分享優�
   fix: '✏️ 有錯／結束了', propose: '提議修改', report: '回報下架', submit: '投稿優惠', login: '登入', map: '看地圖', near: '找最近的分店',
   nav: '導航', source: '看原文／資料來源', coffee: '請我喝咖啡', install: '加到主畫面', filter_cat: '篩「吃什麼」', filter_slot: '篩「幾點吃」',
   filter_when: '篩「哪一天」', county: '選縣市', fav_only: '我的收藏', sort: '換排序', search: '搜尋', related: '點「其他優惠」',
-  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', feedback: '送出回報／建議', tab_home: '底部：優惠', tab_map: '底部：地圖', tab_pick: '底部：🎲 抽一個', tab_fav: '底部：收藏', tab_me: '底部：我的', filter_sheet: '打開篩選面板', rail_last: '點「今天最後一天」', rail_hot: '點「大家都在收藏」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
+  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', support_x: '☕ 把清單裡的咖啡卡按掉', more: '按「再看 N 個」', feedback: '送出回報／建議', tab_home: '底部：優惠', tab_map: '底部：地圖', tab_pick: '底部：🎲 抽一個', tab_fav: '底部：收藏', tab_me: '底部：我的', filter_sheet: '打開篩選面板', rail_last: '點「今天最後一天」', rail_hot: '點「大家都在收藏」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
 function statBars(rows, label){
   const max = Math.max(1, ...rows.map(r => r.n));
   return `<table class="st"><tbody>${rows.map(r => `<tr><td>${label(r)}</td><td class="st-n">${r.n}</td>
@@ -1544,6 +1570,16 @@ function sortKey(o, p, near){
 }
 
 let OFFERS = [];
+const LIST_STEP = 40;
+let LIST_LIMIT = LIST_STEP, LIST_SIG = '';
+let MORE_OBS = null;
+function showMore(){ LIST_LIMIT += LIST_STEP; render(); }
+function watchMore(){
+  const row = $('#moreRow');
+  if (!row || typeof IntersectionObserver === 'undefined') return;
+  if (!MORE_OBS) MORE_OBS = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) showMore(); }, {rootMargin: '600px 0px'});
+  MORE_OBS.disconnect(); MORE_OBS.observe(row);
+}
 let SHOWN = [];
 function render(){
   const today = todayTW();
@@ -1563,7 +1599,12 @@ function render(){
     ? `<span class="favmode">我的收藏 <b>${rows.length}</b> 個${favHidden > 0 ? `（另外 ${favHidden} 個不符合上面的條件）` : ''}<button class="chip" id="favExit">看全部優惠</button></span>`
     : `找到 <b>${rows.length}</b> 個優惠`;
   renderPickOne();
-  $('#list').innerHTML = rows.length ? withPromo(rows.map(([, o, p, near]) => card(o, p, near))).join('')
+  // 一次畫 158 張在手機上會卡：先畫 40 張，滑到底（或按「再看 N 個」）再補。換了條件就從頭
+  const sig = JSON.stringify([[...state.cats], [...state.slots], state.when, state.date, state.county, state.favOnly, state.onlyNew, state.works, state.q, state.sort]);
+  if (sig !== LIST_SIG) { LIST_SIG = sig; LIST_LIMIT = LIST_STEP; }
+  const shownRows = rows.slice(0, LIST_LIMIT), left = rows.length - shownRows.length;
+  $('#list').innerHTML = rows.length ? withPromo(shownRows.map(([, o, p, near]) => card(o, p, near))).join('') +
+      (left > 0 ? `<div class="more-row" id="moreRow"><button class="btn" type="button" id="moreBtn">再看 ${Math.min(left, LIST_STEP)} 個（還有 ${left} 個）</button></div>` : '')
     : state.favOnly
       ? (favAll ? `<div class="empty">收藏的 ${favAll} 個都不符合上面的條件。<br><button class="chip" id="resetKeepFav">清掉條件，看全部收藏</button></div>`
         : `<div class="empty">還沒有收藏。<br>看到喜歡的優惠，按卡片右上角的 ♡ 就會收進來。<br><button class="chip" id="favExit">看全部優惠</button></div>`)
@@ -1571,7 +1612,7 @@ function render(){
   $('#county').classList.toggle('on', !!state.county);
   renderActiveF();
   syncDateUI();
-  renderHello(today); renderRails(today); updateTabbar(); filterBadge();
+  renderHello(today); renderRails(today); updateTabbar(); filterBadge(); watchMore();
   if (state.view === 'map') drawMap();
 }
 /* 🔥 熱門：收藏數×2＋說還能用的−說不能用的，前 3 名（至少 3 分）標出來 */
@@ -1707,23 +1748,37 @@ function tabGo(go){
   if (go === 'map') { if (state.favOnly) setFavMode(false); setView('map'); }
   if (go === 'pick') { setView('list'); pickOne('list'); }
   if (go === 'fav') { setView('list'); if (!state.favOnly) $('#favOnly').click(); }
-  if (go === 'me') openSheet('me');
+  if (go === 'me') openSheet('me', $('#tabbar [data-go="me"]'));
   track('btn:tab_' + go);
   updateTabbar();
 }
 
 /* ---- 從下面滑上來的面板：篩選、我的 ---- */
-function openSheet(name){
+let SHEET_PUSHED = false, SHEET_FOCUS = null;
+function openSheet(name, from){
   closeSheets();
+  SHEET_FOCUS = from || document.activeElement;
   if (name === 'me') renderMe();
   if (name === 'filters') { $('#filterCount').textContent = SHOWN.length; track('btn:filter_sheet'); }
   document.documentElement.classList.add('sheet-' + name);
   $('#sheetBg').hidden = false;
+  try { history.pushState({sheet: name}, '', location.href); SHEET_PUSHED = true; } catch {}
+  try { $(name === 'me' ? '#meClose' : '#filterClose').focus({preventScroll: true}); } catch {}
 }
-function closeSheets(){
+function sheetOpen(){ return /sheet-(filters|me)/.test(document.documentElement.className); }
+function hideSheets(){
+  const was = sheetOpen();
   document.documentElement.classList.remove('sheet-filters', 'sheet-me');
   $('#sheetBg').hidden = true;
+  if (was && SHEET_FOCUS && SHEET_FOCUS.focus && document.contains(SHEET_FOCUS)) { try { SHEET_FOCUS.focus({preventScroll: true}); } catch {} }
+  SHEET_FOCUS = null;
 }
+function closeSheets(){
+  const was = sheetOpen();
+  hideSheets();
+  if (was && SHEET_PUSHED) { SHEET_PUSHED = false; try { history.back(); } catch {} }
+}
+addEventListener('popstate', e => { if (sheetOpen() && !(e.state && e.state.sheet)) { SHEET_PUSHED = false; hideSheets(); } });
 function filterBadge(){
   const n = state.slots.size + (state.when !== 'today' ? 1 : 0) + (state.county ? 1 : 0) + (state.works ? 1 : 0);
   $('#filterN').hidden = !n; $('#filterN').textContent = n || '';
@@ -1744,7 +1799,7 @@ function renderMe(){
     ${IS_ADMIN && !AS_USER ? li('review', '審核', RV.counts.pending ? `${RV.counts.pending} 筆等你看` : '') : ''}
     ${li('submit', '投稿優惠', '看到網站上沒有的優惠，告訴大家')}
     ${li('feedback', '回報問題／給建議', '網站哪裡怪怪的、想要什麼功能')}
-    ${li('coffee', '☕ 請我喝杯咖啡', '好康地圖一個人做、沒有廣告')}
+    ${li('coffee', '☕ 請我喝杯咖啡', `AI 每天讀新聞，一個月約 NT$${COST.ai}`)}
     ${li('install', '加到手機主畫面', '下次一按就開')}
     ${li('share', '分享好康地圖給朋友')}
     <li><a href="https://birthdaydeals.celine-fu-work.workers.dev/?utm_source=tw-deals&utm_medium=web&utm_campaign=me" target="_blank" rel="noopener" data-promo="bday"><span>🎂 壽星日<br><small>生日當天去哪裡最划算</small></span><span aria-hidden="true">↗</span></a></li>
@@ -2087,6 +2142,13 @@ function initFilters(){
       try { localStorage.setItem(PROMO_KEY, String(Date.now() + 14 * 864e5)); } catch {}
       return render();
     }
+    if (e.target.closest('[data-support-x]')) {
+      try { localStorage.setItem(SUPPORT_KEY, String(Date.now() + 30 * 864e5)); } catch {}
+      track('btn:support_x');
+      return render();
+    }
+    if (e.target.closest('[data-coffee]')) return openCoffee();
+    if (e.target.closest('#moreBtn')) { track('btn:more'); return showMore(); }
     if (e.target.closest('.promo')) return;
     const f = e.target.closest('[data-fav]');
     if (f) return toggleFav(f.dataset.fav);
@@ -2139,6 +2201,27 @@ function syncDateUI(){
 const PROMO_KEY = 'twdeals.promoHide';
 let PROMO_SEEN = false;
 function withPromo(cards){
+  return withSupport(withBday(cards));
+}
+/* 請喝咖啡：清單第 20 張後面（不夠 20 張就放最後）。寫清楚一個月實際花多少，按 ✕ 30 天不出現 */
+const SUPPORT_KEY = 'twdeals.supportHide';
+function withSupport(cards){
+  if (!LIVE || IS_ADMIN || state.favOnly || cards.length < 8) return cards;
+  let hide = 0;
+  try { hide = Number(localStorage.getItem(SUPPORT_KEY)) || 0; } catch {}
+  if (Date.now() < hide) return cards;
+  const at = Math.min(cards.length, 21);
+  const html = `<aside class="promo support" aria-label="請我喝杯咖啡">
+    <button class="x" data-support-x aria-label="先不要">×</button>
+    <div class="p-k">好康地圖一個人做、沒有廣告</div>
+    <h3>☕ AI 每天幫大家讀新聞，一個月大約 NT$${COST.ai}</h3>
+    <p>網站上的優惠是 AI 每天讀幾十篇新聞整理出來的，這是好康地圖唯一要花錢的地方（主機、資料庫都用免費方案）。如果它幫你省到一杯飲料，請我喝一杯就夠 AI 跑好幾天。</p>
+    <div class="p-acts"><a class="btn primary" data-coffee-go href="https://buymeacoffee.com/celinefu" target="_blank" rel="noopener">請一杯咖啡 ↗</a>
+      <button class="btn" type="button" data-coffee>錢會花在哪</button></div>
+  </aside>`;
+  return [...cards.slice(0, at), html, ...cards.slice(at)];
+}
+function withBday(cards){
   if (cards.length < 6 || state.favOnly) return cards;
   let hide = 0;
   try { hide = Number(localStorage.getItem(PROMO_KEY)) || 0; } catch {}
@@ -2160,7 +2243,12 @@ function withPromo(cards){
    收藏到第 3 個、說「還能用」、抽到第 3 次。第一次來不問、一週最多問一次、按過「去請一杯」就 60 天不問。 */
 const NUDGE_KEY = 'twdeals.coffeeNudge';
 let PICKS = 0;
-function openCoffee(){ $('#coffeeDlg').hidden = false; track('btn:coffee'); }
+/* 一個月的花費：照爬蟲每天印出的 AI 用量（每天約 US$0.25～0.30）算的，改這裡就好 */
+const COST = {ai: 300, goal: 900};
+function openCoffee(){
+  $('#costAi').textContent = `約 NT$${COST.ai}`; $('#costGoal').textContent = `約 NT$${COST.goal}／月`;
+  $('#coffeeDlg').hidden = false; track('btn:coffee');
+}
 function coffeeNudge(why){
   if (!LIVE || IS_ADMIN || !LAST_VISIT || !$('#coffeeNudge').hidden || !$('#detailDlg').hidden && why !== 'pick') return;
   let last = 0;
@@ -2347,6 +2435,8 @@ function openDeepLink(){
   // 之後登入狀態、熱度載入會重畫清單，所以記住要閃哪一張，card() 畫的時候加上去
   FLASH_ID = id; setTimeout(() => { FLASH_ID = null; }, 4000);
   render();
+  const idx = SHOWN.findIndex(([, x]) => String(x.id) === id);
+  if (idx >= LIST_LIMIT) { LIST_LIMIT = idx + 10; render(); }
   const el2 = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
   if (el2 && el2.scrollIntoView) el2.scrollIntoView({block: 'center'});
   openDetail(id);
@@ -2611,6 +2701,7 @@ let DETAIL_PUSHED = false;
 function showDetail(id){
   const was = !$('#detailDlg').hidden;
   openDetail(id);
+  try { $('#dClose').focus({preventScroll: true}); } catch {}
   try {
     const url = location.pathname + '?o=' + encodeURIComponent(id) + location.hash;
     if (was && DETAIL_PUSHED) history.replaceState({d: String(id)}, '', url);
@@ -2658,7 +2749,7 @@ function initDetail(){
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#detailDlg').hidden) closeDetail(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheets(); $('#fbDlg').hidden = true; } });
   $('#tabbar').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) tabGo(b.dataset.go); });
-  $('#filterBtn').addEventListener('click', () => openSheet('filters'));
+  $('#filterBtn').addEventListener('click', () => openSheet('filters', $('#filterBtn')));
   $('#filterClose').addEventListener('click', closeSheets);
   $('#filterDone').addEventListener('click', () => { closeSheets(); try { $('#count').scrollIntoView({block: 'start', behavior: 'smooth'}); } catch {} });
   $('#filterReset').addEventListener('click', () => { resetAll(); });

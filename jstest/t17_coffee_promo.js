@@ -26,7 +26,7 @@ module.exports = async function () {
   const api = fakeApi({ offers, user: ME, favorites: [1, 2] });
   const A = await boot({ fetchImpl: api.fetch, storage: { 'twdeals.lastVisit': '2026-11-01T00:00:00.000Z' } });
   await sleep(20);
-  const promo = A.doc.querySelector('#list .promo');
+  const promo = A.doc.querySelector('#list .promo:not(.support)');
   const kids = [...A.doc.querySelector('#list').children];
   check('清單第 6 張後面有壽星日的介紹（不算在優惠數裡）', promo && kids.indexOf(promo) === 6 && titles(A.doc).length === 9 && /找到 9 個/.test(A.doc.querySelector('#count').textContent));
   const link = promo.querySelector('[data-promo="bday"]');
@@ -34,7 +34,7 @@ module.exports = async function () {
   click(A.win, promo.querySelector('h3'));
   check('點介紹本身不會打開詳細頁', A.doc.querySelector('#detailDlg').hidden);
   click(A.win, promo.querySelector('[data-promo-x]'));
-  check('按 ✕：收起來、兩週內不出現', !A.doc.querySelector('#list .promo') && Number(A.win.localStorage.getItem('twdeals.promoHide')) > Date.now() + 13 * 864e5);
+  check('按 ✕：收起來、兩週內不出現', !A.doc.querySelector('#list .promo:not(.support)') && Number(A.win.localStorage.getItem('twdeals.promoHide')) > Date.now() + 13 * 864e5);
   click(A.win, A.doc.querySelector('.card h3'));
   check('詳細頁最下面：請我喝咖啡、壽星日', /請我喝杯咖啡/.test(A.doc.querySelector('#detailBox').textContent) && !!A.doc.querySelector('#detailBox [data-promo="bday"]'));
   click(A.win, A.doc.querySelector('#detailBox [data-coffee]'));
