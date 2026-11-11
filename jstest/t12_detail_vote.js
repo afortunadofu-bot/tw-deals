@@ -51,7 +51,7 @@ module.exports = async function () {
   click(R.win, rc.querySelector('h3'));
   check('打開詳細頁：網址記著是哪一筆、後面不捲', R.win.location.search === '?o=' + rc.dataset.id && R.doc.documentElement.classList.contains('modal-open'));
   const rel = [...R.doc.querySelectorAll('#detailBox [data-rel]')];
-  check('詳細頁下面列出其他優惠，不含自己', rel.length > 0 && rel.length <= 3 && !rel.some(x => x.dataset.rel === rc.dataset.id) && /的其他優惠|你可能也會喜歡/.test(R.doc.querySelector('#detailBox').textContent));
+  check('詳細頁下面列出其他優惠，不含自己', rel.length > 0 && rel.length <= 10 && !rel.some(x => x.dataset.rel === rc.dataset.id) && /的其他優惠|你可能也會喜歡/.test(R.doc.querySelector('#detailBox').textContent));
   click(R.win, rel[0]);
   check('點其他優惠：換成那一筆', R.doc.querySelector('#detailBox').dataset.id === rel[0].dataset.rel && R.win.location.search === '?o=' + rel[0].dataset.rel);
   R.win.history.back();

@@ -46,7 +46,7 @@ module.exports = async function () {
   const $l = s => L.doc.querySelector(s);
   await sleep(30);
   check('在線人數、今天幾人來過', /目前約 7 人在看/.test($l('#liveNow').textContent) && /今天 120 人來過/.test($l('#liveNow').textContent), $l('#liveNow').textContent);
-  check('最近動態：幾分鐘前有人收藏了什麼', /3 分鐘前有人收藏了「全家 霜淇淋第二支6元」/.test($l('#liveFeed').textContent), $l('#liveFeed').textContent);
+  check('最近動態：幾分鐘前有人收藏了什麼', /有人收藏/.test($l('#liveFeed .fk').textContent) && /全家 霜淇淋第二支6元/.test($l('#liveFeed .tick').textContent) && /3 分鐘前/.test($l('#liveFeed').textContent), $l('#liveFeed').textContent);
   check('開網頁送一次「我在」，今天第一次算進來過的人數', api.log.pings && api.log.pings[0].first === true);
   check('卡片寫幾人收藏', /♥ 15 人收藏/.test([...L.doc.querySelectorAll('.card')].find(c => /霜淇淋/.test(c.textContent)).textContent));
   change(L.win, $l('#sort'), 'popular');
