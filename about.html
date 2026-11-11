@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>關於好康地圖｜好康地圖－全台優惠整理</title>
+<meta name="description" content="好康地圖的優惠從哪裡來、怎麼審核、怎麼養著。">
+<link rel="icon" href="icon-180.png">
+<!-- 由 build.py 產生，不要手改：內文改 pages/ 或 site_updates.json -->
+<style>
+:root{--bg:#f7f5f2;--card:#fff;--ink:#1c1c1e;--muted:#6e6e73;--line:#e6e2dc;--brand:#ff5a36;--soft:#fff3ef}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141416;--card:#1e1e21;--ink:#f2f2f4;--muted:#a1a1a8;--line:#2e2e33;--soft:#2a1d19}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 ui-sans-serif,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+a{color:var(--brand);text-underline-offset:3px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{padding:16px 0;border-bottom:1px solid var(--line);background:var(--card)}
+header .wrap{display:flex;align-items:center;gap:10px}
+header a.home{font-weight:800;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
+header img{width:28px;height:28px}
+header .back{margin-left:auto;font-size:14px}
+main{padding:28px 0 48px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.updated{color:var(--muted);font-size:13px;margin:0 0 20px}
+.lead{background:var(--soft);border-radius:14px;padding:14px 18px;margin:0 0 18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:0 0 14px}
+h2{font-size:1.05rem;margin:0 0 8px}
+p{margin:8px 0}
+ul{margin:8px 0;padding-left:1.2em}
+li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;white-space:nowrap}
+footer{color:var(--muted);font-size:13px;padding:0 0 40px}
+.foot-nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}.foot-nav a{color:var(--muted)}
+.foot-nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}.foot-nav a{color:var(--muted)}
+.upd h2{font-size:1.02rem}.upd .d{color:var(--muted);font-size:13px;font-weight:600}</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="home" href="/"><img src="icon-180.png" alt="">好康地圖</a>
+  <a class="back" href="/">← 回首頁</a>
+</div></header>
+<main class="wrap">
+<!-- 關於好康地圖。build.py 套上共用外框，產生 about.html -->
+<h1>關於好康地圖</h1>
+<p class="updated">最後更新：2026 年 11 月 11 日</p>
+
+<p class="lead">好康地圖整理全台超商、手搖飲、速食、咖啡、餐廳的限時優惠，讓你打開就知道今天、這個時段、你附近有什麼能用。
+是「<a href="https://afortunadofu-bot.github.io/celinefubrandpage/" target="_blank" rel="noopener">小數據所</a>」的其中一個工具，
+跟<a href="https://birthdaydeals.celine-fu-work.workers.dev/" target="_blank" rel="noopener">壽星日</a>是同一個人做的。</p>
+
+<section>
+  <h2>優惠從哪裡來</h2>
+  <ul>
+    <li><b>新聞</b>：每天中午前讀三立新聞網、NOWnews 今日新聞的消費新聞，用 AI（Anthropic 的 Claude）把文章裡的優惠整理成一張一張卡片。
+      只讀這兩家，是因為它們的網站規定允許；明文禁止或封鎖 AI 讀取的媒體（例如聯合、自由、中時、PTT）都不讀。</li>
+    <li><b>網友投稿</b>：大家看到網站上沒有的優惠可以投稿，官網、FB、IG、PTT、Dcard、門市海報都可以當來源。</li>
+    <li><b>每一筆都有人看過</b>：AI 整理的、網友投稿的，都要先經過審核才會上架。卡片下面的「資料來源」可以點回原文。</li>
+    <li><b>分店位置</b>：地圖跟「離我最近」用的連鎖店位置來自
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>（© OpenStreetMap contributors，ODbL 授權）。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>資料不一定對，出發前看一下</h2>
+  <p>品牌隨時可能改活動、提早結束，門市之間也可能不一樣。AI 整理也可能看錯。<b>以品牌官方公告、門市為準</b>。</p>
+  <p>看到錯的，按卡片右上角的 ⚑：可以提議修改，或回報活動已經結束。寫一下理由跟在哪裡看到的，看過就會更新。
+    同一個優惠被好幾篇新聞寫的，網站會自動只留一張。</p>
+</section>
+
+<section>
+  <h2>它是怎麼養著的</h2>
+  <p>好康地圖整個跑在免費方案上（Cloudflare 的主機跟資料庫）。唯一要錢的是請 AI 整理新聞，一個月大約幾美元。</p>
+  <p><b>沒有廣告、不收訂閱、不賣資料</b>，優惠也不是跟品牌合作來的。
+    如果它幫你省到了什麼，<a href="https://buymeacoffee.com/celinefu" target="_blank" rel="noopener">請我喝杯咖啡</a>會很有幫助。</p>
+</section>
+
+<section>
+  <h2>有話想說</h2>
+  <p>網站怪怪的、哪裡不好用、想要什麼功能，或你是品牌方想調整自家的內容，寄信到
+    <a href="mailto:dayscount.tw@gmail.com">dayscount.tw@gmail.com</a>，或到 Threads
+    <a href="https://www.threads.com/@dayscount" target="_blank" rel="noopener">@dayscount</a> 找我。</p>
+</section>
+
+</main>
+<footer class="wrap"><nav class="foot-nav" aria-label="網站資訊"><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>好康地圖・小數據所・分店位置資料 © OpenStreetMap contributors（ODbL）</footer>
+</body>
+</html>

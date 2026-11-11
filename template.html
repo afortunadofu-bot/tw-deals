@@ -196,6 +196,10 @@ header .titles{flex:1;min-width:0}
 .live .feed b{color:var(--ink);font-weight:600}
 .newbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--ok-soft);color:var(--ok)}
 .newbar .chip{height:30px}
+.soonbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--hot-soft);color:var(--hot)}
+.installbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.soonbar .chip,.installbar .chip{height:30px}
+.bar-acts{display:flex;gap:6px}
 .tag.new{background:var(--ok-soft);color:var(--ok);font-weight:600}
 .card-acts{display:flex;align-items:center;gap:2px}
 .share{border:0;background:transparent;cursor:pointer;font-size:16px;line-height:1;padding:4px;color:var(--muted)}
@@ -219,6 +223,9 @@ input.chip[type=date]{padding:0 10px;font:inherit;font-size:14px}
 .trust-box select{height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px}
 .more{border:0;background:transparent;cursor:pointer;font-size:16px;line-height:1;padding:4px;color:var(--muted)}
 .report-opts label{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:15px}
+.foot-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+.foot-nav a{color:var(--muted);text-decoration:none;font-weight:600}
+.foot-nav a:hover{text-decoration:underline;text-underline-offset:3px}
 .linkbtn{border:0;background:none;color:var(--info);cursor:pointer;font:inherit;font-size:inherit;padding:0;text-decoration:underline;text-underline-offset:3px}
 .gbtn{display:flex;justify-content:center;min-height:44px;margin:12px 0 4px}
 .form-msg.ok{color:var(--ok)}
@@ -314,6 +321,8 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
   <div id="modeBanner" class="banner" role="status"></div>
   <div class="live" id="liveBar" hidden><span id="liveNow"></span><span class="feed" id="liveFeed" aria-live="off"></span></div>
   <div class="banner newbar" id="newBar" hidden></div>
+  <div class="banner soonbar" id="soonBar" hidden></div>
+  <div class="banner installbar" id="installBar" hidden></div>
 
   <section class="filters" aria-label="篩選">
     <div class="search"><input type="search" id="q" placeholder="搜尋店名或想吃的，例如：拿鐵" aria-label="搜尋"></div>
@@ -392,7 +401,8 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
     </div>
     <div id="reviewList"></div>
   </section>
-  <footer><span id="foot"></span> <a href="/privacy">隱私權政策</a>
+  <footer><span id="foot"></span>
+    <nav class="foot-nav" aria-label="網站資訊"><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>
     <button class="linkbtn" id="shareSite" type="button">分享好康地圖</button>
     <br>問題回報／合作聯絡：<a href="mailto:dayscount.tw@gmail.com">dayscount.tw@gmail.com</a></footer>
 </div>
@@ -665,7 +675,7 @@ async function toggleFav(id){
   const bump = d => { if (o && LIVE) o.favCount = Math.max(0, (o.favCount || 0) + d); };
   had ? FAVS.delete(id) : FAVS.add(id);
   bump(had ? -1 : 1);
-  render();
+  render(); renderSoonBar();
   if (!LIVE) return saveFavs();
   try { await api('favorites', {offer_id: Number(id), on: !had}); }
   catch (error) {         // 存不進去就改回來，不要讓畫面騙人
@@ -1575,6 +1585,7 @@ function setFavMode(on){
   state.favOnly = on;
   $('#favOnly').setAttribute('aria-pressed', String(on));
   render();
+  renderSoonBar();
   if (on && $('#count').scrollIntoView) $('#count').scrollIntoView({block: 'start', behavior: 'smooth'});
 }
 
@@ -1670,6 +1681,39 @@ function initLive(){
   document.addEventListener('visibilitychange', ping);
 }
 
+/* ---- 收藏的快結束了：今天、明天結束的先提醒（一天按掉一次就不再出現） ---- */
+const SOON_KEY = 'twdeals.soonDismissed';
+function renderSoonBar(){
+  const bar = $('#soonBar');
+  let dismissed = null;
+  try { dismissed = localStorage.getItem(SOON_KEY); } catch {}
+  const today = todayTW();
+  const soon = OFFERS.filter(o => FAVS.has(String(o.id)) && o.endsAt && o.endsAt >= today && diffDays(today, o.endsAt) <= 1);
+  bar.hidden = !soon.length || dismissed === today || state.favOnly;
+  if (bar.hidden) return;
+  const last = soon.filter(o => o.endsAt === today).length;
+  bar.innerHTML = `<span>你收藏的優惠有 <b>${soon.length}</b> 個${last ? `（${last} 個今天最後一天）` : ''}明天前就結束了</span>
+    <span class="bar-acts"><button class="chip" id="soonGo">看是哪幾個</button><button class="chip" id="soonNo">知道了</button></span>`;
+}
+
+/* ---- 加到主畫面：來第二次以上才問（第一次來就問很煩），按「不要」就不再問 ----
+   Android／電腦 Chrome 有系統的安裝視窗；iPhone 沒有，寫出要按哪裡。 */
+let INSTALL_EVT = null;
+const INSTALL_KEY = 'twdeals.installNo';
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL_EVT = e; renderInstallBar(); });
+function renderInstallBar(){
+  const bar = $('#installBar');
+  let no = null;
+  try { no = localStorage.getItem(INSTALL_KEY); } catch {}
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;   // 已經是從主畫面打開的
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  bar.hidden = !LAST_VISIT || no || standalone || !(INSTALL_EVT || ios);
+  if (bar.hidden) return;
+  bar.innerHTML = INSTALL_EVT
+    ? `<span>把好康地圖加到主畫面，下次一按就開</span><span class="bar-acts"><button class="chip" id="installYes">加到主畫面</button><button class="chip" id="installNo">不要</button></span>`
+    : `<span>想加到主畫面？點 Safari 下面的分享 ⬆️，往下滑找「加入主畫面」</span><span class="bar-acts"><button class="chip" id="installNo">知道了</button></span>`;
+}
+
 /* ---- 上方那條一直在、回到最上方、請我喝咖啡、分享整個網站 ---- */
 function initChrome(){
   let raf = 0;
@@ -1687,6 +1731,19 @@ function initChrome(){
   $('#coffeeDlg').addEventListener('click', e => { if (e.target.id === 'coffeeDlg') $('#coffeeDlg').hidden = true; });
   $('#shareSite').addEventListener('click', () => shareLink({title: '好康地圖－全台優惠整理',
     text: '全台超商、手搖飲、速食、餐廳今天有什麼優惠，一次看完', url: location.origin + '/'}));
+  $('#soonBar').addEventListener('click', e => {
+    if (e.target.closest('#soonGo')) { state.sort = 'ending'; $('#sort').value = 'ending'; setFavMode(true); renderSoonBar(); }
+    if (e.target.closest('#soonNo')) { try { localStorage.setItem(SOON_KEY, todayTW()); } catch {} renderSoonBar(); }
+  });
+  $('#installBar').addEventListener('click', async e => {
+    if (e.target.closest('#installYes') && INSTALL_EVT) {
+      INSTALL_EVT.prompt();
+      try { const r = await INSTALL_EVT.userChoice; if (r && r.outcome === 'accepted') toast('加好了！主畫面上找得到好康地圖'); } catch {}
+      INSTALL_EVT = null; renderInstallBar();
+    }
+    if (e.target.closest('#installNo')) { try { localStorage.setItem(INSTALL_KEY, '1'); } catch {} $('#installBar').hidden = true; }
+  });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
   $('#newBar').addEventListener('click', e => {
     if (!e.target.closest('#newToggle')) return;
     state.onlyNew = !state.onlyNew; renderNewBar(); render();
@@ -1700,7 +1757,8 @@ initChrome();
 initPropose();
 OFFERS = SEED.offers; useSeedStores();   // 先用示範資料把畫面畫出來，線上資料到了再換掉
 render();
-window.__ready = loadOffers().then(() => { render(); renderNewBar(); openDeepLink(); }).then(initAuth).then(initLive);
+window.__ready = loadOffers().then(() => { render(); renderNewBar(); openDeepLink(); }).then(initAuth)
+  .then(() => { renderSoonBar(); renderInstallBar(); }).then(initLive);
 </script>
 </body>
 </html>

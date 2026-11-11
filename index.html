@@ -196,6 +196,10 @@ header .titles{flex:1;min-width:0}
 .live .feed b{color:var(--ink);font-weight:600}
 .newbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--ok-soft);color:var(--ok)}
 .newbar .chip{height:30px}
+.soonbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--hot-soft);color:var(--hot)}
+.installbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.soonbar .chip,.installbar .chip{height:30px}
+.bar-acts{display:flex;gap:6px}
 .tag.new{background:var(--ok-soft);color:var(--ok);font-weight:600}
 .card-acts{display:flex;align-items:center;gap:2px}
 .share{border:0;background:transparent;cursor:pointer;font-size:16px;line-height:1;padding:4px;color:var(--muted)}
@@ -219,6 +223,9 @@ input.chip[type=date]{padding:0 10px;font:inherit;font-size:14px}
 .trust-box select{height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px}
 .more{border:0;background:transparent;cursor:pointer;font-size:16px;line-height:1;padding:4px;color:var(--muted)}
 .report-opts label{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:15px}
+.foot-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+.foot-nav a{color:var(--muted);text-decoration:none;font-weight:600}
+.foot-nav a:hover{text-decoration:underline;text-underline-offset:3px}
 .linkbtn{border:0;background:none;color:var(--info);cursor:pointer;font:inherit;font-size:inherit;padding:0;text-decoration:underline;text-underline-offset:3px}
 .gbtn{display:flex;justify-content:center;min-height:44px;margin:12px 0 4px}
 .form-msg.ok{color:var(--ok)}
@@ -314,6 +321,8 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
   <div id="modeBanner" class="banner" role="status"></div>
   <div class="live" id="liveBar" hidden><span id="liveNow"></span><span class="feed" id="liveFeed" aria-live="off"></span></div>
   <div class="banner newbar" id="newBar" hidden></div>
+  <div class="banner soonbar" id="soonBar" hidden></div>
+  <div class="banner installbar" id="installBar" hidden></div>
 
   <section class="filters" aria-label="篩選">
     <div class="search"><input type="search" id="q" placeholder="搜尋店名或想吃的，例如：拿鐵" aria-label="搜尋"></div>
@@ -392,7 +401,8 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
     </div>
     <div id="reviewList"></div>
   </section>
-  <footer><span id="foot"></span> <a href="/privacy">隱私權政策</a>
+  <footer><span id="foot"></span>
+    <nav class="foot-nav" aria-label="網站資訊"><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>
     <button class="linkbtn" id="shareSite" type="button">分享好康地圖</button>
     <br>問題回報／合作聯絡：<a href="mailto:dayscount.tw@gmail.com">dayscount.tw@gmail.com</a></footer>
 </div>
@@ -505,7 +515,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
 <script>
 'use strict';
 /* 示範／離線資料，build.py 會把 offers.json 換算好日期塞進來 */
-const SEED = {"meta":{"demo":true,"note":"示範資料：品牌和優惠都是虛構的，只用來展示畫面跟篩選。日期寫成「距離 build 那天幾天」（startOffset / endOffset），build.py 換算成真的日期，示範資料才不會放一陣子就全部過期。null 表示沒有開始日／結束日。 mealSlots 空陣列＝不限時段。 stores 是虛構店名放在真實地點附近，只用來展示地圖和離我最近。","builtOn":"2026-11-10","preview":false},"offers":[{"id":"seed-1","brand":"示範咖啡","category":"咖啡","title":"大杯拿鐵第二杯半價","detail":"限門市現點，外送平台不適用。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-07","endsAt":"2026-11-10","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-2","brand":"示範咖啡","category":"咖啡","title":"週三美式咖啡買一送一","detail":"每週三全天。","dealType":"bogo","paymentReq":"","membership":"品牌 APP 會員","startsAt":"2026-10-31","endsAt":"2026-12-05","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-3","brand":"示範便利商店","category":"超商","title":"指定飲料任選 2 件 59 元","detail":"冷藏櫃貼有活動標示的品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-05","endsAt":"2026-11-13","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-4","brand":"示範便利商店","category":"超商","title":"行動支付滿 100 回饋 10 點","detail":"每人每天限回饋一次。","dealType":"points","paymentReq":"限示範 Pay","membership":"","startsAt":"2026-11-09","endsAt":"2026-11-16","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-5","brand":"示範超商","category":"超商","title":"御飯糰第二件 6 折","detail":"鮮食櫃全品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-15","endsAt":"2026-11-28","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-6","brand":"示範超商","category":"超商","title":"刷示範銀行信用卡滿 300 回饋 5%","detail":"回饋上限 100 元，次月入帳。","dealType":"card_cashback","paymentReq":"限示範銀行信用卡","membership":"","startsAt":"2026-10-21","endsAt":"2026-12-20","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-7","brand":"示範炸雞","category":"速食","title":"兩塊雞套餐 99 元","detail":"早上 10 點到下午 2 點。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-08","endsAt":"2026-11-22","regions":["台北市","新北市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast","lunch"],"timeFrom":"10:00","timeTo":"14:00"},{"id":"seed-8","brand":"示範手搖飲","category":"手搖飲","title":"滿 150 送珍珠鮮奶茶一杯","detail":"自備杯另折 5 元。","dealType":"spend_gift","paymentReq":"","membership":"LINE 官方帳號好友","startsAt":"2026-11-03","endsAt":"2026-11-11","regions":["台中市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":4,"mealSlots":["lunch","afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-9","brand":"示範拉麵","category":"日式","title":"加麵免費","detail":"常態優惠，店家沒有公布結束日。","dealType":"gift","paymentReq":"","membership":"","startsAt":null,"endsAt":null,"regions":["高雄市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-10","brand":"示範早午餐","category":"早餐早午餐","title":"平日早上 9 點前套餐 85 折","detail":"內用限定。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-10-11","endsAt":"2027-01-09","regions":["台南市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast"],"timeFrom":"07:00","timeTo":"09:00"},{"id":"seed-11","brand":"示範火鍋","category":"火鍋燒肉","title":"四人同行一人免費","detail":"需事先訂位，假日不適用。","dealType":"bogo","paymentReq":"","membership":"品牌會員","startsAt":"2026-11-12","endsAt":"2026-12-10","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-12","brand":"示範市集","category":"其他餐廳","title":"週末市集攤位消費滿 200 抽獎","detail":"單點活動，不是連鎖店。","dealType":"spend_gift","paymentReq":"","membership":"","startsAt":"2026-11-09","endsAt":"2026-11-14","regions":["台北市"],"venueName":"示範廣場","lat":25.0478,"lng":121.517,"sourceUrl":null,"sourceTier":2,"mealSlots":["afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-13","brand":"示範披薩","category":"速食","title":"外帶大披薩買一送一","detail":"這筆已經結束，畫面上不應該出現。","dealType":"bogo","paymentReq":"","membership":"","startsAt":"2026-10-21","endsAt":"2026-11-09","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-14","brand":"示範量販","category":"量販超市","title":"家庭號鮮乳第二件 6 折","detail":"限門市，數量有限。","dealType":"discount","paymentReq":"限 LINE Pay、街口支付","membership":"","startsAt":"2026-11-08","endsAt":"2026-11-19","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null}],"stores":[{"brand":"示範咖啡","name":"示範咖啡 台北車站店","county":"台北市","lat":25.0478,"lng":121.517},{"brand":"示範咖啡","name":"示範咖啡 信義店","county":"台北市","lat":25.033,"lng":121.5654},{"brand":"示範咖啡","name":"示範咖啡 台中車站店","county":"台中市","lat":24.137,"lng":120.686},{"brand":"示範咖啡","name":"示範咖啡 高雄車站店","county":"高雄市","lat":22.639,"lng":120.302},{"brand":"示範便利商店","name":"示範便利商店 忠孝店","county":"台北市","lat":25.0418,"lng":121.544},{"brand":"示範便利商店","name":"示範便利商店 板橋店","county":"新北市","lat":25.0143,"lng":121.4637},{"brand":"示範便利商店","name":"示範便利商店 台中公園店","county":"台中市","lat":24.144,"lng":120.683},{"brand":"示範便利商店","name":"示範便利商店 台南火車站店","county":"台南市","lat":22.997,"lng":120.212},{"brand":"示範超商","name":"示範超商 西門店","county":"台北市","lat":25.0421,"lng":121.5081},{"brand":"示範超商","name":"示範超商 中壢店","county":"桃園市","lat":24.9536,"lng":121.2256},{"brand":"示範超商","name":"示範超商 高雄夢時代店","county":"高雄市","lat":22.595,"lng":120.307},{"brand":"示範炸雞","name":"示範炸雞 公館店","county":"台北市","lat":25.0143,"lng":121.5338},{"brand":"示範炸雞","name":"示範炸雞 永和店","county":"新北市","lat":25.009,"lng":121.516},{"brand":"示範手搖飲","name":"示範手搖飲 一中店","county":"台中市","lat":24.15,"lng":120.685},{"brand":"示範手搖飲","name":"示範手搖飲 逢甲店","county":"台中市","lat":24.1789,"lng":120.6467},{"brand":"示範拉麵","name":"示範拉麵 新堀江店","county":"高雄市","lat":22.623,"lng":120.301},{"brand":"示範早午餐","name":"示範早午餐 赤崁店","county":"台南市","lat":22.9973,"lng":120.2027},{"brand":"示範火鍋","name":"示範火鍋 東區店","county":"台北市","lat":25.0418,"lng":121.5513},{"brand":"示範火鍋","name":"示範火鍋 台中七期店","county":"台中市","lat":24.161,"lng":120.639},{"brand":"示範披薩","name":"示範披薩 南京店","county":"台北市","lat":25.052,"lng":121.544},{"brand":"示範量販","name":"示範量販 內湖店","county":"台北市","lat":25.0806,"lng":121.575},{"brand":"示範量販","name":"示範量販 台中文心店","county":"台中市","lat":24.152,"lng":120.664}]};
+const SEED = {"meta":{"demo":true,"note":"示範資料：品牌和優惠都是虛構的，只用來展示畫面跟篩選。日期寫成「距離 build 那天幾天」（startOffset / endOffset），build.py 換算成真的日期，示範資料才不會放一陣子就全部過期。null 表示沒有開始日／結束日。 mealSlots 空陣列＝不限時段。 stores 是虛構店名放在真實地點附近，只用來展示地圖和離我最近。","builtOn":"2026-11-11","preview":false},"offers":[{"id":"seed-1","brand":"示範咖啡","category":"咖啡","title":"大杯拿鐵第二杯半價","detail":"限門市現點，外送平台不適用。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-08","endsAt":"2026-11-11","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-2","brand":"示範咖啡","category":"咖啡","title":"週三美式咖啡買一送一","detail":"每週三全天。","dealType":"bogo","paymentReq":"","membership":"品牌 APP 會員","startsAt":"2026-11-01","endsAt":"2026-12-06","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-3","brand":"示範便利商店","category":"超商","title":"指定飲料任選 2 件 59 元","detail":"冷藏櫃貼有活動標示的品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-06","endsAt":"2026-11-14","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-4","brand":"示範便利商店","category":"超商","title":"行動支付滿 100 回饋 10 點","detail":"每人每天限回饋一次。","dealType":"points","paymentReq":"限示範 Pay","membership":"","startsAt":"2026-11-10","endsAt":"2026-11-17","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-5","brand":"示範超商","category":"超商","title":"御飯糰第二件 6 折","detail":"鮮食櫃全品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-16","endsAt":"2026-11-29","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-6","brand":"示範超商","category":"超商","title":"刷示範銀行信用卡滿 300 回饋 5%","detail":"回饋上限 100 元，次月入帳。","dealType":"card_cashback","paymentReq":"限示範銀行信用卡","membership":"","startsAt":"2026-10-22","endsAt":"2026-12-21","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-7","brand":"示範炸雞","category":"速食","title":"兩塊雞套餐 99 元","detail":"早上 10 點到下午 2 點。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-09","endsAt":"2026-11-23","regions":["台北市","新北市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast","lunch"],"timeFrom":"10:00","timeTo":"14:00"},{"id":"seed-8","brand":"示範手搖飲","category":"手搖飲","title":"滿 150 送珍珠鮮奶茶一杯","detail":"自備杯另折 5 元。","dealType":"spend_gift","paymentReq":"","membership":"LINE 官方帳號好友","startsAt":"2026-11-04","endsAt":"2026-11-12","regions":["台中市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":4,"mealSlots":["lunch","afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-9","brand":"示範拉麵","category":"日式","title":"加麵免費","detail":"常態優惠，店家沒有公布結束日。","dealType":"gift","paymentReq":"","membership":"","startsAt":null,"endsAt":null,"regions":["高雄市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-10","brand":"示範早午餐","category":"早餐早午餐","title":"平日早上 9 點前套餐 85 折","detail":"內用限定。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-10-12","endsAt":"2027-01-10","regions":["台南市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast"],"timeFrom":"07:00","timeTo":"09:00"},{"id":"seed-11","brand":"示範火鍋","category":"火鍋燒肉","title":"四人同行一人免費","detail":"需事先訂位，假日不適用。","dealType":"bogo","paymentReq":"","membership":"品牌會員","startsAt":"2026-11-13","endsAt":"2026-12-11","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-12","brand":"示範市集","category":"其他餐廳","title":"週末市集攤位消費滿 200 抽獎","detail":"單點活動，不是連鎖店。","dealType":"spend_gift","paymentReq":"","membership":"","startsAt":"2026-11-10","endsAt":"2026-11-15","regions":["台北市"],"venueName":"示範廣場","lat":25.0478,"lng":121.517,"sourceUrl":null,"sourceTier":2,"mealSlots":["afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-13","brand":"示範披薩","category":"速食","title":"外帶大披薩買一送一","detail":"這筆已經結束，畫面上不應該出現。","dealType":"bogo","paymentReq":"","membership":"","startsAt":"2026-10-22","endsAt":"2026-11-10","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-14","brand":"示範量販","category":"量販超市","title":"家庭號鮮乳第二件 6 折","detail":"限門市，數量有限。","dealType":"discount","paymentReq":"限 LINE Pay、街口支付","membership":"","startsAt":"2026-11-09","endsAt":"2026-11-20","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null}],"stores":[{"brand":"示範咖啡","name":"示範咖啡 台北車站店","county":"台北市","lat":25.0478,"lng":121.517},{"brand":"示範咖啡","name":"示範咖啡 信義店","county":"台北市","lat":25.033,"lng":121.5654},{"brand":"示範咖啡","name":"示範咖啡 台中車站店","county":"台中市","lat":24.137,"lng":120.686},{"brand":"示範咖啡","name":"示範咖啡 高雄車站店","county":"高雄市","lat":22.639,"lng":120.302},{"brand":"示範便利商店","name":"示範便利商店 忠孝店","county":"台北市","lat":25.0418,"lng":121.544},{"brand":"示範便利商店","name":"示範便利商店 板橋店","county":"新北市","lat":25.0143,"lng":121.4637},{"brand":"示範便利商店","name":"示範便利商店 台中公園店","county":"台中市","lat":24.144,"lng":120.683},{"brand":"示範便利商店","name":"示範便利商店 台南火車站店","county":"台南市","lat":22.997,"lng":120.212},{"brand":"示範超商","name":"示範超商 西門店","county":"台北市","lat":25.0421,"lng":121.5081},{"brand":"示範超商","name":"示範超商 中壢店","county":"桃園市","lat":24.9536,"lng":121.2256},{"brand":"示範超商","name":"示範超商 高雄夢時代店","county":"高雄市","lat":22.595,"lng":120.307},{"brand":"示範炸雞","name":"示範炸雞 公館店","county":"台北市","lat":25.0143,"lng":121.5338},{"brand":"示範炸雞","name":"示範炸雞 永和店","county":"新北市","lat":25.009,"lng":121.516},{"brand":"示範手搖飲","name":"示範手搖飲 一中店","county":"台中市","lat":24.15,"lng":120.685},{"brand":"示範手搖飲","name":"示範手搖飲 逢甲店","county":"台中市","lat":24.1789,"lng":120.6467},{"brand":"示範拉麵","name":"示範拉麵 新堀江店","county":"高雄市","lat":22.623,"lng":120.301},{"brand":"示範早午餐","name":"示範早午餐 赤崁店","county":"台南市","lat":22.9973,"lng":120.2027},{"brand":"示範火鍋","name":"示範火鍋 東區店","county":"台北市","lat":25.0418,"lng":121.5513},{"brand":"示範火鍋","name":"示範火鍋 台中七期店","county":"台中市","lat":24.161,"lng":120.639},{"brand":"示範披薩","name":"示範披薩 南京店","county":"台北市","lat":25.052,"lng":121.544},{"brand":"示範量販","name":"示範量販 內湖店","county":"台北市","lat":25.0806,"lng":121.575},{"brand":"示範量販","name":"示範量販 台中文心店","county":"台中市","lat":24.152,"lng":120.664}]};
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -665,7 +675,7 @@ async function toggleFav(id){
   const bump = d => { if (o && LIVE) o.favCount = Math.max(0, (o.favCount || 0) + d); };
   had ? FAVS.delete(id) : FAVS.add(id);
   bump(had ? -1 : 1);
-  render();
+  render(); renderSoonBar();
   if (!LIVE) return saveFavs();
   try { await api('favorites', {offer_id: Number(id), on: !had}); }
   catch (error) {         // 存不進去就改回來，不要讓畫面騙人
@@ -1575,6 +1585,7 @@ function setFavMode(on){
   state.favOnly = on;
   $('#favOnly').setAttribute('aria-pressed', String(on));
   render();
+  renderSoonBar();
   if (on && $('#count').scrollIntoView) $('#count').scrollIntoView({block: 'start', behavior: 'smooth'});
 }
 
@@ -1670,6 +1681,39 @@ function initLive(){
   document.addEventListener('visibilitychange', ping);
 }
 
+/* ---- 收藏的快結束了：今天、明天結束的先提醒（一天按掉一次就不再出現） ---- */
+const SOON_KEY = 'twdeals.soonDismissed';
+function renderSoonBar(){
+  const bar = $('#soonBar');
+  let dismissed = null;
+  try { dismissed = localStorage.getItem(SOON_KEY); } catch {}
+  const today = todayTW();
+  const soon = OFFERS.filter(o => FAVS.has(String(o.id)) && o.endsAt && o.endsAt >= today && diffDays(today, o.endsAt) <= 1);
+  bar.hidden = !soon.length || dismissed === today || state.favOnly;
+  if (bar.hidden) return;
+  const last = soon.filter(o => o.endsAt === today).length;
+  bar.innerHTML = `<span>你收藏的優惠有 <b>${soon.length}</b> 個${last ? `（${last} 個今天最後一天）` : ''}明天前就結束了</span>
+    <span class="bar-acts"><button class="chip" id="soonGo">看是哪幾個</button><button class="chip" id="soonNo">知道了</button></span>`;
+}
+
+/* ---- 加到主畫面：來第二次以上才問（第一次來就問很煩），按「不要」就不再問 ----
+   Android／電腦 Chrome 有系統的安裝視窗；iPhone 沒有，寫出要按哪裡。 */
+let INSTALL_EVT = null;
+const INSTALL_KEY = 'twdeals.installNo';
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL_EVT = e; renderInstallBar(); });
+function renderInstallBar(){
+  const bar = $('#installBar');
+  let no = null;
+  try { no = localStorage.getItem(INSTALL_KEY); } catch {}
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;   // 已經是從主畫面打開的
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  bar.hidden = !LAST_VISIT || no || standalone || !(INSTALL_EVT || ios);
+  if (bar.hidden) return;
+  bar.innerHTML = INSTALL_EVT
+    ? `<span>把好康地圖加到主畫面，下次一按就開</span><span class="bar-acts"><button class="chip" id="installYes">加到主畫面</button><button class="chip" id="installNo">不要</button></span>`
+    : `<span>想加到主畫面？點 Safari 下面的分享 ⬆️，往下滑找「加入主畫面」</span><span class="bar-acts"><button class="chip" id="installNo">知道了</button></span>`;
+}
+
 /* ---- 上方那條一直在、回到最上方、請我喝咖啡、分享整個網站 ---- */
 function initChrome(){
   let raf = 0;
@@ -1687,6 +1731,19 @@ function initChrome(){
   $('#coffeeDlg').addEventListener('click', e => { if (e.target.id === 'coffeeDlg') $('#coffeeDlg').hidden = true; });
   $('#shareSite').addEventListener('click', () => shareLink({title: '好康地圖－全台優惠整理',
     text: '全台超商、手搖飲、速食、餐廳今天有什麼優惠，一次看完', url: location.origin + '/'}));
+  $('#soonBar').addEventListener('click', e => {
+    if (e.target.closest('#soonGo')) { state.sort = 'ending'; $('#sort').value = 'ending'; setFavMode(true); renderSoonBar(); }
+    if (e.target.closest('#soonNo')) { try { localStorage.setItem(SOON_KEY, todayTW()); } catch {} renderSoonBar(); }
+  });
+  $('#installBar').addEventListener('click', async e => {
+    if (e.target.closest('#installYes') && INSTALL_EVT) {
+      INSTALL_EVT.prompt();
+      try { const r = await INSTALL_EVT.userChoice; if (r && r.outcome === 'accepted') toast('加好了！主畫面上找得到好康地圖'); } catch {}
+      INSTALL_EVT = null; renderInstallBar();
+    }
+    if (e.target.closest('#installNo')) { try { localStorage.setItem(INSTALL_KEY, '1'); } catch {} $('#installBar').hidden = true; }
+  });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
   $('#newBar').addEventListener('click', e => {
     if (!e.target.closest('#newToggle')) return;
     state.onlyNew = !state.onlyNew; renderNewBar(); render();
@@ -1700,7 +1757,8 @@ initChrome();
 initPropose();
 OFFERS = SEED.offers; useSeedStores();   // 先用示範資料把畫面畫出來，線上資料到了再換掉
 render();
-window.__ready = loadOffers().then(() => { render(); renderNewBar(); openDeepLink(); }).then(initAuth).then(initLive);
+window.__ready = loadOffers().then(() => { render(); renderNewBar(); openDeepLink(); }).then(initAuth)
+  .then(() => { renderSoonBar(); renderInstallBar(); }).then(initLive);
 </script>
 </body>
 </html>

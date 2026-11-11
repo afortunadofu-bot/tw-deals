@@ -43,7 +43,57 @@ def crawled_offers(today) -> list[dict]:
     return list(rows.values())
 
 
-SITE_FILES = ["index.html", "privacy.html", "logo.svg", "og.png", "icon-180.png", "icon-512.png"]
+SITE_FILES = ["index.html", "privacy.html", "about.html", "terms.html", "updates.html", "logo.svg", "og.png", "icon-180.png",
+              "icon-512.png", "sw.js"]
+INFO_PAGES = {   # 檔名：（標題, 說明）。內文在 pages/，更新紀錄從 site_updates.json 產生
+    "about": ("關於好康地圖", "好康地圖的優惠從哪裡來、怎麼審核、怎麼養著。"),
+    "terms": ("服務條款", "使用好康地圖要知道的事：優惠以品牌公告為準、投稿跟回報的規則。"),
+    "updates": ("更新紀錄", "好康地圖每次改了什麼，由新到舊。"),
+}
+FOOT_NAV = '<nav class="foot-nav" aria-label="網站資訊"><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>'
+
+
+def info_page(title: str, desc: str, body: str) -> str:
+    """關於、服務條款、更新紀錄共用的外框，樣子跟 privacy.html 一樣。"""
+    css = (HERE / "privacy.html").read_text(encoding="utf-8").split("<style>", 1)[1].split("</style>", 1)[0]
+    return f"""<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}｜好康地圖－全台優惠整理</title>
+<meta name="description" content="{desc}">
+<link rel="icon" href="icon-180.png">
+<!-- 由 build.py 產生，不要手改：內文改 pages/ 或 site_updates.json -->
+<style>{css}.foot-nav{{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}}.foot-nav a{{color:var(--muted)}}
+.upd h2{{font-size:1.02rem}}.upd .d{{color:var(--muted);font-size:13px;font-weight:600}}</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="home" href="/"><img src="icon-180.png" alt="">好康地圖</a>
+  <a class="back" href="/">← 回首頁</a>
+</div></header>
+<main class="wrap">
+{body}
+</main>
+<footer class="wrap">{FOOT_NAV}好康地圖・小數據所・分店位置資料 © OpenStreetMap contributors（ODbL）</footer>
+</body>
+</html>
+"""
+
+
+def build_info_pages() -> None:
+    from html import escape
+    for slug in ("about", "terms"):
+        title, desc = INFO_PAGES[slug]
+        body = (HERE / "pages" / f"{slug}.html").read_text(encoding="utf-8")
+        (HERE / f"{slug}.html").write_text(info_page(title, desc, body), encoding="utf-8")
+    ups = json.loads((HERE / "site_updates.json").read_text(encoding="utf-8"))
+    body = '<h1>更新紀錄</h1>\n<p class="updated">好康地圖每次改了什麼，都記在這裡。由新到舊。</p>\n' + "\n".join(
+        f'<section class="upd"><div class="d">{escape(u["date"])}</div><h2>{escape(u["title"])}</h2><ul>'
+        + "".join(f"<li>{escape(i)}</li>" for i in u["items"]) + "</ul></section>" for u in ups)
+    title, desc = INFO_PAGES["updates"]
+    (HERE / "updates.html").write_text(info_page(title, desc, body), encoding="utf-8")
 
 
 def site_vars() -> dict:
@@ -62,7 +112,7 @@ def seo_files(site: Path, url: str, today: str) -> None:
     (site / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f'  <url><loc>{url}</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq></url>\n'
-        f'  <url><loc>{url}privacy</loc></url>\n</urlset>\n', "utf-8")
+        + "".join(f'  <url><loc>{url}{p}</loc></url>\n' for p in ("privacy", "about", "terms", "updates")) + '</urlset>\n', "utf-8")
     manifest = {"name": "好康地圖－全台優惠整理", "short_name": "好康地圖", "start_url": "/", "display": "standalone",
                 "lang": "zh-Hant-TW", "background_color": "#f7f5f2", "theme_color": "#ff5a36",
                 "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
@@ -172,6 +222,7 @@ def main() -> None:
     out = "preview.html" if preview else "index.html"
     (HERE / out).write_text(html, encoding="utf-8")
     print(f"{out} 已產生，共 {len(offers)} 筆優惠、{len(stores)} 家分店（{today.isoformat()} 台灣時間）。")
+    build_info_pages()
     if "--site" in sys.argv and not preview:
         build_site()
 
