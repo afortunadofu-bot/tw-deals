@@ -186,7 +186,39 @@ header .titles{flex:1;min-width:0}
 .round{position:fixed;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);
   font-size:19px;line-height:1;cursor:pointer;box-shadow:var(--shadow);z-index:40;display:flex;align-items:center;justify-content:center}
 .totop{right:16px;bottom:80px}
-.coffee{left:16px;bottom:20px}
+.coffee-pill{position:fixed;left:16px;bottom:20px;z-index:40;height:40px;padding:0 14px;border-radius:999px;border:1px solid #f2c94c;
+  background:#fff8e1;color:#7a4b00;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.coffee-pill{background:#3a2e10;color:#ffd166;border-color:#7a5a12}}
+.coffee-uses{text-align:left;padding-left:18px;margin:8px 0;font-size:14px;line-height:1.6}
+.coffee-lead,.coffee-ask{font-size:14.5px}
+.nudge{position:fixed;left:12px;right:12px;bottom:76px;z-index:950;max-width:480px;margin:0 auto;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:14px 16px;font-size:14px}
+.nudge b{display:block;font-size:15px;margin-bottom:4px}
+.nudge .bar-acts{margin-top:10px;justify-content:flex-end}
+.d-coffee{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted);text-align:center}
+.linkish{all:unset;cursor:pointer;color:var(--hot);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* 選日期：兩週攤開 */
+.date-pop{margin:4px 0 8px 64px}
+@media (max-width:520px){.date-pop{margin-left:0}}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dp-grid button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:4px 0;font:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.dp-grid button small{font-size:11px;color:var(--muted)}
+.dp-grid button b{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.dp-grid button[aria-pressed="true"]{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+.dp-grid button[aria-pressed="true"] small{color:var(--sel-ink)}
+.dp-more{display:block;font-size:12.5px;color:var(--muted);margin-top:6px}
+.dp-more input{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;background:var(--card);color:var(--ink)}
+/* 小數據所的其他作品：清單中間一張 */
+.promo{border:1.5px solid #f2c94c;background:linear-gradient(135deg,#fff8e1,#fff);border-radius:var(--r, 18px);padding:16px;position:relative}
+@media (prefers-color-scheme:dark){.promo{background:linear-gradient(135deg,#3a2e10,var(--card));border-color:#7a5a12}}
+.promo .p-k{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.promo h3{margin:4px 0;font-size:17px}
+.promo p{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.promo .p-acts{display:flex;gap:8px;flex-wrap:wrap}
+.promo .p-acts a{text-decoration:none}
+.promo .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:18px;color:var(--muted);cursor:pointer}
+.d-promo{display:block;margin-top:8px;font-size:13px;text-align:center}
 .modal a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 /* 網站熱度：目前約幾人在看、今天幾人來過、最近動態 */
 .live{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:10px 0 0}
@@ -425,9 +457,12 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
         <button class="chip" data-when="today" aria-pressed="true">今天能用</button>
         <button class="chip" data-when="week" aria-pressed="false">7 天內</button>
         <button class="chip" data-when="upcoming" aria-pressed="false">還沒開始</button>
-        <button class="chip" data-when="date" aria-pressed="false">選日期</button>
-        <input type="date" class="chip" id="whenDate" hidden aria-label="選哪一天">
+        <button class="chip" data-when="date" aria-pressed="false" id="dateChip">選日期</button>
       </div>
+    </div>
+    <div class="date-pop" id="datePop" hidden>
+      <div class="dp-grid" id="dpGrid" role="group" aria-label="選哪一天"></div>
+      <label class="dp-more">更後面的日期：<input type="date" id="whenDate" hidden aria-label="選更後面的日期"></label>
     </div>
     <div class="frow">
       <span class="flabel">其他</span>
@@ -566,14 +601,19 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
   </form>
 </div>
 <button class="round totop" id="toTop" hidden aria-label="回到最上方" title="回到最上方">↑</button>
-<button class="round coffee" id="coffeeBtn" aria-label="請我喝杯咖啡" title="請我喝杯咖啡">☕</button>
+<button class="coffee-pill" id="coffeeBtn" aria-label="請我喝杯咖啡" title="請我喝杯咖啡">☕ 請喝咖啡</button>
+<div class="nudge" id="coffeeNudge" hidden role="status"></div>
 <div class="overlay" id="coffeeDlg" hidden role="dialog" aria-modal="true" aria-labelledby="coffeeTitle">
   <div class="modal">
     <h2 id="coffeeTitle">☕ 請我喝杯咖啡</h2>
-    <p>好康地圖的功能全部免費，也沒有廣告。</p>
-    <p>它現在整個跑在免費方案上，人多的時候會慢。想做的下一步是換成付費的方案，讓它快一點、穩一點。
-      如果它幫你省到了什麼，請我喝杯咖啡會很有幫助。</p>
-    <a class="btn primary" href="https://buymeacoffee.com/celinefu" target="_blank" rel="noopener">去 Buy Me a Coffee ↗</a>
+    <p class="coffee-lead">好康地圖是我一個人做的，全部免費、沒有廣告，也不賣你的資料。</p>
+    <ul class="coffee-uses">
+      <li><b>每天讀新聞的 AI</b>：網站上的優惠是 AI 每天讀幾十篇新聞整理出來的，這個是按次付費的</li>
+      <li><b>人多也不卡</b>：現在整個跑在免費方案上，想升級成付費方案，尖峰時段比較穩</li>
+      <li><b>你們提議的新功能</b>：大家回報、提議的，我會照順序做</li>
+    </ul>
+    <p class="coffee-ask">一杯咖啡的錢就夠 AI 整理好幾天的優惠。如果它幫你省到一杯飲料，分一點回來就好 🙏</p>
+    <a class="btn primary" data-coffee-go href="https://buymeacoffee.com/celinefu" target="_blank" rel="noopener">去 Buy Me a Coffee 請一杯 ↗</a>
     <button class="btn ghost" id="coffeeClose">下次吧</button>
   </div>
 </div>
@@ -769,7 +809,7 @@ async function toggleFav(id){
   bump(had ? -1 : 1);
   render(); renderSoonBar();
   if (!LIVE) return saveFavs();
-  try { await api('favorites', {offer_id: Number(id), on: !had}); }
+  try { await api('favorites', {offer_id: Number(id), on: !had}); if (!had && FAVS.size >= 3) coffeeNudge('fav'); }
   catch (error) {         // 存不進去就改回來，不要讓畫面騙人
     had ? FAVS.add(id) : FAVS.delete(id);
     bump(had ? 1 : -1);
@@ -1040,7 +1080,7 @@ const BTN_LABEL = {detail: '打開詳細頁', fav: '收藏', share: '分享優�
   fix: '✏️ 有錯／結束了', propose: '提議修改', report: '回報下架', submit: '投稿優惠', login: '登入', map: '看地圖', near: '找最近的分店',
   nav: '導航', source: '看原文／資料來源', coffee: '請我喝咖啡', install: '加到主畫面', filter_cat: '篩「吃什麼」', filter_slot: '篩「幾點吃」',
   filter_when: '篩「哪一天」', county: '選縣市', fav_only: '我的收藏', sort: '換排序', search: '搜尋', related: '點「其他優惠」',
-  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
+  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
 function statBars(rows, label){
   const max = Math.max(1, ...rows.map(r => r.n));
   return `<table class="st"><tbody>${rows.map(r => `<tr><td>${label(r)}</td><td class="st-n">${r.n}</td>
@@ -1353,13 +1393,14 @@ function render(){
     ? `<span class="favmode">我的收藏 <b>${rows.length}</b> 個${favHidden > 0 ? `（另外 ${favHidden} 個不符合上面的條件）` : ''}<button class="chip" id="favExit">看全部優惠</button></span>`
     : `找到 <b>${rows.length}</b> 個優惠`;
   renderPickOne();
-  $('#list').innerHTML = rows.length ? rows.map(([, o, p, near]) => card(o, p, near)).join('')
+  $('#list').innerHTML = rows.length ? withPromo(rows.map(([, o, p, near]) => card(o, p, near))).join('')
     : state.favOnly
       ? (favAll ? `<div class="empty">收藏的 ${favAll} 個都不符合上面的條件。<br><button class="chip" id="resetKeepFav">清掉條件，看全部收藏</button></div>`
         : `<div class="empty">還沒有收藏。<br>看到喜歡的優惠，按卡片右上角的 ♡ 就會收進來。<br><button class="chip" id="favExit">看全部優惠</button></div>`)
       : `<div class="empty">沒有符合的優惠。<br>少選幾個條件試試看。<br><button class="chip" id="resetAll">清除全部條件</button></div>`;
   $('#county').classList.toggle('on', !!state.county);
   renderActiveF();
+  syncDateUI();
   if (state.view === 'map') drawMap();
 }
 /* 🔥 熱門：收藏數×2＋說還能用的−說不能用的，前 3 名（至少 3 分）標出來 */
@@ -1414,6 +1455,7 @@ async function pickOne(mode = PICK_MODE, except = null){
   if (!pool.length) return toast({fav: '收藏裡沒有今天能用的。先去收藏幾個吧', near: '附近 5 公里內沒有符合的優惠，少選幾個條件試試看'}[mode] || '沒有可以抽的，少選幾個條件試試看');
   const o = pool[Math.floor(Math.random() * pool.length)];
   PICK_ID = String(o.id);
+  if (++PICKS === 3) setTimeout(() => coffeeNudge('pick'), 1500);
   const n = mode === 'near' ? nearestOf(o) : null;
   PICK_NOTE = mode === 'near' && n ? `從你附近抽到這個（${fmtDist(n.km)}）！` : `${PICK_LABEL[mode]}${PICK_LABEL[mode] ? '抽' : '幫你抽'}到這個！`;
   showDetail(o.id);
@@ -1622,14 +1664,12 @@ function bindChips(sel, key){
     for (const x of $(sel).querySelectorAll(`.chip[data-${key}]`)) x.setAttribute('aria-pressed', String(x === b));
     if (key === 'when') {
       // 選日期：旁邊出現日曆，預設今天，順便直接打開日曆
+      // 下面攤開兩週的日期（不叫出手機內建日曆：內建的在手機上一捲畫面就會關掉）
       const d = $('#whenDate');
-      d.hidden = state.when !== 'date';
       if (state.when === 'date') {
         if (!d.value) d.value = todayTW();
         d.min = todayTW();
         state.date = d.value;
-        try { d.scrollIntoView({block: 'nearest', inline: 'nearest'}); } catch {}
-        try { if (d.showPicker) d.showPicker(); } catch {}
       }
     }
     render();
@@ -1670,7 +1710,12 @@ function initFilters(){
     syncSlots(); updateSlotHint(); render();
   });
   bindChips('#whenChips', 'when');
-  for (const ev of ['input', 'change']) $('#whenDate').addEventListener(ev, e => { state.date = e.target.value; render(); });
+  for (const ev of ['input', 'change']) $('#whenDate').addEventListener(ev, e => { if (e.target.value) { state.date = e.target.value; render(); } });
+  $('#dpGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-day]'); if (!b) return;
+    state.date = b.dataset.day; $('#whenDate').value = b.dataset.day;
+    render();
+  });
   $('#worksOnly').addEventListener('click', () => {
     state.works = !state.works;
     $('#worksOnly').setAttribute('aria-pressed', String(state.works));
@@ -1706,6 +1751,11 @@ function initFilters(){
   });
   // 收藏、清除條件：卡片會重畫，所以掛在外層
   $('#list').addEventListener('click', e => {
+    if (e.target.closest('[data-promo-x]')) {
+      try { localStorage.setItem(PROMO_KEY, String(Date.now() + 14 * 864e5)); } catch {}
+      return render();
+    }
+    if (e.target.closest('.promo')) return;
     const f = e.target.closest('[data-fav]');
     if (f) return toggleFav(f.dataset.fav);
     const sh = e.target.closest('[data-share]');
@@ -1736,6 +1786,60 @@ function syncMulti(sel, key){
 /* 手機上按鈕一行左右滑，選中的可能滑出畫面外看不到，所以下面直接寫出選了哪些 */
 function updateCatHint(){
   $('#catHint').textContent = state.cats.size ? `已選：${KINDS.filter(k => state.cats.has(k)).join('、')}` : '可以選好幾個';
+}
+
+/* 選日期：「選日期」按鈕寫出選了哪天；下面兩週的日期一格一格按 */
+const WD_SHORT = '日一二三四五六';
+function syncDateUI(){
+  const on = state.when === 'date' && !state.favOnly;
+  $('#datePop').hidden = !on;
+  $('#whenDate').hidden = !on;
+  const wd = iso => WD_SHORT[new Date(iso + 'T00:00:00Z').getUTCDay()];
+  $('#dateChip').textContent = state.when === 'date' && state.date ? `📅 ${md(state.date)}（${wd(state.date)}）` : '選日期';
+  if (!on) return;
+  const today = todayTW();
+  const days = Array.from({length: 14}, (_, i) => new Date(Date.parse(today) + i * 864e5).toISOString().slice(0, 10));
+  $('#dpGrid').innerHTML = days.map((iso, i) => `<button type="button" data-day="${iso}" aria-pressed="${iso === state.date}">
+    <small>${i === 0 ? '今天' : i === 1 ? '明天' : '週' + wd(iso)}</small><b>${md(iso)}</b></button>`).join('');
+}
+
+/* ---- 小數據所的其他作品：放在清單第 6 張後面（滑不到頁尾的人也看得到），按 ✕ 兩週不出現 ---- */
+const PROMO_KEY = 'twdeals.promoHide';
+let PROMO_SEEN = false;
+function withPromo(cards){
+  if (cards.length < 6 || state.favOnly) return cards;
+  let hide = 0;
+  try { hide = Number(localStorage.getItem(PROMO_KEY)) || 0; } catch {}
+  if (Date.now() < hide) return cards;
+  if (!PROMO_SEEN) { PROMO_SEEN = true; setTimeout(() => track('btn:promo_seen'), 0); }
+  const html = `<aside class="promo" aria-label="同一個作者的其他工具">
+    <button class="x" data-promo-x aria-label="先不要">×</button>
+    <div class="p-k">好康地圖的姊妹站</div>
+    <h3>🎂 生日那天去哪裡最划算？</h3>
+    <p>「壽星日」整理全台壽星優惠：生日當天、當週、當月能領的免費餐點跟折扣，一次看完，還幫你算今年省了多少。</p>
+    <div class="p-acts"><a class="btn primary" data-promo="bday" href="https://birthdaydeals.celine-fu-work.workers.dev/?utm_source=tw-deals&amp;utm_medium=web&amp;utm_campaign=list_card" target="_blank" rel="noopener">看壽星日 ↗</a>
+      <a class="btn" data-promo="brand" href="https://afortunadofu-bot.github.io/celinefubrandpage/?utm_source=tw-deals&amp;utm_medium=web&amp;utm_campaign=list_card" target="_blank" rel="noopener">小數據所的其他作品 ↗</a></div>
+  </aside>`;
+  return [...cards.slice(0, 6), html, ...cards.slice(6)];
+}
+
+/* ---- 請我喝咖啡 ----
+   一直掛在角落的按鈕大家看久了就不會按。改成在「它剛幫到你」的時候輕輕問一次：
+   收藏到第 3 個、說「還能用」、抽到第 3 次。第一次來不問、一週最多問一次、按過「去請一杯」就 60 天不問。 */
+const NUDGE_KEY = 'twdeals.coffeeNudge';
+let PICKS = 0;
+function openCoffee(){ $('#coffeeDlg').hidden = false; track('btn:coffee'); }
+function coffeeNudge(why){
+  if (!LIVE || IS_ADMIN || !LAST_VISIT || !$('#coffeeNudge').hidden || !$('#detailDlg').hidden && why !== 'pick') return;
+  let last = 0;
+  try { last = Number(localStorage.getItem(NUDGE_KEY)) || 0; } catch {}
+  if (Date.now() - last < 7 * 864e5) return;
+  try { localStorage.setItem(NUDGE_KEY, String(Date.now())); } catch {}
+  const msg = {fav: '收藏了好幾個好康了！', works: '謝謝你回報還能用 🙌', pick: '抽到喜歡的了嗎？'}[why] || '好康地圖有幫到你嗎？';
+  $('#coffeeNudge').innerHTML = `<b>${msg}</b>好康地圖是一個人做的免費網站，AI 每天整理新聞要花錢。覺得有用的話，請我喝杯咖啡就能讓它繼續跑下去 ☕
+    <span class="bar-acts"><button class="chip" data-nudge-no>下次吧</button><button class="btn primary" data-coffee>請一杯咖啡</button></span>`;
+  $('#coffeeNudge').hidden = false;
+  track('btn:coffee_seen');
 }
 
 function resetAll(){
@@ -1952,7 +2056,7 @@ const TRACK_MAP = [
   ['[data-fav], [data-dfav]', 'fav'], ['[data-share], [data-dshare]', 'share'], ['#shareSite', 'share_site'],
   ['[data-vote="up"]', 'vote_up'], ['[data-vote="down"]', 'vote_down'], ['[data-more]', 'fix'], ['[data-dedit], #moreEdit', 'propose'],
   ['[data-dreport], #moreRemove', 'report'], ['#submitBtn', 'submit'], ['#loginBtn', 'login'], ['#viewSeg [data-view="map"]', 'map'],
-  ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['#coffeeBtn', 'coffee'],
+  ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['[data-coffee-go]', 'coffee_go'], ['[data-coffee]', 'coffee_nudge'], ['[data-promo="bday"]', 'promo_bday'], ['[data-promo="brand"], .xsj-footer a', 'promo_brand'],
   ['#installYes', 'install'], ['#catChips .chip', 'filter_cat'], ['#slotChips .chip', 'filter_slot'], ['#whenChips .chip', 'filter_when'],
   ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
   ['#activeF [data-af], #activeF .clear, #resetAll', 'clear_filters'], ['#worksOnly', 'works_only'], ['[data-pick="fav"]', 'pick_fav'], ['[data-pick="near"]', 'pick_near'], ['[data-pick], [data-repick]', 'pick'],
@@ -2088,7 +2192,7 @@ async function vote(id, v){
   save(); render(); if (!$('#detailDlg').hidden) openDetail(o.id);
   try { for (const c of calls) await api('vote', {offer_id: Number(o.id), ...c}); }
   catch (error) { toast('沒記到：' + zhErr(error)); return; }
-  if (VOTED[o.id] === 'up') toast('謝謝！其他人會看到這個還能用');
+  if (VOTED[o.id] === 'up') { toast('謝謝！其他人會看到這個還能用'); setTimeout(() => coffeeNudge('works'), 1800); }
   if (VOTED[o.id] === 'down') {
     if (USER) { REPORTING = o; openReportFor(o); }
     else toast('記下了。登入的話可以回報下架，管理員會直接拿掉');
@@ -2142,7 +2246,9 @@ function openDetail(id){
       <button class="cf fix" data-dedit>✏️ 內容有錯，提議修改</button>
       <button class="cf fix" data-dreport>🚩 活動結束了，回報下架</button>
     </div>
-    ${relatedHtml(o)}`;
+    ${relatedHtml(o)}
+    <div class="d-coffee">好康地圖一個人做、沒有廣告。覺得有用 → <button class="linkish" data-coffee>請我喝杯咖啡 ☕</button>
+      <a class="d-promo" data-promo="bday" href="https://birthdaydeals.celine-fu-work.workers.dev/?utm_source=tw-deals&amp;utm_medium=web&amp;utm_campaign=detail" target="_blank" rel="noopener">🎂 生日快到了？「壽星日」整理全台生日當天的優惠 ↗</a></div>`;
   if ($('#detailBox').dataset.id !== String(o.id) || $('#detailDlg').hidden) { track('o:' + o.id); track('btn:detail'); }
   $('#detailBox').dataset.id = o.id;
   $('#detailBox').scrollTop = 0;
@@ -2205,6 +2311,7 @@ function initDetail(){
     const vt = e.target.closest('[data-vote]');
     if (vt) return vote(id, vt.dataset.vote);
     if (e.target.closest('[data-repick]')) return pickOne(PICK_MODE, id);
+    if (e.target.closest('[data-coffee]')) return openCoffee();
     const rel = e.target.closest('[data-rel]');
     if (rel) return showDetail(rel.dataset.rel);
     if (e.target.closest('[data-dfav]')) { await toggleFav(String(id)); if (!$('#detailDlg').hidden) openDetail(id); return; }
@@ -2290,7 +2397,11 @@ function initChrome(){
     });
   }, {passive: true});
   $('#toTop').addEventListener('click', () => scrollTo({top: 0, behavior: 'smooth'}));
-  $('#coffeeBtn').addEventListener('click', () => { $('#coffeeDlg').hidden = false; });
+  $('#coffeeBtn').addEventListener('click', () => openCoffee());
+  $('#coffeeNudge').addEventListener('click', e => {
+    if (e.target.closest('[data-coffee]')) { $('#coffeeNudge').hidden = true; return openCoffee(); }
+    if (e.target.closest('[data-nudge-no]')) $('#coffeeNudge').hidden = true;
+  });
   $('#coffeeClose').addEventListener('click', () => { $('#coffeeDlg').hidden = true; });
   $('#coffeeDlg').addEventListener('click', e => { if (e.target.id === 'coffeeDlg') $('#coffeeDlg').hidden = true; });
   $('#shareSite').addEventListener('click', () => shareLink({title: '好康地圖－全台優惠整理',
