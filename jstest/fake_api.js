@@ -36,6 +36,7 @@ function fakeApi({ offers = [], user = null, admin = false, favorites = [], pend
     if (path === 'changes') return res(200, { items: changes });
     if (path === 'vote') { log.votes = (log.votes || []).concat([body]); return res(200, { ok: true }); }
     if (path === 'ping') { log.pings = (log.pings || []).concat([body]); return res(200, { ok: true }); }
+    if (path === 'feedback' && body) { log.feedback = (log.feedback || []).concat([body]); return res(200, { ok: true }); }
     if (path === 'track') { log.tracks = (log.tracks || []).concat([body]); return res(200, { ok: true }); }
     if (path === 'pulse') return pulse ? res(200, pulse) : res(404, { error: '找不到這個功能' });
     if (fail[path]) return res(fail[path][0], { error: fail[path][1] });

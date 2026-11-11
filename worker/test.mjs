@@ -224,6 +224,27 @@ for (let i = 0; i < 11; i++) r = await call('POST', 'submit', { body: { ...sub, 
 ok('管理員投稿直接上架、不受每天 10 筆限制', r.status === 200 && r.data.approved === true &&
   q("select count(*) n from offers where submitted_by = 'g-111' and status = 'approved'")[0].n === before + 11);
 
+console.log('worker：意見回饋');
+r = await call('POST', 'feedback', { body: { kind: 'bug', message: '選日期按了會跳掉', contact: 'me@ig', page: '/?o=1', ua: 'iPhone' } });
+ok('不用登入就能送回饋', r.status === 200 && q('select kind, message, contact, page, user_id, status from feedback').length === 1 &&
+  q('select user_id from feedback')[0].user_id === null && q('select status from feedback')[0].status === 'new');
+r = await call('POST', 'feedback', { body: { kind: 'idea', message: '好' } });
+ok('太短：400 中文', r.status === 400 && /多寫幾個字/.test(r.data.error));
+r = await call('POST', 'feedback', { body: { kind: 'hack', message: '這是一則建議喔' } });
+ok('類型不對：400', r.status === 400);
+r = await call('POST', 'feedback', { body: { kind: 'idea', message: 'x'.repeat(1001) } });
+ok('太長：400', r.status === 400 && /1000/.test(r.data.error));
+r = await call('POST', 'feedback', { body: { kind: 'idea', message: '別的網站送來的' }, origin: 'https://evil.example.com' });
+ok('別的網站不能送', r.status === 403);
+r = await call('POST', 'feedback', { cookie: A.cookie, body: { kind: 'idea', message: '想要可以篩捷運站' } });
+ok('登入的人送：記是誰', r.status === 200 && q("select user_id from feedback where message = '想要可以篩捷運站'")[0].user_id !== null);
+for (let i = 0; i < 9; i++) await call('POST', 'feedback', { cookie: A.cookie, body: { kind: 'other', message: `第 ${i} 則回饋內容` } });
+r = await call('POST', 'feedback', { cookie: A.cookie, body: { kind: 'other', message: '第 11 則回饋內容' } });
+ok('同一個人一天最多 10 則', r.status === 429);
+raw.exec("insert into feedback(kind, message, created_at) values ('idea', '昨天的', strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-2 days'))");
+r = await call('GET', 'feedback');
+ok('沒登入看不到回饋', r.status === 401);
+
 console.log('worker：剛上架的馬上看得到');
 const since = '2000-01-01T00:00:00.000Z';
 r = await call('GET', 'changes?since=' + since);
@@ -365,6 +386,15 @@ r = await call('GET', 'review?status=approved', { cookie: A.cookie });
 ok('已上架標出哪些是爬蟲自動上架的', r.data.crawl_auto === true && r.data.items.find(x => x.id === okId).auto_crawl === 1);
 r = await call('POST', 'crawl-auto', { body: { on: false }, cookie: A.cookie });
 ok('關掉', r.data.on === false);
+r = await call('GET', 'feedback', { cookie: A.cookie });
+ok('管理員看回饋：新的排前面、寫出幾則新的、誰送的', r.status === 200 && r.data.new === 12 && r.data.items[0].status === 'new' &&
+  r.data.items.some(x => x.message === '選日期按了會跳掉' && x.contact === 'me@ig' && x.page === '/?o=1' && x.by === '') &&
+  r.data.items.some(x => x.message === '想要可以篩捷運站' && x.by === '小明'), r.data.new);
+const fbId = r.data.items.find(x => x.message === '選日期按了會跳掉').id;
+r = await call('POST', 'feedback-done', { body: { id: fbId, done: true }, cookie: A.cookie });
+ok('標成處理好了', r.status === 200 && q(`select status from feedback where id = ${fbId}`)[0].status === 'done');
+r = await call('POST', 'feedback-done', { body: { id: 99999, done: true }, cookie: A.cookie });
+ok('不存在的：404', r.status === 404);
 
 console.log('worker：登出、其他');
 r = await call('POST', 'logout', { cookie: A.cookie });

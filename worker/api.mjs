@@ -145,7 +145,7 @@ const REVIEW_QUERY = {
 /* 點閱統計記得到的按鈕（網頁 TRACK_MAP 對應到這些名字）。不在清單上的直接丟掉，免得被塞爆 */
 export const TRACK_BUTTONS = new Set(['detail', 'fav', 'share', 'share_site', 'vote_up', 'vote_down', 'fix', 'propose', 'report',
   'submit', 'login', 'map', 'near', 'nav', 'source', 'coffee', 'install', 'filter_cat', 'filter_slot', 'filter_when', 'county',
-  'fav_only', 'sort', 'search', 'related', 'soon', 'newbar', 'totop', 'clear_filters', 'works_only', 'pick', 'pick_fav', 'pick_near', 'feed', 'coffee_go', 'coffee_seen', 'coffee_nudge', 'promo_bday', 'promo_brand', 'promo_seen']);
+  'fav_only', 'sort', 'search', 'related', 'soon', 'newbar', 'totop', 'clear_filters', 'works_only', 'pick', 'pick_fav', 'pick_near', 'feed', 'coffee_go', 'coffee_seen', 'coffee_nudge', 'promo_bday', 'promo_brand', 'promo_seen', 'feedback', 'tab_home', 'tab_map', 'tab_fav', 'tab_me', 'filter_sheet', 'tab_pick', 'rail_last', 'rail_hot']);
 const STATS_KEEP_DAYS = 180;
 /* 網頁送來的 {t: ['o:12', 'btn:share', ...]} → 每個 +1 的 upsert（最多 40 個） */
 function trackStmts(db, t) {
@@ -521,6 +521,44 @@ export async function handle(req, env, deps = {}) {
         else await db.prepare('delete from trust where user_id = ?').bind(String(b.user_id)).run();
       }
       return json({ok: true, ...(await trustSettings(db))});
+    }
+
+    /* 意見回饋：不用登入。內容 5～1000 字；全站一天最多 300 則、登入的人一天 10 則，免得被洗 */
+    if (path === 'feedback' && req.method === 'POST') {
+      const b = await readBody(req);
+      const kind = ['bug', 'idea', 'other'].includes(b && b.kind) ? b.kind : null;
+      const message = String((b && b.message) || '').trim();
+      const contact = String((b && b.contact) || '').trim().slice(0, 100);
+      const page = String((b && b.page) || '').slice(0, 300);
+      const ua = String((b && b.ua) || '').slice(0, 200);
+      if (!kind) throw new HttpError(400, '選一下是問題、建議還是其他');
+      if (message.length < 5) throw new HttpError(400, '多寫幾個字，我們才看得懂');
+      if (message.length > 1000) throw new HttpError(400, '太長了，1000 字以內');
+      const day = todayTW() + 'T00:00:00';
+      const all = await db.prepare("select count(*) as n from feedback where created_at >= strftime('%Y-%m-%dT%H:%M:%SZ', ?, '-8 hours')").bind(day).first();
+      if (all.n >= 300) throw new HttpError(429, '今天收到太多回饋了，明天再試，或寄信到 dayscount.tw@gmail.com');
+      if (user) {
+        const mine = await db.prepare("select count(*) as n from feedback where user_id = ? and created_at >= strftime('%Y-%m-%dT%H:%M:%SZ', ?, '-8 hours')").bind(user.id, day).first();
+        if (mine.n >= 10) throw new HttpError(429, '今天送太多次了，明天再來');
+      }
+      await db.prepare('insert into feedback(kind, message, contact, page, ua, user_id) values (?, ?, ?, ?, ?, ?)')
+        .bind(kind, message, contact, page, ua, user ? user.id : null).run();
+      return json({ok: true});
+    }
+    if (path === 'feedback' && req.method === 'GET') {
+      await needAdmin();
+      const r = await db.prepare(`select f.*, u.name as by_name, u.email as by_email from feedback f left join users u on u.id = f.user_id
+          order by f.status = 'new' desc, f.created_at desc limit 200`).all();
+      const c = await db.prepare("select count(*) as n from feedback where status = 'new'").first();
+      return json({items: r.results.map(x => ({id: x.id, kind: x.kind, message: x.message, contact: x.contact, page: x.page, ua: x.ua,
+        status: x.status, created_at: x.created_at, by: x.by_name || x.by_email || ''})), new: c.n});
+    }
+    if (path === 'feedback-done' && req.method === 'POST') {
+      await needAdmin();
+      const b = await readBody(req);
+      const r = await db.prepare('update feedback set status = ? where id = ?').bind(b && b.done ? 'done' : 'new', Number(b && b.id)).run();
+      if (!r.meta || !r.meta.changes) throw new HttpError(404, '這則回饋不存在');
+      return json({ok: true});
     }
 
     /* 爬蟲來的自動上架：打開之後，爬蟲整理出的優惠直接上架（記在 auto_published，管理員事後看得到、可以下架） */

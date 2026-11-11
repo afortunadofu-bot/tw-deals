@@ -420,6 +420,111 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
 .xsj-follow a:hover,.xsj-follow a:focus-visible{border-bottom-color:var(--xsj-amber)}
 .xsj-meta{font-size:12px;color:var(--xsj-muted);font-variant-numeric:tabular-nums;letter-spacing:.04em}
 @media (max-width:420px){ .xsj-name{font-size:15px} .xsj-line{font-size:14px} }
+/* ===== App 版首頁（2026-11-11）：上面「好康地圖」那條照舊固定，下面跟著捲 ===== */
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hello{margin:6px 0 2px}
+.hello-d{font-size:13px;color:var(--muted)}
+.hello-t{font-size:24px;font-weight:900;line-height:1.25;letter-spacing:-.01em}
+.hello-t b{color:var(--brand)}
+.home-top{margin-top:12px}
+.search-row{display:flex;gap:8px;align-items:center}
+.search-row .search{flex:1;margin:0}
+.search-row .search input{background:var(--card)}
+.filter-btn{flex:none;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;font-weight:700;position:relative}
+.filter-btn .ic{width:18px;height:18px}
+.filter-btn b{min-width:20px;height:20px;border-radius:999px;background:var(--brand);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.cat-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}
+.cat-row::-webkit-scrollbar{display:none}
+.home-top .fhint{display:none}
+/* 篩選面板：從下面滑上來 */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:960;max-width:640px;margin:0 auto;max-height:86vh;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding:6px 16px calc(16px + env(safe-area-inset-bottom));
+  transform:translateY(105%);transition:transform .25s ease;visibility:hidden}
+.filters.sheet{border:0;margin:0}
+html.sheet-filters #filterSheet,html.sheet-me #meSheet{transform:none;visibility:visible}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-6px;background:var(--card);padding:12px 0 8px;z-index:1}
+.sheet-head b{font-size:18px}
+.sheet-head .x{border:0;background:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;width:44px;height:44px;margin-right:-10px}
+.sheet .chips{flex-wrap:wrap;overflow:visible}
+.sheet-foot{display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:-16px;background:var(--card);padding:12px 0 4px;margin-top:8px;border-top:1px solid var(--line)}
+.sheet-foot .btn.primary{flex:1;height:46px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:955}
+html.sheet-filters,html.sheet-me{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+/* 首頁兩列 */
+.rails{margin-top:16px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px}
+.sec h2{margin:0;font-size:18px;font-weight:900;display:flex;align-items:center;gap:6px}
+.sec h2 .ic{width:19px;height:19px}
+.sec .sec-n{font-size:13px;color:var(--muted)}
+.rail{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory}
+.rail::-webkit-scrollbar{display:none}
+.mini{flex:none;width:156px;scroll-snap-align:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
+  display:flex;flex-direction:column;gap:6px;cursor:pointer;font:inherit;color:inherit}
+.mini .mini-b{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);min-width:0}
+.mini .mini-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini .mini-t{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini .cd{align-self:flex-start;animation:none}
+.ranks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rank{width:100%;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;
+  cursor:pointer;font:inherit;color:inherit;text-align:left}
+.rank .num{width:22px;font-size:22px;font-weight:900;color:var(--brand);text-align:center;flex:none}
+.rank .rk-b{flex:1;min-width:0}
+.rank .rk-b b{display:block;font-size:15px;line-height:1.35}
+.rank .rk-b small{color:var(--muted);font-size:12.5px}
+/* 品牌圓形縮寫＋優惠大字 */
+.bav{width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--ink);font-size:11.5px;font-weight:800;letter-spacing:-.03em;
+  display:flex;align-items:center;justify-content:center;flex:none;text-align:center;line-height:1.1;overflow:hidden}
+.mini .bav,.rank .bav{width:32px;height:32px;font-size:10.5px}
+.deal-big{font-size:21px;font-weight:900;color:var(--brand);line-height:1.2;letter-spacing:-.01em}
+.mini .deal-big{font-size:19px}
+.card-top{align-items:flex-start}
+.card-id{flex:1;min-width:0;display:flex;gap:10px;align-items:center}
+.card-id > div{min-width:0}
+.card h3{font-size:15.5px;font-weight:600;margin-top:6px}
+/* 底部一排 */
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--card);border-top:1px solid var(--line);
+  padding:0 0 env(safe-area-inset-bottom)}
+.tb-in{max-width:640px;margin:0 auto;display:flex;align-items:flex-start;height:66px}
+.tabbar button{flex:1;height:100%;border:0;background:none;cursor:pointer;color:var(--muted);font-size:11.5px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;position:relative}
+.tabbar button[aria-current="page"]{color:var(--ink);font-weight:700}
+.tabbar .ic{width:23px;height:23px}
+.tabbar .tb-pick{justify-content:flex-start;color:var(--ink);font-weight:700}
+.tb-dice{width:54px;height:54px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;
+  margin-top:-20px;box-shadow:0 8px 18px rgba(255,90,54,.4);border:4px solid var(--card)}
+.tb-dice .ic{width:26px;height:26px}
+.tb-dot{position:absolute;top:12px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--brand)}
+html.reviewing .tabbar,html.reviewing .hello,html.reviewing .home-top{display:none}
+/* 投稿、咖啡收進「我的」；回到最上面、提示往上移，不被底部那排擋住 */
+.fab,.coffee-pill{display:none}
+@media (max-width:640px){#viewSeg{display:none}}   /* 手機上地圖在底部那排，不用兩個地方切 */
+.round.totop{bottom:calc(92px + env(safe-area-inset-bottom))}
+.nudge{bottom:calc(84px + env(safe-area-inset-bottom))}
+.asuser{bottom:calc(92px + env(safe-area-inset-bottom))}
+/* 我的 */
+.me-user{display:flex;align-items:center;gap:12px;padding:6px 0 12px}
+.me-user .avatar{width:44px;height:44px}
+.me-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.me-list li{border-bottom:1px solid var(--line)}
+.me-list button,.me-list a{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 2px;cursor:pointer;font-size:15px;color:var(--ink)}
+.me-list small{color:var(--muted);font-size:12.5px}
+.me-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 4px;font-size:13px}
+.me-links a{color:var(--muted)}
+/* 回饋 */
+.fb-modal{max-width:440px;text-align:left}
+.fb-modal h2{text-align:left;margin:0 0 4px}
+.fb-sub{font-size:13px;color:var(--muted);margin:4px 0 10px}
+.fb-l{display:block;font-size:13.5px;font-weight:600;margin:10px 0 0}
+.fb-l textarea,.fb-l input{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font:inherit;font-size:15px;font-weight:400}
+.fb-c{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin-top:10px}
+.fb-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.fbi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.fbi.done{opacity:.6}
+.fbi p{margin:6px 0;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
@@ -432,20 +537,24 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
     </div>
     <div class="auth" id="authBox"></div>
   </header>
+  <section class="hello" id="hello" aria-live="polite"><div class="hello-d" id="helloDate"></div><div class="hello-t">今天有 <b id="todayN">0</b> 個好康</div></section>
   <div id="modeBanner" class="banner" role="status"></div>
   <div class="live" id="liveBar" hidden><span id="liveNow"></span><span class="feed" id="liveFeed" aria-live="off"></span></div>
   <div class="banner newbar" id="newBar" hidden></div>
   <div class="banner soonbar" id="soonBar" hidden></div>
   <div class="banner installbar" id="installBar" hidden></div>
 
-  <section class="filters" aria-label="篩選">
-    <div class="search"><input type="search" id="q" placeholder="搜尋店名或想吃的，例如：拿鐵" aria-label="搜尋"></div>
-    <div class="frow">
-      <span class="flabel">吃什麼</span>
-      <div class="chips" id="catChips" role="group" aria-label="吃什麼">
-      </div>
+  <div class="home-top">
+    <div class="search-row">
+      <div class="search"><input type="search" id="q" placeholder="搜尋店名或想吃的，例如：拿鐵" aria-label="搜尋"></div>
+      <button class="filter-btn" id="filterBtn" type="button" aria-haspopup="dialog" aria-controls="filterSheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>篩選</span><b id="filterN" hidden></b></button>
     </div>
+    <div class="chips cat-row" id="catChips" role="group" aria-label="吃什麼"></div>
     <p class="fhint" id="catHint">可以選好幾個</p>
+  </div>
+
+  <section class="filters sheet" id="filterSheet" aria-label="更多篩選">
+    <div class="sheet-head"><b>篩選</b><button class="x" id="filterClose" type="button" aria-label="關掉">×</button></div>
     <div class="frow">
       <span class="flabel">幾點吃</span>
       <div class="chips" id="slotChips" role="group" aria-label="幾點吃"></div>
@@ -472,8 +581,14 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
         <button class="chip" id="worksOnly" aria-pressed="false">👍 有人說還能用</button>
       </div>
     </div>
+    <div class="sheet-foot"><button class="btn ghost" id="filterReset" type="button">全部清掉</button>
+      <button class="btn primary" id="filterDone" type="button">看 <b id="filterCount">0</b> 個結果</button></div>
   </section>
+  <div class="sheet-bg" id="sheetBg" hidden></div>
 
+  <div class="active-f" id="activeF" hidden aria-label="目前的篩選條件"></div>
+  <section class="rails" id="rails" hidden aria-label="今天的重點"></section>
+  <div class="pick-one" id="pickOne" hidden></div>
   <div class="toolbar">
     <div class="count" id="count" aria-live="polite"></div>
     <div class="tools">
@@ -489,8 +604,6 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
       </div>
     </div>
   </div>
-  <div class="active-f" id="activeF" hidden aria-label="目前的篩選條件"></div>
-  <div class="pick-one" id="pickOne" hidden></div>
   <div class="asuser" id="asUserBar" hidden role="status">👀 你正在看一般使用者的畫面<button id="asUserExit">回到管理員</button></div>
   <p class="geo-msg" id="geoMsg" role="status"></p>
 
@@ -512,6 +625,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
       <button type="button" role="tab" data-tab="rejected" aria-selected="false">不要的<b id="cnt-rejected"></b></button>
       <button type="button" role="tab" data-tab="proposals" aria-selected="false">網友提議<b id="cnt-proposals"></b></button>
       <button type="button" role="tab" data-tab="trust" aria-selected="false">信任名單</button>
+      <button type="button" role="tab" data-tab="feedback" aria-selected="false">意見回饋<b id="cnt-feedback"></b></button>
       <button type="button" role="tab" data-tab="stats" aria-selected="false">點閱人數</button>
     </div>
     <p class="rv-note" id="rvNote"></p>
@@ -528,7 +642,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
   <footer><span id="foot"></span>
     <nav class="foot-nav" aria-label="網站資訊"><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>
     <button class="linkbtn" id="shareSite" type="button">分享好康地圖</button>
-    <br>問題回報／合作聯絡：<a href="mailto:dayscount.tw@gmail.com">dayscount.tw@gmail.com</a></footer>
+    <br><button class="linkbtn" id="fbFoot" type="button">回報問題／給建議</button>・合作聯絡：<a href="mailto:dayscount.tw@gmail.com">dayscount.tw@gmail.com</a></footer>
 </div>
 
 <!-- 小數據所的共用頁尾（品牌資料夾的 footer.html，淺色底版本），跟壽星日同一個。點陣是品牌標誌，點位固定不要改。 -->
@@ -571,6 +685,34 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
   </div>
 </div>
 <button class="fab" id="submitBtn">＋ 投稿優惠</button>
+<nav class="tabbar" id="tabbar" aria-label="主要功能"><div class="tb-in">
+  <button type="button" data-go="home" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>優惠</span></button>
+  <button type="button" data-go="map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg><span>地圖</span></button>
+  <button type="button" data-go="pick" class="tb-pick"><span class="tb-dice"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg></span><span>抽一個</span></button>
+  <button type="button" data-go="fav"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>收藏</span></button>
+  <button type="button" data-go="me"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>我的</span><i class="tb-dot" id="meDot" hidden></i></button>
+</div></nav>
+<section class="sheet me-sheet" id="meSheet" role="dialog" aria-modal="true" aria-label="我的">
+  <div class="sheet-head"><b>我的</b><button class="x" id="meClose" type="button" aria-label="關掉">×</button></div>
+  <div id="meBody"></div>
+</section>
+<div class="overlay" id="fbDlg" hidden role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+  <form class="modal fb-modal" id="fbForm" novalidate>
+    <h2 id="fbTitle">回報問題／給建議</h2>
+    <p class="fb-sub">好康地圖是一個人做的，每一則我都會看。</p>
+    <div class="checks" role="radiogroup" aria-label="哪一種">
+      <label><input type="radio" name="fbKind" value="bug" checked> 網站有問題</label>
+      <label><input type="radio" name="fbKind" value="idea"> 我有建議</label>
+      <label><input type="radio" name="fbKind" value="other"> 其他</label>
+    </div>
+    <label class="fb-l">想說什麼<textarea id="fbText" rows="5" maxlength="1000" placeholder="例如：按了「選日期」會跳掉；希望可以照捷運站找…"></textarea></label>
+    <label class="fb-l">想收到回覆的話，留 Email 或 IG（不填也可以）<input id="fbContact" maxlength="100" autocomplete="email"></label>
+    <label class="fb-c"><input type="checkbox" id="fbCtx" checked> 附上我現在看的頁面和手機型號，幫忙找問題</label>
+    <p class="form-msg" id="fbErr" role="alert"></p>
+    <div class="fb-acts"><button type="button" class="btn ghost" id="fbCancel">算了</button><button type="submit" class="btn primary" id="fbSend">送出</button></div>
+    <p class="fb-sub">也可以寄信到 <a href="mailto:dayscount.tw@gmail.com">dayscount.tw@gmail.com</a></p>
+  </form>
+</div>
 <div class="overlay" id="detailDlg" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="modal detail-modal" id="detailBox"></div>
 </div>
@@ -936,6 +1078,10 @@ async function loadReview(tab = RV.tab){
     try { RV.trust = await api('trust'); } catch (error) { RV.trust = null; toast('讀不到信任名單：' + zhErr(error)); }
     return;
   }
+  if (tab === 'feedback') {
+    try { const d = await api('feedback'); RV.fb = d.items; RV.counts.feedback = d.new; } catch (error) { RV.fb = []; toast('讀不到意見回饋：' + zhErr(error)); }
+    return;
+  }
   if (tab === 'stats') {
     RV.stats = null;
     try { RV.stats = await api('stats?days=' + RV.statsDays); } catch (error) { RV.stats = {error: zhErr(error)}; }
@@ -971,12 +1117,13 @@ function rvShown(){
 function renderReview(){
   for (const b of document.querySelectorAll('.rv-tabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === RV.tab));
   for (const k of Object.keys(RV.counts)) if ($('#cnt-' + k)) $('#cnt-' + k).textContent = RV.counts[k] ? ' ' + RV.counts[k] : '';
-  const special = RV.tab === 'proposals' || RV.tab === 'trust' || RV.tab === 'stats';
+  const special = RV.tab === 'proposals' || RV.tab === 'trust' || RV.tab === 'stats' || RV.tab === 'feedback';
   $('.rv-tools').hidden = special; $('.rv-bulk').hidden = special;
   renderCrawlAuto();
   if (RV.tab === 'proposals') return renderProposals();
   if (RV.tab === 'trust') return renderTrust();
   if (RV.tab === 'stats') return renderStats();
+  if (RV.tab === 'feedback') return renderFeedbackAdmin();
   const t = RV_TABS[RV.tab];
   $('#rvNote').textContent = t.note;
   const shown = rvShown();
@@ -1053,10 +1200,24 @@ async function actProposal(id, action){
   renderReview(); render();
 }
 /* ---- 信任名單（管理員）：打開之後，被採用過 N 次的人投稿、提議自動通過 ---- */
+/* ---- 意見回饋（管理員）：新的排前面，看完按「處理好了」 ---- */
+const FB_KIND = {bug: '網站有問題', idea: '建議', other: '其他'};
+function renderFeedbackAdmin(){
+  $('#rvNote').textContent = '大家從「我的 → 回報問題／給建議」送來的。有留聯絡方式的可以回覆；看完按「處理好了」。';
+  const items = RV.fb || [];
+  $('#reviewList').innerHTML = items.length ? items.map(f => `<article class="fbi${f.status === 'done' ? ' done' : ''}" data-fbid="${esc(f.id)}">
+      <div class="rv-meta"><span class="tag ${f.kind === 'bug' ? 'soon' : 'auto'}">${esc(FB_KIND[f.kind] || f.kind)}</span> ${esc(ago(f.created_at))}${f.by ? '・' + esc(f.by) : ''}</div>
+      <p>${esc(f.message)}</p>
+      ${f.contact ? `<div class="rv-meta">聯絡：${esc(f.contact)}</div>` : ''}
+      ${f.page || f.ua ? `<div class="rv-meta">頁面：${esc(f.page || '—')}・裝置：${esc(f.ua.slice(0, 80))}</div>` : ''}
+      <div class="rv-act"><button class="btn${f.status === 'done' ? '' : ' primary'}" data-fbdone="${f.status === 'done' ? '0' : '1'}">${f.status === 'done' ? '改回還沒處理' : '處理好了'}</button></div>
+    </article>`).join('') : '<div class="empty">還沒有人回饋</div>';
+}
+
 /* ---- 爬蟲來的自動上架：一個開關。打開之後爬蟲整理出的直接上架，「已上架」會標出來，有錯再下架 ---- */
 function renderCrawlAuto(){
   const box = $('#crawlAuto');
-  box.hidden = RV.crawlAuto === null || RV.tab === 'stats';
+  box.hidden = RV.crawlAuto === null || RV.tab === 'stats' || RV.tab === 'feedback';
   if (box.hidden) return;
   box.innerHTML = `<button class="sw-row" id="crawlAutoBtn" role="switch" aria-checked="${RV.crawlAuto}">
       <span class="sw" aria-hidden="true"><span class="knob"></span></span>
@@ -1080,7 +1241,7 @@ const BTN_LABEL = {detail: '打開詳細頁', fav: '收藏', share: '分享優�
   fix: '✏️ 有錯／結束了', propose: '提議修改', report: '回報下架', submit: '投稿優惠', login: '登入', map: '看地圖', near: '找最近的分店',
   nav: '導航', source: '看原文／資料來源', coffee: '請我喝咖啡', install: '加到主畫面', filter_cat: '篩「吃什麼」', filter_slot: '篩「幾點吃」',
   filter_when: '篩「哪一天」', county: '選縣市', fav_only: '我的收藏', sort: '換排序', search: '搜尋', related: '點「其他優惠」',
-  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
+  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', feedback: '送出回報／建議', tab_home: '底部：優惠', tab_map: '底部：地圖', tab_pick: '底部：🎲 抽一個', tab_fav: '底部：收藏', tab_me: '底部：我的', filter_sheet: '打開篩選面板', rail_last: '點「今天最後一天」', rail_hot: '點「大家都在收藏」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
 function statBars(rows, label){
   const max = Math.max(1, ...rows.map(r => r.n));
   return `<table class="st"><tbody>${rows.map(r => `<tr><td>${label(r)}</td><td class="st-n">${r.n}</td>
@@ -1205,6 +1366,13 @@ function initPropose(){
   $('#reportForm').addEventListener('submit', sendReport);
   $('#crawlAuto').addEventListener('click', e => { if (e.target.closest('#crawlAutoBtn')) toggleCrawlAuto(); });
   $('#reviewList').addEventListener('click', async e => {
+    const fd = e.target.closest('[data-fbdone]');
+    if (fd) {
+      const id = Number(fd.closest('[data-fbid]').dataset.fbid), done = fd.dataset.fbdone === '1';
+      try { await api('feedback-done', {id, done}); const f = RV.fb.find(x => x.id === id); if (f) f.status = done ? 'done' : 'new';
+        RV.counts.feedback = RV.fb.filter(x => x.status === 'new').length; } catch (error) { toast('沒改成功：' + zhErr(error)); }
+      return renderReview();
+    }
     const dd = e.target.closest('[data-days]');
     if (dd) { RV.statsDays = Number(dd.dataset.days); RV.stats = null; renderReview(); await loadReview('stats'); return renderReview(); }
     const b = e.target.closest('[data-prop]');
@@ -1245,7 +1413,8 @@ async function openReview(){
   $('#reviewWrap').hidden = false;
   $('#submitBtn').hidden = true;   // 「＋ 投稿優惠」、咖啡會蓋到審核頁的按鈕
   $('#coffeeBtn').hidden = true;
-  for (const el of ['.filters', '.toolbar', '#geoMsg', '#list', '#mapWrap', '#pickOne', '#activeF']) $(el).hidden = true;
+  for (const el of ['.filters', '.toolbar', '#geoMsg', '#list', '#mapWrap', '#pickOne', '#activeF', '#rails']) $(el).hidden = true;
+  closeSheets(); document.documentElement.classList.add('reviewing');
   try { scrollTo(0, 0); } catch {}   // 從清單中間按「審核」：直接看到最上面的「回到優惠」跟開關
   renderReview();
   if (!RV.items.length && RV.tab !== 'pending') { await loadReview(); renderReview(); }
@@ -1256,6 +1425,7 @@ async function closeReview(){
   $('#submitBtn').hidden = false;
   $('#coffeeBtn').hidden = false;
   for (const el of ['.filters', '.toolbar', '#geoMsg']) $(el).hidden = false;
+  document.documentElement.classList.remove('reviewing');
   $('#list').hidden = state.view !== 'list';
   $('#mapWrap').hidden = state.view !== 'map';
   render();
@@ -1401,6 +1571,7 @@ function render(){
   $('#county').classList.toggle('on', !!state.county);
   renderActiveF();
   syncDateUI();
+  renderHello(today); renderRails(today); updateTabbar(); filterBadge();
   if (state.view === 'map') drawMap();
 }
 /* 🔥 熱門：收藏數×2＋說還能用的−說不能用的，前 3 名（至少 3 分）標出來 */
@@ -1461,6 +1632,165 @@ async function pickOne(mode = PICK_MODE, except = null){
   showDetail(o.id);
 }
 
+/* 優惠大字：從標題抓出最吸引人的那幾個字（買 10 送 10、第 2 杯 5 折、39 元…），抓不到就用優惠種類 */
+const CN_NUM = {一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10};
+const toNum = x => /^\d/.test(x) ? x : (CN_NUM[x] || x);
+function dealHeadline(o){
+  const t = String(o.title || '').normalize('NFKC');
+  let m;
+  if ((m = t.match(/買\s*(\d+|[一二兩三四五六七八九十])\s*送\s*(\d+|[一二兩三四五六七八九十])/))) return `買 ${toNum(m[1])} 送 ${toNum(m[2])}`;
+  if (/買大送大/.test(t)) return '買大送大';
+  if ((m = t.match(/第\s*(\d+|[一二兩三])\s*(杯|件|份|個|支|瓶|盒|片)?\s*(\d+(?:\.\d+)?)\s*折/))) return `第 ${toNum(m[1])} ${m[2] || '件'} ${m[3]} 折`;
+  if ((m = t.match(/第\s*(\d+|[一二兩三])\s*(杯|件|份|個|支|瓶|盒|片)?\s*半價/))) return `第 ${toNum(m[1])} ${m[2] || '件'}半價`;
+  if ((m = t.match(/(\d+(?:\.\d+)?)\s*折/))) return `${m[1]} 折`;
+  if (/半價/.test(t)) return '半價';
+  if ((m = t.match(/(\d+)\s*元/))) return `${m[1]} 元`;
+  if (/免費|送/.test(t) && o.dealType === 'gift') return '免費送';
+  return DEAL_TYPES[o.dealType] || '優惠';
+}
+/* 品牌圓形縮寫：英數字的（7-11、OK）整個放，中文取前兩個字 */
+function brandIni(o){
+  const b = brandKey(o) || o.brand || '';
+  if (/^[A-Za-z0-9 .&'-]+$/.test(b)) return b.replace(/\s+/g, '').slice(0, 5);
+  return [...b.replace(/\s+/g, '')].slice(0, 2).join('');
+}
+
+/* ---- 首頁：今天有 N 個好康、今天最後一天（橫滑）、大家都在收藏（前三名） ---- */
+const ICO = {
+  clock: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+  flame: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-7 0-3.5-2.5-6-4-8-.5 2-1.5 3-3 3 0-3-1-6-4-8 0 4-3 6-3 10 0 5.2 3 10 7 10z"/></svg>',
+};
+function renderHello(today){
+  const d = new Date(today + 'T00:00:00Z'), h = Math.floor(nowMinTW() / 60);
+  const greet = h < 5 ? '晚安' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
+  $('#helloDate').textContent = `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${'日一二三四五六'[d.getUTCDay()]}）${greet}`;
+  $('#todayN').textContent = OFFERS.filter(o => { const p = phase(o, today); return !p.expired && !p.upcoming; }).length;
+}
+function isHomeDefault(){
+  return state.view === 'list' && !state.favOnly && !state.q && state.when === 'today' && !state.cats.size && !state.slots.size &&
+    !state.county && !state.works && !state.onlyNew && $('#reviewWrap').hidden;
+}
+function renderRails(today){
+  const box = $('#rails');
+  if (!isHomeDefault()) { box.hidden = true; return; }
+  const last = OFFERS.filter(o => { const p = phase(o, today); return p.endIn === 0 && !p.upcoming; })
+    .sort((a, b) => (b.favCount || 0) - (a.favCount || 0)).slice(0, 10);
+  const hot = [...HOT.entries()].sort((a, b) => a[1] - b[1]).map(([id]) => OFFERS.find(o => String(o.id) === id)).filter(Boolean);
+  if (!last.length && !hot.length) { box.hidden = true; return; }
+  const left = 1440 - nowMinTW();
+  const cd = left > 0 ? `<span class="cd">${left < 60 ? '不到 1 小時' : `剩 ${Math.floor(left / 60)} 小時`}</span>` : '';
+  box.innerHTML = (last.length ? `<div class="sec"><h2>${ICO.clock}今天最後一天</h2><span class="sec-n">${last.length} 個</span></div>
+    <div class="rail">${last.map(o => `<button class="mini" type="button" data-open="${esc(o.id)}" data-rail="last">
+      <span class="mini-b"><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span><span>${esc(o.brand)}</span></span>
+      <b class="deal-big">${esc(dealHeadline(o))}</b><span class="mini-t">${esc(o.title)}</span>${cd}</button>`).join('')}</div>` : '') +
+    (hot.length ? `<div class="sec"><h2>${ICO.flame}大家都在收藏</h2></div>
+    <ol class="ranks">${hot.map((o, i) => `<li><button class="rank" type="button" data-open="${esc(o.id)}" data-rail="hot">
+      <span class="num">${i + 1}</span><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span>
+      <span class="rk-b"><b>${esc(o.title)}</b><small>${esc(o.brand)}${o.favCount ? `・${o.favCount} 人收藏` : ''}${(o.votesUp || 0) ? `・${o.votesUp} 人說還能用` : ''}</small></span>
+    </button></li>`).join('')}</ol>` : '') +
+    `<div class="sec"><h2>全部優惠</h2></div>`;
+  box.hidden = false;
+}
+
+/* ---- 底部一排：優惠／地圖／抽一個／收藏／我的 ---- */
+function updateTabbar(){
+  const cur = state.view === 'map' ? 'map' : state.favOnly ? 'fav' : 'home';
+  for (const b of document.querySelectorAll('#tabbar [data-go]'))
+    b.dataset.go === cur ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  $('#meDot').hidden = !(IS_ADMIN && !AS_USER && RV.counts.pending);
+}
+function setView(v){ const b = $(`#viewSeg [data-view="${v}"]`); if (b && state.view !== v) b.click(); }
+function tabGo(go){
+  closeSheets();
+  if (!$('#reviewWrap').hidden && go !== 'me') closeReview();
+  if (go === 'home') { if (state.favOnly) setFavMode(false); setView('list'); try { scrollTo({top: 0, behavior: 'smooth'}); } catch {} }
+  if (go === 'map') { if (state.favOnly) setFavMode(false); setView('map'); }
+  if (go === 'pick') { setView('list'); pickOne('list'); }
+  if (go === 'fav') { setView('list'); if (!state.favOnly) $('#favOnly').click(); }
+  if (go === 'me') openSheet('me');
+  track('btn:tab_' + go);
+  updateTabbar();
+}
+
+/* ---- 從下面滑上來的面板：篩選、我的 ---- */
+function openSheet(name){
+  closeSheets();
+  if (name === 'me') renderMe();
+  if (name === 'filters') { $('#filterCount').textContent = SHOWN.length; track('btn:filter_sheet'); }
+  document.documentElement.classList.add('sheet-' + name);
+  $('#sheetBg').hidden = false;
+}
+function closeSheets(){
+  document.documentElement.classList.remove('sheet-filters', 'sheet-me');
+  $('#sheetBg').hidden = true;
+}
+function filterBadge(){
+  const n = state.slots.size + (state.when !== 'today' ? 1 : 0) + (state.county ? 1 : 0) + (state.works ? 1 : 0);
+  $('#filterN').hidden = !n; $('#filterN').textContent = n || '';
+  $('#filterCount').textContent = SHOWN.length;
+}
+
+/* ---- 我的：登入、投稿、回報問題、請喝咖啡、加到主畫面、分享、其他作品 ---- */
+function renderMe(){
+  const li = (k, t, sub) => `<li><button type="button" data-me="${k}"><span>${t}${sub ? `<br><small>${sub}</small>` : ''}</span><span aria-hidden="true">›</span></button></li>`;
+  let head = '';
+  if (LIVE && !USER) head = `<div class="me-user"><button class="btn primary" type="button" data-me="login">用 Google 登入</button><small class="rv-meta">登入之後，收藏跟著帳號走，換手機也在</small></div>`;
+  else if (USER) {
+    const name = USER.name || USER.email || '我';
+    const pic = USER.picture && /^https:\/\//.test(USER.picture) ? `<img src="${esc(USER.picture)}" alt="" referrerpolicy="no-referrer">` : esc([...name][0]);
+    head = `<div class="me-user"><div class="avatar">${pic}</div><b style="flex:1">${esc(name)}</b><button class="btn ghost" type="button" data-me="logout">登出</button></div>`;
+  }
+  $('#meBody').innerHTML = head + `<ul class="me-list">
+    ${IS_ADMIN && !AS_USER ? li('review', '審核', RV.counts.pending ? `${RV.counts.pending} 筆等你看` : '') : ''}
+    ${li('submit', '投稿優惠', '看到網站上沒有的優惠，告訴大家')}
+    ${li('feedback', '回報問題／給建議', '網站哪裡怪怪的、想要什麼功能')}
+    ${li('coffee', '☕ 請我喝杯咖啡', '好康地圖一個人做、沒有廣告')}
+    ${li('install', '加到手機主畫面', '下次一按就開')}
+    ${li('share', '分享好康地圖給朋友')}
+    <li><a href="https://birthdaydeals.celine-fu-work.workers.dev/?utm_source=tw-deals&utm_medium=web&utm_campaign=me" target="_blank" rel="noopener" data-promo="bday"><span>🎂 壽星日<br><small>生日當天去哪裡最划算</small></span><span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://afortunadofu-bot.github.io/celinefubrandpage/?utm_source=tw-deals&utm_medium=web&utm_campaign=me" target="_blank" rel="noopener" data-promo="brand"><span>小數據所的其他作品</span><span aria-hidden="true">↗</span></a></li>
+  </ul>
+  <nav class="me-links" aria-label="網站資訊"><a href="/about">關於</a><a href="/updates">更新紀錄</a><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a></nav>`;
+}
+function meAction(k){
+  closeSheets();
+  if (k === 'login') openLogin('用 Google 登入', '登入之後可以收藏優惠，換手機也看得到。');
+  if (k === 'logout') logout();
+  if (k === 'review') openReview();
+  if (k === 'submit') $('#submitBtn').click();
+  if (k === 'feedback') openFeedback();
+  if (k === 'coffee') openCoffee();
+  if (k === 'share') $('#shareSite').click();
+  if (k === 'install') {
+    if (INSTALL_EVT) { INSTALL_EVT.prompt(); INSTALL_EVT = null; }
+    else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) toast('點 Safari 下面的分享 ⬆️，往下滑找「加入主畫面」');
+    else toast('瀏覽器選單裡找「安裝」或「加到主畫面」');
+  }
+}
+
+/* ---- 回報問題／給建議：不用登入；附上頁面跟裝置可以不勾 ---- */
+function openFeedback(){
+  $('#fbErr').textContent = '';
+  $('#fbDlg').hidden = false;
+  try { $('#fbText').focus(); } catch {}
+}
+async function sendFeedback(){
+  const kind = (document.querySelector('input[name="fbKind"]:checked') || {}).value;
+  const message = $('#fbText').value.trim();
+  if (message.length < 5) { $('#fbErr').textContent = '多寫幾個字，我才看得懂'; return; }
+  if (!LIVE) { $('#fbErr').textContent = '示範模式不能送。網站上線之後就可以了'; return; }
+  const ctx = $('#fbCtx').checked;
+  $('#fbSend').disabled = true;
+  try {
+    await api('feedback', {kind, message, contact: $('#fbContact').value.trim(), page: ctx ? location.pathname + location.search : '',
+      ua: ctx ? navigator.userAgent.slice(0, 200) : ''});
+    $('#fbDlg').hidden = true; $('#fbText').value = ''; $('#fbContact').value = '';
+    toast('收到了，謝謝你！每一則我都會看');
+    track('btn:feedback');
+  } catch (error) { $('#fbErr').textContent = '沒送出去：' + zhErr(error); }
+  finally { $('#fbSend').disabled = false; }
+}
+
 function card(o, p, near){
   const w = whenLabel(o, p);
   const regions = o.regions.includes('全台') ? '全台' : o.regions.join('、');
@@ -1482,7 +1812,9 @@ function card(o, p, near){
        <a class="nav" href="https://www.google.com/maps/dir/?api=1&destination=${near.lat},${near.lng}" target="_blank" rel="noopener">導航</a>`
     : `<span>📍 ${esc(o.venueName ? o.venueName + '・' + regions : regions)}</span>`;
   return `<article class="card${String(o.id) === FLASH_ID ? ' flash' : ''}" data-id="${esc(o.id)}" tabindex="0" aria-label="${esc(o.brand + ' ' + o.title)}，按 Enter 看詳細">
-    <div class="card-top"><span class="brand">${HOT.has(String(o.id)) ? `<span class="tag hot">🔥 熱門第 ${HOT.get(String(o.id))}</span> ` : ''}${isN ? '<span class="tag new">新</span> ' : ''}${esc(o.brand)}</span>
+    <div class="card-top"><div class="card-id"><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span><div>
+      <span class="brand">${HOT.has(String(o.id)) ? `<span class="tag hot">🔥 熱門第 ${HOT.get(String(o.id))}</span> ` : ''}${isN ? '<span class="tag new">新</span> ' : ''}${esc(o.brand)}</span>
+      <div class="deal-big">${esc(dealHeadline(o))}</div></div></div>
       <span class="card-acts"><button class="share" data-share="${esc(o.id)}" aria-label="分享這個優惠" title="分享">↗</button>
       <button class="fav" data-fav="${esc(o.id)}" aria-pressed="${fav}" aria-label="${fav ? '取消收藏' : '收藏'}" title="${fav ? '取消收藏' : '收藏'}">${fav ? '♥' : '♡'}</button></span></div>
     <h3>${esc(o.title)}</h3>
@@ -2058,7 +2390,7 @@ const TRACK_MAP = [
   ['[data-dreport], #moreRemove', 'report'], ['#submitBtn', 'submit'], ['#loginBtn', 'login'], ['#viewSeg [data-view="map"]', 'map'],
   ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['[data-coffee-go]', 'coffee_go'], ['[data-coffee]', 'coffee_nudge'], ['[data-promo="bday"]', 'promo_bday'], ['[data-promo="brand"], .xsj-footer a', 'promo_brand'],
   ['#installYes', 'install'], ['#catChips .chip', 'filter_cat'], ['#slotChips .chip', 'filter_slot'], ['#whenChips .chip', 'filter_when'],
-  ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
+  ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-rail="last"]', 'rail_last'], ['[data-rail="hot"]', 'rail_hot'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
   ['#activeF [data-af], #activeF .clear, #resetAll', 'clear_filters'], ['#worksOnly', 'works_only'], ['[data-pick="fav"]', 'pick_fav'], ['[data-pick="near"]', 'pick_near'], ['[data-pick], [data-repick]', 'pick'],
 ];
 function initTrack(){
@@ -2324,6 +2656,20 @@ function initDetail(){
     }
   });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#detailDlg').hidden) closeDetail(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheets(); $('#fbDlg').hidden = true; } });
+  $('#tabbar').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) tabGo(b.dataset.go); });
+  $('#filterBtn').addEventListener('click', () => openSheet('filters'));
+  $('#filterClose').addEventListener('click', closeSheets);
+  $('#filterDone').addEventListener('click', () => { closeSheets(); try { $('#count').scrollIntoView({block: 'start', behavior: 'smooth'}); } catch {} });
+  $('#filterReset').addEventListener('click', () => { resetAll(); });
+  $('#sheetBg').addEventListener('click', closeSheets);
+  $('#meClose').addEventListener('click', closeSheets);
+  $('#meBody').addEventListener('click', e => { const b = e.target.closest('[data-me]'); if (b) meAction(b.dataset.me); });
+  $('#rails').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) showDetail(b.dataset.open); });
+  $('#fbFoot').addEventListener('click', openFeedback);
+  $('#fbCancel').addEventListener('click', () => { $('#fbDlg').hidden = true; });
+  $('#fbDlg').addEventListener('click', e => { if (e.target.id === 'fbDlg') $('#fbDlg').hidden = true; });
+  $('#fbForm').addEventListener('submit', e => { e.preventDefault(); sendFeedback(); });
 }
 function needLoginThen(o, fn){
   if (!LIVE) return toast('示範模式不能回報。網站上線之後就可以了');

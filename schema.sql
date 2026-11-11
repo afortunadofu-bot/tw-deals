@@ -128,6 +128,20 @@ create table if not exists auto_published (
   at       text not null
 );
 
+-- 意見回饋：網站有問題、建議、其他。不用登入；聯絡方式自己填才有。只有管理員看得到
+create table if not exists feedback (
+  id         integer primary key autoincrement,
+  kind       text not null check (kind in ('bug','idea','other')),
+  message    text not null,
+  contact    text not null default '',
+  page       text not null default '',          -- 勾了「附上我現在看的頁面和裝置」才有
+  ua         text not null default '',
+  user_id    text,                              -- 有登入才有
+  status     text not null default 'new' check (status in ('new','done')),
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+);
+create index if not exists feedback_status on feedback(status, created_at);
+
 -- 點閱人數：一天一格，每個「東西」一列。同一台裝置同一天同一個東西只算一次（網頁記著），所以 n 約等於人數。
 -- key：o:優惠id（打開詳細頁；品牌在讀的時候再對 offers 加總）、btn:按鈕名稱（固定清單，見 worker/api.mjs TRACK_BUTTONS）。
 -- 網頁把要記的併在每 5 分鐘一次的 /api/ping 裡送，不多花一次請求；只留 180 天
