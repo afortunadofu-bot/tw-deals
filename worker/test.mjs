@@ -339,6 +339,33 @@ ok('熱度裡有每筆的票數、最近動態有「有人說還能用」', r.da
 r = await call('GET', 'review?status=approved', { cookie: A.cookie });
 ok('管理員已上架分頁看得到票數', r.data.items.find(x => x.id === okId).votes_down === 1);
 
+console.log('worker：點閱人數、爬蟲自動上架');
+r = await call('POST', 'ping', { body: { t: [`o:${okId}`, 'btn:share', 'btn:share', 'btn:亂塞的', 'x:1', `o:${okId}`] } });
+await call('POST', 'track', { body: { t: [`o:${okId}`, 'btn:fav'] } });
+ok('點閱併在 ping 裡送、關網頁前另外送；不在清單上的丟掉', r.status === 200 &&
+  JSON.stringify(q('select key, n from stats order by key')) === JSON.stringify([{ key: 'btn:fav', n: 1 }, { key: 'btn:share', n: 1 }, { key: `o:${okId}`, n: 2 }]),
+  q('select key, n from stats'));
+r = await call('POST', 'track', { body: { t: Array.from({ length: 100 }, (_, i) => `o:${100000 + i}`) } });
+ok('一次最多記 40 個', r.data.n === 40);
+r = await call('POST', 'track', { body: { t: ['btn:fav'] }, origin: 'https://evil.example.com' });
+ok('別的網站不能灌點閱', r.status === 403);
+r = await call('GET', 'stats?days=7');
+ok('沒登入看不到點閱', r.status === 401 || r.status === 403);
+r = await call('GET', 'stats?days=7', { cookie: A.cookie });
+ok('管理員看點閱：按鈕、各優惠（帶品牌）、每天來過幾人', r.status === 200 && r.data.buttons.map(b => b.key).sort().join() === 'fav,share' &&
+  r.data.offers[0].id === okId && r.data.offers[0].n === 2 && !!r.data.offers[0].brand_name && Array.isArray(r.data.visits), r.data);
+r = await call('GET', 'review?status=pending', { cookie: A.cookie });
+ok('審核頁帶出爬蟲自動上架的設定（預設關）', r.data.crawl_auto === false);
+r = await call('POST', 'crawl-auto', { body: { on: true } });
+ok('不是管理員不能改', r.status === 401 || r.status === 403);
+r = await call('POST', 'crawl-auto', { body: { on: true }, cookie: A.cookie });
+ok('管理員打開爬蟲自動上架', r.data.on === true && q("select value from meta where key = 'crawl_auto'")[0].value === '1');
+raw.exec(`insert into auto_published(offer_id, at) values (${okId}, '2026-11-11T00:00:00.000Z')`);
+r = await call('GET', 'review?status=approved', { cookie: A.cookie });
+ok('已上架標出哪些是爬蟲自動上架的', r.data.crawl_auto === true && r.data.items.find(x => x.id === okId).auto_crawl === 1);
+r = await call('POST', 'crawl-auto', { body: { on: false }, cookie: A.cookie });
+ok('關掉', r.data.on === false);
+
 console.log('worker：登出、其他');
 r = await call('POST', 'logout', { cookie: A.cookie });
 ok('登出：清掉 cookie', r.status === 200 && /Max-Age=0/.test(r.setCookie));

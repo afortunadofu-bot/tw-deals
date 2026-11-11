@@ -401,6 +401,20 @@ class D1StoreTest(unittest.TestCase):
         self.assertEqual(st.is_seen(["https://a", "https://b"]), {"https://a"})
         self.assertEqual(self.db.rows("select offers_found from crawl_articles")[0]["offers_found"], 3)
 
+    def test_crawl_auto_publish_when_admin_turns_it_on(self):
+        from crawler.store import D1Store
+        st = D1Store(self.db, self.root)
+        self.db.query("insert into meta(key, value) values ('crawl_auto', '1')")
+        self.assertEqual(st.save_offers([saved_offer(ends_at="2099-01-01")]), 1)
+        row = self.db.rows("select id, status, reviewed_at from offers")[0]
+        self.assertEqual(row["status"], "approved")                      # 打開了：直接上架
+        self.assertRegex(row["reviewed_at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")   # 網頁拿來標「新」、/api/changes 馬上看得到
+        self.assertEqual([r["offer_id"] for r in self.db.rows("select offer_id from auto_published")], [row["id"]])
+        self.db.query("update meta set value = '0' where key = 'crawl_auto'")
+        st.save_offers([saved_offer(title="美式買2送2", ends_at="2099-01-01")])
+        self.assertEqual(self.db.rows("select status from offers where title = '美式買2送2'")[0]["status"], "pending")   # 關掉：照舊待審
+        self.assertEqual(len(self.db.rows("select * from auto_published")), 1)
+
     def test_crawl_run_writes_to_d1(self):
         from crawler.store import D1Store
         client = FakeClient({"全家拿鐵25元": [offer(ends_at="2099-01-01")]})

@@ -7,13 +7,13 @@ const row = (id, title, extra = {}) => ({
 });
 
 function fakeApi({ offers = [], user = null, admin = false, favorites = [], pending = [], approved = [], rejected = [], mine = [],
-  stores = null, fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z', since = null, changes = [], submitApproved = false, pulse = null, proposals = [], trust = null, proposeApplied = false } = {}) {
+  stores = null, fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z', since = null, changes = [], submitApproved = false, pulse = null, proposals = [], trust = null, proposeApplied = false, crawlAuto = false, stats = null } = {}) {
   const lists = {
     pending: pending.map(o => ({ status: 'pending', ...o })),
     approved: approved.map(o => ({ status: 'approved', ...o })),
     rejected: rejected.map(o => ({ status: 'rejected', ...o })),
   };
-  const state = { user, admin, favorites: favorites.map(Number), lists, mine };
+  const state = { user, admin, favorites: favorites.map(Number), lists, mine, crawlAuto };
   const log = { calls: [], submits: [], reviews: [], edits: [], favs: [], logins: 0, logouts: 0 };
   const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
   const me = () => ({ user: state.user, admin: !!state.user && state.admin, favorites: state.user ? state.favorites : [] });
@@ -36,6 +36,7 @@ function fakeApi({ offers = [], user = null, admin = false, favorites = [], pend
     if (path === 'changes') return res(200, { items: changes });
     if (path === 'vote') { log.votes = (log.votes || []).concat([body]); return res(200, { ok: true }); }
     if (path === 'ping') { log.pings = (log.pings || []).concat([body]); return res(200, { ok: true }); }
+    if (path === 'track') { log.tracks = (log.tracks || []).concat([body]); return res(200, { ok: true }); }
     if (path === 'pulse') return pulse ? res(200, pulse) : res(404, { error: '找不到這個功能' });
     if (fail[path]) return res(fail[path][0], { error: fail[path][1] });
     if (path === 'me') return res(200, me());
@@ -64,9 +65,14 @@ function fakeApi({ offers = [], user = null, admin = false, favorites = [], pend
     }
     if (path === 'submit') { log.submits.push(body); return res(200, { ok: true, approved: submitApproved }); }
     if (path === 'my-submissions') return res(200, { items: state.mine });
+    if (path === 'crawl-auto' || path === 'stats') {
+      if (!state.admin) return res(403, { error: '只有管理員可以審核' });
+      if (path === 'stats') { log.stats = (log.stats || []).concat([params.get('days')]); return res(200, stats || { days: 7, buttons: [], offers: [], visits: [] }); }
+      state.crawlAuto = !!body.on; log.crawlAuto = (log.crawlAuto || []).concat([body]); return res(200, { ok: true, on: state.crawlAuto });
+    }
     if (path === 'review' || path === 'offer') {
       if (!state.admin) return res(403, { error: '只有管理員可以審核' });
-      if (path === 'review' && !body) return res(200, { items: lists[params.get('status') || 'pending'], counts: counts() });
+      if (path === 'review' && !body) return res(200, { items: lists[params.get('status') || 'pending'], counts: counts(), crawl_auto: state.crawlAuto });
       if (path === 'review') {
         log.reviews.push(body);
         for (const id of body.ids) move(id, body.status);

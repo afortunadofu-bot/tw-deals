@@ -121,3 +121,19 @@ create table if not exists votes (
   last_up   text,
   last_down text
 );
+
+-- 爬蟲自動上架（管理員打開 meta.crawl_auto 時）的是哪幾筆：管理員「已上架」標出來，方便事後看
+create table if not exists auto_published (
+  offer_id integer primary key,
+  at       text not null
+);
+
+-- 點閱人數：一天一格，每個「東西」一列。同一台裝置同一天同一個東西只算一次（網頁記著），所以 n 約等於人數。
+-- key：o:優惠id（打開詳細頁；品牌在讀的時候再對 offers 加總）、btn:按鈕名稱（固定清單，見 worker/api.mjs TRACK_BUTTONS）。
+-- 網頁把要記的併在每 5 分鐘一次的 /api/ping 裡送，不多花一次請求；只留 180 天
+create table if not exists stats (
+  day text not null,
+  key text not null,
+  n   integer not null default 0,
+  primary key (day, key)
+) without rowid;

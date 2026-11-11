@@ -54,7 +54,7 @@ class LocalStore:
 
 
 class D1Store(LocalStore):
-    """Cloudflare D1（crawler/d1.py）。優惠一律 pending，同一筆（content_hash 一樣）重送會略過。
+    """Cloudflare D1（crawler/d1.py）。優惠預設 pending（管理員打開 meta.crawl_auto 就直接上架），同一筆（content_hash 一樣）重送會略過。
 
     也照 LocalStore 寫一份 crawl_out/日期.json：GitHub Actions 會把它存進 repo 的 data/crawled/，
     等於每天在 git 裡多一份免費備份。「看過哪些文章」記在 D1 的 crawl_articles，不靠 cache。"""
@@ -86,6 +86,10 @@ class D1Store(LocalStore):
         cols = ", ".join(self.COLUMNS)
         marks = ", ".join("?" * len(self.COLUMNS))
         from .dedupe import same_offer
+        # 管理員打開「爬蟲來的自動上架」：直接上架，記在 auto_published（管理員「已上架」會標出來）
+        auto = any(r.get("value") == "1" for r in self.db.rows("select value from meta where key = 'crawl_auto'"))
+        status = "approved" if auto else "pending"
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.") + f"{datetime.now(timezone.utc).microsecond // 1000:03d}Z"
         for o in offers:
             # 同一檔活動被別篇新聞寫過（標題差一兩個字）就不再寫一筆，見 crawler/dedupe.py
             near = self.db.rows("select id, brand_name, title, starts_at, ends_at from offers "
@@ -95,7 +99,12 @@ class D1Store(LocalStore):
             vals = [json.dumps(o.get(c) or (["全台"] if c == "regions" else []), ensure_ascii=False)
                     if c in ("regions", "meal_slots") else o.get(c) for c in self.COLUMNS]
             vals = ["" if v is None and c in ("detail", "payment_req", "membership") else v for c, v in zip(self.COLUMNS, vals)]
-            saved += self.db.changes(f"insert or ignore into offers({cols}, status) values ({marks}, 'pending')", vals)
+            n = self.db.changes(f"insert or ignore into offers({cols}, status, reviewed_at) values ({marks}, ?, ?)",
+                                vals + [status, now if auto else None])
+            if n and auto and o.get("content_hash"):
+                self.db.query("insert or ignore into auto_published(offer_id, at) select id, ? from offers where content_hash = ?",
+                              [now, o["content_hash"]])
+            saved += n
         return saved
 
     def close(self) -> None:

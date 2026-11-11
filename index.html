@@ -292,6 +292,18 @@ input.chip[type=date]{padding:0 10px;font:inherit;font-size:14px}
 .rv-tabs button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);
   font:inherit;font-size:14px;cursor:pointer}
 .rv-tabs button[aria-selected="true"]{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+.crawl-auto{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:0 0 10px;
+  border:1px dashed var(--line);border-radius:14px;font-size:14px;background:var(--card)}
+.crawl-auto.on{border:1px solid var(--hot);background:var(--hot-soft)}
+.st-range{margin-bottom:12px}
+.st-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.st-sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;font-size:13px;color:var(--muted)}
+.st-sum b{display:block;font-size:22px;color:var(--ink)}
+table.st{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+table.st td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.st .st-n{text-align:right;font-variant-numeric:tabular-nums;width:3.5em}
+table.st .st-bar{width:35%}
+table.st .st-bar span{display:block;height:10px;border-radius:5px;background:var(--hot)}
 .rv-tabs b{font-weight:700;margin-left:4px;font-variant-numeric:tabular-nums}
 .rv-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .rv-tools input,.rv-tools select{height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);
@@ -429,7 +441,9 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
       <button type="button" role="tab" data-tab="rejected" aria-selected="false">不要的<b id="cnt-rejected"></b></button>
       <button type="button" role="tab" data-tab="proposals" aria-selected="false">網友提議<b id="cnt-proposals"></b></button>
       <button type="button" role="tab" data-tab="trust" aria-selected="false">信任名單</button>
+      <button type="button" role="tab" data-tab="stats" aria-selected="false">點閱人數</button>
     </div>
+    <div class="crawl-auto" id="crawlAuto"></div>
     <p class="rv-note" id="rvNote"></p>
     <div class="rv-tools">
       <input type="search" id="rvQ" placeholder="搜尋店名或優惠" aria-label="搜尋店名或優惠">
@@ -820,7 +834,8 @@ const RV_TABS = {
   rejected: {note: '按過「不要」或下架的，最近 200 筆。按錯了可以改回上架。', acts: [['approved', '改回上架', 'primary'], ['edit', '編輯']],
              bulk: [['approved', '改回上架', 'primary']], empty: '沒有不要的優惠'},
 };
-const RV = {tab: 'pending', items: [], counts: {pending: 0, approved: 0, rejected: 0, proposals: 0}, sel: new Set(), q: '', kind: '', props: [], trust: null};
+const RV = {tab: 'pending', items: [], counts: {pending: 0, approved: 0, rejected: 0, proposals: 0}, sel: new Set(), q: '', kind: '', props: [], trust: null,
+  crawlAuto: null, stats: null, statsDays: 7};
 let PENDING = [];   // 待審核的（重複提醒用）
 async function loadReview(tab = RV.tab){
   RV.tab = tab;
@@ -833,9 +848,15 @@ async function loadReview(tab = RV.tab){
     try { RV.trust = await api('trust'); } catch (error) { RV.trust = null; toast('讀不到信任名單：' + zhErr(error)); }
     return;
   }
+  if (tab === 'stats') {
+    RV.stats = null;
+    try { RV.stats = await api('stats?days=' + RV.statsDays); } catch (error) { RV.stats = {error: zhErr(error)}; }
+    return;
+  }
   try {
     const d = await api('review?status=' + tab);
-    RV.items = d.items.map(r => ({...fromRow(r), status: r.status, votesUp: r.votes_up || 0, votesDown: r.votes_down || 0}));
+    RV.items = d.items.map(r => ({...fromRow(r), status: r.status, votesUp: r.votes_up || 0, votesDown: r.votes_down || 0, autoCrawl: !!r.auto_crawl}));
+    if (typeof d.crawl_auto === 'boolean') RV.crawlAuto = d.crawl_auto;
     // 已上架：很多人說不能用了的排最前面，先看
     if (tab === 'approved') RV.items.sort((a, b) => (badSign(b) - badSign(a)) || ((b.votesDown || 0) - (a.votesDown || 0)) ||
       (staleDays(b) - staleDays(a)));
@@ -862,10 +883,12 @@ function rvShown(){
 function renderReview(){
   for (const b of document.querySelectorAll('.rv-tabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === RV.tab));
   for (const k of Object.keys(RV.counts)) if ($('#cnt-' + k)) $('#cnt-' + k).textContent = RV.counts[k] ? ' ' + RV.counts[k] : '';
-  const special = RV.tab === 'proposals' || RV.tab === 'trust';
+  const special = RV.tab === 'proposals' || RV.tab === 'trust' || RV.tab === 'stats';
   $('.rv-tools').hidden = special; $('.rv-bulk').hidden = special;
+  renderCrawlAuto();
   if (RV.tab === 'proposals') return renderProposals();
   if (RV.tab === 'trust') return renderTrust();
+  if (RV.tab === 'stats') return renderStats();
   const t = RV_TABS[RV.tab];
   $('#rvNote').textContent = t.note;
   const shown = rvShown();
@@ -882,7 +905,7 @@ function renderReview(){
   const days = o => o.endsAt ? Math.round((Date.parse(o.endsAt) - Date.parse(today)) / 864e5) : null;
   box.innerHTML = shown.map(o => {
     const id = String(o.id), d = days(o);
-    const tags = [o.submittedBy ? '<span class="tag user">網友投稿</span>' : '',
+    const tags = [o.submittedBy ? '<span class="tag user">網友投稿</span>' : '', o.autoCrawl ? '<span class="tag auto">爬蟲自動上架</span>' : '',
       badSign(o) ? `<span class="tag soon">${o.votesDown} 人說不能用了</span>` : '',
       staleDays(o) ? `<span class="tag soon">上架 ${staleDays(o)} 天、沒寫結束日</span>` : '',
       d != null && d < 0 ? '<span class="tag past">已經結束</span>' : d != null && d <= 2 ? `<span class="tag soon">${d === 0 ? '今天' : d + ' 天後'}結束</span>` : ''].join(' ');
@@ -942,6 +965,60 @@ async function actProposal(id, action){
   renderReview(); render();
 }
 /* ---- 信任名單（管理員）：打開之後，被採用過 N 次的人投稿、提議自動通過 ---- */
+/* ---- 爬蟲來的自動上架：一個開關。打開之後爬蟲整理出的直接上架，「已上架」會標出來，有錯再下架 ---- */
+function renderCrawlAuto(){
+  const box = $('#crawlAuto');
+  box.hidden = RV.crawlAuto === null || RV.tab === 'stats';
+  if (box.hidden) return;
+  box.className = 'crawl-auto' + (RV.crawlAuto ? ' on' : '');
+  box.innerHTML = RV.crawlAuto
+    ? `<span>🤖 <b>爬蟲來的自動上架：開著</b>　爬蟲整理出的優惠直接上架，在「已上架」標「爬蟲自動上架」，有錯再下架</span>
+       <button class="btn" id="crawlAutoBtn" aria-pressed="true">關掉，改回要我審</button>`
+    : `<span>🤖 <b>爬蟲來的自動上架：關著</b>　爬蟲整理出的優惠先放「待審核」，你按上架才會出現</span>
+       <button class="btn primary" id="crawlAutoBtn" aria-pressed="false">打開自動上架</button>`;
+}
+async function toggleCrawlAuto(){
+  const on = !RV.crawlAuto;
+  try {
+    const d = await api('crawl-auto', {on});
+    RV.crawlAuto = d.on;
+    const waiting = PENDING.filter(o => !o.submittedBy).length;
+    toast(d.on ? `打開了：之後爬蟲整理的直接上架${waiting ? `。現在待審的 ${waiting} 筆還是要你按，可以全選上架` : ''}` : '關掉了：之後爬蟲整理的先放待審核');
+  } catch (error) { toast('沒改成功：' + zhErr(error)); }
+  renderReview();
+}
+
+/* ---- 點閱人數（管理員）：同一台裝置一天只算一次，所以是「幾人」不是「幾次」；管理員自己不算 ---- */
+const BTN_LABEL = {detail: '打開詳細頁', fav: '收藏', share: '分享優惠', share_site: '分享好康地圖', vote_up: '👍 還能用', vote_down: '👎 不能用了',
+  fix: '✏️ 有錯／結束了', propose: '提議修改', report: '回報下架', submit: '投稿優惠', login: '登入', map: '看地圖', near: '找最近的分店',
+  nav: '導航', source: '看原文／資料來源', coffee: '請我喝咖啡', install: '加到主畫面', filter_cat: '篩「吃什麼」', filter_slot: '篩「幾點吃」',
+  filter_when: '篩「哪一天」', county: '選縣市', fav_only: '我的收藏', sort: '換排序', search: '搜尋', related: '點「其他優惠」',
+  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件'};
+function statBars(rows, label){
+  const max = Math.max(1, ...rows.map(r => r.n));
+  return `<table class="st"><tbody>${rows.map(r => `<tr><td>${label(r)}</td><td class="st-n">${r.n}</td>
+    <td class="st-bar"><span style="width:${Math.max(2, Math.round(r.n / max * 100))}%"></span></td></tr>`).join('')}</tbody></table>`;
+}
+function renderStats(){
+  $('#rvNote').textContent = '幾人點過：同一台裝置同一天點同一個東西只算一次，管理員自己點的不算。每 5 分鐘跟「在線人數」一起送，不多花資料庫額度；只留 180 天。';
+  const box = $('#reviewList'), st = RV.stats;
+  const range = `<div class="rv-tabs st-range">${[[1, '今天'], [7, '7 天'], [30, '30 天'], [90, '90 天']].map(([d, l]) =>
+    `<button type="button" data-days="${d}" aria-selected="${RV.statsDays === d}">${l}</button>`).join('')}</div>`;
+  if (!st) { box.innerHTML = range + '<div class="empty">讀取中…</div>'; return; }
+  if (st.error) { box.innerHTML = range + `<div class="empty">讀不到點閱人數：${esc(st.error)}</div>`; return; }
+  const visits = st.visits.reduce((a, v) => a + v.visits, 0);
+  const brands = {};
+  for (const o of st.offers) { const b = canonBrand(o.brand_name); brands[b] = (brands[b] || 0) + o.n; }
+  const brandRows = Object.entries(brands).map(([brand, n]) => ({brand, n})).sort((a, b) => b.n - a.n);
+  const opens = st.offers.reduce((a, o) => a + o.n, 0);
+  box.innerHTML = range + `<div class="st-sum"><div><b>${visits}</b>人來過</div><div><b>${opens}</b>人次打開優惠</div><div><b>${brandRows.length}</b>個品牌被點過</div></div>
+    ${st.visits.length > 1 ? `<div class="trust-box"><b>每天來過幾人</b>${statBars(st.visits.map(v => ({day: v.day, n: v.visits})), r => esc(md(r.day)))}</div>` : ''}
+    <div class="trust-box"><b>各品牌：幾人打開過這個品牌的優惠</b>${brandRows.length ? statBars(brandRows.slice(0, 30), r => esc(r.brand)) : '<p class="rv-meta">還沒有人點</p>'}</div>
+    <div class="trust-box"><b>各按鈕：幾人按過</b>${st.buttons.length ? statBars(st.buttons, r => esc(BTN_LABEL[r.key] || r.key)) : '<p class="rv-meta">還沒有人按</p>'}</div>
+    <div class="trust-box"><b>最多人看的優惠</b>${st.offers.length ? statBars(st.offers.slice(0, 20), r =>
+      `${esc(canonBrand(r.brand_name))}：${esc(r.title)}${r.status !== 'approved' ? ' <span class="tag past">已下架</span>' : ''}`) : '<p class="rv-meta">還沒有人點</p>'}</div>`;
+}
+
 function renderTrust(){
   $('#rvNote').textContent = '被採用過幾次（投稿上架＋提議被採用）以上的人，之後的投稿、提議直接通過，不用等你審。也可以把特定的人設成一律通過、一律要審。';
   const t = RV.trust;
@@ -1039,7 +1116,10 @@ function initPropose(){
   $('#rCancel').addEventListener('click', () => { $('#reportDlg').hidden = true; });
   $('#reportDlg').addEventListener('click', e => { if (e.target.id === 'reportDlg') $('#reportDlg').hidden = true; });
   $('#reportForm').addEventListener('submit', sendReport);
+  $('#crawlAuto').addEventListener('click', e => { if (e.target.closest('#crawlAutoBtn')) toggleCrawlAuto(); });
   $('#reviewList').addEventListener('click', async e => {
+    const dd = e.target.closest('[data-days]');
+    if (dd) { RV.statsDays = Number(dd.dataset.days); RV.stats = null; renderReview(); await loadReview('stats'); return renderReview(); }
     const b = e.target.closest('[data-prop]');
     if (b) return actProposal(b.closest('[data-pid]').dataset.pid, b.dataset.prop);
     if (e.target.id === 'trustSave') {
@@ -1707,6 +1787,51 @@ const ago = t => {
   return m < 1 ? '剛剛' : m < 60 ? `${m} 分鐘前` : m < 1440 ? `${Math.floor(m / 60)} 小時前` : `${Math.floor(m / 1440)} 天前`;
 };
 let PULSE = null, FEED_I = 0, LAST_PING = -1;
+const TRK_KEY = 'twdeals.trk';
+let TRK = {day: '', sent: []};
+try { TRK = JSON.parse(localStorage.getItem(TRK_KEY) || 'null') || TRK; } catch {}
+const TRK_Q = new Set();
+function track(k){
+  if (!LIVE || IS_ADMIN) return;
+  const day = todayTW();
+  if (TRK.day !== day) TRK = {day, sent: []};
+  if (TRK.sent.includes(k) || TRK_Q.has(k)) return;
+  TRK_Q.add(k);
+}
+function takeTrack(){
+  const t = [...TRK_Q].slice(0, 40);
+  t.forEach(k => TRK_Q.delete(k));
+  if (t.length) { TRK.sent.push(...t); try { localStorage.setItem(TRK_KEY, JSON.stringify(TRK)); } catch {} }
+  return t;
+}
+function flushTrack(){
+  if (!TRK_Q.size || !LIVE) return;
+  try { fetch('/api/track', {method: 'POST', keepalive: true, credentials: 'same-origin', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({t: takeTrack()})}).catch(() => {}); } catch {}
+}
+addEventListener('visibilitychange', () => { if (document.hidden) flushTrack(); });
+addEventListener('pagehide', flushTrack);
+/* 哪些按鈕要記：照順序比對，第一個符合的算 */
+const TRACK_MAP = [
+  ['[data-fav], [data-dfav]', 'fav'], ['[data-share], [data-dshare]', 'share'], ['#shareSite', 'share_site'],
+  ['[data-vote="up"]', 'vote_up'], ['[data-vote="down"]', 'vote_down'], ['[data-more]', 'fix'], ['[data-dedit], #moreEdit', 'propose'],
+  ['[data-dreport], #moreRemove', 'report'], ['#submitBtn', 'submit'], ['#loginBtn', 'login'], ['#viewSeg [data-view="map"]', 'map'],
+  ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['#coffeeBtn', 'coffee'],
+  ['#installYes', 'install'], ['#catChips .chip', 'filter_cat'], ['#slotChips .chip', 'filter_slot'], ['#whenChips .chip', 'filter_when'],
+  ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
+  ['#activeF [data-af], #activeF .clear, #resetAll', 'clear_filters'],
+];
+function initTrack(){
+  document.addEventListener('click', e => {
+    if (!e.target.closest) return;
+    if (e.target.closest('#reviewWrap')) return;
+    for (const [sel, k] of TRACK_MAP) if (e.target.closest(sel)) { track('btn:' + k); break; }
+  }, true);
+  $('#county').addEventListener('change', () => track('btn:county'));
+  $('#sort').addEventListener('change', () => track('btn:sort'));
+  $('#q').addEventListener('input', () => track('btn:search'));
+}
+
 async function ping(){
   if (document.hidden) return;
   const b = Math.floor(Date.now() / 300e3);
@@ -1714,7 +1839,7 @@ async function ping(){
   LAST_PING = b;
   let first = false;
   try { const k = 'twdeals.seenDay'; if (localStorage.getItem(k) !== todayTW()) { first = true; localStorage.setItem(k, todayTW()); } } catch {}
-  try { await api('ping', {first}); } catch {}
+  try { await api('ping', {first, t: takeTrack()}); } catch {}
 }
 async function loadPulse(){
   let d;
@@ -1878,6 +2003,7 @@ function openDetail(id){
       <button class="cf fix" data-dreport>🚩 活動結束了，回報下架</button>
     </div>
     ${relatedHtml(o)}`;
+  if ($('#detailBox').dataset.id !== String(o.id) || $('#detailDlg').hidden) { track('o:' + o.id); track('btn:detail'); }
   $('#detailBox').dataset.id = o.id;
   $('#detailBox').scrollTop = 0;
   $('#detailDlg').hidden = false;
@@ -2051,6 +2177,7 @@ initReview();
 initChrome();
 initPropose();
 initDetail();
+initTrack();
 $('#activeF').addEventListener('click', e => {
   const b = e.target.closest('[data-af]'); if (!b) return;
   if (b.dataset.af === 'all') return resetAll();

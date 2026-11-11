@@ -138,9 +138,26 @@ export function rowOut(r) {
 /* 審核頁看得到的狀態。approved 只列還沒過期的；rejected 列最近審過的 */
 const REVIEW_QUERY = {
   pending: "select * from offers where status = 'pending' order by created_at, id limit 500",
-  approved: "select * from offers where status = 'approved' and (ends_at is null or ends_at >= ?) order by coalesce(ends_at, '9999-12-31'), id limit 500",
+  approved: `select o.*, (a.offer_id is not null) as auto_crawl from offers o left join auto_published a on a.offer_id = o.id
+      where o.status = 'approved' and (o.ends_at is null or o.ends_at >= ?) order by coalesce(o.ends_at, '9999-12-31'), o.id limit 500`,
   rejected: "select * from offers where status = 'rejected' order by reviewed_at desc, id desc limit 200",
 };
+/* 點閱統計記得到的按鈕（網頁 TRACK_MAP 對應到這些名字）。不在清單上的直接丟掉，免得被塞爆 */
+export const TRACK_BUTTONS = new Set(['detail', 'fav', 'share', 'share_site', 'vote_up', 'vote_down', 'fix', 'propose', 'report',
+  'submit', 'login', 'map', 'near', 'nav', 'source', 'coffee', 'install', 'filter_cat', 'filter_slot', 'filter_when', 'county',
+  'fav_only', 'sort', 'search', 'related', 'soon', 'newbar', 'totop', 'clear_filters']);
+const STATS_KEEP_DAYS = 180;
+/* 網頁送來的 {t: ['o:12', 'btn:share', ...]} → 每個 +1 的 upsert（最多 40 個） */
+function trackStmts(db, t) {
+  if (!Array.isArray(t)) return [];
+  const keys = [...new Set(t.map(String))].filter(k => /^o:\d{1,9}$/.test(k) || (k.startsWith('btn:') && TRACK_BUTTONS.has(k.slice(4)))).slice(0, 40);
+  const day = todayTW();
+  return keys.map(k => db.prepare('insert into stats(day, key, n) values (?, ?, 1) on conflict(day, key) do update set n = n + 1').bind(day, k));
+}
+async function crawlAuto(db) {
+  const r = await db.prepare("select value from meta where key = 'crawl_auto'").first();
+  return !!r && r.value === '1';
+}
 const ISO_MS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
 /* ---- 網友提議、信任名單 ----
@@ -284,9 +301,21 @@ export async function handle(req, env, deps = {}) {
       const bucket = Math.floor(Date.now() / 300e3);
       const stmts = [db.prepare('insert into presence(bucket, n) values (?, 1) on conflict(bucket) do update set n = n + 1').bind(bucket)];
       if (b && b.first === true) stmts.push(db.prepare('insert into daily_visits(day, visits) values (?, 1) on conflict(day) do update set visits = visits + 1').bind(todayTW()));
-      if (bucket % 12 === 0) stmts.push(db.prepare('delete from presence where bucket < ?').bind(bucket - 24));   // 兩小時前的不用留
+      if (bucket % 12 === 0) {
+        stmts.push(db.prepare('delete from presence where bucket < ?').bind(bucket - 24));   // 兩小時前的不用留
+        stmts.push(db.prepare('delete from stats where day < ?').bind(todayTW(Date.now() - STATS_KEEP_DAYS * 864e5)));
+      }
+      stmts.push(...trackStmts(db, b && b.t));
       await db.batch(stmts);
       return json({ok: true});
+    }
+
+    /* 關掉網頁前還沒送的點閱（平常併在 ping 裡），只記點閱、不算在線人數 */
+    if (path === 'track' && req.method === 'POST') {
+      const b = await readBody(req);
+      const stmts = trackStmts(db, b && b.t);
+      if (stmts.length) await db.batch(stmts);
+      return json({ok: true, n: stmts.length});
     }
 
     if (path === 'login' && req.method === 'POST') {
@@ -402,8 +431,10 @@ export async function handle(req, env, deps = {}) {
       const pc = await db.prepare("select count(*) as n from proposals where status = 'pending'").first();
       const vr = await db.prepare('select offer_id, up, down from votes').all();
       const vmap = Object.fromEntries(vr.results.map(v => [v.offer_id, v]));
-      const items = r.results.map(x => ({...rowOut(x), votes_up: (vmap[x.id] || {}).up || 0, votes_down: (vmap[x.id] || {}).down || 0}));
-      return json({items, counts: {pending: c.pending || 0, approved: c.approved || 0, rejected: c.rejected || 0, proposals: pc.n || 0}});
+      const items = r.results.map(x => ({...rowOut(x), votes_up: (vmap[x.id] || {}).up || 0, votes_down: (vmap[x.id] || {}).down || 0,
+        auto_crawl: x.auto_crawl ? 1 : 0}));
+      return json({items, counts: {pending: c.pending || 0, approved: c.approved || 0, rejected: c.rejected || 0, proposals: pc.n || 0},
+        crawl_auto: await crawlAuto(db)});
     }
 
     /* 管理員編輯一筆優惠（任何狀態都可以改）。欄位檢查跟投稿一樣，只是不擋「已經結束」（改舊資料用） */
@@ -490,6 +521,38 @@ export async function handle(req, env, deps = {}) {
         else await db.prepare('delete from trust where user_id = ?').bind(String(b.user_id)).run();
       }
       return json({ok: true, ...(await trustSettings(db))});
+    }
+
+    /* 爬蟲來的自動上架：打開之後，爬蟲整理出的優惠直接上架（記在 auto_published，管理員事後看得到、可以下架） */
+    if (path === 'crawl-auto' && req.method === 'POST') {
+      await needAdmin();
+      const b = await readBody(req);
+      await db.prepare("insert into meta(key, value) values ('crawl_auto', ?) on conflict(key) do update set value = excluded.value")
+        .bind(b && b.on ? '1' : '0').run();
+      return json({ok: true, on: await crawlAuto(db)});
+    }
+
+    /* 點閱人數（管理員）：最近幾天，按鈕、各優惠（網頁再照品牌加總）、每天來過幾人 */
+    if (path === 'stats' && req.method === 'GET') {
+      await needAdmin();
+      const days = Math.min(STATS_KEEP_DAYS, Math.max(1, Number(url.searchParams.get('days')) || 7));
+      const from = todayTW(Date.now() - (days - 1) * 864e5);
+      const r = await db.prepare('select key, sum(n) as n from stats where day >= ? group by key').bind(from).all();
+      const buttons = [], opens = {};
+      for (const x of r.results) {
+        if (x.key.startsWith('btn:')) buttons.push({key: x.key.slice(4), n: x.n});
+        else if (x.key.startsWith('o:')) opens[x.key.slice(2)] = x.n;
+      }
+      const ids = Object.keys(opens).map(Number).slice(0, 2000);
+      const offers = [];
+      for (let i = 0; i < ids.length; i += 90) {
+        const chunk = ids.slice(i, i + 90);
+        const q = await db.prepare(`select id, brand_name, title, status from offers where id in (${chunk.map(() => '?').join(',')})`).bind(...chunk).all();
+        for (const o of q.results) offers.push({id: o.id, brand_name: o.brand_name, title: o.title, status: o.status, n: opens[o.id]});
+      }
+      const v = await db.prepare('select day, visits from daily_visits where day >= ? order by day').bind(from).all();
+      buttons.sort((a, b) => b.n - a.n); offers.sort((a, b) => b.n - a.n);
+      return json({days, from, buttons, offers, visits: v.results});
     }
 
     throw new HttpError(404, '找不到這個功能');
