@@ -861,17 +861,13 @@ html.reviewing .toast{bottom:24px}
   <div class="modal">
     <h2 id="coffeeTitle">☕ 請我喝杯咖啡</h2>
     <p class="coffee-lead">好康地圖是我一個人做的，全部免費、沒有廣告，也不賣你的資料。</p>
-    <table class="cost-t" aria-label="一個月的花費">
-      <tr><td>AI 每天讀新聞、整理優惠（Claude）</td><td id="costAi">約 NT$300</td></tr>
-      <tr><td>網站主機、資料庫（Cloudflare 免費方案）</td><td>NT$0</td></tr>
-      <tr class="plan"><td>想做：一天整理三次，優惠更新更快</td><td id="costGoal">約 NT$900／月</td></tr>
-    </table>
+    <p class="coffee-ask">網站每個月都有固定要付的錢，都是我自己出：</p>
     <ul class="coffee-uses">
-      <li><b>每天讀新聞的 AI</b>：網站上的優惠是 AI 每天讀幾十篇新聞整理出來的，這個是按次付費的</li>
-      <li><b>人多也不卡</b>：現在整個跑在免費方案上，想升級成付費方案，尖峰時段比較穩</li>
-      <li><b>你們提議的新功能</b>：大家回報、提議的，我會照順序做</li>
+      <li><b>AI 讀新聞、整理優惠</b>：網站上的優惠、特賣會，是 AI 每天讀新聞跟活動整理出來的，用多少付多少（Claude API）</li>
+      <li><b>做網站、修 bug 的 AI 工具</b>：新功能、大家回報的問題，都靠 AI 開發工具的訂閱在做</li>
+      <li><b>主機跟資料庫</b>：現在先用 Cloudflare 的方案撐著，人一多就要升級，尖峰時段才不會卡</li>
     </ul>
-    <p class="coffee-ask">一杯咖啡的錢就夠 AI 整理好幾天的優惠。如果它幫你省到一杯飲料，分一點回來就好 🙏</p>
+    <p class="coffee-ask">如果它幫你省到一杯飲料，分一點回來就好 🙏</p>
     <a class="btn primary" data-coffee-go href="https://buymeacoffee.com/celinefu" target="_blank" rel="noopener">去 Buy Me a Coffee 請一杯 ↗</a>
     <button class="btn ghost" id="coffeeClose">下次吧</button>
   </div>
@@ -2059,7 +2055,7 @@ function renderMe(){
     ${li('submit', '投稿優惠', '看到網站上沒有的優惠，告訴大家')}
     ${li('code', '分享折扣碼', '肯德基代碼、外送新戶碼、App 優惠碼…')}
     ${li('feedback', '回報問題／給建議', '網站哪裡怪怪的、想要什麼功能')}
-    ${li('coffee', '☕ 請我喝杯咖啡', `AI 每天讀新聞，一個月約 NT$${COST.ai}`)}
+    ${li('coffee', '☕ 請我喝杯咖啡', 'AI、開發工具、主機，每個月都是我自己出')}
     ${li('install', '加到手機主畫面', '下次一按就開')}
     ${li('share', '分享好康地圖給朋友')}
     <li><a href="https://birthdaydeals.celine-fu-work.workers.dev/?utm_source=tw-deals&utm_medium=web&utm_campaign=me" target="_blank" rel="noopener" data-promo="bday"><span>🎂 壽星日<br><small>生日當天去哪裡最划算</small></span><span aria-hidden="true">↗</span></a></li>
@@ -2475,8 +2471,8 @@ function withSupport(cards){
   const html = `<aside class="promo support" aria-label="請我喝杯咖啡">
     <button class="x" data-support-x aria-label="先不要">×</button>
     <div class="p-k">好康地圖一個人做、沒有廣告</div>
-    <h3>☕ AI 每天幫大家讀新聞，一個月大約 NT$${COST.ai}</h3>
-    <p>網站上的優惠是 AI 每天讀幾十篇新聞整理出來的，這是好康地圖唯一要花錢的地方（主機、資料庫都用免費方案）。如果它幫你省到一杯飲料，請我喝一杯就夠 AI 跑好幾天。</p>
+    <h3>☕ 好康地圖每個月的花費，都是我自己出的</h3>
+    <p>AI 每天讀新聞整理優惠、做網站用的 AI 工具、主機跟資料庫，每個月都要錢。如果它幫你省到一杯飲料，請我喝一杯就能讓它繼續跑下去。</p>
     <div class="p-acts"><a class="btn primary" data-coffee-go href="https://buymeacoffee.com/celinefu" target="_blank" rel="noopener">請一杯咖啡 ↗</a>
       <button class="btn" type="button" data-coffee>錢會花在哪</button></div>
   </aside>`;
@@ -2504,10 +2500,9 @@ function withBday(cards){
    收藏到第 3 個、說「還能用」、抽到第 3 次。第一次來不問、一週最多問一次、按過「去請一杯」就 60 天不問。 */
 const NUDGE_KEY = 'twdeals.coffeeNudge';
 let PICKS = 0;
-/* 一個月的花費：照爬蟲每天印出的 AI 用量（每天約 US$0.25～0.30）算的，改這裡就好 */
-const COST = {ai: 300, goal: 900};
+/* 花費不寫數字（celine 2026-11-12：寫成一勞永逸的總體成本，不用列到很細）：
+   Claude API（爬蟲）＋AI 開發工具訂閱＋Cloudflare（人多要升級）。實際 API 用量看爬蟲報告。 */
 function openCoffee(){
-  $('#costAi').textContent = `約 NT$${COST.ai}`; $('#costGoal').textContent = `約 NT$${COST.goal}／月`;
   $('#coffeeDlg').hidden = false; track('btn:coffee');
 }
 function coffeeNudge(why){

@@ -74,6 +74,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 
 ## 版本紀錄
 
+- 2026-11-12：特賣會來源：`crawler/sources.py` 加 `Twtc`（台北世貿展覽行事曆表格，只挑消費展 `CONSUMER_EXPO`，已結束的不列，內頁只取日期、時間、館別、主辦，body 標明「消費展」）、`Accupass`（搜 特賣／特賣會／開倉／清倉／出清／員購 各 12 筆，標題要像特賣會才收，內文只用 schema.org Event 的名稱、起訖、地點、說明，已結束的不送 AI）；`Source.wants()` 取代直接呼叫 prefilter；`fetch_body` 回空內文＝記成看過、不花 AI 錢。AI 說明加消費展、Accupass 的收法（說明用自己的話整理、不照抄）。不收新光三越（隱私權政策第十條禁止爬蟲、AI 擷取）。請喝咖啡說明改成列 Claude API、AI 開發工具訂閱、Cloudflare（人多要升級），不寫金額
 - 2026-11-12：特賣會、贈品小樣：分類加「特賣會」「贈品小樣」（kinds.py、worker、前端、schema.sql 的 check）；offers 表的 check 改不了，`crawler/d1.py migrate_offers_categories` 在 ensure_schema 一開始照新 schema 建 offers_v2、整批搬、筆數對才刪舊表改名（中斷了下次接著做；沒有外鍵；D1 Time Travel 可還原）；先篩標題加特賣／清倉／小樣／試用品／免費領等字（不要求餐飲字眼）；AI 說明加兩種的收法、新欄位 venue（特賣會沒地點不收，兩種都不分用餐時段），寫進 venue_name；首頁「近期特賣會」「免費領贈品、小樣」兩列
 - 2026-11-12：分享折扣碼：新表 `codes`（店名、代碼、說明、在哪用、到期、來源、狀態、還能用／不能用了次數）；`POST /api/code`（要登入、一天 10 個、同店同碼擋重複、管理員與信任名單直接公開）、`GET /api/codes`（公開、快取 60 秒、過期不列、不露出分享人）、`POST /api/code-vote`（不用登入、可收回）、`GET /api/codes-admin`、`POST /api/code-review`（管理員）。首頁「大家分享的折扣碼」一列（一按複製、👍👎、分享卡），我的 → 分享折扣碼，審核頁多「折扣碼」分頁；/guide 指到首頁；隱私權政策補上
 - 2026-11-12：常見優惠：`guide.json`（超商／量販即期品時段、折扣、怎麼查、資料來源；優惠代碼官方頁；外送新戶）由 build.py 產生 `/guide`（進 sitemap，頁面上用台灣時間標「現在打折中」），也塞進首頁 `/*__GUIDE__*/`：首頁最上面「現在 N 家超商即期品打折中」（跨午夜的時段也算），沒有的話寫下一個幾點開始；首頁多「每週固定」一列（`weekdaysOf` 挑出來，今天能用的排前面）；「我的」加常見優惠。時段是整理 2025～2026 的公告與報導，`guide.json` 的 `checked` 記最後確認日期

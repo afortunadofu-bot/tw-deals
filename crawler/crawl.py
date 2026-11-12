@@ -84,7 +84,7 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
             pub = parse_iso(a.published)
             if pub and pub < cutoff:
                 continue
-            if looks_like_deal(a.title, src.need_store_word):
+            if src.wants(a.title):
                 todo.append((src, a))
 
     seen = store.is_seen([a.url for _, a in todo]) if todo else set()
@@ -96,6 +96,9 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
         for src, a in todo:
             try:
                 src.fetch_body(fetcher, a)
+                if not a.body:               # 來源自己判斷不用整理（例如活動已經結束）：記成看過，不花 AI 的錢
+                    store.mark_seen(a.url, 0)
+                    continue
                 raw, usage = extract(client, a.title, a.published, a.body)
                 rep["usage"].append(usage)
                 if usage["stop_reason"] in ("refusal", "max_tokens"):

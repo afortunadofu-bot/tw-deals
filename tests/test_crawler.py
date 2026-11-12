@@ -60,7 +60,9 @@ PAGES = {
 class FakeResp:
     def __init__(self, url):
         self.url = url
-        self.ok = url in PAGES
+        # 特賣會來源（台北世貿、Accupass）：測試裡當作今天沒有新東西，回空頁，不算來源壞掉
+        empty = any(h in url for h in ("www.twtc.com.tw/exhibition?", "www.accupass.com/search"))
+        self.ok = url in PAGES or empty
         self.status_code = 200 if self.ok else 404
         self.text = PAGES.get(url, "")
         self.encoding = "utf-8"
@@ -384,6 +386,42 @@ class D1StoreTest(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def test_twtc_and_accupass_sources(self):
+        from crawler.sources import Twtc, Accupass, Article
+        from datetime import datetime
+        y = datetime.now().year
+        from datetime import timedelta
+        nxt = datetime.now().date().replace(day=28)
+        old = datetime.now().date() - timedelta(days=20)
+        mm = nxt.month
+        twtc_list = f"""<table><tr><td>{mm:02d}/20 ~ {mm:02d}/28</td><td><a href="http://x">第十七屆台北國際冬季旅展</a><br><a href="exhibition_more.aspx?p=home&id=1">more</a></td><td>觀光協會</td><td>02</td><td>世貿一館</td></tr>
+          <tr><td>{mm:02d}/20 ~ {mm:02d}/28</td><td><a href="http://x">台灣電路板產業國際展覽會</a><br><a href="exhibition_more.aspx?p=home&id=2">more</a></td><td>協會</td><td>02</td><td>南港展覽館1館</td></tr>
+          <tr><td>{old.month:02d}/{old.day:02d} ~ {old.month:02d}/{old.day:02d}</td><td><a href="http://x">早就結束的家具展</a><br><a href="exhibition_more.aspx?p=home&id=3">more</a></td><td>某</td><td>02</td><td>世貿一館</td></tr></table>"""
+        detail = "<div>展覽館別：</div><div>世貿一館</div><div>主辦單位：</div><div>台灣觀光協會</div><div>展出日期：</div><div>2026/12/25 ~ 2026/12/28</div><div>展出時間：</div><div>10:00 ~ 18:00</div>"
+        search = '<a href="/event/111?utm=x"><img alt="event-banner-AJ2 限時開倉特賣會"></a><a href="/event/222"><img alt="event-banner-銷售溝通講座"></a>'
+        ev = lambda end: ('<script type="application/ld+json">{"@type":"Event","name":"AJ2 限時開倉特賣會","startDate":"2099-01-01T10:00:00+08:00",'
+                          f'"endDate":"{end}","description":"服飾\n全面1折起","location":{{"@type":"Place","name":"AJ2 倉庫","address":"新北市五股區"}},"organizer":{{"name":"AJ2"}}}}</script>')
+
+        class F:
+            def __init__(self, pages): self.pages = pages
+            def get(self, url): return next(v for k, v in self.pages.items() if k in url)
+
+        tw = Twtc()
+        arts = tw.list_articles(F({"exhibition?p=home": twtc_list}))
+        self.assertEqual([a.url.endswith(("id=1", "id=2")) for a in arts], [True, True])          # 結束的不列
+        self.assertEqual([tw.wants(a.title) for a in arts], [True, False])                          # 只收消費展
+        body = tw.fetch_body(F({"exhibition_more": detail}), arts[0]).body
+        self.assertIn("消費展", body); self.assertIn("台北市信義路五段 5 號", body); self.assertIn("10:00 ~ 18:00", body)
+
+        ac = Accupass()
+        arts = ac.list_articles(F({"search": search}))
+        self.assertEqual([(a.url, a.title) for a in arts][:2], [("https://www.accupass.com/event/111", "AJ2 限時開倉特賣會"), ("https://www.accupass.com/event/222", "銷售溝通講座")])
+        self.assertEqual([ac.wants(a.title) for a in arts[:2]], [True, False])                      # 講座不收
+        a = ac.fetch_body(F({"event/111": ev("2099-01-05T20:00:00+08:00")}), Article("accupass", "https://www.accupass.com/event/111", "AJ2"))
+        self.assertIn("地點：AJ2 倉庫 新北市五股區", a.body); self.assertIn("全面1折起", a.body)
+        old = ac.fetch_body(F({"event/111": ev("2000-01-05T20:00:00+08:00")}), Article("accupass", "https://www.accupass.com/event/111", "AJ2"))
+        self.assertEqual(old.body, "")                                                              # 結束的不送 AI
 
     def test_sale_and_freebie_prefilter_and_validate(self):
         for t in ["Nike倉庫特賣會下殺3折 世貿登場", "保養品小樣免費領！門市限量 3000 份", "知名美妝清倉特賣 全面1折起"]:

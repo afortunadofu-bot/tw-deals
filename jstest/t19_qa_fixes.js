@@ -42,11 +42,11 @@ module.exports = async function () {
   // 請喝咖啡卡
   const sup = $('#list .promo.support');
   const kids = [...$('#list').children];
-  check('清單第 20 張後面：咖啡卡寫一個月大約多少、連到 Buy Me a Coffee', sup && kids.indexOf(sup) === 21 && /一個月大約 NT\$300/.test(sup.textContent) &&
+  check('清單第 20 張後面：咖啡卡說每個月的花費是自己出的（不寫金額）、連到 Buy Me a Coffee', sup && kids.indexOf(sup) === 21 && /每個月的花費/.test(sup.textContent) && !/NT\$/.test(sup.textContent) &&
     /buymeacoffee\.com\/celinefu/.test(sup.querySelector('[data-coffee-go]').href));
   click(A.win, sup.querySelector('[data-coffee]'));
   const dlg = $('#coffeeDlg');
-  check('按「錢會花在哪」：打開說明，有花費表（AI 約 NT$300、主機 NT$0、想做的）', !dlg.hidden && /約 NT\$300/.test(dlg.textContent) && /NT\$0/.test(dlg.textContent) && /一天整理三次/.test(dlg.textContent));
+  check('按「錢會花在哪」：打開說明，寫 Claude API、AI 開發工具、主機（不寫金額）', !dlg.hidden && /Claude API/.test(dlg.textContent) && /AI 開發工具/.test(dlg.textContent) && /Cloudflare/.test(dlg.textContent) && !/NT\$/.test(dlg.textContent));
   click(A.win, $('#coffeeClose'));
   click(A.win, $('#list .promo.support [data-support-x]'));
   check('按 ✕：咖啡卡收起來、30 天不出現', !$('#list .promo.support') && Number(A.win.localStorage.getItem('twdeals.supportHide')) > Date.now() + 29 * 864e5);

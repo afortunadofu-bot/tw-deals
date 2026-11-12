@@ -6,6 +6,11 @@
 - ETtoday：用 RSL 授權，AI 使用要付費 → 先不收
 - 三立新聞網：robots.txt 明確允許 ClaudeBot → 收
 - NOWnews：沒有限制 AI，只擋了幾個不相干的路徑 → 收
+2026-11-12 加了兩個特賣會來源（celine：「哪裡有特賣會」也要收）：
+- 台北世貿中心展覽行事曆：沒有 robots.txt（不限制）、官方場館資料 → 收，只挑一般人會去的消費展
+- Accupass 活動通：robots.txt 允許；服務條款沒禁止爬蟲，但不得重製內容 → 只取活動名稱、日期、地點這些事實，
+  每筆連回原頁，一天看一次，不存原文
+- 不收：新光三越（隱私權政策第十條明文禁止爬蟲、AI 擷取）、PTT／Dcard／Facebook（擋 AI 或要登入）
 之後要加來源，先看它的 robots.txt 跟使用條款，再寫在這裡。
 
 抓取禮節（照壽星日 scraper.py 的做法）：每次請求前用 robots.txt 檢查、
@@ -94,6 +99,11 @@ class Source:
     def list_articles(self, f: Fetcher) -> list[Article]:
         raise NotImplementedError
 
+    def wants(self, title: str) -> bool:
+        """這篇要不要送去給 AI。新聞來源用 prefilter 的關鍵字；特賣會來源各自覆寫。"""
+        from .prefilter import looks_like_deal
+        return looks_like_deal(title, self.need_store_word)
+
     def fetch_body(self, f: Fetcher, art: Article) -> Article:
         soup = BeautifulSoup(f.get(art.url), "lxml")
         el = soup.select_one(self.body_selector)
@@ -167,7 +177,119 @@ class Setn(Source):
         return out
 
 
-SOURCES: dict[str, Source] = {s.name: s for s in (NowNews(), Setn())}
+# 消費展：一般人會去、現場會賣東西的展（商業展、產業展不收）
+CONSUMER_EXPO = re.compile(r"旅展|旅遊|家具|傢俱|家電|電器|影音|嬰|孕|婦幼|兒童|親子|美容|美妝|保養|美甲|寵物|貓|狗|食品|美食|"
+                           r"年貨|咖啡|茶|酒|書展|動漫|電玩|戶外用品|露營|攝影|文具|禮品|手作|居家|寢具|名床|特賣|展售|採購節")
+VENUE_ADDR = {"世貿一館": "台北世貿一館（台北市信義路五段 5 號）", "南港": "南港展覽館（台北市南港區經貿二路 1 號）"}
+
+
+class Twtc(Source):
+    """台北世貿中心的展覽行事曆（世貿一館、南港展覽館都在這張表）。一列一個展：日期、名稱、主辦、館別。
+    只挑消費展，一個展送 AI 一次（看過就記起來）；已經結束的不送。內頁只有日期、時間、館別、主辦這些事實。"""
+    name = "twtc"
+    tier = 1
+    list_url = "https://www.twtc.com.tw/exhibition?p=home"
+
+    def list_articles(self, f: Fetcher) -> list[Article]:
+        soup = BeautifulSoup(f.get(self.list_url), "lxml")
+        today = datetime.now().date()
+        out = []
+        for tr in soup.select("table tr"):
+            tds = tr.find_all("td")
+            more = tr.find("a", href=re.compile(r"exhibition_more\.aspx"))
+            if len(tds) < 5 or not more:
+                continue
+            m = re.findall(r"(\d{1,2})/(\d{1,2})", tds[0].get_text())
+            if m:
+                mm, dd = map(int, m[-1])
+                try:
+                    end = datetime(today.year, mm, dd).date()
+                except ValueError:
+                    end = today
+                if (today - end).days > 180:      # 12 月看到明年 1 月的展：算明年
+                    end = end.replace(year=today.year + 1)
+                if end < today:
+                    continue
+            name = _clean(tds[1].find("a").get_text(" ") if tds[1].find("a") else tds[1].get_text(" "))
+            hall = _clean(tds[4].get_text(" "))
+            url = "https://www.twtc.com.tw/" + more["href"].lstrip("./")
+            out.append(Article(self.name, url, f"{name}（{hall}，{_clean(tds[0].get_text())}）"))
+        return out
+
+    def wants(self, title: str) -> bool:
+        return bool(CONSUMER_EXPO.search(title))
+
+    def fetch_body(self, f: Fetcher, art: Article) -> Article:
+        soup = BeautifulSoup(f.get(art.url), "lxml")
+        lines = [x for x in (_clean(s) for s in soup.get_text("\n").split("\n")) if x]
+        keep = []
+        for i, x in enumerate(lines):
+            if re.match(r"(主辦單位|展出日期|展出時間|入場|票價|展覽館別|館別)", x) or "館" in x and len(x) < 12:
+                keep.append(x + (" " + lines[i + 1] if i + 1 < len(lines) and x.endswith("：") else ""))
+        hall = next((v for k, v in VENUE_ADDR.items() if k in art.title), "台北世貿中心")
+        art.body = (f"（來源：台北世貿中心展覽行事曆。這是消費展，現場有展售。）\n展覽：{art.title}\n地點：{hall}\n" + "\n".join(keep[:12]))
+        return art
+
+
+class Accupass(Source):
+    """Accupass 活動通：搜「特賣」「開倉」「清倉」這些字，只收標題像特賣會的活動。
+    內文只用網頁裡給搜尋引擎看的結構化資料（schema.org Event）：名稱、起訖時間、地點、說明，已經結束的跳過。"""
+    name = "accupass"
+    tier = 1
+    list_url = "https://www.accupass.com/search"
+    keywords = ("特賣", "特賣會", "開倉", "清倉", "出清", "員購")
+    per_keyword = 12
+    SALE = re.compile(r"特賣|開倉|清倉|出清|員購|倉庫|暢貨|拍賣")
+
+    def list_articles(self, f: Fetcher) -> list[Article]:
+        from urllib.parse import quote
+        seen, out = set(), []
+        for kw in self.keywords:
+            soup = BeautifulSoup(f.get(f"{self.list_url}?q={quote(kw)}"), "lxml")
+            n = 0
+            for a in soup.select('a[href^="/event/"]'):
+                m = re.match(r"/event/(\d+)", a.get("href", ""))
+                img = a.find("img", alt=re.compile(r"^event-banner-"))
+                if not m or not img or m.group(1) in seen:
+                    continue
+                seen.add(m.group(1))
+                out.append(Article(self.name, f"https://www.accupass.com/event/{m.group(1)}", img["alt"].replace("event-banner-", "", 1).strip()))
+                n += 1
+                if n >= self.per_keyword:
+                    break
+        return out
+
+    def wants(self, title: str) -> bool:
+        return bool(self.SALE.search(title))
+
+    def fetch_body(self, f: Fetcher, art: Article) -> Article:
+        import json
+        soup = BeautifulSoup(f.get(art.url), "lxml")
+        ev = None
+        for s in soup.find_all("script", type="application/ld+json"):
+            try:
+                d = json.loads(s.string or "", strict=False)   # 說明裡偶爾有沒跳脫的換行
+            except ValueError:
+                continue
+            if isinstance(d, dict) and d.get("@type") == "Event":
+                ev = d
+                break
+        if not ev:
+            raise ValueError(f"accupass 找不到活動資料，網頁版型可能改了：{art.url}")
+        end = parse_iso(ev.get("endDate"))
+        if end and end.date() < datetime.now(end.tzinfo).date():
+            art.body = ""          # 已經結束：不送 AI
+            return art
+        loc = ev.get("location") or {}
+        place = " ".join(x for x in (loc.get("name"), loc.get("address") if isinstance(loc.get("address"), str) else "") if x)
+        art.title = art.title or ev.get("name", "")
+        art.published = (ev.get("startDate") or "")[:10] or None
+        art.body = (f"（來源：Accupass 活動通的活動頁）\n活動：{ev.get('name', '')}\n開始：{ev.get('startDate', '')}\n結束：{ev.get('endDate', '')}\n"
+                    f"地點：{place}\n主辦：{(ev.get('organizer') or {}).get('name', '')}\n說明：{_clean(str(ev.get('description', '')))[:1500]}")
+        return art
+
+
+SOURCES: dict[str, Source] = {s.name: s for s in (NowNews(), Setn(), Twtc(), Accupass())}
 
 
 def parse_iso(s: str | None) -> datetime | None:
