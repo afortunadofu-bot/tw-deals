@@ -1190,7 +1190,8 @@ async function toggleFav(id){
   bump(had ? -1 : 1);
   render(); renderSoonBar();
   if (!LIVE) return saveFavs();
-  try { await api('favorites', {offer_id: Number(id), on: !had}); if (!had && FAVS.size >= 3) coffeeNudge('fav'); }
+  try { await api('favorites', {offer_id: Number(id), on: !had}); if (!had && FAVS.size >= 3) coffeeNudge('fav');
+    if (REAL_ME && REAL_ME.user) REAL_ME.favorites = [...FAVS]; }   // 記著的也跟著改，切換畫面回來才不會變回舊的
   catch (error) {         // 存不進去就改回來，不要讓畫面騙人
     had ? FAVS.add(id) : FAVS.delete(id);
     bump(had ? 1 : -1);
@@ -1279,7 +1280,10 @@ async function setAsUser(mode){
   AS_USER = !!VIEW_AS;
   try { VIEW_AS ? localStorage.setItem('twdeals.asUser', VIEW_AS === 'guest' ? 'guest' : '1') : localStorage.removeItem('twdeals.asUser'); } catch {}
   if (VIEW_AS) closeReview();
-  await onMe(REAL_ME || {user: USER, admin: IS_ADMIN, favorites: [...FAVS]});
+  // 重新跟後端拿一次（收藏、待審都是最新的）；拿不到才用剛打開網頁時記的
+  let me = REAL_ME || {user: USER, admin: IS_ADMIN, favorites: [...FAVS]};
+  if (LIVE) try { me = await api('me'); } catch {}
+  await onMe(me);
   toast(VIEW_AS === 'guest' ? '現在看到的跟沒登入的人一樣（你沒有真的登出）。按下面「回到管理員」就回來'
     : VIEW_AS ? '現在看到的跟一般使用者一樣。按下面「回到管理員」就回來' : '回到管理員了');
 }
