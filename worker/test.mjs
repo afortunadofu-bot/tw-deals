@@ -400,6 +400,7 @@ if (pendId) { r = await call('POST', 'vote', { body: { offer_id: pendId.id, v: '
 r = await call('POST', 'vote', { body: { offer_id: okId, v: 'up' }, origin: 'https://evil.example.com' });
 ok('別的網站不能灌票', r.status === 403);
 r = await call('GET', 'pulse');
+ok('熱度裡有總數：累計優惠、會員、來過人次、收藏、回報', r.data.totals && r.data.totals.offers >= 1 && r.data.totals.users >= 1 && typeof r.data.totals.visits === 'number' && typeof r.data.totals.favs === 'number' && r.data.totals.reports >= 1, r.data.totals);
 ok('熱度裡有每筆的票數、最近動態有「有人說還能用」', r.data.votes && JSON.stringify(r.data.votes[okId]) === '[0,1]' && r.data.recent.some(x => x.kind === 'works'), r.data.votes);
 r = await call('GET', 'review?status=approved', { cookie: A.cookie });
 ok('管理員已上架分頁看得到票數', r.data.items.find(x => x.id === okId).votes_down === 1);

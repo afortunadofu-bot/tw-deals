@@ -162,7 +162,7 @@ const REVIEW_QUERY = {
 /* 點閱統計記得到的按鈕（網頁 TRACK_MAP 對應到這些名字）。不在清單上的直接丟掉，免得被塞爆 */
 export const TRACK_BUTTONS = new Set(['detail', 'fav', 'share', 'share_site', 'vote_up', 'vote_down', 'fix', 'propose', 'report',
   'submit', 'login', 'map', 'near', 'nav', 'source', 'coffee', 'install', 'filter_cat', 'filter_slot', 'filter_when', 'county',
-  'fav_only', 'sort', 'search', 'related', 'soon', 'newbar', 'totop', 'clear_filters', 'works_only', 'pick', 'pick_fav', 'pick_near', 'feed', 'coffee_go', 'coffee_seen', 'coffee_nudge', 'promo_bday', 'promo_brand', 'promo_seen', 'feedback', 'tab_home', 'tab_map', 'tab_fav', 'tab_me', 'filter_sheet', 'tab_pick', 'rail_last', 'rail_hot', 'support_x', 'more', 'filter_price', 'guide', 'rail_now', 'rail_week', 'code_copy', 'code_submit', 'code_open', 'rail_sale', 'rail_gift', 'qa_submit', 'qa_code', 'qa_coffee', 'coffee_card_seen']);
+  'fav_only', 'sort', 'search', 'related', 'soon', 'newbar', 'totop', 'clear_filters', 'works_only', 'pick', 'pick_fav', 'pick_near', 'feed', 'coffee_go', 'coffee_seen', 'coffee_nudge', 'promo_bday', 'promo_brand', 'promo_seen', 'feedback', 'tab_home', 'tab_map', 'tab_fav', 'tab_me', 'filter_sheet', 'tab_pick', 'rail_last', 'rail_hot', 'support_x', 'more', 'filter_price', 'guide', 'rail_now', 'rail_week', 'code_copy', 'code_submit', 'code_open', 'rail_sale', 'rail_gift', 'qa_submit', 'qa_code', 'qa_coffee', 'coffee_card_seen', 'brand_open', 'brand_share']);
 const STATS_KEEP_DAYS = 180;
 /* 網頁送來的 {t: ['o:12', 'btn:share', ...]} → 每個 +1 的 upsert（最多 40 個） */
 function trackStmts(db, t) {
@@ -264,7 +264,7 @@ export async function handle(req, env, deps = {}) {
       const key = new Request(url.origin + '/api/pulse', {method: 'GET'});
       if (cache) { const hit = await cache.match(key); if (hit) return hit; }
       const b = Math.floor(Date.now() / 300e3);
-      const [pres, day, favs, rf, ra, vs, rv] = await db.batch([
+      const [pres, day, favs, rf, ra, vs, rv, tot] = await db.batch([
         db.prepare('select bucket, n from presence where bucket >= ?').bind(b - 1),
         db.prepare('select visits from daily_visits where day = ?').bind(todayTW()),
         db.prepare("select f.offer_id as id, count(*) as n from favorites f join offers o on o.id = f.offer_id where o.status = 'approved' group by f.offer_id"),
@@ -272,6 +272,10 @@ export async function handle(req, env, deps = {}) {
         db.prepare("select reviewed_at as t, id, title, brand_name from offers where status = 'approved' and reviewed_at is not null and (ends_at is null or ends_at >= ?) order by reviewed_at desc limit 6").bind(todayTW()),
         db.prepare("select v.offer_id as id, v.up, v.down from votes v join offers o on o.id = v.offer_id where o.status = 'approved' and (v.up > 0 or v.down > 0)"),
         db.prepare("select v.last_up as t, o.id, o.title, o.brand_name from votes v join offers o on o.id = v.offer_id where o.status = 'approved' and v.last_up is not null order by v.last_up desc limit 4"),
+        // 好康地圖到現在：累計整理過幾個優惠、幾位會員、來過幾人次、收藏、回報還能用嗎（跟熱度一起快取 60 秒）
+        db.prepare(`select (select count(*) from offers where status in ('approved', 'expired')) as offers,
+            (select count(*) from users) as users, (select coalesce(sum(visits), 0) from daily_visits) as visits,
+            (select count(*) from favorites) as favs, (select coalesce(sum(up + down), 0) from votes) as reports`),
       ]);
       const n = Object.fromEntries(pres.results.map(r => [r.bucket, r.n]));
       // 這一格才剛開始的話人數還沒到齊，跟上一格取大的
@@ -281,7 +285,8 @@ export async function handle(req, env, deps = {}) {
         .map(r => ({kind: r.kind, t: norm(r.t), id: r.id, title: r.title, brand: r.brand_name}))
         .sort((x, y) => (x.t < y.t ? 1 : -1)).slice(0, 8);
       const res = json({online, today: day.results[0] ? day.results[0].visits : 0,
-        favs: Object.fromEntries(favs.results.map(r => [r.id, r.n])), votes: Object.fromEntries(vs.results.map(r => [r.id, [r.up, r.down]])), recent}, 200, {'Cache-Control': 'public, max-age=60'});
+        favs: Object.fromEntries(favs.results.map(r => [r.id, r.n])), votes: Object.fromEntries(vs.results.map(r => [r.id, [r.up, r.down]])), recent,
+        totals: tot.results[0] || {}}, 200, {'Cache-Control': 'public, max-age=60'});
       if (cache) await cache.put(key, res.clone());
       return res;
     }
