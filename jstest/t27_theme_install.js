@@ -40,6 +40,11 @@ module.exports = async function () {
   check('第二次來：跳出加到主畫面視窗（不用登入），寫怎麼加', S.win.eval('maybeAskInstall()') === true && !S.doc.querySelector('#installDlg').hidden &&
     /加到主畫面/.test(S.doc.querySelector('#installDlg').textContent) && /選單/.test(S.doc.querySelector('#installHow').textContent));
   click(S.win, S.doc.querySelector('#installLater'));
+  S.win.localStorage.removeItem('twdeals.installAsked');
+  click(S.win, S.doc.querySelector('#tabbar [data-go="me"]'));
+  check('開著「我的」的時候不跳出來打斷', S.win.eval('maybeAskInstall()') === false && S.doc.querySelector('#installDlg').hidden);
+  S.win.eval('closeSheets()');
+  S.win.localStorage.setItem('twdeals.installAsked', String(Date.now()));
   check('按「之後再說」：關掉，一週內不再跳', S.doc.querySelector('#installDlg').hidden && S.win.eval('maybeAskInstall()') === false);
   const E = await boot({ fetchImpl: fakeApi({ offers }).fetch, storage: { 'twdeals.lastVisit': '2026-11-01T00:00:00.000Z' } });
   await sleep(10);

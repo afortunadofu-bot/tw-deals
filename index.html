@@ -3361,7 +3361,8 @@ function openInstall(){
   try { localStorage.setItem(INSTALL_ASK_KEY, String(Date.now())); } catch {}
 }
 function maybeAskInstall(){
-  if (!LAST_VISIT || isStandalone() || !$('#detailDlg').hidden || !$('#reviewWrap').hidden) return false;
+  // 正在看詳細頁、面板、其他視窗、審核的時候不要打斷
+  if (!LAST_VISIT || isStandalone() || !$('#reviewWrap').hidden || sheetOpen() || document.querySelector('.overlay:not([hidden])')) return false;
   let no = null, asked = 0;
   try { no = localStorage.getItem(INSTALL_KEY); asked = Number(localStorage.getItem(INSTALL_ASK_KEY)) || 0; } catch {}
   if (no || Date.now() - asked < 7 * 864e5) return false;
