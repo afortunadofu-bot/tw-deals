@@ -396,6 +396,19 @@ class D1StoreTest(unittest.TestCase):
         self.assertEqual(db.rows("select kind, last_up from codes")[0], {"kind": "public", "last_up": None})   # 舊資料都算大家能用的
         self.assertEqual(ensure_columns(db), [])                                                            # 第二次不再補
 
+    def test_seed_codes_once_and_skip_expired(self):
+        import tempfile
+        from crawler.publish import seed_codes
+        f = Path(tempfile.mkdtemp()) / "seed.json"
+        f.write_text(json.dumps({"codes": [{"brand": "肯德基", "code": "16411", "what": "QQ 球", "ends_at": "2099-01-31"},
+                                           {"brand": "肯德基", "code": "OLD", "what": "過期", "ends_at": "2000-01-01"}]}, ensure_ascii=False), "utf-8")
+        self.assertEqual(seed_codes(self.db, f, "2026-11-12"), 1)
+        self.assertEqual(seed_codes(self.db, f, "2026-11-12"), 0)                                   # 第二次不重複
+        row = self.db.rows("select status, kind, submitted_by from codes")[0]
+        self.assertEqual((row["status"], row["kind"], row["submitted_by"]), ("approved", "public", None))
+        self.db.query("update codes set status = 'rejected'")
+        self.assertEqual(seed_codes(self.db, f, "2026-11-12"), 0)                                   # 管理員拿掉的不會又放回去
+
     def test_twtc_and_accupass_sources(self):
         from crawler.sources import Twtc, Accupass, Article
         from datetime import datetime

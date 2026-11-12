@@ -38,8 +38,8 @@ module.exports = async function () {
   click(A.win, A.doc.querySelector('.card h3'));
   check('詳細頁最下面：請我喝咖啡、壽星日', /請我喝杯咖啡/.test(A.doc.querySelector('#detailBox').textContent) && !!A.doc.querySelector('#detailBox [data-promo="bday"]'));
   click(A.win, A.doc.querySelector('#detailBox [data-coffee]'));
-  check('詳細頁按「請我喝杯咖啡」：打開說明，寫清楚錢花在哪', !A.doc.querySelector('#coffeeDlg').hidden && /Claude API/.test(A.doc.querySelector('#coffeeDlg').textContent) &&
-    /AI 工具/.test(A.doc.querySelector('#coffeeDlg').textContent) && /Cloudflare/.test(A.doc.querySelector('#coffeeDlg').textContent));
+  check('詳細頁按「請我喝杯咖啡」：打開說明，寫清楚錢花在哪', !A.doc.querySelector('#coffeeDlg').hidden && /AI 讀新聞/.test(A.doc.querySelector('#coffeeDlg').textContent) &&
+    /AI 工具/.test(A.doc.querySelector('#coffeeDlg').textContent) && /主機/.test(A.doc.querySelector('#coffeeDlg').textContent));
   click(A.win, A.doc.querySelector('#coffeeClose'));
   A.win.dispatchEvent(new A.win.KeyboardEvent('keydown', { key: 'Escape' }));
 

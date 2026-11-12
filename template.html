@@ -215,8 +215,9 @@ header .titles{flex:1;min-width:0}
 .promo .p-k{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
 .promo h3{margin:4px 0;font-size:17px}
 .promo p{margin:0 0 10px;font-size:14px;color:var(--muted)}
-.promo .p-acts{display:flex;gap:8px;flex-wrap:wrap}
-.promo .p-acts a{text-decoration:none}
+.promo .p-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.promo .p-acts a,.promo .p-acts button{text-decoration:none;display:flex;align-items:center;justify-content:center;height:42px;padding:0 14px;
+  margin:0;line-height:1.2;text-align:center;box-sizing:border-box}
 .promo .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:18px;color:var(--muted);cursor:pointer}
 .d-promo{display:block;margin-top:8px;font-size:13px;text-align:center}
 .modal a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
@@ -526,6 +527,19 @@ html.reviewing .toast{bottom:24px}
 .wrap:has(#soonBar:not([hidden])) #installBar,
 .wrap:has(#newBar:not([hidden])) #installBar{display:none}
 .more-row{text-align:center;margin:14px 0 4px}
+.map-list{margin:14px 0}
+.ml-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.ml-head h2{margin:0;font-size:18px;font-weight:900}
+.ml-head small{color:var(--muted)}
+.ml{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ml li{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.ml-i{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.ml-km{flex:none;width:62px;font-weight:800;color:var(--brand);font-variant-numeric:tabular-nums;font-size:14px}
+.ml-b{min-width:0;display:grid}
+.ml-b b{font-size:15px;color:var(--brand)}
+.ml-b span{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ml-b small{color:var(--muted);font-size:12px}
+.ml-nav{flex:none;font-size:13px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink)}
 .brand-link{all:unset;cursor:pointer;font-weight:600;color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .brand-link:hover,.brand-link:focus-visible{color:var(--brand);text-decoration-color:var(--brand)}
 .brand-head{margin:14px 0 6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
@@ -744,6 +758,7 @@ html.reviewing .toast{bottom:24px}
   <div id="mapWrap" hidden>
     <div id="mapView">地圖載入中…</div>
     <p class="map-note">地圖上只有寫了地點的優惠；全台都有的連鎖店，會標出每一家分店。</p>
+    <section class="map-list" id="mapList" aria-label="離你由近到遠"></section>
   </div>
   <section id="reviewWrap" hidden>
     <div class="review-head">
@@ -904,9 +919,9 @@ html.reviewing .toast{bottom:24px}
     <p class="coffee-lead">好康地圖是我一個人做的，全部免費、沒有廣告，也不賣你的資料。</p>
     <p class="coffee-ask">網站每個月的開銷大概是這些：</p>
     <ul class="coffee-uses">
-      <li><b>AI 讀新聞、整理優惠</b>：網站上的優惠、特賣會，是 AI 每天讀新聞跟活動整理出來的，用多少付多少（Claude API）</li>
+      <li><b>AI 讀新聞、整理優惠</b>：網站上的優惠、特賣會，是 AI 每天讀新聞跟活動整理出來的，用多少付多少</li>
       <li><b>做網站、修 bug 的 AI 工具</b>：新功能、大家回報的問題，都靠 AI 開發工具的訂閱在做</li>
-      <li><b>主機跟資料庫</b>：現在先用 Cloudflare 的方案撐著，人一多就要升級，尖峰時段才不會卡</li>
+      <li><b>主機跟資料庫</b>：人一多就要升級，尖峰時段才不會卡</li>
     </ul>
     <p class="coffee-ask">如果它幫你省到一杯飲料，分一點回來就好 🙏</p>
     <a class="btn primary" data-coffee-go href="https://buymeacoffee.com/celinefu" target="_blank" rel="noopener">去 Buy Me a Coffee 請一杯 ↗</a>
@@ -1424,7 +1439,7 @@ const BTN_LABEL = {detail: '打開詳細頁', fav: '收藏', share: '分享優�
   fix: '✏️ 有錯／結束了', propose: '提議修改', report: '回報下架', submit: '投稿優惠', login: '登入', map: '看地圖', near: '找最近的分店',
   nav: '導航', source: '看原文／資料來源', coffee: '請我喝咖啡', install: '加到主畫面', filter_cat: '篩「吃什麼」', filter_slot: '篩「幾點吃」',
   filter_when: '篩「哪一天」', county: '選縣市', fav_only: '我的收藏', sort: '換排序', search: '搜尋', related: '點「其他優惠」',
-  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', qa_submit: '首頁上方「＋ 投稿優惠」', brand_open: '🏪 打開店家頁（看這家全部優惠）', brand_share: '🏪 分享店家頁', qa_code: '首頁上方「分享折扣碼」', qa_coffee: '首頁上方「☕ 請我喝咖啡」', coffee_card_seen: '☕ 看到清單裡的咖啡卡', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', support_x: '☕ 把清單裡的咖啡卡按掉', more: '按「再看 N 個」', guide: '我的 → 常見優惠', rail_now: '點「現在超商打折中」', rail_week: '點「每週固定」', rail_sale: '點「近期特賣會」', rail_gift: '點「免費領贈品、小樣」', code_copy: '🏷 複製折扣碼', code_submit: '🏷 打開分享折扣碼', code_open: '🏷 看折扣碼', feedback: '送出回報／建議', tab_home: '底部：優惠', tab_map: '底部：地圖', tab_pick: '底部：🎲 抽一個', tab_fav: '底部：收藏', tab_me: '底部：我的', filter_sheet: '打開篩選面板', rail_last: '點「今天最後一天」', rail_hot: '點「大家都在收藏」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
+  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', qa_submit: '首頁上方「＋ 投稿優惠」', brand_open: '🏪 打開店家頁（看這家全部優惠）', map_list: '🗺 地圖下面的清單', map_locate: '🗺 地圖「用我的位置排」', brand_share: '🏪 分享店家頁', qa_code: '首頁上方「分享折扣碼」', qa_coffee: '首頁上方「☕ 請我喝咖啡」', coffee_card_seen: '☕ 看到清單裡的咖啡卡', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', support_x: '☕ 把清單裡的咖啡卡按掉', more: '按「再看 N 個」', guide: '我的 → 常見優惠', rail_now: '點「現在超商打折中」', rail_week: '點「每週固定」', rail_sale: '點「近期特賣會」', rail_gift: '點「免費領贈品、小樣」', code_copy: '🏷 複製折扣碼', code_submit: '🏷 打開分享折扣碼', code_open: '🏷 看折扣碼', feedback: '送出回報／建議', tab_home: '底部：優惠', tab_map: '底部：地圖', tab_pick: '底部：🎲 抽一個', tab_fav: '底部：收藏', tab_me: '底部：我的', filter_sheet: '打開篩選面板', rail_last: '點「今天最後一天」', rail_hot: '點「大家都在收藏」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
 const pct = (a, b) => b ? `${Math.round(a / b * 1000) / 10}%` : '—';
 function statBars(rows, label, total){
   const max = Math.max(1, ...rows.map(r => r.n));
@@ -1643,6 +1658,15 @@ function initReview(){
   $('#asUserBtn').addEventListener('click', () => setAsUser(true));
   $('#asGuestBtn').addEventListener('click', () => setAsUser('guest'));
   $('#asUserExit').addEventListener('click', () => setAsUser(false));
+  $('#mapList').addEventListener('click', async e => {
+    const o = e.target.closest('[data-mlopen]');
+    if (o) { track('btn:map_list'); return showDetail(o.dataset.mlopen); }
+    if (e.target.closest('#mapLocate')) {
+      track('btn:map_locate');
+      if (!(await locate())) return toast('拿不到你的位置，可以在瀏覽器設定允許位置');
+      await ensureStores(); render();
+    }
+  });
   $('#brandHead').addEventListener('click', async e => {
     if (!e.target.closest('#brandShare')) return;
     track('btn:brand_share');
@@ -2301,7 +2325,28 @@ function loadLeaflet(){
     .then(ok => ok && !!window.L);
   return LEAFLET_LOADING;
 }
+/* 地圖下面：照目前的篩選，離你由近到遠列出來（每個優惠用最近的那家分店算） */
+const MAP_LIST_MAX = 40;
+function renderMapList(){
+  const box = $('#mapList');
+  if (!box) return;
+  if (!ME) {
+    box.innerHTML = `<div class="ml-head"><h2>離你由近到遠</h2></div>
+      <p class="rv-meta">知道你在哪裡，才能照遠近排。位置只在你的手機上算，不會傳給我們。</p>
+      <button class="btn primary" type="button" id="mapLocate">📍 用我的位置排</button>`;
+    return;
+  }
+  const rows = SHOWN.filter(([, , p, n]) => n && !p.upcoming).sort((a, b) => a[3].km - b[3].km).slice(0, MAP_LIST_MAX);
+  box.innerHTML = `<div class="ml-head"><h2>離你由近到遠</h2><small>${rows.length ? `最近的 ${rows.length} 個` : ''}</small></div>` + (rows.length
+    ? `<ol class="ml">${rows.map(([, o, , n]) => `<li><button type="button" class="ml-i" data-mlopen="${esc(o.id)}">
+        <span class="ml-km">${esc(fmtDist(n.km))}</span><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span>
+        <span class="ml-b"><b>${esc(dealHeadline(o))}</b><span>${esc(o.title)}</span><small>${esc(n.name || o.brand)}</small></span></button>
+        <a class="ml-nav" href="https://www.google.com/maps/dir/?api=1&destination=${n.lat},${n.lng}" target="_blank" rel="noopener">導航</a></li>`).join('')}</ol>`
+    : '<p class="rv-meta">附近沒有符合條件的優惠，少選幾個條件試試看。</p>');
+}
+
 async function drawMap(){
+  renderMapList();
   const box = $('#mapView');
   if (!(await loadLeaflet())) { LEAFLET_LOADING = null; box.textContent = '地圖載不出來，可能是網路不穩，等一下再切過來試試。'; return; }
   if (!MAP) {

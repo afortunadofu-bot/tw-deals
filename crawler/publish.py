@@ -92,6 +92,25 @@ def mark_published(db, digest: str) -> None:
     db.query("insert into meta(key, value) values ('published_hash', ?) on conflict(key) do update set value = excluded.value", [digest])
 
 
+def seed_codes(db, path: Path | None = None, today: str | None = None) -> int:
+    """data/seed_codes.json 裡的折扣碼範例：同一家同一個代碼已經有了（含被拿掉的）就略過，過期的不放。回傳放了幾個。"""
+    path = path or (ROOT / "data" / "seed_codes.json")
+    if not path.exists():
+        return 0
+    today = today or datetime.now(TW).date().isoformat()
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    n = 0
+    for c in json.loads(path.read_text("utf-8")).get("codes", []):
+        if c.get("ends_at") and c["ends_at"] < today:
+            continue
+        if db.rows("select 1 as x from codes where lower(brand) = lower(?) and lower(code) = lower(?)", [c["brand"], c["code"]]):
+            continue
+        n += db.changes("insert into codes(brand, code, what, channel, ends_at, source_url, status, reviewed_at, kind) "
+                        "values (?, ?, ?, ?, ?, ?, 'approved', ?, 'public')",
+                        [c["brand"], c["code"], c["what"], c.get("channel", ""), c.get("ends_at"), c.get("source_url", ""), now])
+    return n
+
+
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -101,6 +120,9 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
     db = d1.D1.from_env()
     d1.ensure_schema(db)
+    seeded = seed_codes(db)
+    if seeded:
+        print(f"放上折扣碼範例 {seeded} 個（data/seed_codes.json）")
     if args.mark:
         mark_published(db, args.mark)
         print("記下了這次部署的內容")

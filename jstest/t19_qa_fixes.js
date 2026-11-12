@@ -46,7 +46,7 @@ module.exports = async function () {
     /buymeacoffee\.com\/celinefu/.test(sup.querySelector('[data-coffee-go]').href));
   click(A.win, sup.querySelector('[data-coffee]'));
   const dlg = $('#coffeeDlg');
-  check('按「錢會花在哪」：打開說明，寫 Claude API、AI 開發工具、主機（不寫金額）', !dlg.hidden && /Claude API/.test(dlg.textContent) && /AI 開發工具/.test(dlg.textContent) && /Cloudflare/.test(dlg.textContent) && !/NT\$/.test(dlg.textContent));
+  check('按「錢會花在哪」：寫 AI、開發工具、主機，不寫金額、不寫 Claude／Cloudflare', !dlg.hidden && /AI 讀新聞/.test(dlg.textContent) && /AI 開發工具/.test(dlg.textContent) && /主機/.test(dlg.textContent) && !/NT\$|Claude|Cloudflare/.test(dlg.textContent));
   click(A.win, $('#coffeeClose'));
   click(A.win, $('#list .promo.support [data-support-x]'));
   check('按 ✕：咖啡卡收起來、30 天不出現', !$('#list .promo.support') && Number(A.win.localStorage.getItem('twdeals.supportHide')) > Date.now() + 29 * 864e5);
