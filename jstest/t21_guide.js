@@ -44,6 +44,7 @@ module.exports = async function () {
   check('常見優惠頁：每一家的時段、折扣、資料來源都在', guide.expiring.every(g => html.includes(g.brand) && html.includes(g.name)) &&
     /友善食光/.test(html) && /i珍食/.test(html) && (html.match(/資料來源<\/a>/g) || []).length === guide.expiring.length);
   check('常見優惠頁：優惠代碼去哪找（肯德基）、外送新用戶', /優惠代碼去哪裡找/.test(html) && /kfcclub\.com\.tw/.test(html) && /外送新用戶優惠/.test(html));
+  check('「現在打折中」的標籤預設藏著（只有時段對的才打開）', /\.now-tag\[hidden\]\{display:none\}/.test(html));
   check('常見優惠頁：標出現在打折中（頁面上算）、標題寫給搜尋引擎看', /現在打折中/.test(html) && /<title>常見優惠：超商即期品幾點打折/.test(html));
   const sitemap = fs.existsSync(path.join(ROOT, 'site', 'sitemap.xml')) ? fs.readFileSync(path.join(ROOT, 'site', 'sitemap.xml'), 'utf8') : '';
   check('sitemap 有常見優惠頁（有產生 site/ 的話）', !sitemap || /\/guide</.test(sitemap));
