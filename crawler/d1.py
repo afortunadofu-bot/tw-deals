@@ -73,11 +73,30 @@ def schema_statements(root: Path = ROOT) -> list[str]:
     return [s.strip() for s in "\n".join(lines).split(";") if s.strip()]
 
 
+# 後來才加的欄位：舊的表沒有就補上（SQLite 的 add column 不能寫 if not exists，所以先查）
+ADDED_COLUMNS = {
+    "codes": [("kind", "text not null default 'public'"), ("last_up", "text"), ("last_down", "text")],
+}
+
+
 def ensure_schema(db, root: Path = ROOT) -> None:
     """建資料表（全部 if not exists，重複跑不會清資料）。爬蟲、匯入、匯出開始前都先跑，誰先跑都不會撞到「沒有這張表」。"""
     migrate_offers_categories(db, root)
     for stmt in schema_statements(root):
         db.query(stmt)
+    ensure_columns(db)
+
+
+def ensure_columns(db) -> list[str]:
+    """回傳這次補了哪些欄位（「表.欄位」）。"""
+    added = []
+    for table, cols in ADDED_COLUMNS.items():
+        have = {r["name"] for r in db.rows(f"select name from pragma_table_info('{table}')")}
+        for name, decl in cols:
+            if name not in have:
+                db.query(f"alter table {table} add column {name} {decl}")
+                added.append(f"{table}.{name}")
+    return added
 
 
 def migrate_offers_categories(db, root: Path = ROOT) -> bool:

@@ -143,7 +143,10 @@ create table if not exists codes (
   up           integer not null default 0,
   down         integer not null default 0,
   created_at   text not null default (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
-  reviewed_at  text
+  reviewed_at  text,
+  kind         text not null default 'public',   -- public 大家都能用／referral 個人推薦碼（另外列）
+  last_up      text,                             -- 最近一次有人說還能用
+  last_down    text                              -- 最近一次有人說不能用了
 );
 create index if not exists codes_status on codes(status, ends_at);
 

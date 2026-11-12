@@ -274,6 +274,15 @@ await call('POST', 'code-vote', { body: { id: codeId, v: 'down', undo: true } })
 ok('還能用／不能用了：不用登入、可以收回', r.status === 200 && JSON.stringify(q(`select up, down from codes where id = ${codeId}`)[0]) === '{"up":1,"down":0}');
 r = await call('POST', 'code-vote', { body: { id: codeId, v: 'up' }, origin: 'https://evil.example.com' });
 ok('別的網站不能灌票', r.status === 403);
+ok('按還能用：記下最近回報的時間', !!q(`select last_up from codes where id = ${codeId}`)[0].last_up && q(`select last_down from codes where id = ${codeId}`)[0].last_down !== null);
+for (let i = 0; i < 12; i++) await call('POST', 'code', { cookie: B2.cookie, body: { brand: `店${i}`, code: `CODE${i}`, what: '測試用的代碼' } });
+ok('一般人一天分享超過 10 個也可以（只擋程式灌）', q("select count(*) as n from codes where code like 'CODE%'")[0].n === 12);
+r = await call('POST', 'code', { cookie: B2.cookie, body: { brand: 'Uber Eats', code: 'REF-ME', what: '用我的碼首單折 100', kind: 'referral' } });
+ok('個人推薦碼：記成 referral', r.status === 200 && q("select kind from codes where code = 'REF-ME'")[0].kind === 'referral');
+r = await call('POST', 'code', { cookie: B2.cookie, body: { brand: 'uber eats', code: 'REF-ME2', what: '第二個推薦碼', kind: 'referral' } });
+ok('同一個人在同一家只能放一個推薦碼', r.status === 409 && /一家放一個/.test(r.data.error));
+r = await call('GET', 'codes-admin', { cookie: A.cookie });
+ok('管理員看得到哪個是推薦碼', r.data.items.find(x => x.code === 'REF-ME').kind === 'referral');
 r = await call('POST', 'code', { cookie: A.cookie, body: { brand: 'foodpanda', code: 'PANDA100', what: '新用戶首單折 100', channel: '外送' } });
 ok('管理員分享：直接公開', r.data.approved === true && q("select status from codes where code = 'PANDA100'")[0].status === 'approved');
 r = await call('POST', 'code-review', { cookie: A.cookie, body: { id: codeId, status: 'rejected' } });

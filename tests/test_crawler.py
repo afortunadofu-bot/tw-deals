@@ -387,6 +387,15 @@ class D1StoreTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_ensure_columns_adds_new_code_fields_to_old_table(self):
+        from crawler.d1 import ensure_columns
+        db = SqliteD1()
+        db.con.executescript("drop table codes; create table codes (id integer primary key, brand text, code text, up integer default 0, down integer default 0);"
+                             "insert into codes(id, brand, code) values (1, '肯德基', '26851');")
+        self.assertEqual(sorted(ensure_columns(db)), ["codes.kind", "codes.last_down", "codes.last_up"])
+        self.assertEqual(db.rows("select kind, last_up from codes")[0], {"kind": "public", "last_up": None})   # 舊資料都算大家能用的
+        self.assertEqual(ensure_columns(db), [])                                                            # 第二次不再補
+
     def test_twtc_and_accupass_sources(self):
         from crawler.sources import Twtc, Accupass, Article
         from datetime import datetime

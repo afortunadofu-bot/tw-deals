@@ -21,15 +21,17 @@ export function cleanCode(b, today) {
   const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
   const brand = s(b.brand, 30), code = s(b.code, 40).replace(/\s+/g, ''), what = s(b.what, 80);
   const channel = CODE_CHANNELS.includes(b.channel) ? b.channel : '';
+  const kind = b.kind === 'referral' ? 'referral' : 'public';
   const ends = s(b.ends_at, 10) || null, src = s(b.source_url, 300);
   if (!brand) throw new HttpError(400, '店名要填');
   if (code.length < 2) throw new HttpError(400, '代碼要填');
   if (what.length < 2) throw new HttpError(400, '寫一下這個代碼可以拿到什麼');
   if (ends && (!/^\d{4}-\d{2}-\d{2}$/.test(ends) || ends < today)) throw new HttpError(400, '到期日不對，或已經過期了');
   if (src && !/^https?:\/\//i.test(src)) throw new HttpError(400, '資料來源要是網址（http 開頭）');
-  return {brand, code, what, channel, ends_at: ends, source_url: src};
+  return {brand, code, what, channel, ends_at: ends, source_url: src, kind};
 }
-const CODE_COLS = 'id, brand, code, what, channel, ends_at, source_url, up, down, created_at';
+const CODE_COLS = 'id, brand, code, what, channel, ends_at, source_url, up, down, created_at, kind, last_up, last_down';
+export const CODE_DAILY_CAP = 200;   // 不是限制人，是防程式灌：一般人一天分享不到這麼多
 const SESSION_DAYS = 30;
 const COOKIE = 'tw_session';
 const GOOGLE_ISS = ['accounts.google.com', 'https://accounts.google.com'];
@@ -312,11 +314,13 @@ export async function handle(req, env, deps = {}) {
       const b = await readBody(req);
       const id = Number(b.id);
       if (!Number.isInteger(id) || id <= 0 || !['up', 'down'].includes(b.v)) throw new HttpError(400, '送來的資料格式不對');
-      const col = b.v, d = b.undo ? -1 : 1;
-      const r = await db.prepare(`update codes set ${col} = max(0, ${col} + ?) where id = ? and status = 'approved'`).bind(d, id).run();
+      const col = b.v, d = b.undo ? -1 : 1, now = new Date().toISOString();
+      // 按下去的時候記「最近回報」的時間；收回的時候不動（不知道上一次是誰、什麼時候）
+      const r = await db.prepare(`update codes set ${col} = max(0, ${col} + ?), last_${col} = coalesce(?, last_${col}) where id = ? and status = 'approved'`)
+        .bind(d, d > 0 ? now : null, id).run();
       if (!r.meta || !r.meta.changes) throw new HttpError(404, '這個代碼已經拿掉了');
-      const x = await db.prepare('select up, down from codes where id = ?').bind(id).first();
-      return json({ok: true, up: x.up, down: x.down});
+      const x = await db.prepare('select up, down, last_up, last_down from codes where id = ?').bind(id).first();
+      return json({ok: true, up: x.up, down: x.down, last_up: x.last_up, last_down: x.last_down});
     }
 
     if (path === 'vote' && req.method === 'POST') {
@@ -411,17 +415,22 @@ export async function handle(req, env, deps = {}) {
       return json({ok: true, approved: admin});
     }
 
-    /* 分享折扣碼：要登入。一天最多 10 個；同一家同一個代碼已經有了就不收。管理員、信任名單的人直接公開 */
+    /* 分享折扣碼：要登入，不限個數（只擋程式灌：一天 CODE_DAILY_CAP 個）；同一家同一個代碼已經有了就不收。
+       個人推薦碼另外列，一個人在同一家只能放一個。管理員、信任名單的人直接公開 */
     if (path === 'code' && req.method === 'POST') {
       needUser();
       const c = cleanCode(await readBody(req), todayTW());
       const trusted = (await isAdmin(db, user)) || (await isTrusted(db, user));
       const n = await db.prepare('select count(*) as n from codes where submitted_by = ? and created_at >= ?').bind(user.id, twMidnightUTC()).first();
-      if (!trusted && n.n >= DAILY_SUBMIT_LIMIT) throw new HttpError(429, '今天分享太多次了，明天再來');
+      if (!trusted && n.n >= CODE_DAILY_CAP) throw new HttpError(429, '今天分享太多次了，明天再來');
       const dup = await db.prepare("select 1 as x from codes where lower(brand) = lower(?) and lower(code) = lower(?) and status != 'rejected'").bind(c.brand, c.code).first();
       if (dup) throw new HttpError(409, '這個代碼已經有人分享了');
-      await db.prepare(`insert into codes(brand, code, what, channel, ends_at, source_url, status, submitted_by, reviewed_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .bind(c.brand, c.code, c.what, c.channel, c.ends_at, c.source_url, trusted ? 'approved' : 'pending', user.id, trusted ? new Date().toISOString() : null).run();
+      if (c.kind === 'referral') {
+        const mine = await db.prepare("select 1 as x from codes where submitted_by = ? and kind = 'referral' and lower(brand) = lower(?) and status != 'rejected'").bind(user.id, c.brand).first();
+        if (mine) throw new HttpError(409, '你在這一家已經分享過推薦碼了，一家放一個就好');
+      }
+      await db.prepare(`insert into codes(brand, code, what, channel, ends_at, source_url, status, submitted_by, reviewed_at, kind) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .bind(c.brand, c.code, c.what, c.channel, c.ends_at, c.source_url, trusted ? 'approved' : 'pending', user.id, trusted ? new Date().toISOString() : null, c.kind).run();
       return json({ok: true, approved: trusted});
     }
     /* 管理員：待審的、已公開的折扣碼；公開／不要 */
@@ -431,7 +440,7 @@ export async function handle(req, env, deps = {}) {
           where c.status != 'rejected' order by c.status = 'pending' desc, c.created_at desc limit 200`).all();
       const p = await db.prepare("select count(*) as n from codes where status = 'pending'").first();
       return json({items: r.results.map(x => ({id: x.id, brand: x.brand, code: x.code, what: x.what, channel: x.channel, ends_at: x.ends_at,
-        source_url: x.source_url, status: x.status, up: x.up, down: x.down, created_at: x.created_at, by: x.by_name || x.by_email || ''})), pending: p.n});
+        source_url: x.source_url, status: x.status, up: x.up, down: x.down, created_at: x.created_at, kind: x.kind || 'public', by: x.by_name || x.by_email || ''})), pending: p.n});
     }
     if (path === 'code-review' && req.method === 'POST') {
       await needAdmin();
