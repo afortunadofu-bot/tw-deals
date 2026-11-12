@@ -43,14 +43,17 @@ def crawled_offers(today) -> list[dict]:
     return list(rows.values())
 
 
-SITE_FILES = ["index.html", "privacy.html", "about.html", "terms.html", "updates.html", "logo.svg", "og.png", "icon-180.png",
+SITE_FILES = ["index.html", "privacy.html", "about.html", "terms.html", "updates.html", "guide.html", "logo.svg", "og.png", "icon-180.png",
               "icon-512.png", "sw.js"]
 INFO_PAGES = {   # 檔名：（標題, 說明）。內文在 pages/，更新紀錄從 site_updates.json 產生
     "about": ("關於好康地圖", "好康地圖的優惠從哪裡來、怎麼審核、怎麼養著。"),
     "terms": ("服務條款", "使用好康地圖要知道的事：優惠以品牌公告為準、投稿跟回報的規則。"),
     "updates": ("更新紀錄", "好康地圖每次改了什麼，由新到舊。"),
+    "guide": ("常見優惠：超商即期品幾點打折、優惠代碼去哪找",
+              "全家友善食光、7-11 i珍食、萊爾富惜福食堂、OK 超商、全聯、家樂福即期品幾點打折、打幾折；肯德基等優惠代碼、外送新用戶優惠去哪裡找。"),
 }
-FOOT_NAV = '<nav class="foot-nav" aria-label="網站資訊"><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>'
+GUIDE = json.loads((HERE / "guide.json").read_text(encoding="utf-8"))
+FOOT_NAV = '<nav class="foot-nav" aria-label="網站資訊"><a href="/guide">常見優惠</a><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>'
 
 
 def info_page(title: str, desc: str, body: str) -> str:
@@ -66,7 +69,11 @@ def info_page(title: str, desc: str, body: str) -> str:
 <link rel="icon" href="icon-180.png">
 <!-- 由 build.py 產生，不要手改：內文改 pages/ 或 site_updates.json -->
 <style>{css}.foot-nav{{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}}.foot-nav a{{color:var(--muted)}}
-.upd h2{{font-size:1.02rem}}.upd .d{{color:var(--muted);font-size:13px;font-weight:600}}</style>
+.upd h2{{font-size:1.02rem}}.upd .d{{color:var(--muted);font-size:13px;font-weight:600}}
+.tbl{{overflow-x:auto;margin:8px 0 14px}}.guide-t{{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}}
+.guide-t th,.guide-t td{{border-bottom:1px solid var(--line, #e6e2dc);padding:8px 6px;text-align:left;vertical-align:top}}
+.guide-t thead th{{font-size:13px;color:var(--muted)}}.guide-t small{{color:var(--muted)}}
+.guide-t tr.now{{background:rgba(240,86,47,.08)}}.now-tag{{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#fff;background:#f0562f;border-radius:999px;padding:0 8px}}</style>
 </head>
 <body>
 <header><div class="wrap">
@@ -94,6 +101,47 @@ def build_info_pages() -> None:
         + "".join(f"<li>{escape(i)}</li>" for i in u["items"]) + "</ul></section>" for u in ups)
     title, desc = INFO_PAGES["updates"]
     (HERE / "updates.html").write_text(info_page(title, desc, body), encoding="utf-8")
+    title, desc = INFO_PAGES["guide"]
+    (HERE / "guide.html").write_text(info_page(title, desc, guide_body()), encoding="utf-8")
+
+
+def guide_body() -> str:
+    """常見優惠頁：超商、量販即期品時段（表格），優惠代碼、外送新戶去哪找。資料在 guide.json，首頁「現在超商打折中」也用同一份。"""
+    from html import escape as e
+    g = GUIDE
+    slot = lambda ss: "、".join(f"{a}～{'隔天 ' + b if b < a else b}" for a, b in ss)
+    rows = "".join(
+        f'<tr data-slots="{e(json.dumps(x["slots"]))}"><th scope="row">{e(x["brand"])}<br><small>{e(x["name"])}</small></th>'
+        f'<td>{e(slot(x["slots"]))}<span class="now-tag" hidden>現在打折中</span></td><td><b>{e(x["off"])}</b></td>'
+        f'<td>{e(x["items"])}<br><small>怎麼查：{e(x["how"])}・<a href="{e(x["src"])}" target="_blank" rel="noopener">資料來源</a></small></td></tr>'
+        for x in g["expiring"])
+    codes = "".join(
+        f'<li><b>{e(c["brand"])}</b>：{e(c["what"])}。{e(c["how"])}。<a href="{e(c["url"])}" target="_blank" rel="noopener">{e(c["label"])} ↗</a></li>'
+        for c in g["codes"])
+    deliv = "".join(f'<li><b>{e(d["brand"])}</b>：{e(d["what"])}。{e(d["how"])}。</li>' for d in g["delivery"])
+    return f"""<h1>常見優惠整理</h1>
+<p class="updated">最後整理：{e(g["checked"])}。{e(g["note"])}</p>
+<h2>超商、量販即期品幾點打折</h2>
+<p>快到期的便當、飯糰、麵包，每天固定時段打折。下面是各家的時段跟折扣，<b>標「現在打折中」的就是這個時間去買有折</b>。</p>
+<div class="tbl"><table class="guide-t"><thead><tr><th>哪一家</th><th>時段</th><th>折扣</th><th>什麼東西、怎麼查</th></tr></thead><tbody>{rows}</tbody></table></div>
+<h2>優惠代碼去哪裡找</h2>
+<p>代碼常常換，網路上的整理很多已經過期。下面是各家自己公布優惠的地方，比較準：</p>
+<ul>{codes}</ul>
+<h2>外送新用戶優惠</h2>
+<ul>{deliv}</ul>
+<h2>每週固定的優惠</h2>
+<p>像「小北百貨每週三會員日」這種每週固定的，首頁卡片會標「📅 週三才有」，首頁也有一列「每週固定」。今天能用的、哪天才有，一眼就看得到。</p>
+<p>看到這裡沒寫到的常見優惠或好用的代碼？到<a href="/">首頁</a>「我的 → 投稿優惠」或「回報問題／給建議」告訴我。</p>
+<script>
+(function(){{
+  var d = new Date(Date.now() + 8 * 3600e3), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+  var mm = function(s){{ var p = s.split(':'); return +p[0] * 60 + +p[1]; }};
+  document.querySelectorAll('tr[data-slots]').forEach(function(tr){{
+    var on = JSON.parse(tr.dataset.slots).some(function(s){{ var a = mm(s[0]), b = mm(s[1]); return a <= b ? (m >= a && m < b) : (m >= a || m < b); }});
+    if (on) {{ tr.classList.add('now'); tr.querySelector('.now-tag').hidden = false; }}
+  }});
+}})();
+</script>"""
 
 
 def site_vars() -> dict:
@@ -112,7 +160,7 @@ def seo_files(site: Path, url: str, today: str) -> None:
     (site / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f'  <url><loc>{url}</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq></url>\n'
-        + "".join(f'  <url><loc>{url}{p}</loc></url>\n' for p in ("privacy", "about", "terms", "updates")) + '</urlset>\n', "utf-8")
+        + "".join(f'  <url><loc>{url}{p}</loc></url>\n' for p in ("guide", "privacy", "about", "terms", "updates")) + '</urlset>\n', "utf-8")
     manifest = {"name": "好康地圖－全台優惠整理", "short_name": "好康地圖", "start_url": "/", "display": "standalone",
                 "lang": "zh-Hant-TW", "background_color": "#f7f5f2", "theme_color": "#ff5a36",
                 "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
@@ -213,6 +261,7 @@ def main() -> None:
     html = html.replace("/*__OFFERS_DATA__*/",
                         json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     html = html.replace("/*__BRAND_ALIASES__*/", json.dumps(BRAND_ALIASES, ensure_ascii=False, separators=(",", ":")))
+    html = html.replace("/*__GUIDE__*/", json.dumps(GUIDE["expiring"], ensure_ascii=False, separators=(",", ":")))
     html = html.replace("/*__GOOGLE_CLIENT_ID__*/''", json.dumps(google_client_id()))
     v = site_vars()
     html = html.replace("__SITE_URL__", v.get("SITE_URL", "/"))

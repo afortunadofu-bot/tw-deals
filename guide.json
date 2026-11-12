@@ -1,0 +1,73 @@
+{
+  "checked": "2026-11-12",
+  "note": "時段跟折扣是整理各家公告跟新聞報導（2025～2026），每家門市可能不一樣、也可能調整，去之前用各家 App 看一下最準。",
+  "expiring": [
+    {
+      "brand": "全家", "name": "友善食光", "off": "7 折",
+      "slots": [["10:00", "17:00"], ["17:00", "24:00"]],
+      "items": "效期前 7 小時、貼「友善食光」標籤的鮮食（早上時段以飯糰、手卷、微波便當為主）",
+      "how": "全家 App →「地圖趣」→ 友善食光，看哪家店還有",
+      "src": "https://www.inside.com.tw/article/16459-family-code-to-solve-expiration-product"
+    },
+    {
+      "brand": "7-11", "name": "i珍食", "off": "65 折（有些門市改 7 折）",
+      "slots": [["10:00", "17:00"], ["20:00", "03:00"]],
+      "items": "快到期的鮮食；19:00～20:00 有些品項 8 折",
+      "how": "OPENPOINT App →「i珍食地圖」（庫存偶爾跟店裡對不上）",
+      "src": "https://udn.com/news/story/124378/8993293"
+    },
+    {
+      "brand": "萊爾富", "name": "惜福食堂", "off": "7 折",
+      "slots": [["18:00", "24:00"]],
+      "items": "即期的麵包、鹹食、正餐（也有整理寫 17:00 開始）",
+      "how": "以門市標示為準",
+      "src": "https://www.storm.mg/lifestyle/5352973"
+    },
+    {
+      "brand": "OK超商", "name": "即期鮮食", "off": "6 折",
+      "slots": [["16:30", "22:30"]],
+      "items": "即期鮮食、麵包；四家超商裡折最多，但門市最少",
+      "how": "以門市標示為準",
+      "src": "https://www.storm.mg/lifestyle/5352973"
+    },
+    {
+      "brand": "全聯", "name": "惜食", "off": "便當熟食 6 折；生鮮 8 折起",
+      "slots": [["13:00", "14:00"], ["19:00", "20:00"]],
+      "items": "便當熟食在這兩個時段 6 折；生鮮即期品 8:00～16:00 8 折、16:00 後部分 6 折",
+      "how": "PX Pay App →「我的」→「惜食地圖」",
+      "src": "https://www.businesstoday.com.tw/article/category/183030/post/202509090020/"
+    },
+    {
+      "brand": "家樂福", "name": "熟食即期品", "off": "8～5 折（越晚越便宜）",
+      "slots": [["17:00", "21:00"]],
+      "items": "熟食區的即期品",
+      "how": "以門市標示為準",
+      "src": "https://health.tvbs.com.tw/life/348845"
+    }
+  ],
+  "codes": [
+    {
+      "brand": "肯德基", "what": "優惠代碼（套餐、買一送一常常有）",
+      "how": "網路訂餐可以直接選優惠券；現場點餐把代碼報給店員、電話訂餐口頭報代碼。代碼常常換，有些門市（百貨、園區店）不適用，也要看有沒有寫外送適用",
+      "url": "https://www.kfcclub.com.tw/Coupon", "label": "肯德基網路訂餐的優惠券頁"
+    },
+    {
+      "brand": "麥當勞", "what": "App 優惠券", "how": "「麥當勞」App 裡的優惠券，點餐時出示或直接在 App 點",
+      "url": "https://www.mcdonalds.com.tw/", "label": "麥當勞官網"
+    },
+    {
+      "brand": "必勝客", "what": "網路訂餐優惠", "how": "官網、App 的優惠專區常有外帶折扣、指定套餐",
+      "url": "https://www.pizzahut.com.tw/", "label": "必勝客官網"
+    },
+    {
+      "brand": "達美樂", "what": "網路訂餐優惠", "how": "官網訂餐頁的優惠區，外帶常比外送便宜",
+      "url": "https://www.dominos.com.tw/", "label": "達美樂官網"
+    }
+  ],
+  "delivery": [
+    {
+      "brand": "foodpanda／Uber Eats", "what": "新用戶首單折扣",
+      "how": "新戶優惠碼大概每一兩個月換一次，網路上的整理常常已經過期。最準的是 App 裡的「優惠」頁；用朋友的邀請連結註冊，通常雙方都有折扣"
+    }
+  ]
+}
