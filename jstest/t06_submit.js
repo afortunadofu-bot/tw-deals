@@ -13,7 +13,7 @@ module.exports = async function () {
   click(D.win, D.doc.querySelector('#submitBtn'));
   check('示範模式按「投稿優惠」打開表單', !D.doc.querySelector('#submitDlg').hidden);
   check('示範模式有「不會真的送出」的說明', !D.doc.querySelector('#submitDemo').hidden);
-  check('類型下拉有 11 種', D.doc.querySelectorAll('#fKind option').length === 11);
+  check('類型下拉有 13 種（含特賣會、贈品小樣）', D.doc.querySelectorAll('#fKind option').length === 13);
   check('沒有付款方式勾選（先不做）', !D.doc.querySelector('#fPays') && !!D.doc.querySelector('#fPay'));
   check('開始日預設今天', D.doc.querySelector('#fStart').value === D.win.__TODAY);
 

@@ -11,7 +11,10 @@ from __future__ import annotations
 
 import re
 
-KINDS = ("超商", "量販超市", "手搖飲", "咖啡", "速食", "早餐早午餐", "火鍋燒肉", "日式", "吃到飽", "甜點麵包", "其他餐廳")
+# 2026-11-12 celine：「哪裡有特賣會、哪裡有贈品或小樣拿」也要收 → 加「特賣會」「贈品小樣」（不限餐飲）
+KINDS = ("超商", "量販超市", "手搖飲", "咖啡", "速食", "早餐早午餐", "火鍋燒肉", "日式", "吃到飽", "甜點麵包", "其他餐廳", "特賣會", "贈品小樣")
+SALE_RE = r"特賣會|特賣|倉庫拍賣|倉拍|清倉|開倉|暢貨|Outlet|outlet|員購"
+FREEBIE_RE = r"小樣|試用品|試用包|試用裝|免費領|免費索取|免費兌換|贈品|體驗包"
 
 # 照順序比對，先中先贏：品牌比品項準，所以品牌規則放前面
 _KIND_RULES = [
@@ -38,6 +41,10 @@ _KIND_RULES = [
 
 
 def guess_kind(brand: str, title: str = "", detail: str = "", old: str = "") -> str:
+    if re.search(SALE_RE, title or ""):      # 標題寫特賣會的，不管是哪個牌子都放特賣會
+        return "特賣會"
+    if re.search(FREEBIE_RE, title or "") and not re.search(r"買|滿|加價", title or ""):
+        return "贈品小樣"
     for kind, pat in _KIND_RULES:           # 先只看品牌
         if re.search(pat, brand or "", re.I):
             return kind

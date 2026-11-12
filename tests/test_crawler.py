@@ -385,6 +385,54 @@ class D1StoreTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_sale_and_freebie_prefilter_and_validate(self):
+        for t in ["Nike倉庫特賣會下殺3折 世貿登場", "保養品小樣免費領！門市限量 3000 份", "知名美妝清倉特賣 全面1折起"]:
+            self.assertTrue(looks_like_deal(t), t)                      # 不是吃的也收
+        self.assertFalse(looks_like_deal("樂透頭獎特賣"))                  # 排除字眼照舊
+        sale = validate(offer(brand="Nike", category="特賣會", title="倉庫特賣會 3 折起", venue="台北世貿一館", regions=["台北市"],
+                              meal_slots=["lunch"]))
+        self.assertEqual((sale["venue_name"], sale["meal_slots"]), ("台北世貿一館", []))   # 不分用餐時段
+        with self.assertRaisesRegex(ValueError, "沒寫地點"):
+            validate(offer(brand="Nike", category="特賣會", title="特賣會", venue=""))
+        gift = validate(offer(brand="康是美", category="贈品小樣", title="免費領保養小樣", deal_type="gift"))
+        self.assertEqual((gift["category"], gift["venue_name"]), ("贈品小樣", None))
+        from crawler.kinds import guess_kind
+        self.assertEqual(guess_kind("全家", "全家倉庫特賣會"), "特賣會")
+        self.assertEqual(guess_kind("康是美", "免費領小樣"), "贈品小樣")
+        self.assertEqual(guess_kind("全家", "買咖啡送贈品"), "超商")           # 要消費才送的不算贈品小樣
+
+    def test_sale_and_freebie_saved_with_venue(self):
+        from crawler.store import D1Store
+        st = D1Store(self.db, self.root)
+        sale = saved_offer(brand="Nike", category="特賣會", title="Nike 倉庫特賣會 全面 3 折起", venue="台北世貿一館（台北市信義路五段 5 號）",
+                           regions=["台北市"], starts_at="2099-01-01", ends_at="2099-01-05")
+        self.assertEqual(st.save_offers([sale]), 1)
+        row = self.db.rows("select category, venue_name, meal_slots from offers")[0]
+        self.assertEqual((row["category"], row["venue_name"], row["meal_slots"]), ("特賣會", "台北世貿一館（台北市信義路五段 5 號）", "[]"))
+
+    def test_migrate_old_offers_table_keeps_data(self):
+        import sqlite3
+        from crawler.d1 import ensure_schema, migrate_offers_categories
+        db = SqliteD1()
+        # 弄成舊的表：分類只收餐飲
+        from crawler.d1 import schema_statements
+        create = next(x for x in schema_statements() if x.lower().startswith("create table if not exists offers ("))
+        db.con.executescript("drop table offers;" + create.replace(",'特賣會','贈品小樣'", "") + ";")
+        db.query("insert into offers(id, brand_name, category, title, status) values (42, '全家', '超商', '拿鐵', 'approved')")
+        with self.assertRaises(sqlite3.IntegrityError):
+            db.query("insert into offers(brand_name, category, title) values ('Nike', '特賣會', '特賣')")
+        ensure_schema(db)
+        self.assertEqual(db.rows("select id, title from offers"), [{"id": 42, "title": "拿鐵"}])          # 資料、編號都在
+        db.query("insert into offers(brand_name, category, title) values ('Nike', '特賣會', '特賣')")      # 新分類可以存了
+        self.assertGreater(db.rows("select id from offers where category = '特賣會'")[0]["id"], 42)      # 編號接著往下
+        self.assertTrue(db.rows("select 1 as x from sqlite_master where name = 'offers_status_end'"))     # 索引也在
+        self.assertFalse(migrate_offers_categories(db))                                                     # 第二次不會再搬
+        # 上次刪了舊表、還沒改名就斷了：下次接著做完
+        db.con.executescript("alter table offers rename to offers_v2;")
+        ensure_schema(db)
+        self.assertEqual(len(db.rows("select * from offers")), 2)
+        self.assertFalse(db.rows("select 1 as x from sqlite_master where name = 'offers_v2'"))
+
     def test_save_dedupe_seen_and_backup(self):
         from crawler.store import D1Store
         st = D1Store(self.db, self.root)

@@ -60,7 +60,7 @@ class D1Store(LocalStore):
     等於每天在 git 裡多一份免費備份。「看過哪些文章」記在 D1 的 crawl_articles，不靠 cache。"""
 
     COLUMNS = ("brand_name", "category", "title", "detail", "deal_type", "payment_req", "membership", "starts_at",
-               "ends_at", "regions", "meal_slots", "time_from", "time_to", "source_url", "source_tier", "content_hash")
+               "ends_at", "regions", "meal_slots", "time_from", "time_to", "source_url", "source_tier", "content_hash", "venue_name")
 
     def __init__(self, db, root: Path):
         super().__init__(root)

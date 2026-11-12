@@ -538,6 +538,7 @@ html.reviewing .toast{bottom:24px}
 .cc-new b{color:var(--brand);font-size:16px}
 .cc-new span{font-size:12.5px;line-height:1.5}
 .linkish2{border:0;background:none;color:var(--brand);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.mini .mini-v{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-tag{align-self:flex-start;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:6px;padding:2px 6px}
 /* 跑馬燈 */
 .live{display:grid;gap:6px;margin:8px 0 0}
@@ -915,7 +916,7 @@ const COUNTIES = ['台北市','新北市','基隆市','桃園市','新竹市','�
 const DEAL_TYPES = {discount:'特價', spend_gift:'滿額送', bogo:'買一送一', gift:'免費送', card_cashback:'刷卡回饋', points:'點數加倍'};
 const TIERS = {1:'官方', 2:'新聞', 3:'部落格', 4:'網友分享'};
 /* 分類：跟 crawler/kinds.py、worker/api.mjs、schema.sql 同一份 */
-const KINDS = ['超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳'];
+const KINDS = ['超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳','特賣會','贈品小樣'];
 
 /* 用餐時段：跟 crawler/extract.py 的 MEAL_SLOTS、worker/api.mjs 同一份切法。
    優惠沒標時段（空陣列）＝全天都能用，選任何時段都會出現。 */
@@ -1375,7 +1376,7 @@ const BTN_LABEL = {detail: '打開詳細頁', fav: '收藏', share: '分享優�
   fix: '✏️ 有錯／結束了', propose: '提議修改', report: '回報下架', submit: '投稿優惠', login: '登入', map: '看地圖', near: '找最近的分店',
   nav: '導航', source: '看原文／資料來源', coffee: '請我喝咖啡', install: '加到主畫面', filter_cat: '篩「吃什麼」', filter_slot: '篩「幾點吃」',
   filter_when: '篩「哪一天」', county: '選縣市', fav_only: '我的收藏', sort: '換排序', search: '搜尋', related: '點「其他優惠」',
-  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', support_x: '☕ 把清單裡的咖啡卡按掉', more: '按「再看 N 個」', guide: '我的 → 常見優惠', rail_now: '點「現在超商打折中」', rail_week: '點「每週固定」', code_copy: '🏷 複製折扣碼', code_submit: '🏷 打開分享折扣碼', code_open: '🏷 看折扣碼', feedback: '送出回報／建議', tab_home: '底部：優惠', tab_map: '底部：地圖', tab_pick: '底部：🎲 抽一個', tab_fav: '底部：收藏', tab_me: '底部：我的', filter_sheet: '打開篩選面板', rail_last: '點「今天最後一天」', rail_hot: '點「大家都在收藏」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
+  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', support_x: '☕ 把清單裡的咖啡卡按掉', more: '按「再看 N 個」', guide: '我的 → 常見優惠', rail_now: '點「現在超商打折中」', rail_week: '點「每週固定」', rail_sale: '點「近期特賣會」', rail_gift: '點「免費領贈品、小樣」', code_copy: '🏷 複製折扣碼', code_submit: '🏷 打開分享折扣碼', code_open: '🏷 看折扣碼', feedback: '送出回報／建議', tab_home: '底部：優惠', tab_map: '底部：地圖', tab_pick: '底部：🎲 抽一個', tab_fav: '底部：收藏', tab_me: '底部：我的', filter_sheet: '打開篩選面板', rail_last: '點「今天最後一天」', rail_hot: '點「大家都在收藏」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
 function statBars(rows, label){
   const max = Math.max(1, ...rows.map(r => r.n));
   return `<table class="st"><tbody>${rows.map(r => `<tr><td>${label(r)}</td><td class="st-n">${r.n}</td>
@@ -1838,6 +1839,8 @@ function brandIni(o){
 /* ---- 首頁：今天有 N 個好康、今天最後一天（橫滑）、大家都在收藏（前三名） ---- */
 const ICO = {
   clock: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+  bag: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  gift: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg>',
   tag: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
   cal: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
   flame: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-7 0-3.5-2.5-6-4-8-.5 2-1.5 3-3 3 0-3-1-6-4-8 0 4-3 6-3 10 0 5.2 3 10 7 10z"/></svg>',
@@ -1868,6 +1871,21 @@ function nowDiscountHtml(){
   return `<div class="sec"><h2><span class="now-dot" aria-hidden="true"></span>${on.length ? `現在 ${on.length} 家超商即期品打折中` : '超商即期品打折時段'}</h2><a class="sec-n" href="/guide" data-rail="now">看全部時段 ›</a></div>
     <div class="now-row">${chips || (next ? `<a class="now-chip" href="/guide" data-rail="now"><b>${esc(next.brand)}</b>${esc(next.name)}<span>${esc(next.from)} 開始 ${esc(next.off.split('（')[0])}</span></a>` : '')}</div>`;
 }
+/* 特賣會、贈品小樣：各一列。特賣會寫日期跟地點，還沒開始的也列（標幾號開始） */
+function specialHtml(today, kind){
+  const list = OFFERS.filter(o => o.category === kind && !phase(o, today).expired)
+    .sort((a, b) => (a.startsAt || '') < (b.startsAt || '') ? -1 : 1).slice(0, 12);
+  if (!list.length) return '';
+  const head = kind === '特賣會' ? `${ICO.bag}近期特賣會` : `${ICO.gift}免費領贈品、小樣`;
+  return `<div class="sec"><h2>${head}</h2><span class="sec-n">${list.length} 個</span></div>
+    <div class="rail">${list.map(o => { const p = phase(o, today), w = whenLabel(o, p);
+      return `<button class="mini" type="button" data-open="${esc(o.id)}" data-rail="${kind === '特賣會' ? 'sale' : 'gift'}">
+      <span class="mini-b"><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span><span>${esc(o.brand)}</span></span>
+      <b class="deal-big">${esc(kind === '特賣會' ? dealHeadline(o) : '免費')}</b><span class="mini-t">${esc(o.title)}</span>
+      ${o.venueName ? `<span class="mini-v">📍 ${esc(o.venueName)}</span>` : ''}
+      <span class="${p.upcoming ? 'wk-tag' : 'cd'}">${esc(w.text)}</span></button>`; }).join('')}</div>`;
+}
+
 /* 每週固定：從現有的優惠裡挑出「每週幾才有」的，今天能用的排前面 */
 function weeklyHtml(today){
   const wd = todayWd();
@@ -1968,7 +1986,7 @@ function renderRails(today){
     <ol class="ranks">${hot.map((o, i) => `<li><button class="rank" type="button" data-open="${esc(o.id)}" data-rail="hot">
       <span class="num">${i + 1}</span><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span>
       <span class="rk-b"><b>${esc(o.title)}</b><small>${esc(o.brand)}${o.favCount ? `・${o.favCount} 人收藏` : ''}${(o.votesUp || 0) ? `・${o.votesUp} 人說還能用` : ''}</small></span>
-    </button></li>`).join('')}</ol>` : '') + weeklyHtml(today) + codesHtml() +
+    </button></li>`).join('')}</ol>` : '') + specialHtml(today, '特賣會') + specialHtml(today, '贈品小樣') + weeklyHtml(today) + codesHtml() +
     `<div class="sec"><h2>全部優惠</h2></div>`;
   box.hidden = false;
 }
@@ -2728,7 +2746,7 @@ const TRACK_MAP = [
   ['[data-dreport], #moreRemove', 'report'], ['#submitBtn', 'submit'], ['#loginBtn', 'login'], ['#viewSeg [data-view="map"]', 'map'],
   ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['[data-coffee-go]', 'coffee_go'], ['[data-coffee]', 'coffee_nudge'], ['[data-copy]', 'code_copy'], ['[data-guide]', 'guide'], ['[data-promo="bday"]', 'promo_bday'], ['[data-promo="brand"], .xsj-footer a', 'promo_brand'],
   ['#installYes', 'install'], ['#catChips .chip', 'filter_cat'], ['#slotChips .chip', 'filter_slot'], ['#whenChips .chip', 'filter_when'],
-  ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-rail="now"]', 'rail_now'], ['[data-rail="week"]', 'rail_week'], ['[data-rail="last"]', 'rail_last'], ['[data-rail="hot"]', 'rail_hot'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
+  ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-rail="sale"]', 'rail_sale'], ['[data-rail="gift"]', 'rail_gift'], ['[data-rail="now"]', 'rail_now'], ['[data-rail="week"]', 'rail_week'], ['[data-rail="last"]', 'rail_last'], ['[data-rail="hot"]', 'rail_hot'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
   ['#activeF [data-af], #activeF .clear, #resetAll', 'clear_filters'], ['#worksOnly', 'works_only'], ['[data-pick="fav"]', 'pick_fav'], ['[data-pick="near"]', 'pick_near'], ['[data-pick], [data-repick]', 'pick'],
 ];
 function initTrack(){

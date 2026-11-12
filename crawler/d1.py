@@ -75,5 +75,40 @@ def schema_statements(root: Path = ROOT) -> list[str]:
 
 def ensure_schema(db, root: Path = ROOT) -> None:
     """建資料表（全部 if not exists，重複跑不會清資料）。爬蟲、匯入、匯出開始前都先跑，誰先跑都不會撞到「沒有這張表」。"""
+    migrate_offers_categories(db, root)
     for stmt in schema_statements(root):
         db.query(stmt)
+
+
+def migrate_offers_categories(db, root: Path = ROOT) -> bool:
+    """2026-11-12 加了「特賣會」「贈品小樣」：SQLite 改不了舊表的 check，所以照 schema.sql 新建 offers_v2、整批搬過去、
+    確認筆數一樣才刪舊表、改名。中途斷掉也救得回來：下次跑看到 offers_v2 還在，就接著做完（或丟掉沒搬完的）。
+    沒有外鍵指到 offers，刪表不會連帶刪收藏。真的出事還有 D1 的 Time Travel（30 天內可還原）。回傳有沒有搬。"""
+    tables = {r["name"] for r in db.rows("select name from sqlite_master where type = 'table' and name in ('offers', 'offers_v2')")}
+    if "offers_v2" in tables:
+        n_old = db.rows("select count(*) as n from offers")[0]["n"] if "offers" in tables else 0
+        if n_old == 0:            # 上次刪了舊表、還沒改名就斷了：接著改名
+            if "offers" in tables:
+                db.query("drop table offers")
+            db.query("alter table offers_v2 rename to offers")
+            return True
+        db.query("drop table offers_v2")     # 上次還沒搬完：丟掉重來
+    if "offers" not in tables:
+        return False
+    old_sql = db.rows("select sql from sqlite_master where type = 'table' and name = 'offers'")[0]["sql"] or ""
+    if "特賣會" in old_sql:
+        return False
+    create = next(s for s in schema_statements(root) if s.lower().startswith("create table if not exists offers ("))
+    db.query(create.replace("create table if not exists offers (", "create table offers_v2 (", 1))
+    cols = [r["name"] for r in db.rows("select name from pragma_table_info('offers')")]
+    new_cols = {r["name"] for r in db.rows("select name from pragma_table_info('offers_v2')")}
+    keep = ", ".join(c for c in cols if c in new_cols)
+    db.query(f"insert into offers_v2 ({keep}) select {keep} from offers")
+    a = db.rows("select count(*) as n from offers")[0]["n"]
+    b = db.rows("select count(*) as n from offers_v2")[0]["n"]
+    if a != b:
+        db.query("drop table offers_v2")
+        raise D1Error(f"offers 搬家筆數對不上（{a} → {b}），先不動")
+    db.query("drop table offers")
+    db.query("alter table offers_v2 rename to offers")
+    return True

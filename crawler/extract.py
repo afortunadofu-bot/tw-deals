@@ -53,12 +53,13 @@ SCHEMA = {
                     "starts_at": {"type": "string"},
                     "ends_at": {"type": "string"},
                     "regions": {"type": "array", "items": {"type": "string"}},
+                    "venue": {"type": "string"},
                     "time_from": {"type": "string"},
                     "time_to": {"type": "string"},
                     "meal_slots": {"type": "array", "items": {"type": "string", "enum": list(MEAL_SLOTS)}},
                 },
                 "required": ["brand", "category", "title", "detail", "deal_type", "payment_req",
-                             "membership", "starts_at", "ends_at", "regions", "time_from", "time_to", "meal_slots"],
+                             "membership", "starts_at", "ends_at", "regions", "venue", "time_from", "time_to", "meal_slots"],
                 "additionalProperties": False,
             },
         }
@@ -67,15 +68,18 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
-SYSTEM = f"""你在幫一個整理台灣優惠的網站，把新聞文章整理成結構化的優惠資料。網站收餐飲、超商、量販超市（全聯、家樂福、好市多這類）的優惠。
+SYSTEM = f"""你在幫一個整理台灣優惠的網站，把新聞文章整理成結構化的優惠資料。網站收餐飲、超商、量販超市（全聯、家樂福、好市多這類）的優惠，另外也收兩種不限餐飲的：特賣會、免費贈品／小樣。
 
 規則：
 - 一個品牌的一個優惠檔期一筆。文章列了五家店，就回五筆。
 - 優惠懶人包常按品牌分段，每段再按管道（門市、APP、LINE 禮物）跟日期分小段。每一小段都要逐一看過、各自成一筆，不要跳過文末的店家。
 - 同一檔活動在文章裡出現兩次（開頭摘要一次、後面細項又一次），只算一筆。
 - 只收文章裡寫明的優惠，不要推測或補充。抽獎、集點換贈品這種不確定拿得到的不收。
-- 百貨、服飾、3C、旅遊、銀行本身的活動不收；但「刷某銀行信用卡在某餐廳／超商有回饋」要收，category 照店家分類。
-- category 照店家選一個：超商（7-11、全家、萊爾富、OK）、量販超市（全聯、家樂福、好市多、美廉社、大潤發）、手搖飲、咖啡（星巴克、路易莎、超商以外的咖啡店）、速食（麥當勞、肯德基、摩斯、披薩）、早餐早午餐、火鍋燒肉、日式（拉麵、壽司、丼飯）、吃到飽、甜點麵包、其他餐廳。超商賣的咖啡算「超商」。
+- 百貨週年慶、服飾、3C、旅遊、銀行本身的一般促銷不收；但「刷某銀行信用卡在某餐廳／超商有回饋」要收，category 照店家分類。
+- 特賣會要收，不限商品（美妝、服飾、家電、零食、家具都算）：品牌特賣會、倉庫拍賣、清倉、開倉、員購、暢貨中心的限期活動。category 填「特賣會」，deal_type 填 discount。brand 寫主辦品牌（好幾個品牌一起的寫特賣會名稱），title 寫「XX 特賣會 全面 3 折起」這種，detail 寫有哪些品牌／品項、折扣、要不要預約或邀請函、付款方式。一定要有地點跟日期，沒寫地點的不收。
+- 免費贈品／小樣要收，不限商品：門市免費領試用品、App 或官網登記索取小樣、到店就送的贈品、完成簡單任務（加 LINE、打卡）就送的。category 填「贈品小樣」，deal_type 填 gift。title 寫拿得到什麼（「免費領保養品小樣 3 件組」），detail 寫怎麼拿、限量多少、到哪裡領。要消費滿額才送的、抽獎的不算贈品小樣：滿額送照原本的規則（餐飲才收）、抽獎不收。
+- venue：活動地點有寫就填「場地名稱＋地址」（例如「台北世貿一館（台北市信義路五段 5 號）」）；連鎖店全門市都有、或線上領取的填空字串。特賣會一定要填。
+- category 照店家選一個：超商（7-11、全家、萊爾富、OK）、量販超市（全聯、家樂福、好市多、美廉社、大潤發）、手搖飲、咖啡（星巴克、路易莎、超商以外的咖啡店）、速食（麥當勞、肯德基、摩斯、披薩）、早餐早午餐、火鍋燒肉、日式（拉麵、壽司、丼飯）、吃到飽、甜點麵包、其他餐廳、特賣會、贈品小樣。超商賣的咖啡算「超商」；特賣會、贈品小樣照上面的規則，優先於店家分類。
 - 文章根本不是在講優惠（新品開賣沒有折扣、店家展店、食安新聞），回空陣列。
 - brand：店家品牌，用一般人習慣的寫法（7-ELEVEN 寫「7-11」）。
 - title：一句話講清楚優惠，例如「大杯拿鐵第二杯半價」，20 字以內，不要加驚嘆號。
@@ -189,11 +193,16 @@ def validate(o: dict) -> dict:
     regions = ["全台"] if (not regions or "全台" in regions) else [r for r in regions if r in COUNTIES]
     if not regions:
         raise ValueError(f"縣市名稱都對不上：{o.get('regions')!r}")
+    if category == "特賣會" and not str(o.get("venue") or "").strip():
+        raise ValueError("特賣會沒寫地點")
+    if category in ("特賣會", "贈品小樣"):
+        slots = []                       # 不是吃的，不分用餐時段
     return {
         "brand_name": brand, "category": category, "title": title,
         "detail": str(o.get("detail", "")).strip(), "deal_type": o["deal_type"],
         "payment_req": str(o.get("payment_req", "")).strip(), "membership": str(o.get("membership", "")).strip(),
         "starts_at": starts, "ends_at": ends, "regions": regions,
+        "venue_name": (str(o.get("venue") or "").strip() or None),
         "meal_slots": slots,
         "time_from": None if t_from is None else f"{t_from // 60:02d}:{t_from % 60:02d}",
         "time_to": None if t_to is None else f"{t_to // 60:02d}:{t_to % 60:02d}",
