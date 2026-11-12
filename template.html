@@ -870,7 +870,7 @@ html.reviewing .toast{bottom:24px}
   <div class="modal">
     <h2 id="coffeeTitle">☕ 請我喝杯咖啡</h2>
     <p class="coffee-lead">好康地圖是我一個人做的，全部免費、沒有廣告，也不賣你的資料。</p>
-    <p class="coffee-ask">網站每個月都有固定要付的錢，都是我自己出：</p>
+    <p class="coffee-ask">網站每個月的開銷大概是這些：</p>
     <ul class="coffee-uses">
       <li><b>AI 讀新聞、整理優惠</b>：網站上的優惠、特賣會，是 AI 每天讀新聞跟活動整理出來的，用多少付多少（Claude API）</li>
       <li><b>做網站、修 bug 的 AI 工具</b>：新功能、大家回報的問題，都靠 AI 開發工具的訂閱在做</li>
@@ -2074,7 +2074,7 @@ function renderMe(){
     ${li('submit', '投稿優惠', '看到網站上沒有的優惠，告訴大家')}
     ${li('code', '分享折扣碼', '肯德基代碼、外送新戶碼、App 優惠碼…')}
     ${li('feedback', '回報問題／給建議', '網站哪裡怪怪的、想要什麼功能')}
-    ${li('coffee', '☕ 請我喝杯咖啡', 'AI、開發工具、主機，每個月都是我自己出')}
+    ${li('coffee', '☕ 請我喝杯咖啡', '覺得好用的話，支持一下')}
     ${li('install', '加到手機主畫面', '下次一按就開')}
     ${li('share', '分享好康地圖給朋友')}
     <li><a href="https://birthdaydeals.celine-fu-work.workers.dev/?utm_source=tw-deals&utm_medium=web&utm_campaign=me" target="_blank" rel="noopener" data-promo="bday"><span>🎂 壽星日<br><small>生日當天去哪裡最划算</small></span><span aria-hidden="true">↗</span></a></li>
@@ -2490,8 +2490,8 @@ function withSupport(cards){
   const html = `<aside class="promo support" aria-label="請我喝杯咖啡">
     <button class="x" data-support-x aria-label="先不要">×</button>
     <div class="p-k">好康地圖一個人做、沒有廣告</div>
-    <h3>☕ 好康地圖每個月的花費，都是我自己出的</h3>
-    <p>AI 每天讀新聞整理優惠、做網站用的 AI 工具、主機跟資料庫，每個月都要錢。如果它幫你省到一杯飲料，請我喝一杯就能讓它繼續跑下去。</p>
+    <h3>☕ 覺得好用的話，請我喝杯咖啡</h3>
+    <p>好康地圖沒有廣告，每天整理優惠的 AI、主機這些開銷，都靠大家支持。如果它幫你省到一杯飲料，分一點回來就好。</p>
     <div class="p-acts"><a class="btn primary" data-coffee-go href="https://buymeacoffee.com/celinefu" target="_blank" rel="noopener">請一杯咖啡 ↗</a>
       <button class="btn" type="button" data-coffee>錢會花在哪</button></div>
   </aside>`;

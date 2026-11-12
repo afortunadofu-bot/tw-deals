@@ -74,6 +74,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 
 ## 版本紀錄
 
+- 2026-11-12：請喝咖啡文案改得自然一點：拿掉「每個月都是我自己出」，咖啡卡改成「覺得好用的話，請我喝杯咖啡」，說明改「每個月的開銷大概是這些」
 - 2026-11-12：折扣碼 v2：`codes` 加 `kind`（public／referral）、`last_up`、`last_down`（舊表由 `crawler/d1.py ensure_columns` 補欄位）；投票時記最近回報時間，卡片寫「最近回報：還能用／不能用了・多久前」；拿掉一人一天 10 個（只留一天 200 個防程式灌）；個人推薦碼另外一列、標出來，一個人同一家只能放一個；審核頁標推薦碼
 - 2026-11-12：特賣會來源：`crawler/sources.py` 加 `Twtc`（台北世貿展覽行事曆表格，只挑消費展 `CONSUMER_EXPO`，已結束的不列，內頁只取日期、時間、館別、主辦，body 標明「消費展」）、`Accupass`（搜 特賣／特賣會／開倉／清倉／出清／員購 各 12 筆，標題要像特賣會才收，內文只用 schema.org Event 的名稱、起訖、地點、說明，已結束的不送 AI）；`Source.wants()` 取代直接呼叫 prefilter；`fetch_body` 回空內文＝記成看過、不花 AI 錢。AI 說明加消費展、Accupass 的收法（說明用自己的話整理、不照抄）。不收新光三越（隱私權政策第十條禁止爬蟲、AI 擷取）。請喝咖啡說明改成列 Claude API、AI 開發工具訂閱、Cloudflare（人多要升級），不寫金額
 - 2026-11-12：特賣會、贈品小樣：分類加「特賣會」「贈品小樣」（kinds.py、worker、前端、schema.sql 的 check）；offers 表的 check 改不了，`crawler/d1.py migrate_offers_categories` 在 ensure_schema 一開始照新 schema 建 offers_v2、整批搬、筆數對才刪舊表改名（中斷了下次接著做；沒有外鍵；D1 Time Travel 可還原）；先篩標題加特賣／清倉／小樣／試用品／免費領等字（不要求餐飲字眼）；AI 說明加兩種的收法、新欄位 venue（特賣會沒地點不收，兩種都不分用餐時段），寫進 venue_name；首頁「近期特賣會」「免費領贈品、小樣」兩列

@@ -42,7 +42,7 @@ module.exports = async function () {
   // 請喝咖啡卡
   const sup = $('#list .promo.support');
   const kids = [...$('#list').children];
-  check('清單第 20 張後面：咖啡卡說每個月的花費是自己出的（不寫金額）、連到 Buy Me a Coffee', sup && kids.indexOf(sup) === 21 && /每個月的花費/.test(sup.textContent) && !/NT\$/.test(sup.textContent) &&
+  check('清單第 20 張後面：咖啡卡說每個月的花費是自己出的（不寫金額）、連到 Buy Me a Coffee', sup && kids.indexOf(sup) === 21 && /請我喝杯咖啡/.test(sup.textContent) && /開銷/.test(sup.textContent) && !/NT\$/.test(sup.textContent) &&
     /buymeacoffee\.com\/celinefu/.test(sup.querySelector('[data-coffee-go]').href));
   click(A.win, sup.querySelector('[data-coffee]'));
   const dlg = $('#coffeeDlg');
