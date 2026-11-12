@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem('twdeals.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>好康地圖－全台優惠整理｜超商、手搖飲、速食、餐廳今天的優惠</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M16%201.5C9%201.5%203.5%207%203.5%2013.8%203.5%2022.6%2016%2030.5%2016%2030.5s12.5-7.9%2012.5-16.7C28.5%207%2023%201.5%2016%201.5z%22%20fill%3D%22%23ff5a36%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210.2%22%20r%3D%222.4%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2217.6%22%20r%3D%222.4%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M20.6%208.6%2011.4%2019.2%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
 <meta name="theme-color" content="#ff5a36">
@@ -33,14 +34,18 @@
   --heart:#e03131; --brand:#f0562f;
   --radius:16px; --shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);
 }
-@media (prefers-color-scheme: dark){
-  :root{
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --bg:#0f1012; --card:#1a1b1e; --ink:#eeeef0; --muted:#a3a6ad; --line:#2b2d32; --soft:#25272b;
+    --sel:#eeeef0; --sel-ink:#111214;
+    --hot:#ff7a5c; --hot-soft:#36201a; --ok:#5fd08a; --ok-soft:#14281c; --info:#73b4ff; --info-soft:#15263a;
+    --heart:#ff6b6b; --brand:#ff7a5c; --shadow:none;
+  }}
+:root[data-theme="dark"]{
     --bg:#0f1012; --card:#1a1b1e; --ink:#eeeef0; --muted:#a3a6ad; --line:#2b2d32; --soft:#25272b;
     --sel:#eeeef0; --sel-ink:#111214;
     --hot:#ff7a5c; --hot-soft:#36201a; --ok:#5fd08a; --ok-soft:#14281c; --info:#73b4ff; --info-soft:#15263a;
     --heart:#ff6b6b; --brand:#ff7a5c; --shadow:none;
   }
-}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
@@ -188,7 +193,8 @@ header .titles{flex:1;min-width:0}
 .totop{right:16px;bottom:80px}
 .coffee-pill{position:fixed;left:16px;bottom:20px;z-index:40;height:40px;padding:0 14px;border-radius:999px;border:1px solid #f2c94c;
   background:#fff8e1;color:#7a4b00;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
-@media (prefers-color-scheme:dark){.coffee-pill{background:#3a2e10;color:#ffd166;border-color:#7a5a12}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .coffee-pill{background:#3a2e10;color:#ffd166;border-color:#7a5a12}}
+:root[data-theme="dark"] .coffee-pill{background:#3a2e10;color:#ffd166;border-color:#7a5a12}
 .coffee-uses{text-align:left;padding-left:18px;margin:8px 0;font-size:14px;line-height:1.6}
 .coffee-lead,.coffee-ask{font-size:14.5px}
 .nudge{position:fixed;left:12px;right:12px;bottom:76px;z-index:950;max-width:480px;margin:0 auto;background:var(--card);border:1px solid var(--line);
@@ -211,7 +217,8 @@ header .titles{flex:1;min-width:0}
 .dp-more input{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;background:var(--card);color:var(--ink)}
 /* 小數據所的其他作品：清單中間一張 */
 .promo{border:1.5px solid #f2c94c;background:linear-gradient(135deg,#fff8e1,#fff);border-radius:var(--r, 18px);padding:16px;position:relative}
-@media (prefers-color-scheme:dark){.promo{background:linear-gradient(135deg,#3a2e10,var(--card));border-color:#7a5a12}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .promo{background:linear-gradient(135deg,#3a2e10,var(--card));border-color:#7a5a12}}
+:root[data-theme="dark"] .promo{background:linear-gradient(135deg,#3a2e10,var(--card));border-color:#7a5a12}
 .promo .p-k{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
 .promo h3{margin:4px 0;font-size:17px}
 .promo p{margin:0 0 10px;font-size:14px;color:var(--muted)}
@@ -399,10 +406,10 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
   font-family:"Noto Sans TC","Helvetica Neue",Arial,sans-serif;
   padding:28px 20px 96px;   /* 底下多留一點，右下角的「＋ 投稿優惠」才不會蓋到字 */
 }
-@media (prefers-color-scheme: dark){
-  .xsj-footer{--xsj-bg:#12161A; --xsj-ink:#ECEFF1; --xsj-muted:#8B97A2; --xsj-amber:#F2A73B;
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .xsj-footer{--xsj-bg:#12161A; --xsj-ink:#ECEFF1; --xsj-muted:#8B97A2; --xsj-amber:#F2A73B;
+    --xsj-dim:rgba(236,239,241,.22); --xsj-rule:rgba(236,239,241,.12)}}
+:root[data-theme="dark"] .xsj-footer{--xsj-bg:#12161A; --xsj-ink:#ECEFF1; --xsj-muted:#8B97A2; --xsj-amber:#F2A73B;
     --xsj-dim:rgba(236,239,241,.22); --xsj-rule:rgba(236,239,241,.12)}
-}
 .xsj-inner{max-width:720px;margin:0 auto;display:grid;gap:16px}
 .xsj-lockup{display:flex;align-items:center;gap:16px}
 /* width:max-content：不然整行右邊的空白也變成可點的連結，手機上容易誤觸開新分頁 */
@@ -511,7 +518,8 @@ html.reviewing .tabbar,html.reviewing .hello,html.reviewing .home-top,html.revie
   font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .quick button:hover{border-color:var(--brand)}
 .quick .qa-coffee{background:#fff8e1;border-color:#f2c94c;color:#7a4b00}
-@media (prefers-color-scheme:dark){.quick .qa-coffee{background:#3a2e10;border-color:#7a5a12;color:#ffd166}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .quick .qa-coffee{background:#3a2e10;border-color:#7a5a12;color:#ffd166}}
+:root[data-theme="dark"] .quick .qa-coffee{background:#3a2e10;border-color:#7a5a12;color:#ffd166}
 /* QA 2026-11-11：提示訊息被底部那排蓋住 → 往上移 */
 .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 html.reviewing .toast{bottom:24px}
@@ -527,6 +535,13 @@ html.reviewing .toast{bottom:24px}
 .wrap:has(#soonBar:not([hidden])) #installBar,
 .wrap:has(#newBar:not([hidden])) #installBar{display:none}
 .more-row{text-align:center;margin:14px 0 4px}
+.me-theme{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 12px}
+.me-theme > span{font-weight:700}
+.me-theme .seg button{font-size:13px;padding:0 10px}
+.install-modal img{border-radius:16px;display:block;margin:0 auto 8px}
+.install-modal ol{text-align:left;margin:8px 0 12px;padding-left:22px;line-height:1.8}
+.install-modal .btn{width:100%;margin-top:8px}
+.install-modal .linkbtn{display:block;margin:10px auto 0;color:var(--muted)}
 .map-list{margin:14px 0}
 .ml-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
 .ml-head h2{margin:0;font-size:18px;font-weight:900}
@@ -575,7 +590,8 @@ html.reviewing .toast{bottom:24px}
 .cc-last.ok{color:var(--ok)}
 .cc-last.bad{color:var(--hot)}
 .cc-ch.ref{background:#ede7ff;color:#5b3fc4}
-@media (prefers-color-scheme:dark){.cc-ch.ref{background:#2a2142;color:#b9a6ff}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cc-ch.ref{background:#2a2142;color:#b9a6ff}}
+:root[data-theme="dark"] .cc-ch.ref{background:#2a2142;color:#b9a6ff}
 .cc-foot small{flex:1;color:var(--muted);font-size:12px}
 .cc-foot .cf{height:32px}
 .cc-new{cursor:pointer;justify-content:center;align-items:center;text-align:center;border-style:dashed;color:var(--muted)}
@@ -594,7 +610,8 @@ html.reviewing .toast{bottom:24px}
 .fk-new{background:var(--hot-soft);color:var(--brand)}
 .fk-fav{background:#ffe8ec;color:#d6336c}
 .fk-ok{background:var(--ok-soft);color:var(--ok)}
-@media (prefers-color-scheme:dark){.fk-fav{background:#3a1d26;color:#ff8fab}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fk-fav{background:#3a1d26;color:#ff8fab}}
+:root[data-theme="dark"] .fk-fav{background:#3a1d26;color:#ff8fab}
 .tick{flex:1;min-width:0;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,#000 92%,transparent)}
 .tick-in{display:inline-block}
 .tick-in.run{animation:tick var(--dur,4s) linear 1.2s 1 forwards}
@@ -846,6 +863,17 @@ html.reviewing .toast{bottom:24px}
   <div class="sheet-head"><b>我的</b><button class="x" id="meClose" type="button" aria-label="關掉">×</button></div>
   <div id="meBody"></div>
 </section>
+<div class="overlay" id="installDlg" hidden role="dialog" aria-modal="true" aria-labelledby="installTitle">
+  <div class="modal install-modal">
+    <img src="icon-180.png" alt="" width="64" height="64">
+    <h2 id="installTitle">把好康地圖加到主畫面</h2>
+    <p>像 App 一樣，一按就打開，不用再找網址。不用下載、不佔空間，也不用登入。</p>
+    <div id="installHow"></div>
+    <button class="btn primary" id="installGo" type="button">加到主畫面</button>
+    <button class="btn ghost" id="installLater" type="button">之後再說</button>
+    <button class="linkbtn" id="installNever" type="button">不要再問</button>
+  </div>
+</div>
 <div class="overlay" id="codeDlg" hidden role="dialog" aria-modal="true" aria-labelledby="codeTitle">
   <form class="modal fb-modal" id="codeForm" novalidate>
     <h2 id="codeTitle">分享折扣碼</h2>
@@ -1957,7 +1985,7 @@ const ICO = {
 };
 function renderHello(today){
   const d = new Date(today + 'T00:00:00Z'), h = Math.floor(nowMinTW() / 60);
-  const greet = h < 5 ? '晚安' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚安';
+  const greet = h < 5 ? '晚安' : h < 11 ? '早安' : h < 18 ? '午安' : '晚安';   // 台灣說法：早安、午安、晚安
   $('#helloDate').textContent = `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${'日一二三四五六'[d.getUTCDay()]}）${greet}`;
   $('#todayN').textContent = OFFERS.filter(o => { const p = phase(o, today); return !p.expired && !p.upcoming; }).length;
 }
@@ -2223,7 +2251,10 @@ function renderMe(){
     const pic = USER.picture && /^https:\/\//.test(USER.picture) ? `<img src="${esc(USER.picture)}" alt="" referrerpolicy="no-referrer">` : esc([...name][0]);
     head = `<div class="me-user"><div class="avatar">${pic}</div><b style="flex:1">${esc(name)}</b><button class="btn ghost" type="button" data-me="logout">登出</button></div>`;
   }
-  $('#meBody').innerHTML = head + `<ul class="me-list">
+  const th = THEME || '';
+  $('#meBody').innerHTML = head + `<div class="me-theme"><span>外觀</span><div class="seg" role="group" aria-label="外觀">
+      ${[['', '跟手機一樣'], ['light', '淺色'], ['dark', '深色']].map(([v, l]) => `<button type="button" data-theme-set="${v}" aria-pressed="${th === v}">${l}</button>`).join('')}</div></div>
+    <ul class="me-list">
     ${IS_ADMIN && !AS_USER ? li('review', '審核', RV.counts.pending ? `${RV.counts.pending} 筆等你看` : '') : ''}
     <li><a href="/guide" data-guide><span>🕒 常見優惠<br><small>超商即期品幾點打折、優惠代碼去哪找</small></span><span aria-hidden="true">›</span></a></li>
     ${li('submit', '投稿優惠', '看到網站上沒有的優惠，告訴大家')}
@@ -2247,11 +2278,7 @@ function meAction(k){
   if (k === 'code') openCodeForm();
   if (k === 'coffee') openCoffee();
   if (k === 'share') $('#shareSite').click();
-  if (k === 'install') {
-    if (INSTALL_EVT) { INSTALL_EVT.prompt(); INSTALL_EVT = null; }
-    else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) toast('點 Safari 下面的分享 ⬆️，往下滑找「加入主畫面」');
-    else toast('瀏覽器選單裡找「安裝」或「加到主畫面」');
-  }
+  if (k === 'install') openInstall();
 }
 
 /* ---- 回報問題／給建議：不用登入；附上頁面跟裝置可以不勾 ---- */
@@ -3235,7 +3262,20 @@ function initDetail(){
   $('#filterReset').addEventListener('click', () => { resetAll(); });
   $('#sheetBg').addEventListener('click', closeSheets);
   $('#meClose').addEventListener('click', closeSheets);
-  $('#meBody').addEventListener('click', e => { const b = e.target.closest('[data-me]'); if (b) meAction(b.dataset.me); });
+  $('#meBody').addEventListener('click', e => {
+    const t = e.target.closest('[data-theme-set]'); if (t) { setTheme(t.dataset.themeSet); return renderMe(); }
+    const b = e.target.closest('[data-me]'); if (b) meAction(b.dataset.me);
+  });
+  $('#installDlg').addEventListener('click', async e => {
+    if (e.target.id === 'installDlg' || e.target.closest('#installLater')) { $('#installDlg').hidden = true; return; }
+    if (e.target.closest('#installNever')) { try { localStorage.setItem(INSTALL_KEY, '1'); } catch {} $('#installDlg').hidden = true; return; }
+    if (e.target.closest('#installGo') && INSTALL_EVT) {
+      INSTALL_EVT.prompt();
+      try { const r = await INSTALL_EVT.userChoice; if (r && r.outcome === 'accepted') toast('加好了！主畫面上找得到好康地圖'); } catch {}
+      INSTALL_EVT = null; $('#installDlg').hidden = true; renderInstallBar();
+    }
+  });
+  setTimeout(maybeAskInstall, 4000);
   $('#rails').addEventListener('click', e => {
     const cp = e.target.closest('[data-copy]'); if (cp) return copyCode(cp.dataset.copy);
     const cv = e.target.closest('[data-cvote]'); if (cv) return codeVote(cv.closest('[data-cid]').dataset.cid, cv.dataset.cvote);
@@ -3299,6 +3339,36 @@ function renderSoonBar(){
 let INSTALL_EVT = null;
 const INSTALL_KEY = 'twdeals.installNo';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL_EVT = e; renderInstallBar(); });
+/* ---- 外觀：跟手機一樣／淺色／深色（不用登入，記在這台裝置） ---- */
+let THEME = '';
+try { THEME = localStorage.getItem('twdeals.theme') || ''; } catch {}
+function setTheme(v){
+  THEME = v === 'light' || v === 'dark' ? v : '';
+  if (THEME) document.documentElement.dataset.theme = THEME; else delete document.documentElement.dataset.theme;
+  try { THEME ? localStorage.setItem('twdeals.theme', THEME) : localStorage.removeItem('twdeals.theme'); } catch {}
+}
+
+/* ---- 加到主畫面：彈出視窗（不用登入）。第二次來、過 4 秒才問；一週最多問一次；按「不要再問」就不問 ---- */
+const INSTALL_ASK_KEY = 'twdeals.installAsked';
+function isStandalone(){ return !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone); }
+function openInstall(){
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  $('#installHow').innerHTML = INSTALL_EVT ? '<p>按下面的按鈕，跳出來的視窗再按「安裝」就好。</p>'
+    : ios ? '<ol><li>點 Safari 下面中間的「分享」⬆️</li><li>往下滑，點「加入主畫面」</li><li>右上角按「加入」</li></ol>'
+    : '<ol><li>點瀏覽器右上角的選單 ⋮</li><li>找「加到主畫面」或「安裝應用程式」</li></ol>';
+  $('#installGo').hidden = !INSTALL_EVT;
+  $('#installDlg').hidden = false;
+  try { localStorage.setItem(INSTALL_ASK_KEY, String(Date.now())); } catch {}
+}
+function maybeAskInstall(){
+  if (!LAST_VISIT || isStandalone() || !$('#detailDlg').hidden || !$('#reviewWrap').hidden) return false;
+  let no = null, asked = 0;
+  try { no = localStorage.getItem(INSTALL_KEY); asked = Number(localStorage.getItem(INSTALL_ASK_KEY)) || 0; } catch {}
+  if (no || Date.now() - asked < 7 * 864e5) return false;
+  openInstall();
+  return true;
+}
+
 function renderInstallBar(){
   const bar = $('#installBar');
   let no = null;

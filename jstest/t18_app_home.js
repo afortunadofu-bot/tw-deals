@@ -24,7 +24,7 @@ module.exports = async function () {
 
   // 上面：「好康地圖」那條還在，下面「今天有 N 個好康」
   check('「好康地圖」那條還在最上面', /好康地圖/.test($('header h1').textContent));
-  check('下面寫今天有幾個好康（還沒開始的不算）、日期跟問候', $('#todayN').textContent === '4' && /（[日一二三四五六]）下午好/.test($('#helloDate').textContent), $('#helloDate').textContent);
+  check('下面寫今天有幾個好康（還沒開始的不算）、日期跟問候', $('#todayN').textContent === '4' && /（[日一二三四五六]）午安/.test($('#helloDate').textContent), $('#helloDate').textContent);
 
   // 優惠大字、品牌縮寫
   const big = id => A.doc.querySelector(`.card[data-id="${id}"] .deal-big`).textContent;

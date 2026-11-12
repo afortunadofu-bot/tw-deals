@@ -12,6 +12,7 @@
 """
 
 import json
+import re
 import shutil
 import sys
 import tomllib
@@ -59,6 +60,9 @@ FOOT_NAV = '<nav class="foot-nav" aria-label="網站資訊"><a href="/guide">常
 def info_page(title: str, desc: str, body: str) -> str:
     """關於、服務條款、更新紀錄共用的外框，樣子跟 privacy.html 一樣。"""
     css = (HERE / "privacy.html").read_text(encoding="utf-8").split("<style>", 1)[1].split("</style>", 1)[0]
+    # 在網站「我的」選了深色：說明頁也跟著（privacy.html 的深色只跟系統，這裡多一份「選了深色」的）
+    m = re.search(r':root:not\(\[data-theme="light"\]\)\{([^}]*)\}', css)
+    dark_override = f':root[data-theme="dark"]{{{m.group(1)}}}' if m else ""
     return f"""<!doctype html>
 <html lang="zh-Hant-TW">
 <head>
@@ -73,7 +77,14 @@ def info_page(title: str, desc: str, body: str) -> str:
 .tbl{{overflow-x:auto;margin:8px 0 14px}}.guide-t{{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}}
 .guide-t th,.guide-t td{{border-bottom:1px solid var(--line, #e6e2dc);padding:8px 6px;text-align:left;vertical-align:top}}
 .guide-t thead th{{font-size:13px;color:var(--muted)}}.guide-t small{{color:var(--muted)}}
-.guide-t tr.now{{background:rgba(240,86,47,.08)}}.now-tag{{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#fff;background:#f0562f;border-radius:999px;padding:0 8px}}.now-tag[hidden]{{display:none}}</style>
+.guide-t tr.now{{background:rgba(240,86,47,.08)}}.now-tag{{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#fff;background:#f0562f;border-radius:999px;padding:0 8px}}.now-tag[hidden]{{display:none}}
+@media (max-width:640px){{.tbl{{overflow:visible}}.guide-t{{min-width:0}}.guide-t thead{{display:none}}
+.guide-t,.guide-t tbody,.guide-t tr,.guide-t th,.guide-t td{{display:block;width:auto}}
+.guide-t tr{{border:1px solid var(--line, #e6e2dc);border-radius:14px;padding:10px 14px;margin-bottom:10px}}
+.guide-t th,.guide-t td{{border:0;padding:3px 0}}.guide-t th{{font-size:17px}}
+.guide-t td[data-label]::before{{content:attr(data-label) "　";color:var(--muted);font-size:12.5px;font-weight:700}}}}
+{dark_override}</style>
+<script>try{{var t=localStorage.getItem('twdeals.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 </head>
 <body>
 <header><div class="wrap">
@@ -111,9 +122,9 @@ def guide_body() -> str:
     g = GUIDE
     slot = lambda ss: "、".join(f"{a}～{'隔天 ' + b if b < a else b}" for a, b in ss)
     rows = "".join(
-        f'<tr data-slots="{e(json.dumps(x["slots"]))}"><th scope="row">{e(x["brand"])}<br><small>{e(x["name"])}</small></th>'
-        f'<td>{e(slot(x["slots"]))}<span class="now-tag" hidden>現在打折中</span></td><td><b>{e(x["off"])}</b></td>'
-        f'<td>{e(x["items"])}<br><small>怎麼查：{e(x["how"])}・<a href="{e(x["src"])}" target="_blank" rel="noopener">資料來源</a></small></td></tr>'
+        f'<tr data-slots="{e(json.dumps(x["slots"]))}"><th scope="row">{e(x["brand"])} <small>{e(x["name"])}</small><span class="now-tag" hidden>現在打折中</span></th>'
+        f'<td data-label="時段">{e(slot(x["slots"]))}</td><td data-label="折扣"><b>{e(x["off"])}</b></td>'
+        f'<td data-label="什麼東西">{e(x["items"])}<br><small>怎麼查：{e(x["how"])}・<a href="{e(x["src"])}" target="_blank" rel="noopener">資料來源</a></small></td></tr>'
         for x in g["expiring"])
     codes = "".join(
         f'<li><b>{e(c["brand"])}</b>：{e(c["what"])}。{e(c["how"])}。<a href="{e(c["url"])}" target="_blank" rel="noopener">{e(c["label"])} ↗</a></li>'
