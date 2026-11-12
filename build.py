@@ -73,7 +73,6 @@ def info_page(title: str, desc: str, body: str) -> str:
 <link rel="icon" href="icon-180.png">
 <!-- 由 build.py 產生，不要手改：內文改 pages/ 或 site_updates.json -->
 <style>{css}.foot-nav{{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}}.foot-nav a{{color:var(--muted)}}
-.hd-r{{display:flex;align-items:center;gap:12px}}.theme-t{{border:1px solid var(--line, #e6e2dc);background:transparent;color:inherit;font:inherit;font-size:13px;border-radius:999px;padding:4px 10px;cursor:pointer}}
 .upd h2{{font-size:1.02rem}}.upd .d{{color:var(--muted);font-size:13px;font-weight:600}}
 .tbl{{overflow-x:auto;margin:8px 0 14px}}.guide-t{{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}}
 .guide-t th,.guide-t td{{border-bottom:1px solid var(--line, #e6e2dc);padding:8px 6px;text-align:left;vertical-align:top}}
@@ -90,14 +89,13 @@ def info_page(title: str, desc: str, body: str) -> str:
 <body>
 <header><div class="wrap">
   <a class="home" href="/"><img src="icon-180.png" alt="">好康地圖</a>
-  <span class="hd-r"><button class="theme-t" id="themeT" type="button" aria-label="切換淺色／深色">◐ 深淺色</button><a class="back" href="/">← 回首頁</a></span>
+  <a class="back" href="/">← 回首頁</a>
 </div></header>
 <main class="wrap">
 {body}
 </main>
 <script>function twTheme(){{try{{var t=localStorage.getItem('twdeals.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}}catch(e){{}}}}
-addEventListener('pageshow',twTheme);addEventListener('storage',function(e){{if(e.key==='twdeals.theme')twTheme()}});document.addEventListener('visibilitychange',function(){{if(!document.hidden)twTheme()}});
-document.getElementById('themeT').onclick=function(){{var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{{localStorage.setItem('twdeals.theme',n)}}catch(e){{}}}};</script>
+addEventListener('pageshow',twTheme);addEventListener('storage',function(e){{if(e.key==='twdeals.theme')twTheme()}});document.addEventListener('visibilitychange',function(){{if(!document.hidden)twTheme()}});</script>
 <footer class="wrap">{FOOT_NAV}好康地圖・小數據所・分店位置資料 © OpenStreetMap contributors（ODbL）</footer>
 </body>
 </html>

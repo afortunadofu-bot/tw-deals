@@ -478,7 +478,8 @@ html.sheet-filters,html.sheet-me{overflow:hidden}
 .sec h2{margin:0;font-size:18px;font-weight:900;display:flex;align-items:center;gap:6px}
 .sec h2 .ic{width:19px;height:19px}
 .sec .sec-n{font-size:13px;color:var(--muted)}
-.rail{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory}
+.rail{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:16px}
+.rail::after,.now-row::after{content:"";flex:0 0 6px}
 .rail::-webkit-scrollbar{display:none}
 .mini{flex:none;width:156px;scroll-snap-align:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
   display:flex;flex-direction:column;gap:6px;cursor:pointer;font:inherit;color:inherit}
@@ -524,6 +525,8 @@ html.reviewing .tabbar,html.reviewing .hello,html.reviewing .home-top,html.revie
   font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .quick button:hover{border-color:var(--brand)}
 .quick .qa-coffee{background:#fff8e1;border-color:#f2c94c;color:#7a4b00}
+.quick .qa-post{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:800;box-shadow:0 3px 10px rgba(233,90,54,.28)}
+.quick .qa-post:hover{filter:brightness(1.06);border-color:var(--brand)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .quick .qa-coffee{background:#3a2e10;border-color:#7a5a12;color:#ffd166}}
 :root[data-theme="dark"] .quick .qa-coffee{background:#3a2e10;border-color:#7a5a12;color:#ffd166}
 /* QA 2026-11-11：提示訊息被底部那排蓋住 → 往上移 */
@@ -544,6 +547,24 @@ html.reviewing .toast{bottom:24px}
 .toast:not([hidden]){display:flex;align-items:center;gap:12px}
 .toast-undo{border:0;background:none;color:#ffb199;font:inherit;font-weight:800;cursor:pointer;padding:4px 6px;text-decoration:underline;text-underline-offset:3px}
 .confirm-modal{text-align:left;max-width:380px}
+.dice-dlg{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:rgba(20,14,10,.45);backdrop-filter:blur(3px)}
+.dice-dlg[hidden]{display:none}
+.dice-box{background:var(--card);color:var(--ink);border-radius:24px;padding:26px 28px 22px;width:min(300px,84vw);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:dicePop .25s ease-out}
+.dice{width:64px;height:64px;margin:0 auto;border-radius:16px;background:var(--brand);position:relative;animation:diceRoll .5s linear infinite;box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)}
+.dice i{position:absolute;width:11px;height:11px;border-radius:50%;background:#fff}
+.dice i:nth-child(1){left:12px;top:12px}.dice i:nth-child(2){right:12px;top:12px}.dice i:nth-child(3){left:26.5px;top:26.5px}
+.dice i:nth-child(4){left:12px;bottom:12px}.dice i:nth-child(5){right:12px;bottom:12px}
+.dice-t{margin:14px 0 6px;color:var(--muted);font-size:14px}
+.dice-name{min-height:58px;display:grid;gap:2px;align-content:center}
+.dice-name b{font-size:15px}
+.dice-name span{font-size:22px;font-weight:900;color:var(--brand)}
+.dice-dlg.land .dice{animation:diceLand .35s ease-out forwards}
+.dice-dlg.land .dice-name{animation:dicePop .3s ease-out}
+.dice-dlg.land .dice-t{visibility:hidden}
+@keyframes diceRoll{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-8px)}50%{transform:rotate(180deg) translateY(0)}75%{transform:rotate(270deg) translateY(-8px)}100%{transform:rotate(360deg) translateY(0)}}
+@keyframes diceLand{0%{transform:scale(1.25) rotate(-12deg)}60%{transform:scale(.92) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes dicePop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.dice,.dice-dlg.land .dice{animation:none}}
 .confirm-modal h2{text-align:left;margin:0 0 6px}
 .confirm-modal p{color:var(--muted);font-size:14.5px;margin:0 0 12px}
 .btn.danger{background:#d9381e;border-color:#d9381e;color:#fff}
@@ -579,12 +600,13 @@ html.reviewing .toast{bottom:24px}
 .totals{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .totals b{color:var(--brand)}
 .detail-modal .d-brandall{width:100%;justify-content:center;height:42px;margin:6px 0;font-weight:700}
-.now-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+.now-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:16px}
 .now-row::-webkit-scrollbar{display:none}
-.now-chip{flex:none;display:flex;flex-direction:column;gap:1px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);
-  border-left:4px solid var(--brand);border-radius:12px;padding:8px 12px;font-size:12.5px;min-width:130px}
-.now-chip b{font-size:15px}
-.now-chip span{color:var(--brand);font-weight:700}
+.now-chip{text-decoration:none}
+.now-chip .now-lbl{align-self:flex-start;font-size:12px;font-weight:800;color:#1f7a3f;background:#e3f5e9;border-radius:999px;padding:2px 8px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .now-chip .now-lbl{color:#8fe0aa;background:#173322}}
+:root[data-theme="dark"] .now-chip .now-lbl{color:#8fe0aa;background:#173322}
+.now-chip .now-lbl.soon{color:var(--muted);background:var(--soft)}
 .now-dot{width:9px;height:9px;border-radius:50%;background:var(--brand);display:inline-block;animation:blink 1.6s infinite}
 .sec a.sec-n{text-decoration:none}
 .code-card{flex:none;width:230px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
@@ -629,6 +651,9 @@ html.reviewing .toast{bottom:24px}
 .tick-in.run{animation:tick var(--dur,4s) linear 1.2s 1 forwards}
 @keyframes tick{to{transform:translateX(var(--dist,0))}}
 .fago{color:var(--muted)}
+.fk.fk-hot{background:#fff0e0;color:#b4500a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fk.fk-hot{background:#3a2410;color:#ffb27a}}
+:root[data-theme="dark"] .fk.fk-hot{background:#3a2410;color:#ffb27a}
 .fgo{flex:none;color:var(--muted);font-size:18px}
 @media (prefers-reduced-motion:reduce){.tick{white-space:normal;mask-image:none}.tick-in.run{animation:none}}
 /* 推薦：品牌圓、優惠大字 */
@@ -710,7 +735,7 @@ html.reviewing .toast{bottom:24px}
   </header>
   <section class="hello" id="hello" aria-live="polite"><div class="hello-d" id="helloDate"></div><div class="hello-t">今天有 <b id="todayN">0</b> 個好康</div></section>
   <div class="quick" id="quickActs" role="group" aria-label="常用">
-    <button type="button" data-qa="submit">＋ 投稿優惠</button>
+    <button type="button" data-qa="submit" class="qa-post">＋ 投稿優惠</button>
     <button type="button" data-qa="code">🏷 分享折扣碼</button>
     <button type="button" data-qa="coffee" class="qa-coffee">☕ 請我喝咖啡</button>
   </div>
@@ -890,6 +915,9 @@ html.reviewing .toast{bottom:24px}
   <div class="sheet-head"><b>我的</b><button class="x" id="meClose" type="button" aria-label="關掉">×</button></div>
   <div id="meBody"></div>
 </section>
+<div class="dice-dlg" id="diceDlg" hidden role="status" aria-live="polite">
+  <div class="dice-box"><div class="dice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p class="dice-t">幫你抽一個…</p><div class="dice-name" id="diceName"></div></div>
+</div>
 <div class="overlay" id="confirmDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
   <div class="modal confirm-modal">
     <h2 id="confirmTitle">確定嗎？</h2>
@@ -2058,7 +2086,29 @@ async function pickOne(mode = PICK_MODE, except = null){
   if (++PICKS === 3) setTimeout(() => coffeeNudge('pick'), 1500);
   const n = mode === 'near' ? nearestOf(o) : null;
   PICK_NOTE = mode === 'near' && n ? `從你附近抽到這個（${fmtDist(n.km)}）！` : `${PICK_LABEL[mode]}${PICK_LABEL[mode] ? '抽' : '幫你抽'}到這個！`;
+  const ms = window.__PICK_MS != null ? window.__PICK_MS : (matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1300);
+  if (ms) await rollDice(pool, o, ms);
   showDetail(o.id);
+}
+/* 抽的動畫：骰子滾、店名跟優惠一個一個跳過去（越跳越慢），最後停在抽到的 */
+function rollDice(pool, o, ms){
+  return new Promise(resolve => {
+    const d = $('#diceDlg'), face = $('#diceName');
+    const show = x => { face.innerHTML = `<b>${esc(x.brand)}</b><span>${esc(dealHeadline(x))}</span>`; };
+    d.hidden = false; d.classList.remove('land'); show(pool[Math.floor(Math.random() * pool.length)]);
+    const end = Date.now() + ms * .75;
+    let gap = 60;
+    const step = () => {
+      if (Date.now() >= end) {
+        show(o); d.classList.add('land');
+        return setTimeout(() => { d.hidden = true; d.classList.remove('land'); resolve(); }, ms * .25);
+      }
+      if (pool.length > 1) show(pool[Math.floor(Math.random() * pool.length)]);
+      gap = Math.min(gap * 1.18, 220);
+      setTimeout(step, gap);
+    };
+    setTimeout(step, gap);
+  });
 }
 
 /* 優惠大字：從標題抓出最吸引人的那幾個字（買 10 送 10、第 2 杯 5 折、39 元…），抓不到就用優惠種類 */
@@ -2112,7 +2162,7 @@ function slotNow(s, now){ const a = hm(s[0]), b = hm(s[1]); return a <= b ? now 
 function nowDiscounts(now = nowMinTW()){
   const on = [], next = [];
   for (const g of GUIDE) for (const s of g.slots) {
-    if (slotNow(s, now)) on.push({...g, until: s[1] === '24:00' ? '午夜' : s[1]});
+    if (slotNow(s, now)) on.push({...g, until: s[1] === '24:00' ? '午夜' : s[1], end: s[1]});
     else { const a = hm(s[0]); next.push({...g, from: s[0], wait: (a - now + 1440) % 1440}); }
   }
   const seen = new Set();
@@ -2121,9 +2171,16 @@ function nowDiscounts(now = nowMinTW()){
 function nowDiscountHtml(){
   if (!GUIDE.length) return '';
   const {on, next} = nowDiscounts();
-  const chips = on.map(x => `<a class="now-chip" href="/guide" data-rail="now"><b>${esc(x.brand)}</b>${esc(x.name)}<span>${esc(x.off.split('（')[0])}・到 ${esc(x.until)}</span></a>`).join('');
+  const big = x => { const m = x.off.match(/\d+(?:\.\d+)?\s*折/); return m ? m[0] : x.off.split('（')[0]; };
+  const left = x => { const m = ((hm(x.end) - nowMinTW()) % 1440 + 1440) % 1440 || 1440; return m < 60 ? `剩 ${m} 分鐘` : `剩 ${Math.floor(m / 60)} 小時`; };
+  const card = (x, soon) => `<a class="mini now-chip" href="/guide" data-rail="now">
+      <span class="mini-b"><span class="bav" aria-hidden="true">${esc(brandIni({brand: x.brand}))}</span><span>${esc(x.brand)}</span></span>
+      <span class="now-lbl${soon ? ' soon' : ''}">${soon ? '還沒開始' : '● 即期品打折中'}</span>
+      <b class="deal-big">${esc(big(x))}</b><span class="mini-t">${esc(x.name)}${x.off.trim() !== big(x) ? '・' + esc(x.off) : ''}</span>
+      <span class="${soon ? 'wk-tag' : 'cd'}">${soon ? `${esc(x.from)} 開始` : `到 ${esc(x.until)}・${left(x)}`}</span></a>`;
+  const chips = on.map(x => card(x, false)).join('');
   return `<div class="sec"><h2><span class="now-dot" aria-hidden="true"></span>${on.length ? `現在 ${on.length} 家超商即期品打折中` : '超商即期品打折時段'}</h2><a class="sec-n" href="/guide" data-rail="now">看全部時段 ›</a></div>
-    <div class="now-row">${chips || (next ? `<a class="now-chip" href="/guide" data-rail="now"><b>${esc(next.brand)}</b>${esc(next.name)}<span>${esc(next.from)} 開始 ${esc(next.off.split('（')[0])}</span></a>` : '')}</div>`;
+    <div class="now-row">${chips || (next ? card(next, true) : '')}</div>`;
 }
 /* 特賣會、贈品小樣：各一列。特賣會寫日期跟地點，還沒開始的也列（標幾號開始） */
 function specialHtml(today, kind){
@@ -3141,13 +3198,25 @@ async function loadPulse(){
   showFeed();
   render();
 }
+/* 跑馬燈的順序：最近動態跟「很多人在看」輪流；點開最多的那個每隔一輪就出現一次 */
+function feedItems(){
+  const recent = (PULSE && PULSE.recent) || [];
+  const hot = ((PULSE && PULSE.hot) || []).filter(h => OFFERS.some(o => String(o.id) === String(h.id))).map(h => ({...h, kind: 'hot'}));
+  if (!hot.length) return recent;
+  const seq = [];
+  for (let i = 1; i < hot.length; i++) seq.push(hot[0], hot[i]);
+  if (!seq.length) seq.push(hot[0]);
+  const out = [], n = Math.max(recent.length, seq.length);
+  for (let i = 0; i < n; i++) { out.push(seq[i % seq.length]); if (recent[i]) out.push(recent[i]); }
+  return out;
+}
 function showFeed(){
-  const items = (PULSE && PULSE.recent) || [];
+  const items = feedItems();
   if (!items.length) { $('#liveFeed').textContent = ''; return; }
   const r = items[FEED_I++ % items.length];
   const has = OFFERS.some(o => String(o.id) === String(r.id));
-  const kind = {fav: ['fk-fav', '♥ 有人收藏'], new: ['fk-new', '✦ 新上架'], works: ['fk-ok', '👍 還能用']}[r.kind] || ['fk-new', '動態'];
-  const inner = `<span class="fk ${kind[0]}">${kind[1]}</span><span class="tick"><span class="tick-in"><b>${esc(r.brand)}</b> ${esc(r.title)}<span class="fago">・${esc(ago(r.t))}</span></span></span>`;
+  const kind = {fav: ['fk-fav', '♥ 有人收藏'], new: ['fk-new', '✦ 新上架'], works: ['fk-ok', '👍 還能用'], hot: ['fk-hot', '🔥 很多人在看']}[r.kind] || ['fk-new', '動態'];
+  const inner = `<span class="fk ${kind[0]}">${kind[1]}</span><span class="tick"><span class="tick-in"><b>${esc(r.brand)}</b> ${esc(r.title)}${r.t ? `<span class="fago">・${esc(ago(r.t))}</span>` : ''}</span></span>`;
   $('#liveFeed').innerHTML = has ? `<button class="feed-link" data-open="${esc(r.id)}" title="看這個優惠">${inner}<span class="fgo" aria-hidden="true">›</span></button>`
     : `<span class="feed-link">${inner}</span>`;
   // 放不下就慢慢往左捲到看完（不喜歡動畫的人：換成兩行）

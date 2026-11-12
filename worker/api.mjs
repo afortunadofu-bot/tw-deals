@@ -264,7 +264,8 @@ export async function handle(req, env, deps = {}) {
       const key = new Request(url.origin + '/api/pulse', {method: 'GET'});
       if (cache) { const hit = await cache.match(key); if (hit) return hit; }
       const b = Math.floor(Date.now() / 300e3);
-      const [pres, day, favs, rf, ra, vs, rv, tot] = await db.batch([
+      const since = new Date(Date.parse(todayTW()) - 6 * 864e5).toISOString().slice(0, 10);
+      const [pres, day, favs, rf, ra, vs, rv, tot, hot] = await db.batch([
         db.prepare('select bucket, n from presence where bucket >= ?').bind(b - 1),
         db.prepare('select visits from daily_visits where day = ?').bind(todayTW()),
         db.prepare("select f.offer_id as id, count(*) as n from favorites f join offers o on o.id = f.offer_id where o.status = 'approved' group by f.offer_id"),
@@ -276,6 +277,10 @@ export async function handle(req, env, deps = {}) {
         db.prepare(`select (select count(*) from offers where status in ('approved', 'expired')) as offers,
             (select count(*) from users) as users, (select coalesce(sum(visits), 0) from daily_visits) as visits,
             (select count(*) from favorites) as favs, (select coalesce(sum(up + down), 0) from votes) as reports`),
+        // 跑馬燈：最近 7 天點開最多的（還在上架、沒過期的）
+        db.prepare(`select o.id, o.title, o.brand_name, sum(s.n) as n from stats s join offers o on o.id = cast(substr(s.key, 3) as integer)
+            where s.key like 'o:%' and s.day >= ? and o.status = 'approved' and (o.ends_at is null or o.ends_at >= ?)
+            group by o.id order by n desc limit 5`).bind(since, todayTW()),
       ]);
       const n = Object.fromEntries(pres.results.map(r => [r.bucket, r.n]));
       // 這一格才剛開始的話人數還沒到齊，跟上一格取大的
@@ -286,6 +291,7 @@ export async function handle(req, env, deps = {}) {
         .sort((x, y) => (x.t < y.t ? 1 : -1)).slice(0, 8);
       const res = json({online, today: day.results[0] ? day.results[0].visits : 0,
         favs: Object.fromEntries(favs.results.map(r => [r.id, r.n])), votes: Object.fromEntries(vs.results.map(r => [r.id, [r.up, r.down]])), recent,
+        hot: hot.results.map(r => ({id: r.id, title: r.title, brand: r.brand_name, n: r.n})),
         totals: tot.results[0] || {}}, 200, {'Cache-Control': 'public, max-age=60'});
       if (cache) await cache.put(key, res.clone());
       return res;

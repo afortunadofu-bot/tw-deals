@@ -412,6 +412,8 @@ ok('管理員已上架分頁看得到票數', r.data.items.find(x => x.id === ok
 console.log('worker：點閱人數、爬蟲自動上架');
 r = await call('POST', 'ping', { body: { t: [`o:${okId}`, 'btn:share', 'btn:share', 'btn:亂塞的', 'x:1', `o:${okId}`] } });
 await call('POST', 'track', { body: { t: [`o:${okId}`, 'btn:fav'] } });
+{ const p = await call('GET', 'pulse');
+  ok('熱度裡有「最近 7 天點開最多」給跑馬燈', Array.isArray(p.data.hot) && p.data.hot[0] && p.data.hot[0].id === okId && p.data.hot[0].n >= 2, p.data.hot); }
 ok('點閱併在 ping 裡送、關網頁前另外送；不在清單上的丟掉', r.status === 200 &&
   JSON.stringify(q('select key, n from stats order by key')) === JSON.stringify([{ key: 'btn:fav', n: 1 }, { key: 'btn:share', n: 1 }, { key: `o:${okId}`, n: 2 }]),
   q('select key, n from stats'));

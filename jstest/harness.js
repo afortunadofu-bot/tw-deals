@@ -14,7 +14,7 @@ const { JSDOM } = require('jsdom');
 
 const INDEX = path.join(__dirname, '..', 'index.html');
 
-async function boot({ today, fetchImpl, nowMin, geo, google, clientId, patchHtml, url = 'http://localhost/', storage } = {}) {
+async function boot({ today, fetchImpl, nowMin, pickMs, geo, google, clientId, patchHtml, url = 'http://localhost/', storage } = {}) {
   let html = fs.readFileSync(INDEX, 'utf8');
   if (patchHtml) html = patchHtml(html);   // 模擬部署時對 index.html 做的處理（例如 publish.py 塞進去的清單）
   // index.html 裡的 Google 用戶端 ID 是 wrangler.toml 的真實值；測試時可以換成假的，或傳 '' 模擬還沒設定
@@ -26,7 +26,8 @@ async function boot({ today, fetchImpl, nowMin, geo, google, clientId, patchHtml
     pretendToBeVisual: true,
     beforeParse(window) {
       window.__TODAY = today || builtOn;
-      window.__NOW_MIN = nowMin == null ? 12 * 60 : nowMin;   // 「現在」固定成中午，測試不受跑的時間影響
+      window.__NOW_MIN = nowMin == null ? 12 * 60 : nowMin;
+      window.__PICK_MS = pickMs == null ? 0 : pickMs;   // 抽一個的動畫：測試預設不等   // 「現在」固定成中午，測試不受跑的時間影響
       if (geo) window.__GEO = geo;
       if (storage) for (const [k, v] of Object.entries(storage)) window.localStorage.setItem(k, v);   // 模擬上次來過
       window.__scrolls = [];

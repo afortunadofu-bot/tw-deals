@@ -74,6 +74,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 
 ## 版本紀錄
 
+- 2026-11-12：抽一個骰子動畫（rollDice，window.__PICK_MS 給測試設 0）；即期品卡片改 .mini 樣式（即期品打折中、幾折、到幾點剩多久）；.rail／.now-row 加 scroll-padding 不貼邊；/api/pulse 多回 hot（最近 7 天 o: 點開最多 5 個），跑馬燈 feedItems() 跟最近動態輪流、第一名每隔一則出現；投稿快捷按鈕實心品牌色；說明頁拿掉自己的深淺色按鈕
 - 2026-11-12：修正管理員切換使用者／沒登入畫面回來收藏被舊快照蓋掉（切換時重新抓 /api/me，收藏變動同步 REAL_ME）
 - 2026-11-12：詳細頁推薦卡片等高（grid-auto-rows:1fr、標題最多兩行、日期一行省略）
 - 2026-11-12：回報表單拿掉聯絡欄位，登入的自動附帳號（表單上寫出是哪個信箱）；`GET /api/my-feedback` 我的回報（處理進度）；管理員意見回饋顯示名字＋信箱；深淺色在頁面之間同步（pageshow／storage／visibilitychange 重新套用，說明頁一樣）
