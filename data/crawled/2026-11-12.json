@@ -645,5 +645,530 @@
   "source_url": "https://www.setn.com/news/1937234",
   "source_tier": 2,
   "content_hash": "3b32a3b094b290d685c7f84c1416e3ef5d37c878"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "經典拿鐵、美式任2杯95元",
+  "detail": "門市限定。特大經典美式、特大經典拿鐵、中杯單品美式、中杯單品拿鐵皆任2杯95元；大杯仙女醇奶茶2杯65元；霜淇淋2支55元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-13",
+  "ends_at": "2026-11-17",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6891616",
+  "source_tier": 2,
+  "content_hash": "59d032638ff69e8ff694658e33e4933304c02b0f"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "倍熱極纖錠、船井EX GOLD買1送1",
+  "detail": "APP優惠趣。倍熱極纖錠、船井食事對策EX GOLD買1送1（原價79元）",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需下載全家APP",
+  "starts_at": "2026-11-09",
+  "ends_at": "2026-11-13",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6891616",
+  "source_tier": 2,
+  "content_hash": "5ffe7c0134d633c347730edd25e890c4a517bf43"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "LINE禮物精品美式、拿鐵買1送1",
+  "detail": "LINE禮物電子票券。特大杯熱厚乳拿鐵、大杯熱琥珀小葉奶茶、大杯熱精品美式、大杯熱精品拿鐵、特大杯熱濃萃美式、大杯熱咖啡珍珠歐蕾買1送1",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需透過LINE禮物購買",
+  "starts_at": "2026-11-12",
+  "ends_at": null,
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6891616",
+  "source_tier": 2,
+  "content_hash": "af8574dabc032a156916dbae0f697656e708e59d"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "香鑽水果茶買2送2、指定咖啡10元多一杯",
+  "detail": "門市限定。精品香椰厚拿鐵10元多一杯；醇濃伯爵紅茶拿鐵2杯99元；黑糖粉粿冬瓜拿鐵／榛果摩卡高蛋白拿鐵特價59元；香鑽水果茶買2送2；杏仁豆腐冰沙、咖啡珍珠歐蕾第2杯10元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-13",
+  "ends_at": "2026-11-15",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6891616",
+  "source_tier": 2,
+  "content_hash": "0d647c2690b75e96e42412b6214d8b07f2b6fbb3"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "APP美式、厚乳拿鐵買11送11",
+  "detail": "琥珀小葉紅茶／梔子花青茶、特大杯美式、特大杯厚乳拿鐵買11送11",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需下載7-11 APP",
+  "starts_at": "2026-11-03",
+  "ends_at": "2026-11-12",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6891616",
+  "source_tier": 2,
+  "content_hash": "11f1fec95de2ac7c1dd5bcff9bce3fa7ebe11534"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "APP指定咖啡多杯組711元",
+  "detail": "大杯卡布奇諾19杯、特選美式／拿鐵16杯、風味飲指定冰飲14杯、西西里風檸檬咖啡13杯、中杯精品馥芮白／拿鐵11杯、琥珀小葉奶茶／梔子花奶青18杯，皆711元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "需下載7-11 APP",
+  "starts_at": "2026-11-03",
+  "ends_at": "2026-11-12",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6891616",
+  "source_tier": 2,
+  "content_hash": "30a979a7a36fb2fca6aecd5a585e47b2e5420157"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "APP濃萃拿鐵11杯450元",
+  "detail": "大杯濃萃拿鐵／美式11杯450元；特大杯拿鐵11杯540元；風味飲指定熱飲11杯490元；蕎麥奶茶／黑糖粉粿蕎麥茶11杯570元；大杯燕麥拿鐵11杯570元；香鑽水果茶11杯490元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "需下載7-11 APP",
+  "starts_at": "2026-11-13",
+  "ends_at": "2026-11-21",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6891616",
+  "source_tier": 2,
+  "content_hash": "4b59cf875d209946c0a7e0d5d4ba42fe968e9c75"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "APP美式、拿鐵買11送11",
+  "detail": "大杯重乳拿鐵、特大杯美式、特大杯拿鐵、特大杯四季春／紅玉紅茶買11送11",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需下載萊爾富APP",
+  "starts_at": "2026-11-10",
+  "ends_at": "2026-11-12",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6891616",
+  "source_tier": 2,
+  "content_hash": "5450dcc2667b05eba0de2344a88ed0e21ee59332"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "APP美式38杯加茶葉蛋38顆1111元",
+  "detail": "大杯美式38杯＋茶葉蛋38顆1111元；大杯拿鐵30杯＋茶葉蛋30顆1111元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "需下載萊爾富APP",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-12-08",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6891616",
+  "source_tier": 2,
+  "content_hash": "4b3509d317e5cf1ad657d4f287e6cc55af5740fd"
+ },
+ {
+  "brand_name": "美廉社",
+  "category": "量販超市",
+  "title": "APP美式、鮮奶拿鐵買5送5",
+  "detail": "大杯／特大杯美式、大杯鮮奶拿鐵、大杯濃萃美式、大杯濃萃鮮奶拿鐵買5送5；大杯沖繩黑糖奶茶買1送1",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需下載美廉社APP",
+  "starts_at": "2026-10-28",
+  "ends_at": "2026-11-24",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6891616",
+  "source_tier": 2,
+  "content_hash": "e4ac958bf3a945251b1113aeb8f59e8067ddd6c0"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "量販超市",
+  "title": "精品美式14杯369元",
+  "detail": "分批取。精品美式14杯369元；小農拿鐵10杯369元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "需使用全聯APP分批取",
+  "starts_at": "2026-10-16",
+  "ends_at": "2026-12-31",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6891616",
+  "source_tier": 2,
+  "content_hash": "bb9fe8dc0b54fe8deb9180bb45ae08184e7a5896"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "量販超市",
+  "title": "平價蔬菜特價 金針菇每包10元",
+  "detail": "全聯、大全聯門市響應北農平價供應，共11款蔬菜特價：金針菇(約200g)10元、蘿蔔(約600g)45元、紅蘿蔔產銷履歷(約600g)39元、慶全紫心地瓜(約500g)58元、鮮香菇(約200g)58元；鮮採香菇、秀珍菇、黑木耳、杏鮑菇單包38元，任選3包108元；小黃瓜(約300g)39元、溫室小黃瓜產銷履歷(約300g)42元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-12",
+  "ends_at": "2026-11-19",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1937708",
+  "source_tier": 2,
+  "content_hash": "15cb2150f6b5baddd0c9f8b723435abc25c51741"
+ },
+ {
+  "brand_name": "愛買",
+  "category": "量販超市",
+  "title": "弘前蘋果特色料理最低69元",
+  "detail": "「2026弘前市文化物產嘉年華」，推出弘前蘋果酥脆炸豬排、蘋果咖哩豬排便當、弘前黃金酥香蘋果派等料理，最低69元；另有弘前直送土岐蘋果、紅顏姬、名月蘋果。於愛買水湳店、桃園店舉辦",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-14",
+  "ends_at": "2026-11-24",
+  "regions": [
+   "台中市",
+   "桃園市"
+  ],
+  "venue_name": "愛買水湳店、愛買桃園店",
+  "meal_slots": [
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1937708",
+  "source_tier": 2,
+  "content_hash": "710ca4915d0eb4c798f3af7248beae0179dabd84"
+ },
+ {
+  "brand_name": "展昭國際企業股份有限公司",
+  "category": "特賣會",
+  "title": "2026 台北國際酒展",
+  "detail": "展出時間 2026/11/13～11/16，每日 10:00～18:00。入場方式及是否開放兒童入場請洽主辦單位（02-26596000）。現場展售，優惠以主辦單位公告為準",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-13",
+  "ends_at": "2026-11-16",
+  "regions": [
+   "台北市"
+  ],
+  "venue_name": "南港展覽館2館（台北市南港區經貿二路 1 號）",
+  "meal_slots": [],
+  "time_from": "10:00",
+  "time_to": "18:00",
+  "source_url": "https://www.twtc.com.tw/exhibition_more.aspx?p=home&id=30242",
+  "source_tier": 1,
+  "content_hash": "bdea2bc64301170284f4f62d1f2c5e6668fb7669"
+ },
+ {
+  "brand_name": "展昭國際企業",
+  "category": "特賣會",
+  "title": "2026臺灣茶業博覽會、食品暨設備展、國際咖啡展",
+  "detail": "2026臺灣茶業博覽會、2026臺灣國際食品暨設備展、2026臺灣國際咖啡展聯合展出，展出時間每日10:00~18:00，地點南港展覽館1館。入場方式及是否開放兒童入場請洽主辦單位。現場展售，優惠以主辦單位公告為準",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-13",
+  "ends_at": "2026-11-16",
+  "regions": [
+   "台北市"
+  ],
+  "venue_name": "南港展覽館1館（台北市南港區經貿二路 1 號）",
+  "meal_slots": [],
+  "time_from": "10:00",
+  "time_to": "18:00",
+  "source_url": "https://www.twtc.com.tw/exhibition_more.aspx?p=home&id=31050",
+  "source_tier": 1,
+  "content_hash": "5b0017407412969013546b31f34518f410a14597"
+ },
+ {
+  "brand_name": "東芳閎生活科技有限公司",
+  "category": "特賣會",
+  "title": "台灣美容美髮美材化妝品國際專業展",
+  "detail": "展出時間 2026/12/17～12/20，每日 10:00～18:00。入場方式及是否開放兒童入場請洽主辦單位（05-2863907）。現場展售，優惠以主辦單位公告為準",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-17",
+  "ends_at": "2026-12-20",
+  "regions": [
+   "台北市"
+  ],
+  "venue_name": "台北世貿一館（台北市信義路五段 5 號）",
+  "meal_slots": [],
+  "time_from": "10:00",
+  "time_to": "18:00",
+  "source_url": "https://www.twtc.com.tw/exhibition_more.aspx?p=home&id=31781",
+  "source_tier": 1,
+  "content_hash": "a4a4545c243cfadd21d687b536ca40455db86a03"
+ },
+ {
+  "brand_name": "台灣區玩具暨孕嬰童用品工業同業公會",
+  "category": "特賣會",
+  "title": "第39屆台北國際婦幼用品展(冬季)",
+  "detail": "第39屆台北國際婦幼(孕、嬰、童)用品展(冬季)暨台北兒童博覽會(冬季)，展出時間 2026/12/25–12/28 每日 10:00–18:00。入場方式及是否開放兒童入場請洽主辦單位。現場展售，優惠以主辦單位公告為準",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-25",
+  "ends_at": "2026-12-28",
+  "regions": [
+   "台北市"
+  ],
+  "venue_name": "台北世貿一館（台北市信義路五段 5 號）",
+  "meal_slots": [],
+  "time_from": "10:00",
+  "time_to": "18:00",
+  "source_url": "https://www.twtc.com.tw/exhibition_more.aspx?p=home&id=28326",
+  "source_tier": 1,
+  "content_hash": "fbcec257222cf3e221ac191623cc3ea46c9a2154"
+ },
+ {
+  "brand_name": "揆眾展覽事業股份有限公司",
+  "category": "特賣會",
+  "title": "台北國際冬季旅展暨健康素食展",
+  "detail": "第十七屆台北國際冬季旅展、2026第二十九屆台北國際健康素食展、2026第二十九屆佛教文物、佛事用品暨雕刻藝品展同場舉辦，展出時間 2026/12/25～12/28 每日 10:00～18:00。入場方式及是否開放兒童入場請洽主辦單位（02-27979559）。現場展售，優惠以主辦單位公告為準",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-25",
+  "ends_at": "2026-12-28",
+  "regions": [
+   "台北市"
+  ],
+  "venue_name": "台北世貿一館（台北市信義路五段 5 號）",
+  "meal_slots": [],
+  "time_from": "10:00",
+  "time_to": "18:00",
+  "source_url": "https://www.twtc.com.tw/exhibition_more.aspx?p=home&id=30570",
+  "source_tier": 1,
+  "content_hash": "28fd42fd04d4d2b12cc3de7df3b5b855cd7729c3"
+ },
+ {
+  "brand_name": "歡樂世界麥哥全省家具名床展",
+  "category": "特賣會",
+  "title": "南科名床特賣會",
+  "detail": "展出多款名床、床頭、床底，現場可試躺體驗，無強迫推銷。展期每天 10:00–20:00。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-09",
+  "ends_at": "2026-11-22",
+  "regions": [
+   "台南市"
+  ],
+  "venue_name": "park17商場（台南市新市區豐華里南科路三段17號2F）",
+  "meal_slots": [],
+  "time_from": "10:00",
+  "time_to": "20:00",
+  "source_url": "https://www.accupass.com/event/2610291510477940348440",
+  "source_tier": 1,
+  "content_hash": "272c063bac68bde4a94b73a134fa76eb8bcc1c20"
+ },
+ {
+  "brand_name": "AJ2 愛家概念",
+  "category": "特賣會",
+  "title": "AJ2 開倉特賣會 最低 5 折起",
+  "detail": "首度限時開倉，現場有經典絕版品、風格傢俱與沙發，現貨限量釋出，最低 5 折起。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-07-18",
+  "ends_at": "2026-12-31",
+  "regions": [
+   "新北市"
+  ],
+  "venue_name": "AJ2 開倉特賣會場（新北市板橋區長江路二段 183 號）",
+  "meal_slots": [],
+  "time_from": "11:00",
+  "time_to": "18:30",
+  "source_url": "https://www.accupass.com/event/2606240902461100854486",
+  "source_tier": 1,
+  "content_hash": "0d4d03f358fefd0830b214eb487dadfbe9eeca7c"
+ },
+ {
+  "brand_name": "中華民國玉石協會",
+  "category": "特賣會",
+  "title": "玉石協會年度出清特賣會",
+  "detail": "中華民國玉石協會年度出清特賣，玉石相關商品出清，適合同行交流選貨；活動時間 11/13 14:00–17:30，文章未寫明折扣幅度及是否需預約。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-13",
+  "ends_at": "2026-11-13",
+  "regions": [
+   "台北市"
+  ],
+  "venue_name": "小樹屋 大葉桉（台北市民權西路20號2樓）",
+  "meal_slots": [],
+  "time_from": "14:00",
+  "time_to": "17:30",
+  "source_url": "https://www.accupass.com/event/2610290410156031215860",
+  "source_tier": 1,
+  "content_hash": "bad37afb723a86fe9b66f77cae37f804369c9ce2"
+ },
+ {
+  "brand_name": "誠品書店",
+  "category": "特賣會",
+  "title": "誠品書店舊書拍賣會 全場3折起",
+  "detail": "中外文圖書、文具禮品、童書玩具、雜誌黑膠，全場最低3折起；自由入場免預約。活動時間11/11 11:00至11/29 21:30。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-11",
+  "ends_at": "2026-11-29",
+  "regions": [
+   "台中市"
+  ],
+  "venue_name": "中友百貨C棟13F國際大廳（台中市北區三民路161號C棟13F）",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.accupass.com/event/2610270216171334762541",
+  "source_tier": 1,
+  "content_hash": "04394f064b4560d0c5dc13bf65556a412ea5310d"
  }
 ]
