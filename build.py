@@ -95,7 +95,9 @@ def info_page(title: str, desc: str, body: str) -> str:
 <main class="wrap">
 {body}
 </main>
-<script>document.getElementById('themeT').onclick=function(){{var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{{localStorage.setItem('twdeals.theme',n)}}catch(e){{}}}};</script>
+<script>function twTheme(){{try{{var t=localStorage.getItem('twdeals.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}}catch(e){{}}}}
+addEventListener('pageshow',twTheme);addEventListener('storage',function(e){{if(e.key==='twdeals.theme')twTheme()}});document.addEventListener('visibilitychange',function(){{if(!document.hidden)twTheme()}});
+document.getElementById('themeT').onclick=function(){{var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{{localStorage.setItem('twdeals.theme',n)}}catch(e){{}}}};</script>
 <footer class="wrap">{FOOT_NAV}好康地圖・小數據所・分店位置資料 © OpenStreetMap contributors（ODbL）</footer>
 </body>
 </html>

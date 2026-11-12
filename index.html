@@ -680,6 +680,11 @@ html.reviewing .toast{bottom:24px}
 .fb-l{display:block;font-size:13.5px;font-weight:600;margin:10px 0 0}
 .fb-l select{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font:inherit;font-size:15px}
 .fb-l textarea,.fb-l input{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font:inherit;font-size:15px;font-weight:400}
+.fb-who{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:8px 10px;margin:10px 0 0}
+.myfb{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px;max-height:55vh;overflow:auto}
+.myfb li{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.myfb small{color:var(--muted);margin-left:6px}
+.myfb p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;font-size:14px}
 .fb-c{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin-top:10px}
 .fb-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
 .fbi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
@@ -915,6 +920,14 @@ html.reviewing .toast{bottom:24px}
     <div class="fb-acts"><button type="button" class="btn ghost" id="codeCancel">算了</button><button type="submit" class="btn primary" id="codeSend">分享</button></div>
   </form>
 </div>
+<div class="overlay" id="myFbDlg" hidden role="dialog" aria-modal="true" aria-labelledby="myFbTitle">
+  <div class="modal fb-modal">
+    <h2 id="myFbTitle">我的回報</h2>
+    <p class="fb-sub">你送過的問題跟建議。處理好了會標「處理好了」。</p>
+    <div id="myFbList"></div>
+    <div class="fb-acts"><button type="button" class="btn ghost" id="myFbClose">關掉</button></div>
+  </div>
+</div>
 <div class="overlay" id="fbDlg" hidden role="dialog" aria-modal="true" aria-labelledby="fbTitle">
   <form class="modal fb-modal" id="fbForm" novalidate>
     <h2 id="fbTitle">回報問題／給建議</h2>
@@ -925,7 +938,7 @@ html.reviewing .toast{bottom:24px}
       <label><input type="radio" name="fbKind" value="other"> 其他</label>
     </div>
     <label class="fb-l">想說什麼<textarea id="fbText" rows="5" maxlength="1000" placeholder="例如：按了「選日期」會跳掉；希望可以照捷運站找…"></textarea></label>
-    <label class="fb-l">想收到回覆的話，留 Email 或 IG（不填也可以）<input id="fbContact" maxlength="100" autocomplete="email"></label>
+    <p class="fb-who" id="fbWho"></p>
     <label class="fb-c"><input type="checkbox" id="fbCtx" checked> 附上我現在看的頁面和手機型號，幫忙找問題</label>
     <p class="form-msg" id="fbErr" role="alert"></p>
     <div class="fb-acts"><button type="button" class="btn ghost" id="fbCancel">算了</button><button type="submit" class="btn primary" id="fbSend">送出</button></div>
@@ -1475,10 +1488,10 @@ function renderCodesAdmin(){
 /* ---- 意見回饋（管理員）：新的排前面，看完按「處理好了」 ---- */
 const FB_KIND = {bug: '網站有問題', idea: '建議', other: '其他'};
 function renderFeedbackAdmin(){
-  $('#rvNote').textContent = '大家從「我的 → 回報問題／給建議」送來的。有留聯絡方式的可以回覆；看完按「處理好了」。';
+  $('#rvNote').textContent = '大家從「我的 → 回報問題／給建議」送來的。有登入的會寫帳號名字跟信箱；看完按「處理好了」，對方在「我的 → 我的回報」就看得到。';
   const items = RV.fb || [];
   $('#reviewList').innerHTML = items.length ? items.map(f => `<article class="fbi${f.status === 'done' ? ' done' : ''}" data-fbid="${esc(f.id)}">
-      <div class="rv-meta"><span class="tag ${f.kind === 'bug' ? 'soon' : 'auto'}">${esc(FB_KIND[f.kind] || f.kind)}</span> ${esc(ago(f.created_at))}${f.by ? '・' + esc(f.by) : ''}</div>
+      <div class="rv-meta"><span class="tag ${f.kind === 'bug' ? 'soon' : 'auto'}">${esc(FB_KIND[f.kind] || f.kind)}</span> ${esc(ago(f.created_at))}${f.by ? '・' + esc(f.by) : '・沒登入'}${f.by_email && f.by_email !== f.by ? `（${esc(f.by_email)}）` : ''}</div>
       <p>${esc(f.message)}</p>
       ${f.contact ? `<div class="rv-meta">聯絡：${esc(f.contact)}</div>` : ''}
       ${f.page || f.ua ? `<div class="rv-meta">頁面：${esc(f.page || '—')}・裝置：${esc(f.ua.slice(0, 80))}</div>` : ''}
@@ -2354,6 +2367,7 @@ function renderMe(){
     ${li('submit', '投稿優惠', '看到網站上沒有的優惠，告訴大家')}
     ${li('code', '分享折扣碼', '肯德基代碼、外送新戶碼、App 優惠碼…')}
     ${li('feedback', '回報問題／給建議', '網站哪裡怪怪的、想要什麼功能')}
+    ${USER ? li('myfb', '我的回報', '送過的問題、建議處理好了沒') : ''}
     ${li('coffee', '☕ 請我喝杯咖啡', '覺得好用的話，支持一下')}
     ${li('install', '加到手機主畫面', '下次一按就開')}
     ${li('share', '分享好康地圖給朋友')}
@@ -2369,6 +2383,7 @@ function meAction(k){
   if (k === 'review') openReview();
   if (k === 'submit') $('#submitBtn').click();
   if (k === 'feedback') openFeedback();
+  if (k === 'myfb') openMyFeedback();
   if (k === 'code') openCodeForm();
   if (k === 'coffee') openCoffee();
   if (k === 'share') $('#shareSite').click();
@@ -2378,9 +2393,23 @@ function meAction(k){
 /* ---- 回報問題／給建議：不用登入；附上頁面跟裝置可以不勾 ---- */
 function openFeedback(){
   $('#fbErr').textContent = '';
+  $('#fbWho').textContent = USER ? `會自動附上你的帳號（${USER.email || USER.name || ''}）。處理好了，在「我的 → 我的回報」看得到。`
+    : '不用登入也可以送。登入再送的話，處理進度在「我的 → 我的回報」看得到。';
   $('#fbDlg').hidden = false;
   try { $('#fbText').focus(); } catch {}
 }
+async function openMyFeedback(){
+  const box = $('#myFbList');
+  box.innerHTML = '<p class="rv-meta">讀取中…</p>';
+  $('#myFbDlg').hidden = false;
+  try {
+    const d = await api('my-feedback');
+    box.innerHTML = d.items.length ? `<ul class="myfb">${d.items.map(f => `<li><span class="tag ${f.status === 'done' ? 'auto' : 'soon'}">${f.status === 'done' ? '處理好了' : '收到了，還在看'}</span>
+      <small>${esc(FB_KIND[f.kind] || '')}・${esc(ago(f.created_at))}</small><p>${esc(f.message)}</p></li>`).join('')}</ul>`
+      : '<p class="rv-meta">還沒有送過回報。</p>';
+  } catch (error) { box.innerHTML = `<p class="rv-meta">讀不到：${esc(zhErr(error))}</p>`; }
+}
+
 async function sendFeedback(){
   const kind = (document.querySelector('input[name="fbKind"]:checked') || {}).value;
   const message = $('#fbText').value.trim();
@@ -2389,10 +2418,10 @@ async function sendFeedback(){
   const ctx = $('#fbCtx').checked;
   $('#fbSend').disabled = true;
   try {
-    await api('feedback', {kind, message, contact: $('#fbContact').value.trim(), page: ctx ? location.pathname + location.search : '',
+    await api('feedback', {kind, message, contact: '', page: ctx ? location.pathname + location.search : '',
       ua: ctx ? navigator.userAgent.slice(0, 200) : ''});
-    $('#fbDlg').hidden = true; $('#fbText').value = ''; $('#fbContact').value = '';
-    toast('收到了，謝謝你！每一則我都會看');
+    $('#fbDlg').hidden = true; $('#fbText').value = '';
+    toast(USER ? '收到了，謝謝你！處理好了在「我的 → 我的回報」看得到' : '收到了，謝謝你！每一則我都會看');
     track('btn:feedback');
   } catch (error) { $('#fbErr').textContent = '沒送出去：' + zhErr(error); }
   finally { $('#fbSend').disabled = false; }
@@ -3393,6 +3422,7 @@ function initDetail(){
   $('#codeDlg').addEventListener('click', e => { if (e.target.id === 'codeDlg') $('#codeDlg').hidden = true; });
   $('#codeForm').addEventListener('submit', e => { e.preventDefault(); sendCode(); });
   $('#fbFoot').addEventListener('click', openFeedback);
+  $('#myFbDlg').addEventListener('click', e => { if (e.target.id === 'myFbDlg' || e.target.closest('#myFbClose')) $('#myFbDlg').hidden = true; });
   $('#fbCancel').addEventListener('click', () => { $('#fbDlg').hidden = true; });
   $('#fbDlg').addEventListener('click', e => { if (e.target.id === 'fbDlg') $('#fbDlg').hidden = true; });
   $('#fbForm').addEventListener('submit', e => { e.preventDefault(); sendFeedback(); });
@@ -3449,6 +3479,17 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL_EVT =
 /* ---- 外觀：跟手機一樣／淺色／深色（不用登入，記在這台裝置） ---- */
 let THEME = '';
 try { THEME = localStorage.getItem('twdeals.theme') || ''; } catch {}
+function applyStoredTheme(){
+  let v = '';
+  try { v = localStorage.getItem('twdeals.theme') || ''; } catch {}
+  if (v === THEME && (document.documentElement.dataset.theme || '') === v) return;
+  THEME = v === 'light' || v === 'dark' ? v : '';
+  if (THEME) document.documentElement.dataset.theme = THEME; else delete document.documentElement.dataset.theme;
+  if (sheetOpen() && document.documentElement.classList.contains('sheet-me')) renderMe();
+}
+addEventListener('pageshow', applyStoredTheme);                                  // 按返回從即期品頁回來（瀏覽器直接拿快取的頁面）
+addEventListener('storage', e => { if (e.key === 'twdeals.theme') applyStoredTheme(); });   // 另一個分頁改了
+document.addEventListener('visibilitychange', () => { if (!document.hidden) applyStoredTheme(); });
 function setTheme(v){
   THEME = v === 'light' || v === 'dark' ? v : '';
   if (THEME) document.documentElement.dataset.theme = THEME; else delete document.documentElement.dataset.theme;

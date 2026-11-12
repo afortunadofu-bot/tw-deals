@@ -627,13 +627,19 @@ export async function handle(req, env, deps = {}) {
         .bind(kind, message, contact, page, ua, user ? user.id : null).run();
       return json({ok: true});
     }
+    /* 我的回報：登入的人看得到自己送過的、處理好了沒（不用另外回信） */
+    if (path === 'my-feedback' && req.method === 'GET') {
+      needUser();
+      const r = await db.prepare('select id, kind, message, status, created_at from feedback where user_id = ? order by created_at desc, id desc limit 30').bind(user.id).all();
+      return json({items: r.results});
+    }
     if (path === 'feedback' && req.method === 'GET') {
       await needAdmin();
       const r = await db.prepare(`select f.*, u.name as by_name, u.email as by_email from feedback f left join users u on u.id = f.user_id
           order by f.status = 'new' desc, f.created_at desc limit 200`).all();
       const c = await db.prepare("select count(*) as n from feedback where status = 'new'").first();
       return json({items: r.results.map(x => ({id: x.id, kind: x.kind, message: x.message, contact: x.contact, page: x.page, ua: x.ua,
-        status: x.status, created_at: x.created_at, by: x.by_name || x.by_email || ''})), new: c.n});
+        status: x.status, created_at: x.created_at, by: x.by_name || x.by_email || '', by_email: x.by_email || ''})), new: c.n});
     }
     if (path === 'feedback-done' && req.method === 'POST') {
       await needAdmin();

@@ -7,7 +7,7 @@ const row = (id, title, extra = {}) => ({
 });
 
 function fakeApi({ offers = [], user = null, admin = false, favorites = [], pending = [], approved = [], rejected = [], mine = [],
-  stores = null, fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z', since = null, changes = [], submitApproved = false, pulse = null, proposals = [], trust = null, proposeApplied = false, crawlAuto = false, stats = null, codes = [], codesAdmin = [] } = {}) {
+  stores = null, fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z', since = null, changes = [], submitApproved = false, pulse = null, proposals = [], trust = null, proposeApplied = false, crawlAuto = false, stats = null, codes = [], codesAdmin = [], myFeedback = [] } = {}) {
   const lists = {
     pending: pending.map(o => ({ status: 'pending', ...o })),
     approved: approved.map(o => ({ status: 'approved', ...o })),
@@ -36,6 +36,7 @@ function fakeApi({ offers = [], user = null, admin = false, favorites = [], pend
     if (path === 'changes') return res(200, { items: changes });
     if (path === 'vote') { log.votes = (log.votes || []).concat([body]); return res(200, { ok: true }); }
     if (path === 'ping') { log.pings = (log.pings || []).concat([body]); return res(200, { ok: true }); }
+    if (path === 'my-feedback') return state.user ? res(200, { items: myFeedback }) : res(401, { error: '要先登入' });
     if (path === 'feedback' && body) { log.feedback = (log.feedback || []).concat([body]); return res(200, { ok: true }); }
     if (path === 'codes') return res(200, { items: codes });
     if (path === 'code-vote') { log.codeVotes = (log.codeVotes || []).concat([body]); return res(200, { ok: true }); }

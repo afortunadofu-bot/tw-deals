@@ -97,7 +97,9 @@ footer{color:var(--muted);font-size:13px;padding:0 0 40px}
 </section>
 
 </main>
-<script>document.getElementById('themeT').onclick=function(){var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('twdeals.theme',n)}catch(e){}};</script>
+<script>function twTheme(){try{var t=localStorage.getItem('twdeals.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}catch(e){}}
+addEventListener('pageshow',twTheme);addEventListener('storage',function(e){if(e.key==='twdeals.theme')twTheme()});document.addEventListener('visibilitychange',function(){if(!document.hidden)twTheme()});
+document.getElementById('themeT').onclick=function(){var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('twdeals.theme',n)}catch(e){}};</script>
 <footer class="wrap"><nav class="foot-nav" aria-label="網站資訊"><a href="/guide">常見優惠</a><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>好康地圖・小數據所・分店位置資料 © OpenStreetMap contributors（ODbL）</footer>
 </body>
 </html>

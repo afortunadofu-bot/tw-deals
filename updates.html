@@ -56,6 +56,7 @@ footer{color:var(--muted);font-size:13px;padding:0 0 40px}
 <main class="wrap">
 <h1>更新紀錄</h1>
 <p class="updated">好康地圖每次改了什麼，都記在這裡。由新到舊。</p>
+<section class="upd"><div class="d">2026-11-12</div><h2>回報問題不用留聯絡方式；登入的話看得到處理進度</h2><ul><li>回報問題、給建議不用再填 Email 或 IG；有登入的話會自動附上你的帳號</li><li>「我的 → 我的回報」看得到你送過的，處理好了會標出來</li><li>在「常見優惠」頁換了深淺色，回到首頁也會跟著換</li></ul></section>
 <section class="upd"><div class="d">2026-11-12</div><h2>「常見優惠」頁右上角可以切淺色／深色</h2><ul><li>即期品打折時段那一頁右上角多了「◐ 深淺色」，跟網站的設定同步</li></ul></section>
 <section class="upd"><div class="d">2026-11-12</div><h2>🎲 骰子可以先選想吃什麼、預算，也能從收藏抽</h2><ul><li>按下面中間的骰子，會先跳出「抽一個」：選從全部、我的收藏、我附近抽，再選想吃什麼跟預算，按一下就抽</li><li>從收藏抽也會照你選的條件，例如只抽收藏裡的咖啡</li></ul></section>
 <section class="upd"><div class="d">2026-11-12</div><h2>手機主畫面的圖示改成圓角</h2><ul><li>加到主畫面的圖示改成圓角、淡橘色底，不會再是一塊方方的白底；已經加過的，刪掉再加一次就會換新的</li></ul></section>
@@ -83,7 +84,9 @@ footer{color:var(--muted);font-size:13px;padding:0 0 40px}
 <section class="upd"><div class="d">2026-11-10</div><h2>大家都能回報優惠有錯、要下架；看得到幾人收藏、現在幾人在看</h2><ul><li>卡片右上角 ⚑：內容有錯可以提議修改，活動結束了可以回報下架，寫一下理由跟在哪裡看到的，看過就會更新</li><li>卡片可以分享給朋友，連結打開會直接跳到那張卡片；「幾點吃」可以選好幾個，「哪一天」可以選日期</li><li>卡片寫出幾人收藏、可以照收藏數排；上次來之後新上架的標「新」；上面看得到現在大約幾人在看、最近有人收藏了什麼</li><li>同一個優惠被好幾篇新聞寫，以前會出現好幾張，現在只留一張</li></ul></section>
 <section class="upd"><div class="d">2026-11-10</div><h2>好康地圖上線</h2><ul><li>全台超商、手搖飲、速食、咖啡、餐廳的限時優惠，每天從新聞整理，過期的自動拿掉</li><li>可以照吃什麼、幾點吃、哪一天、哪個縣市找；可以看地圖、找離你最近的分店</li><li>用 Google 登入可以收藏，換手機也還在；看到網站上沒有的優惠可以投稿</li></ul></section>
 </main>
-<script>document.getElementById('themeT').onclick=function(){var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('twdeals.theme',n)}catch(e){}};</script>
+<script>function twTheme(){try{var t=localStorage.getItem('twdeals.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}catch(e){}}
+addEventListener('pageshow',twTheme);addEventListener('storage',function(e){if(e.key==='twdeals.theme')twTheme()});document.addEventListener('visibilitychange',function(){if(!document.hidden)twTheme()});
+document.getElementById('themeT').onclick=function(){var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('twdeals.theme',n)}catch(e){}};</script>
 <footer class="wrap"><nav class="foot-nav" aria-label="網站資訊"><a href="/guide">常見優惠</a><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>好康地圖・小數據所・分店位置資料 © OpenStreetMap contributors（ODbL）</footer>
 </body>
 </html>

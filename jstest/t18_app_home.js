@@ -89,11 +89,11 @@ module.exports = async function () {
   check('寫太短：提醒、不送', /多寫幾個字/.test($('#fbErr').textContent) && !(api.log.calls || []).some(u => u === '/api/feedback'));
   A.doc.querySelector('input[name="fbKind"][value="idea"]').checked = true;
   $('#fbText').value = '希望可以照捷運站找優惠';
-  $('#fbContact').value = '@me';
+  check('表單不再要留聯絡方式；登入的人寫會自動附上帳號', !$('#fbContact') && /自動附上你的帳號（me@example.com）/.test($('#fbWho').textContent));
   $('#fbForm').dispatchEvent(new A.win.Event('submit', { cancelable: true }));
   await sleep(20);
   check('送出：表單關掉、說謝謝、送到後端（類型、內容、聯絡、頁面）', fb.hidden && /收到了/.test($('#toast').textContent) && api.log.feedback &&
-    api.log.feedback[0].kind === 'idea' && api.log.feedback[0].message === '希望可以照捷運站找優惠' && api.log.feedback[0].contact === '@me' && api.log.feedback[0].page.startsWith('/'), api.log.feedback, $('#toast').textContent);
+    api.log.feedback[0].kind === 'idea' && api.log.feedback[0].message === '希望可以照捷運站找優惠' && api.log.feedback[0].page.startsWith('/'), api.log.feedback, $('#toast').textContent);
   click(A.win, $('#fbFoot'));
   check('頁尾也有「回報問題／給建議」', !fb.hidden);
   click(A.win, $('#fbCancel'));

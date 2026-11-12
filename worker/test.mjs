@@ -244,6 +244,10 @@ ok('同一個人一天最多 10 則', r.status === 429);
 raw.exec("insert into feedback(kind, message, created_at) values ('idea', '昨天的', strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-2 days'))");
 r = await call('GET', 'feedback');
 ok('沒登入看不到回饋', r.status === 401);
+r = await call('GET', 'my-feedback', { cookie: A.cookie });
+ok('我的回報：只看得到自己送的、有處理狀態', r.status === 200 && r.data.items.length === 10 && r.data.items.every(x => x.status === 'new') && !('user_id' in r.data.items[0]));
+r = await call('GET', 'my-feedback');
+ok('沒登入看不到我的回報', r.status === 401);
 
 console.log('worker：大家分享的折扣碼');
 r = await call('POST', 'code', { body: { brand: '肯德基', code: '26851', what: '炸雞兩塊＋薯餅 100 元' } });
