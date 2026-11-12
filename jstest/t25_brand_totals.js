@@ -21,6 +21,11 @@ module.exports = async function () {
   check('首頁「好康地圖到現在」：累計優惠、來過人次、會員、收藏、回報', tot && /1,234/.test(tot.textContent) && /7,890/.test(tot.textContent) &&
     /56/.test(tot.textContent) && /累計整理的優惠/.test(tot.textContent) && /位會員/.test(tot.textContent), tot && tot.textContent);
 
+  check('沒到門檻的先藏起來（回報 45 次＜50）', !/回報還能用嗎/.test(tot.textContent) && /次收藏/.test(tot.textContent));
+  const S = await boot({ fetchImpl: fakeApi({ offers, pulse: { ...pulse, totals: { offers: 218, users: 1, visits: 21, favs: 1, reports: 1 } } }).fetch });
+  await sleep(30);
+  const st = S.doc.querySelector('#rails .totals');
+  check('數字都很小：只顯示累計整理的優惠', st && /218/.test(st.textContent) && st.children.length === 1, st && st.textContent);
   // 點店名 → 店家頁
   click(A.win, A.doc.querySelector('.card[data-id="1"] [data-brand]'));
   check('點卡片上的店名：只剩這家（7-ELEVEN、7-11 算同一家），之後開始的也列', JSON.stringify(titles(A.doc).sort()) === JSON.stringify(['下週開始的霜淇淋', '拿鐵第二杯半價', '美式買一送一'].sort()), titles(A.doc));

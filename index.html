@@ -2103,9 +2103,12 @@ function statsHtml(){
   const t = (PULSE && PULSE.totals) || null;
   if (!LIVE || !t) return '';
   const fmt = n => Number(n || 0).toLocaleString('en-US');
+  // 數字小的先藏起來（celine 2026-11-12）：每一項到門檻才出現，累計優惠一開始就夠多所以一直顯示
+  const items = [['offers', '累計整理的優惠', 0], ['visits', '人次來過', 300], ['users', '位會員', 50], ['favs', '次收藏', 100], ['reports', '次回報還能用嗎', 50]]
+    .filter(([k, , min]) => Number(t[k] || 0) >= min && Number(t[k] || 0) > 0);
+  if (!items.length) return '';
   return `<div class="sec"><h2>${ICO.chart}好康地圖到現在</h2></div>
-    <div class="st-sum totals"><div><b>${fmt(t.offers)}</b>累計整理的優惠</div><div><b>${fmt(t.visits)}</b>人次來過</div>
-      <div><b>${fmt(t.users)}</b>位會員</div><div><b>${fmt(t.favs)}</b>次收藏</div><div><b>${fmt(t.reports)}</b>次回報還能用嗎</div></div>`;
+    <div class="st-sum totals">${items.map(([k, label]) => `<div><b>${fmt(t[k])}</b>${label}</div>`).join('')}</div>`;
 }
 
 function isHomeDefault(){
