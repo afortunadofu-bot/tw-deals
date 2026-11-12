@@ -67,8 +67,11 @@ module.exports = async function () {
   click(A.win, tab('home'));
   check('按「優惠」：回到全部', !/我的收藏/.test($('#count').textContent) && tab('home').getAttribute('aria-current') === 'page');
   click(A.win, tab('pick'));
-  await sleep(10);
-  check('按中間「抽一個」：抽一個打開詳細頁', !$('#detailDlg').hidden && /抽到這個/.test($('#detailDlg').textContent));
+  check('按中間骰子：先打開「抽一個」面板（從哪裡抽、吃什麼、預算）', A.doc.documentElement.classList.contains('sheet-pick') && /從哪裡抽/.test($('#pickBody').textContent) &&
+    /預算/.test($('#pickBody').textContent) && /從 \d+ 個裡面抽/.test($('#pickBody').textContent));
+  click(A.win, $('#pickGo'));
+  await sleep(120);
+  check('按「🎲 抽一個」：面板收起來、打開抽到的詳細頁', !A.doc.documentElement.classList.contains('sheet-pick') && !$('#detailDlg').hidden && /抽到這個/.test($('#detailDlg').textContent));
   A.win.dispatchEvent(new A.win.KeyboardEvent('keydown', { key: 'Escape' }));
 
   // 我的

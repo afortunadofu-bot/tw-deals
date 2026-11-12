@@ -456,7 +456,13 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
   background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding:6px 16px calc(16px + env(safe-area-inset-bottom));
   transform:translateY(105%);transition:transform .25s ease;visibility:hidden}
 .filters.sheet{border:0;margin:0}
-html.sheet-filters #filterSheet,html.sheet-me #meSheet{transform:none;visibility:visible}
+html.sheet-filters #filterSheet,html.sheet-me #meSheet,html.sheet-pick #pickSheet{transform:none;visibility:visible}
+html.sheet-pick{overflow:hidden}
+.pk-row{margin:6px 0 12px}
+.pk-row > b{display:block;font-size:13.5px;color:var(--muted);margin-bottom:6px}
+.pk-row .chips{flex-wrap:wrap}
+.pk-go{width:100%;height:52px;font-size:17px;font-weight:800;margin-top:6px}
+.pk-n{text-align:center;color:var(--muted);font-size:13px;margin:6px 0 0}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-6px;background:var(--card);padding:12px 0 8px;z-index:1}
 .sheet-head b{font-size:18px}
 .sheet-head .x{border:0;background:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;width:44px;height:44px;margin-right:-10px}
@@ -636,7 +642,7 @@ html.reviewing .toast{bottom:24px}
   .toast{bottom:100px}
   .sheet{top:50%;bottom:auto;left:50%;right:auto;width:560px;max-width:calc(100vw - 48px);max-height:80vh;border-radius:22px;
     transform:translate(-50%,-46%);opacity:0;transition:opacity .2s ease,transform .2s ease;padding-bottom:16px}
-  html.sheet-filters #filterSheet,html.sheet-me #meSheet{transform:translate(-50%,-50%);opacity:1}
+  html.sheet-filters #filterSheet,html.sheet-me #meSheet,html.sheet-pick #pickSheet{transform:translate(-50%,-50%);opacity:1}
   .me-list button,.me-list a{padding:11px 2px}
 }
 .more-row .btn{height:44px;padding:0 22px}
@@ -859,6 +865,10 @@ html.reviewing .toast{bottom:24px}
   <button type="button" data-go="fav"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>收藏</span></button>
   <button type="button" data-go="me"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>我的</span><i class="tb-dot" id="meDot" hidden></i></button>
 </div></nav>
+<section class="sheet" id="pickSheet" role="dialog" aria-modal="true" aria-label="抽一個">
+  <div class="sheet-head"><b>🎲 不知道吃什麼？抽一個</b><button class="x" id="pickClose" type="button" aria-label="關掉">×</button></div>
+  <div id="pickBody"></div>
+</section>
 <section class="sheet me-sheet" id="meSheet" role="dialog" aria-modal="true" aria-label="我的">
   <div class="sheet-head"><b>我的</b><button class="x" id="meClose" type="button" aria-label="關掉">×</button></div>
   <div id="meBody"></div>
@@ -1906,9 +1916,18 @@ function countdownHtml(o, p){
    list＝現在清單上的（照上面的篩選，今天能用的）；fav＝我的收藏裡今天能用的；near＝現在清單上、離我 2 公里內的（沒有就放寬到 5 公里） */
 let PICK_ID = null, PICK_MODE = 'list', PICK_NOTE = '';
 const PICK_LABEL = {list: '', fav: '從你的收藏', near: '從你附近'};
+/* 從收藏抽的時候也照上面選的：吃什麼、預算、縣市、有人說還能用、搜尋（「哪一天」不管，收藏的本來就是自己挑的） */
+function pickFilterOk(o){
+  if (state.cats.size && !state.cats.has(o.category)) return false;
+  if (state.price.size) { const v = priceOf(o); if (v == null || !state.price.has(priceBucket(v))) return false; }
+  if (state.county && !(o.regions.includes('全台') || o.regions.includes(state.county))) return false;
+  if (state.works && !worksOk(o)) return false;
+  if (state.q && !norm([o.brand, o.title, o.detail].join(' ')).includes(norm(state.q))) return false;
+  return true;
+}
 function pickPool(mode = 'list'){
   const today = todayTW();
-  if (mode === 'fav') return OFFERS.filter(o => FAVS.has(String(o.id)) && (p => !p.expired && !p.upcoming)(phase(o, today)));
+  if (mode === 'fav') return OFFERS.filter(o => FAVS.has(String(o.id)) && (p => !p.expired && !p.upcoming)(phase(o, today)) && pickFilterOk(o));
   const rows = SHOWN.filter(([, , p]) => !p.upcoming);
   if (mode !== 'near') return rows.map(([, o]) => o);
   for (const km of [2, 5]) {
@@ -1917,6 +1936,19 @@ function pickPool(mode = 'list'){
   }
   return [];
 }
+/* 骰子面板：從哪裡抽（全部／我的收藏／我附近）＋吃什麼＋預算；選的條件跟清單上的篩選是同一套 */
+function renderPickSheet(){
+  const mode = ['list', 'fav', 'near'].includes(PICK_MODE) ? PICK_MODE : 'list';
+  const n = mode === 'near' && !ME ? null : pickPool(mode).length;
+  const src = [['list', '全部'], ['fav', '♥ 我的收藏'], ['near', '📍 我附近']];
+  $('#pickBody').innerHTML = `
+    <div class="pk-row"><b>從哪裡抽</b><div class="chips">${src.map(([k, l]) => `<button class="chip" type="button" data-pksrc="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div></div>
+    <div class="pk-row"><b>想吃什麼（可以選好幾個，不選就是都可以）</b><div class="chips">${KINDS.map(k => `<button class="chip" type="button" data-pkcat="${esc(k)}" aria-pressed="${state.cats.has(k)}">${esc(k)}</button>`).join('')}</div></div>
+    <div class="pk-row"><b>預算</b><div class="chips">${Object.entries(PRICE_LABEL).map(([k, l]) => `<button class="chip" type="button" data-pkprice="${k}" aria-pressed="${state.price.has(k)}">${esc(l)}</button>`).join('')}</div></div>
+    <button class="btn primary pk-go" type="button" id="pickGo" ${n === 0 ? 'disabled' : ''}>🎲 抽一個</button>
+    <p class="pk-n">${n === null ? '按了會先問你在哪裡，從附近 2 公里內抽' : n ? `從 ${n} 個裡面抽${mode === 'fav' ? '（你的收藏）' : mode === 'near' ? '（你附近）' : ''}` : mode === 'fav' ? (FAVS.size ? '收藏裡沒有符合的，少選幾個條件試試' : '還沒有收藏，先去收藏幾個吧') : '沒有符合的，少選幾個條件試試'}</p>`;
+}
+
 function renderPickOne(){
   const n = pickPool().length, b = $('#pickOne');
   b.hidden = state.view !== 'list' || !$('#reviewWrap').hidden || (!n && !FAVS.size);
@@ -2202,7 +2234,7 @@ function tabGo(go){
   if (!$('#reviewWrap').hidden && go !== 'me') closeReview();
   if (go === 'home') { if (state.brand) setBrand(''); if (state.favOnly) setFavMode(false); setView('list'); try { scrollTo({top: 0, behavior: 'smooth'}); } catch {} }
   if (go === 'map') { if (state.favOnly) setFavMode(false); setView('map'); }
-  if (go === 'pick') { setView('list'); pickOne('list'); }
+  if (go === 'pick') { setView('list'); openSheet('pick', $('#tabbar [data-go="pick"]')); }
   if (go === 'fav') { setView('list'); if (!state.favOnly) $('#favOnly').click(); }
   if (go === 'me') openSheet('me', $('#tabbar [data-go="me"]'));
   track('btn:tab_' + go);
@@ -2216,15 +2248,16 @@ function openSheet(name, from){
   SHEET_FOCUS = from || document.activeElement;
   if (name === 'me') renderMe();
   if (name === 'filters') { $('#filterCount').textContent = SHOWN.length; track('btn:filter_sheet'); }
+  if (name === 'pick') { renderPickSheet(); track('btn:pick_sheet'); }
   document.documentElement.classList.add('sheet-' + name);
   $('#sheetBg').hidden = false;
   try { history.pushState({sheet: name}, '', location.href); SHEET_PUSHED = true; } catch {}
-  try { $(name === 'me' ? '#meClose' : '#filterClose').focus({preventScroll: true}); } catch {}
+  try { $({me: '#meClose', pick: '#pickClose'}[name] || '#filterClose').focus({preventScroll: true}); } catch {}
 }
-function sheetOpen(){ return /sheet-(filters|me)/.test(document.documentElement.className); }
+function sheetOpen(){ return /sheet-(filters|me|pick)/.test(document.documentElement.className); }
 function hideSheets(){
   const was = sheetOpen();
-  document.documentElement.classList.remove('sheet-filters', 'sheet-me');
+  document.documentElement.classList.remove('sheet-filters', 'sheet-me', 'sheet-pick');
   $('#sheetBg').hidden = true;
   if (was && SHEET_FOCUS && SHEET_FOCUS.focus && document.contains(SHEET_FOCUS)) { try { SHEET_FOCUS.focus({preventScroll: true}); } catch {} }
   SHEET_FOCUS = null;
@@ -3254,6 +3287,19 @@ function initDetail(){
     const b = e.target.closest('[data-price]'); if (!b) return;
     state.price.has(b.dataset.price) ? state.price.delete(b.dataset.price) : state.price.add(b.dataset.price);
     syncPrice(); render(); track('btn:filter_price');
+  });
+  $('#pickClose').addEventListener('click', closeSheets);
+  $('#pickBody').addEventListener('click', async e => {
+    const s = e.target.closest('[data-pksrc]');
+    if (s) {
+      if (s.dataset.pksrc === 'fav' && LIVE && !USER) { closeSheets(); return openLogin('登入才能從收藏抽', '登入之後，收藏會跟著你的 Google 帳號，換手機也看得到。'); }
+      PICK_MODE = s.dataset.pksrc; return renderPickSheet();
+    }
+    const c = e.target.closest('[data-pkcat]');
+    if (c) { const k = c.dataset.pkcat; state.cats.has(k) ? state.cats.delete(k) : state.cats.add(k); syncMulti('#catChips', 'cats'); updateCatHint(); render(); return renderPickSheet(); }
+    const p = e.target.closest('[data-pkprice]');
+    if (p) { const k = p.dataset.pkprice; state.price.has(k) ? state.price.delete(k) : state.price.add(k); syncPrice(); render(); return renderPickSheet(); }
+    if (e.target.closest('#pickGo')) { const m = PICK_MODE; hideSheets(); SHEET_PUSHED = false; try { history.back(); } catch {} setTimeout(() => pickOne(m), 60); }
   });
   $('#tabbar').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) tabGo(b.dataset.go); });
   $('#filterBtn').addEventListener('click', () => openSheet('filters', $('#filterBtn')));

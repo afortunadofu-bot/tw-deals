@@ -63,7 +63,6 @@ module.exports = async function () {
   A.win.dispatchEvent(new A.win.KeyboardEvent('keydown', { key: 'Escape' }));
 
   // 從收藏抽：只抽收藏裡今天能用的（還沒開始的不算），再抽一次也從收藏
-  click(A.win, $('#catChips .chip[data-v="超商"]'));   // 上面的篩選不影響從收藏抽
   for (let i = 0; i < 6; i++) {
     click(A.win, $('#pickOne [data-pick="fav"]'));
     await sleep(5);
@@ -76,7 +75,6 @@ module.exports = async function () {
   await sleep(5);
   check('再抽一次：還是從收藏、換另一個', $('#dTitle').textContent !== f1 && ['今天最後一天的拿鐵', '超商霜淇淋'].includes($('#dTitle').textContent));
   A.win.dispatchEvent(new A.win.KeyboardEvent('keydown', { key: 'Escape' }));
-  click(A.win, $('#catChips .chip[data-v="超商"]'));
 
   // 從附近抽：2 公里內的；沒登入也能用
   const HERE = { lat: 25.04, lng: 121.56 };
