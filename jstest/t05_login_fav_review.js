@@ -104,6 +104,9 @@ module.exports = async function () {
     $('#cnt-pending').textContent.trim() === '3' && $('#cnt-approved').textContent.trim() === '3');
   click(D.win, $('.rv[data-id="11"] [data-review="rejected"]'));
   await sleep(10);
+  check('按「不要／下架」：先跳出確認', !$('#confirmDlg').hidden);
+  click(D.win, $('#confirmOk'));
+  await sleep(20);
   check('按「不要」送到後端', JSON.stringify(d.log.reviews[1]) === '{"ids":[11],"status":"rejected"}');
 
   // 編輯：借用投稿表單，填好原本的內容；改完存檔並上架
@@ -133,6 +136,9 @@ module.exports = async function () {
   check('已上架分頁列出上架中的', ids().includes('1') && ids().includes('12') && /下架/.test($('.rv[data-id="1"]').textContent), ids());
   click(D.win, $('.rv[data-id="1"] [data-review="rejected"]'));
   await sleep(10);
+  check('按「不要／下架」：先跳出確認', !$('#confirmDlg').hidden);
+  click(D.win, $('#confirmOk'));
+  await sleep(20);
   check('下架送到後端', JSON.stringify(d.log.reviews[3]) === '{"ids":[1],"status":"rejected"}');
 
   click(D.win, $('#closeReview'));

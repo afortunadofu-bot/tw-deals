@@ -74,6 +74,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 
 ## 版本紀錄
 
+- 2026-11-12：防呆：審核的「不要／下架」、折扣碼「不要／拿掉」先跳確認視窗（`confirmBox`，寫是哪一筆、可以救回來）；做完提示旁邊「復原」（`toastUndo`，8 秒）；折扣碼管理也列出已拿掉的（排最後、有「救回來」）。說明頁（常見優惠等）右上角「◐ 深淺色」切換，跟網站的 `twdeals.theme` 同步
 - 2026-11-12：骰子面板 `#pickSheet`：底部骰子先打開面板（從哪裡抽：全部／收藏／附近；吃什麼、預算，跟清單篩選同一套 state），顯示從幾個裡面抽，按「🎲 抽一個」才抽；從收藏抽也套用吃什麼／預算／縣市／還能用／搜尋（`pickFilterOk`）
 - 2026-11-12：主畫面圖示：`tools/make_images.py` 產生圓角透明角的 icon-192／512（any）、滿版底色＋logo 縮在安全區的 icon-maskable-512（Android 自己裁形狀）、滿版不透明的 icon-180（iPhone 自己切圓角）；底色改淡橘 #FFF1EB；manifest 帶 purpose
 - 2026-11-12：外觀可選（跟手機／淺色／深色，`html[data-theme]`＋localStorage `twdeals.theme`，head 先套用不閃；build 時把所有 `prefers-color-scheme: dark` 規則改成「沒選淺色就跟系統」＋「選了深色」兩份，說明頁也跟）；加到主畫面彈出視窗（第二次來、4 秒後、一週最多一次、不要再問，Android 叫系統安裝、iPhone／其他寫步驟，我的 → 加到主畫面也開它）；常見優惠頁手機上表格改卡片；問候改早安／午安／晚安

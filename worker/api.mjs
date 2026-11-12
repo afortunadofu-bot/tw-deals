@@ -442,7 +442,7 @@ export async function handle(req, env, deps = {}) {
     if (path === 'codes-admin' && req.method === 'GET') {
       await needAdmin();
       const r = await db.prepare(`select c.*, u.name as by_name, u.email as by_email from codes c left join users u on u.id = c.submitted_by
-          where c.status != 'rejected' order by c.status = 'pending' desc, c.created_at desc limit 200`).all();
+          order by case c.status when 'pending' then 0 when 'approved' then 1 else 2 end, c.created_at desc limit 300`).all();
       const p = await db.prepare("select count(*) as n from codes where status = 'pending'").first();
       return json({items: r.results.map(x => ({id: x.id, brand: x.brand, code: x.code, what: x.what, channel: x.channel, ends_at: x.ends_at,
         source_url: x.source_url, status: x.status, up: x.up, down: x.down, created_at: x.created_at, kind: x.kind || 'public', by: x.by_name || x.by_email || ''})), pending: p.n});

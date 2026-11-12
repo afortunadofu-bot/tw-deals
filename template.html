@@ -541,6 +541,12 @@ html.reviewing .toast{bottom:24px}
 .wrap:has(#soonBar:not([hidden])) #installBar,
 .wrap:has(#newBar:not([hidden])) #installBar{display:none}
 .more-row{text-align:center;margin:14px 0 4px}
+.toast:not([hidden]){display:flex;align-items:center;gap:12px}
+.toast-undo{border:0;background:none;color:#ffb199;font:inherit;font-weight:800;cursor:pointer;padding:4px 6px;text-decoration:underline;text-underline-offset:3px}
+.confirm-modal{text-align:left;max-width:380px}
+.confirm-modal h2{text-align:left;margin:0 0 6px}
+.confirm-modal p{color:var(--muted);font-size:14.5px;margin:0 0 12px}
+.btn.danger{background:#d9381e;border-color:#d9381e;color:#fff}
 .me-theme{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 12px}
 .me-theme > span{font-weight:700}
 .me-theme .seg button{font-size:13px;padding:0 10px}
@@ -873,6 +879,13 @@ html.reviewing .toast{bottom:24px}
   <div class="sheet-head"><b>我的</b><button class="x" id="meClose" type="button" aria-label="關掉">×</button></div>
   <div id="meBody"></div>
 </section>
+<div class="overlay" id="confirmDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+  <div class="modal confirm-modal">
+    <h2 id="confirmTitle">確定嗎？</h2>
+    <p id="confirmMsg"></p>
+    <div class="fb-acts"><button type="button" class="btn ghost" id="confirmCancel">先不要</button><button type="button" class="btn danger" id="confirmOk">確定</button></div>
+  </div>
+</div>
 <div class="overlay" id="installDlg" hidden role="dialog" aria-modal="true" aria-labelledby="installTitle">
   <div class="modal install-modal">
     <img src="icon-180.png" alt="" width="64" height="64">
@@ -1173,6 +1186,28 @@ function toast(msg){
   const t = $('#toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 3500);
 }
+/* 拿掉、下架之後：提示旁邊一顆「復原」，按了就改回去（8 秒內；之後也能到「不要的」救回來） */
+function toastUndo(msg, undo){
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span><button type="button" class="toast-undo">復原</button>`;
+  t.hidden = false;
+  t.querySelector('.toast-undo').onclick = async () => { t.hidden = true; await undo(); };
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 8000);
+}
+/* 防呆：拿掉、下架、不要之前先問一次。回傳 true＝確定 */
+function confirmBox(title, msg, ok = '確定'){
+  return new Promise(resolve => {
+    const d = $('#confirmDlg');
+    $('#confirmTitle').textContent = title; $('#confirmMsg').textContent = msg; $('#confirmOk').textContent = ok;
+    d.hidden = false;
+    const done = v => { d.hidden = true; d.onclick = null; resolve(v); };
+    d.onclick = e => {
+      if (e.target.closest('#confirmOk')) done(true);
+      else if (e.target.closest('#confirmCancel') || e.target.id === 'confirmDlg') done(false);
+    };
+    try { $('#confirmCancel').focus(); } catch {}
+  });
+}
 function openLogin(title, why){
   $('#loginTitle').textContent = title;
   $('#loginWhy').textContent = why;
@@ -1427,12 +1462,13 @@ async function actProposal(id, action){
 function renderCodesAdmin(){
   $('#rvNote').textContent = '大家分享的折扣碼。看一下是不是真的，按「公開」就會出現在首頁；標「個人推薦碼」的會另外列在「個人推薦碼」那一列。';
   const items = RV.codes || [];
-  $('#reviewList').innerHTML = items.length ? items.map(c => `<article class="fbi" data-codeid="${esc(c.id)}">
-      <div class="rv-meta"><span class="tag ${c.status === 'pending' ? 'soon' : 'auto'}">${c.status === 'pending' ? '待審' : '已公開'}</span>${c.kind === 'referral' ? ' <span class="tag user">個人推薦碼</span>' : ''} ${esc(c.brand)}${c.channel ? '・' + esc(c.channel) : ''}・${esc(ago(c.created_at))}${c.by ? '・' + esc(c.by) : ''}</div>
+  $('#reviewList').innerHTML = items.length ? items.map(c => `<article class="fbi${c.status === 'rejected' ? ' done' : ''}" data-codeid="${esc(c.id)}">
+      <div class="rv-meta"><span class="tag ${c.status === 'pending' ? 'soon' : c.status === 'rejected' ? 'past' : 'auto'}">${c.status === 'pending' ? '待審' : c.status === 'rejected' ? '已拿掉' : '已公開'}</span>${c.kind === 'referral' ? ' <span class="tag user">個人推薦碼</span>' : ''} ${esc(c.brand)}${c.channel ? '・' + esc(c.channel) : ''}・${esc(ago(c.created_at))}${c.by ? '・' + esc(c.by) : ''}</div>
       <p><b style="font-family:ui-monospace,monospace;font-size:17px">${esc(c.code)}</b>　${esc(c.what)}</p>
       <div class="rv-meta">${c.ends_at ? md(c.ends_at) + ' 到期' : '沒寫到期日'}${c.status === 'approved' ? `・👍 ${c.up}・👎 ${c.down}` : ''}${c.source_url ? `・<a href="${esc(c.source_url)}" target="_blank" rel="noopener">來源</a>` : '・沒附來源'}</div>
-      <div class="rv-act">${c.status === 'pending' ? '<button class="btn primary" data-codereview="approved">公開</button>' : ''}
-        <button class="btn" data-codereview="rejected">${c.status === 'pending' ? '不要' : '拿掉'}</button></div>
+      <div class="rv-act">${c.status === 'rejected' ? '<button class="btn primary" data-codereview="approved">救回來</button>'
+        : `${c.status === 'pending' ? '<button class="btn primary" data-codereview="approved">公開</button>' : ''}
+        <button class="btn" data-codereview="rejected">${c.status === 'pending' ? '不要' : '拿掉'}</button>`}</div>
     </article>`).join('') : '<div class="empty">還沒有人分享折扣碼</div>';
 }
 
@@ -1621,10 +1657,21 @@ function initPropose(){
     const cr = e.target.closest('[data-codereview]');
     if (cr) {
       const id = Number(cr.closest('[data-codeid]').dataset.codeid), status = cr.dataset.codereview;
-      try { await api('code-review', {id, status}); RV.codes = RV.codes.map(c => c.id === id ? {...c, status} : c).filter(c => c.status !== 'rejected');
-        RV.counts.codes = RV.codes.filter(c => c.status === 'pending').length; toast(status === 'approved' ? '公開了' : '拿掉了'); }
-      catch (error) { toast('沒改成功：' + zhErr(error)); }
-      return renderReview();
+      const c0 = RV.codes.find(c => c.id === id), prev = c0 && c0.status;
+      if (status === 'rejected' && !(await confirmBox(`確定要${prev === 'pending' ? '不要' : '拿掉'}這個代碼？`,
+        `「${c0 ? c0.brand + '：' + c0.code : ''}」拿掉之後首頁就看不到了。按錯了可以馬上按「復原」，或在這一頁最下面「已拿掉」救回來。`, '確定拿掉'))) return;
+      const setCode = async (st, msg) => {
+        await api('code-review', {id, status: st});
+        RV.codes = RV.codes.map(c => c.id === id ? {...c, status: st} : c);
+        RV.counts.codes = RV.codes.filter(c => c.status === 'pending').length;
+        renderReview(); return msg;
+      };
+      try {
+        const msg = await setCode(status, status === 'approved' ? (prev === 'rejected' ? '救回來了，首頁又看得到了' : '公開了') : '拿掉了');
+        if (status === 'rejected') toastUndo(msg, async () => { try { toast(await setCode(prev, '復原了')); } catch (error) { toast('沒復原成功：' + zhErr(error)); } });
+        else toast(msg);
+      } catch (error) { toast('沒改成功：' + zhErr(error)); }
+      return;
     }
     const fd = e.target.closest('[data-fbdone]');
     if (fd) {
@@ -1656,7 +1703,14 @@ function syncOffer(o, status){
   if (status === 'approved' && !(o.endsAt && o.endsAt < todayTW())) OFFERS.push(o);
 }
 const RV_DONE = {approved: '上架了', rejected: '拿掉了', pending: '改回待審核了'};
-async function setStatus(ids, status){
+async function setStatus(ids, status, opts = {}){
+  const from = RV.tab;
+  if (status === 'rejected' && !opts.sure) {
+    const word = from === 'approved' ? '下架' : '不要';
+    const one = ids.length === 1 && RV.items.find(o => String(o.id) === String(ids[0]));
+    if (!(await confirmBox(`確定要${word}${one ? '這筆' : ` ${ids.length} 筆`}？`,
+      `${one ? `「${one.brand}：${one.title}」` : ''}${word}之後網站上就看不到了。按錯了可以馬上按「復原」，或之後到「不要的」分頁改回來。`, `確定${word}`))) return;
+  }
   try { await api('review', {ids: ids.map(Number), status}); }
   catch (error) { return toast('沒改成功：' + zhErr(error)); }
   const moved = RV.items.filter(o => ids.includes(String(o.id)));
@@ -1666,7 +1720,14 @@ async function setStatus(ids, status){
   if (RV.counts[status] != null) RV.counts[status] += moved.length;
   for (const id of ids) RV.sel.delete(id);
   if (RV.tab === 'pending') PENDING = RV.items;
-  toast(`${RV_DONE[status]} ${ids.length} 筆` + (status === 'approved' ? '，一分鐘內網站上就看得到' : ''));
+  const msg = `${RV_DONE[status]} ${ids.length} 筆` + (status === 'approved' ? '，一分鐘內網站上就看得到' : '');
+  if (status === 'rejected' && (from === 'pending' || from === 'approved')) {
+    toastUndo(msg, async () => {
+      try { await api('review', {ids: ids.map(Number), status: from}); } catch (error) { return toast('沒復原成功：' + zhErr(error)); }
+      await loadReview(RV.tab); renderReview(); renderAuth(); render();
+      toast(`復原了 ${ids.length} 筆`);
+    });
+  } else toast(msg);
   renderReview(); renderAuth(); render();
 }
 async function openReview(){
