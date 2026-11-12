@@ -245,6 +245,41 @@ raw.exec("insert into feedback(kind, message, created_at) values ('idea', '昨�
 r = await call('GET', 'feedback');
 ok('沒登入看不到回饋', r.status === 401);
 
+console.log('worker：大家分享的折扣碼');
+r = await call('POST', 'code', { body: { brand: '肯德基', code: '26851', what: '炸雞兩塊＋薯餅 100 元' } });
+ok('沒登入不能分享折扣碼', r.status === 401);
+const B2 = await loginAs({ sub: 'g-code', email: 'coder@example.com', name: '分享王' });
+r = await call('POST', 'code', { cookie: B2.cookie, body: { brand: '肯德基', code: ' 268 51 ', what: '炸雞兩塊＋薯餅 100 元', channel: '現場', ends_at: '2099-12-31', source_url: 'https://www.kfcclub.com.tw/Coupon' } });
+ok('登入的人分享：待審、代碼去掉空白', r.status === 200 && r.data.approved === false && q("select code, status, channel from codes")[0].code === '26851' && q('select status from codes')[0].status === 'pending');
+r = await call('POST', 'code', { cookie: B2.cookie, body: { brand: '肯德基', code: '26851', what: '重複的' } });
+ok('同一家同一個代碼：409 中文', r.status === 409 && /已經有人分享/.test(r.data.error));
+for (const [b, why] of [[{ brand: '', code: 'AB', what: '好' + '康' }, '店名'], [{ brand: '肯德基', code: 'A', what: '好康' }, '代碼'], [{ brand: '肯德基', code: 'AB12', what: '' }, '拿到什麼'],
+  [{ brand: '肯德基', code: 'AB13', what: '好康', ends_at: '2000-01-01' }, '過期'], [{ brand: '肯德基', code: 'AB14', what: '好康', source_url: 'javascript:alert(1)' }, '網址']]) {
+  r = await call('POST', 'code', { cookie: B2.cookie, body: b });
+  ok(`欄位不對（${why}）：400 中文`, r.status === 400 && r.data.error.includes(why), r.data);
+}
+r = await call('GET', 'codes');
+ok('還沒審的不公開', r.status === 200 && r.data.items.length === 0);
+r = await call('GET', 'codes-admin', { cookie: B2.cookie });
+ok('不是管理員看不到待審的代碼', r.status === 403);
+r = await call('GET', 'codes-admin', { cookie: A.cookie });
+const codeId = r.data.items[0].id;
+ok('管理員看得到待審、誰分享的', r.data.pending === 1 && r.data.items[0].by === '分享王' && r.data.items[0].status === 'pending');
+r = await call('POST', 'code-review', { cookie: A.cookie, body: { id: codeId, status: 'approved' } });
+r = await call('GET', 'codes');
+ok('公開之後大家看得到（不露出分享人）', r.data.items.length === 1 && r.data.items[0].code === '26851' && !('submitted_by' in r.data.items[0]));
+r = await call('POST', 'code-vote', { body: { id: codeId, v: 'up' } });
+await call('POST', 'code-vote', { body: { id: codeId, v: 'down' } });
+await call('POST', 'code-vote', { body: { id: codeId, v: 'down', undo: true } });
+ok('還能用／不能用了：不用登入、可以收回', r.status === 200 && JSON.stringify(q(`select up, down from codes where id = ${codeId}`)[0]) === '{"up":1,"down":0}');
+r = await call('POST', 'code-vote', { body: { id: codeId, v: 'up' }, origin: 'https://evil.example.com' });
+ok('別的網站不能灌票', r.status === 403);
+r = await call('POST', 'code', { cookie: A.cookie, body: { brand: 'foodpanda', code: 'PANDA100', what: '新用戶首單折 100', channel: '外送' } });
+ok('管理員分享：直接公開', r.data.approved === true && q("select status from codes where code = 'PANDA100'")[0].status === 'approved');
+r = await call('POST', 'code-review', { cookie: A.cookie, body: { id: codeId, status: 'rejected' } });
+r = await call('GET', 'codes');
+ok('管理員拿掉：大家就看不到', r.data.items.every(x => x.id !== codeId));
+
 console.log('worker：剛上架的馬上看得到');
 const since = '2000-01-01T00:00:00.000Z';
 r = await call('GET', 'changes?since=' + since);

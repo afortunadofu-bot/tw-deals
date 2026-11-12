@@ -521,6 +521,23 @@ html.reviewing .toast{bottom:24px}
 .now-chip span{color:var(--brand);font-weight:700}
 .now-dot{width:9px;height:9px;border-radius:50%;background:var(--brand);display:inline-block;animation:blink 1.6s infinite}
 .sec a.sec-n{text-decoration:none}
+.code-card{flex:none;width:230px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
+  display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit}
+.cc-top{display:flex;align-items:center;gap:8px;min-width:0}
+.cc-top .bav{width:30px;height:30px;font-size:10px}
+.cc-ch{margin-left:auto;font-size:11.5px;color:var(--muted);background:var(--soft);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.cc-what{font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
+.cc-code{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:1.5px dashed var(--brand);background:var(--hot-soft);
+  color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit}
+.cc-code span:first-child{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:17px;font-weight:800;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis}
+.cc-cp{flex:none;font-size:12.5px;font-weight:700;color:var(--brand)}
+.cc-foot{display:flex;align-items:center;gap:6px}
+.cc-foot small{flex:1;color:var(--muted);font-size:12px}
+.cc-foot .cf{height:32px}
+.cc-new{cursor:pointer;justify-content:center;align-items:center;text-align:center;border-style:dashed;color:var(--muted)}
+.cc-new b{color:var(--brand);font-size:16px}
+.cc-new span{font-size:12.5px;line-height:1.5}
+.linkish2{border:0;background:none;color:var(--brand);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .wk-tag{align-self:flex-start;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:6px;padding:2px 6px}
 /* 跑馬燈 */
 .live{display:grid;gap:6px;margin:8px 0 0}
@@ -587,6 +604,7 @@ html.reviewing .toast{bottom:24px}
 .fb-modal h2{text-align:left;margin:0 0 4px}
 .fb-sub{font-size:13px;color:var(--muted);margin:4px 0 10px}
 .fb-l{display:block;font-size:13.5px;font-weight:600;margin:10px 0 0}
+.fb-l select{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font:inherit;font-size:15px}
 .fb-l textarea,.fb-l input{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font:inherit;font-size:15px;font-weight:400}
 .fb-c{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin-top:10px}
 .fb-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
@@ -703,6 +721,7 @@ html.reviewing .toast{bottom:24px}
       <button type="button" role="tab" data-tab="rejected" aria-selected="false">不要的<b id="cnt-rejected"></b></button>
       <button type="button" role="tab" data-tab="proposals" aria-selected="false">網友提議<b id="cnt-proposals"></b></button>
       <button type="button" role="tab" data-tab="trust" aria-selected="false">信任名單</button>
+      <button type="button" role="tab" data-tab="codes" aria-selected="false">折扣碼<b id="cnt-codes"></b></button>
       <button type="button" role="tab" data-tab="feedback" aria-selected="false">意見回饋<b id="cnt-feedback"></b></button>
       <button type="button" role="tab" data-tab="stats" aria-selected="false">點閱人數</button>
     </div>
@@ -774,6 +793,20 @@ html.reviewing .toast{bottom:24px}
   <div class="sheet-head"><b>我的</b><button class="x" id="meClose" type="button" aria-label="關掉">×</button></div>
   <div id="meBody"></div>
 </section>
+<div class="overlay" id="codeDlg" hidden role="dialog" aria-modal="true" aria-labelledby="codeTitle">
+  <form class="modal fb-modal" id="codeForm" novalidate>
+    <h2 id="codeTitle">分享折扣碼</h2>
+    <p class="fb-sub">大家都能用的代碼（像肯德基優惠代碼、外送平台的活動碼）。個人推薦碼不收。管理員看過就會公開。</p>
+    <label class="fb-l">店名／平台<input id="cBrand" maxlength="30" placeholder="例如：肯德基、foodpanda"></label>
+    <label class="fb-l">代碼<input id="cCode" maxlength="40" placeholder="例如：26851" autocomplete="off" autocapitalize="characters"></label>
+    <label class="fb-l">可以拿到什麼<input id="cWhat" maxlength="80" placeholder="例如：炸雞兩塊＋薯餅＋綠茶 100 元"></label>
+    <label class="fb-l">在哪裡用<select id="cChannel"><option value="">不確定</option><option>現場</option><option>App</option><option>網路訂餐</option><option>外送</option></select></label>
+    <label class="fb-l">到期日（知道的話）<input id="cEnd" type="date"></label>
+    <label class="fb-l">在哪裡看到的（網址，可以不填）<input id="cSrc" type="url" maxlength="300" placeholder="https://"></label>
+    <p class="form-msg" id="codeErr" role="alert"></p>
+    <div class="fb-acts"><button type="button" class="btn ghost" id="codeCancel">算了</button><button type="submit" class="btn primary" id="codeSend">分享</button></div>
+  </form>
+</div>
 <div class="overlay" id="fbDlg" hidden role="dialog" aria-modal="true" aria-labelledby="fbTitle">
   <form class="modal fb-modal" id="fbForm" novalidate>
     <h2 id="fbTitle">回報問題／給建議</h2>
@@ -1161,6 +1194,10 @@ async function loadReview(tab = RV.tab){
     try { RV.trust = await api('trust'); } catch (error) { RV.trust = null; toast('讀不到信任名單：' + zhErr(error)); }
     return;
   }
+  if (tab === 'codes') {
+    try { const d = await api('codes-admin'); RV.codes = d.items; RV.counts.codes = d.pending; } catch (error) { RV.codes = []; toast('讀不到折扣碼：' + zhErr(error)); }
+    return;
+  }
   if (tab === 'feedback') {
     try { const d = await api('feedback'); RV.fb = d.items; RV.counts.feedback = d.new; } catch (error) { RV.fb = []; toast('讀不到意見回饋：' + zhErr(error)); }
     return;
@@ -1200,13 +1237,14 @@ function rvShown(){
 function renderReview(){
   for (const b of document.querySelectorAll('.rv-tabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === RV.tab));
   for (const k of Object.keys(RV.counts)) if ($('#cnt-' + k)) $('#cnt-' + k).textContent = RV.counts[k] ? ' ' + RV.counts[k] : '';
-  const special = RV.tab === 'proposals' || RV.tab === 'trust' || RV.tab === 'stats' || RV.tab === 'feedback';
+  const special = RV.tab === 'proposals' || RV.tab === 'trust' || RV.tab === 'stats' || RV.tab === 'feedback' || RV.tab === 'codes';
   $('.rv-tools').hidden = special; $('.rv-bulk').hidden = special;
   renderCrawlAuto();
   if (RV.tab === 'proposals') return renderProposals();
   if (RV.tab === 'trust') return renderTrust();
   if (RV.tab === 'stats') return renderStats();
   if (RV.tab === 'feedback') return renderFeedbackAdmin();
+  if (RV.tab === 'codes') return renderCodesAdmin();
   const t = RV_TABS[RV.tab];
   $('#rvNote').textContent = t.note;
   const shown = rvShown();
@@ -1283,6 +1321,19 @@ async function actProposal(id, action){
   renderReview(); render();
 }
 /* ---- 信任名單（管理員）：打開之後，被採用過 N 次的人投稿、提議自動通過 ---- */
+/* ---- 折扣碼（管理員）：待審的排前面，公開／不要；已公開的也可以拿掉 ---- */
+function renderCodesAdmin(){
+  $('#rvNote').textContent = '大家分享的折扣碼。看一下是不是真的、是不是大家都能用（個人推薦碼不要），按「公開」就會出現在首頁。';
+  const items = RV.codes || [];
+  $('#reviewList').innerHTML = items.length ? items.map(c => `<article class="fbi" data-codeid="${esc(c.id)}">
+      <div class="rv-meta"><span class="tag ${c.status === 'pending' ? 'soon' : 'auto'}">${c.status === 'pending' ? '待審' : '已公開'}</span> ${esc(c.brand)}${c.channel ? '・' + esc(c.channel) : ''}・${esc(ago(c.created_at))}${c.by ? '・' + esc(c.by) : ''}</div>
+      <p><b style="font-family:ui-monospace,monospace;font-size:17px">${esc(c.code)}</b>　${esc(c.what)}</p>
+      <div class="rv-meta">${c.ends_at ? md(c.ends_at) + ' 到期' : '沒寫到期日'}${c.status === 'approved' ? `・👍 ${c.up}・👎 ${c.down}` : ''}${c.source_url ? `・<a href="${esc(c.source_url)}" target="_blank" rel="noopener">來源</a>` : '・沒附來源'}</div>
+      <div class="rv-act">${c.status === 'pending' ? '<button class="btn primary" data-codereview="approved">公開</button>' : ''}
+        <button class="btn" data-codereview="rejected">${c.status === 'pending' ? '不要' : '拿掉'}</button></div>
+    </article>`).join('') : '<div class="empty">還沒有人分享折扣碼</div>';
+}
+
 /* ---- 意見回饋（管理員）：新的排前面，看完按「處理好了」 ---- */
 const FB_KIND = {bug: '網站有問題', idea: '建議', other: '其他'};
 function renderFeedbackAdmin(){
@@ -1300,7 +1351,7 @@ function renderFeedbackAdmin(){
 /* ---- 爬蟲來的自動上架：一個開關。打開之後爬蟲整理出的直接上架，「已上架」會標出來，有錯再下架 ---- */
 function renderCrawlAuto(){
   const box = $('#crawlAuto');
-  box.hidden = RV.crawlAuto === null || RV.tab === 'stats' || RV.tab === 'feedback';
+  box.hidden = RV.crawlAuto === null || RV.tab === 'stats' || RV.tab === 'feedback' || RV.tab === 'codes';
   if (box.hidden) return;
   box.innerHTML = `<button class="sw-row" id="crawlAutoBtn" role="switch" aria-checked="${RV.crawlAuto}">
       <span class="sw" aria-hidden="true"><span class="knob"></span></span>
@@ -1324,7 +1375,7 @@ const BTN_LABEL = {detail: '打開詳細頁', fav: '收藏', share: '分享優�
   fix: '✏️ 有錯／結束了', propose: '提議修改', report: '回報下架', submit: '投稿優惠', login: '登入', map: '看地圖', near: '找最近的分店',
   nav: '導航', source: '看原文／資料來源', coffee: '請我喝咖啡', install: '加到主畫面', filter_cat: '篩「吃什麼」', filter_slot: '篩「幾點吃」',
   filter_when: '篩「哪一天」', county: '選縣市', fav_only: '我的收藏', sort: '換排序', search: '搜尋', related: '點「其他優惠」',
-  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', support_x: '☕ 把清單裡的咖啡卡按掉', more: '按「再看 N 個」', guide: '我的 → 常見優惠', rail_now: '點「現在超商打折中」', rail_week: '點「每週固定」', feedback: '送出回報／建議', tab_home: '底部：優惠', tab_map: '底部：地圖', tab_pick: '底部：🎲 抽一個', tab_fav: '底部：收藏', tab_me: '底部：我的', filter_sheet: '打開篩選面板', rail_last: '點「今天最後一天」', rail_hot: '點「大家都在收藏」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
+  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', support_x: '☕ 把清單裡的咖啡卡按掉', more: '按「再看 N 個」', guide: '我的 → 常見優惠', rail_now: '點「現在超商打折中」', rail_week: '點「每週固定」', code_copy: '🏷 複製折扣碼', code_submit: '🏷 打開分享折扣碼', code_open: '🏷 看折扣碼', feedback: '送出回報／建議', tab_home: '底部：優惠', tab_map: '底部：地圖', tab_pick: '底部：🎲 抽一個', tab_fav: '底部：收藏', tab_me: '底部：我的', filter_sheet: '打開篩選面板', rail_last: '點「今天最後一天」', rail_hot: '點「大家都在收藏」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
 function statBars(rows, label){
   const max = Math.max(1, ...rows.map(r => r.n));
   return `<table class="st"><tbody>${rows.map(r => `<tr><td>${label(r)}</td><td class="st-n">${r.n}</td>
@@ -1449,6 +1500,14 @@ function initPropose(){
   $('#reportForm').addEventListener('submit', sendReport);
   $('#crawlAuto').addEventListener('click', e => { if (e.target.closest('#crawlAutoBtn')) toggleCrawlAuto(); });
   $('#reviewList').addEventListener('click', async e => {
+    const cr = e.target.closest('[data-codereview]');
+    if (cr) {
+      const id = Number(cr.closest('[data-codeid]').dataset.codeid), status = cr.dataset.codereview;
+      try { await api('code-review', {id, status}); RV.codes = RV.codes.map(c => c.id === id ? {...c, status} : c).filter(c => c.status !== 'rejected');
+        RV.counts.codes = RV.codes.filter(c => c.status === 'pending').length; toast(status === 'approved' ? '公開了' : '拿掉了'); }
+      catch (error) { toast('沒改成功：' + zhErr(error)); }
+      return renderReview();
+    }
     const fd = e.target.closest('[data-fbdone]');
     if (fd) {
       const id = Number(fd.closest('[data-fbid]').dataset.fbid), done = fd.dataset.fbdone === '1';
@@ -1779,6 +1838,7 @@ function brandIni(o){
 /* ---- 首頁：今天有 N 個好康、今天最後一天（橫滑）、大家都在收藏（前三名） ---- */
 const ICO = {
   clock: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+  tag: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
   cal: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
   flame: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-7 0-3.5-2.5-6-4-8-.5 2-1.5 3-3 3 0-3-1-6-4-8 0 4-3 6-3 10 0 5.2 3 10 7 10z"/></svg>',
 };
@@ -1822,6 +1882,71 @@ function weeklyHtml(today){
       <span class="${ok ? 'cd' : 'wk-tag'}">${ok ? '今天就有' : esc(wdLabel(w)) + '才有'}</span></button>`; }).join('')}</div>`;
 }
 
+/* ---- 大家分享的折扣碼：首頁一列，一按就複製；還能用／不能用了；登入的人可以分享（管理員看過才公開） ---- */
+let CODES = [];
+const CODE_VOTE_KEY = 'twdeals.codeVotes';
+let CODE_VOTED = {};
+try { CODE_VOTED = JSON.parse(localStorage.getItem(CODE_VOTE_KEY) || '{}') || {}; } catch {}
+async function loadCodes(){
+  try { const d = await api('codes'); CODES = d.items || []; } catch { CODES = []; }
+  render();
+}
+function codesHtml(){
+  if (!LIVE) return '';
+  const today = todayTW();
+  const list = CODES.filter(c => !c.ends_at || c.ends_at >= today);
+  const card = c => { const my = CODE_VOTED[c.id];
+    return `<div class="code-card" data-cid="${esc(c.id)}">
+      <div class="cc-top"><span class="bav" aria-hidden="true">${esc(brandIni({brand: c.brand}))}</span><b>${esc(c.brand)}</b>${c.channel ? `<span class="cc-ch">${esc(c.channel)}</span>` : ''}</div>
+      <div class="cc-what">${esc(c.what)}</div>
+      <button class="cc-code" type="button" data-copy="${esc(c.id)}" aria-label="複製代碼 ${esc(c.code)}"><span>${esc(c.code)}</span><span class="cc-cp">複製</span></button>
+      <div class="cc-foot"><small>${c.ends_at ? `${md(c.ends_at)} 到期` : '沒寫到期日'}</small>
+        <button class="cf" type="button" data-cvote="up" aria-pressed="${my === 'up'}" title="用過了，還能用">👍${c.up ? ' ' + c.up : ''}</button>
+        <button class="cf" type="button" data-cvote="down" aria-pressed="${my === 'down'}" title="不能用了">👎${c.down ? ' ' + c.down : ''}</button></div>
+    </div>`; };
+  return `<div class="sec"><h2>${ICO.tag}大家分享的折扣碼</h2><button class="sec-n linkish2" type="button" data-code-new>＋ 分享代碼</button></div>
+    <div class="rail">${list.map(card).join('')}<button class="code-card cc-new" type="button" data-code-new><b>＋ 分享折扣碼</b>
+      <span>肯德基代碼、外送新戶碼、App 優惠碼…<br>看過才公開，大家都能用</span></button></div>`;
+}
+async function copyCode(id){
+  const c = CODES.find(x => String(x.id) === String(id)); if (!c) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(c.code); ok = true; } catch {}
+  toast(ok ? `已複製「${c.code}」，結帳時貼上或報給店員` : `代碼是「${c.code}」，結帳時輸入或報給店員`);
+  track('btn:code_copy');
+}
+async function codeVote(id, v){
+  const c = CODES.find(x => String(x.id) === String(id)); if (!c) return;
+  const prev = CODE_VOTED[c.id], calls = [];
+  if (prev) { calls.push({id: c.id, v: prev, undo: true}); c[prev] = Math.max(0, (c[prev] || 0) - 1); }
+  if (prev !== v) { calls.push({id: c.id, v}); c[v] = (c[v] || 0) + 1; CODE_VOTED[c.id] = v; } else delete CODE_VOTED[c.id];
+  try { localStorage.setItem(CODE_VOTE_KEY, JSON.stringify(CODE_VOTED)); } catch {}
+  render();
+  for (const b of calls) { try { await api('code-vote', b); } catch {} }
+  if (CODE_VOTED[c.id] === 'up') toast('謝謝！大家會看到這個代碼還能用');
+}
+function openCodeForm(){
+  if (!LIVE) return toast('示範模式不能分享。網站上線之後就可以了');
+  if (!USER) return openLogin('登入才能分享折扣碼', '登入之後可以分享折扣碼，管理員看過就會公開給大家。');
+  $('#codeErr').textContent = '';
+  $('#codeDlg').hidden = false;
+  try { $('#cBrand').focus(); } catch {}
+  track('btn:code_submit');
+}
+async function sendCode(){
+  const v = s => $(s).value.trim();
+  const body = {brand: v('#cBrand'), code: v('#cCode'), what: v('#cWhat'), channel: $('#cChannel').value, ends_at: v('#cEnd') || null, source_url: v('#cSrc')};
+  if (!body.brand || !body.code || !body.what) { $('#codeErr').textContent = '店名、代碼、可以拿到什麼都要填'; return; }
+  $('#codeSend').disabled = true;
+  try {
+    const d = await api('code', body);
+    $('#codeDlg').hidden = true; $('#codeForm').reset();
+    toast(d.approved ? '公開了，謝謝分享！' : '收到了，管理員看過就會公開，謝謝分享！');
+    if (d.approved) loadCodes();
+  } catch (error) { $('#codeErr').textContent = '沒送出去：' + zhErr(error); }
+  finally { $('#codeSend').disabled = false; }
+}
+
 function isHomeDefault(){
   return state.view === 'list' && !state.favOnly && !state.q && state.when === 'today' && !state.cats.size && !state.slots.size &&
     !state.county && !state.works && !state.onlyNew && !state.price.size && $('#reviewWrap').hidden;
@@ -1843,7 +1968,7 @@ function renderRails(today){
     <ol class="ranks">${hot.map((o, i) => `<li><button class="rank" type="button" data-open="${esc(o.id)}" data-rail="hot">
       <span class="num">${i + 1}</span><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span>
       <span class="rk-b"><b>${esc(o.title)}</b><small>${esc(o.brand)}${o.favCount ? `・${o.favCount} 人收藏` : ''}${(o.votesUp || 0) ? `・${o.votesUp} 人說還能用` : ''}</small></span>
-    </button></li>`).join('')}</ol>` : '') + weeklyHtml(today) +
+    </button></li>`).join('')}</ol>` : '') + weeklyHtml(today) + codesHtml() +
     `<div class="sec"><h2>全部優惠</h2></div>`;
   box.hidden = false;
 }
@@ -1914,6 +2039,7 @@ function renderMe(){
     ${IS_ADMIN && !AS_USER ? li('review', '審核', RV.counts.pending ? `${RV.counts.pending} 筆等你看` : '') : ''}
     <li><a href="/guide" data-guide><span>🕒 常見優惠<br><small>超商即期品幾點打折、優惠代碼去哪找</small></span><span aria-hidden="true">›</span></a></li>
     ${li('submit', '投稿優惠', '看到網站上沒有的優惠，告訴大家')}
+    ${li('code', '分享折扣碼', '肯德基代碼、外送新戶碼、App 優惠碼…')}
     ${li('feedback', '回報問題／給建議', '網站哪裡怪怪的、想要什麼功能')}
     ${li('coffee', '☕ 請我喝杯咖啡', `AI 每天讀新聞，一個月約 NT$${COST.ai}`)}
     ${li('install', '加到手機主畫面', '下次一按就開')}
@@ -1930,6 +2056,7 @@ function meAction(k){
   if (k === 'review') openReview();
   if (k === 'submit') $('#submitBtn').click();
   if (k === 'feedback') openFeedback();
+  if (k === 'code') openCodeForm();
   if (k === 'coffee') openCoffee();
   if (k === 'share') $('#shareSite').click();
   if (k === 'install') {
@@ -2599,7 +2726,7 @@ const TRACK_MAP = [
   ['[data-fav], [data-dfav]', 'fav'], ['[data-share], [data-dshare]', 'share'], ['#shareSite', 'share_site'],
   ['[data-vote="up"]', 'vote_up'], ['[data-vote="down"]', 'vote_down'], ['[data-more]', 'fix'], ['[data-dedit], #moreEdit', 'propose'],
   ['[data-dreport], #moreRemove', 'report'], ['#submitBtn', 'submit'], ['#loginBtn', 'login'], ['#viewSeg [data-view="map"]', 'map'],
-  ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['[data-coffee-go]', 'coffee_go'], ['[data-coffee]', 'coffee_nudge'], ['[data-guide]', 'guide'], ['[data-promo="bday"]', 'promo_bday'], ['[data-promo="brand"], .xsj-footer a', 'promo_brand'],
+  ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['[data-coffee-go]', 'coffee_go'], ['[data-coffee]', 'coffee_nudge'], ['[data-copy]', 'code_copy'], ['[data-guide]', 'guide'], ['[data-promo="bday"]', 'promo_bday'], ['[data-promo="brand"], .xsj-footer a', 'promo_brand'],
   ['#installYes', 'install'], ['#catChips .chip', 'filter_cat'], ['#slotChips .chip', 'filter_slot'], ['#whenChips .chip', 'filter_when'],
   ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-rail="now"]', 'rail_now'], ['[data-rail="week"]', 'rail_week'], ['[data-rail="last"]', 'rail_last'], ['[data-rail="hot"]', 'rail_hot'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
   ['#activeF [data-af], #activeF .clear, #resetAll', 'clear_filters'], ['#worksOnly', 'works_only'], ['[data-pick="fav"]', 'pick_fav'], ['[data-pick="near"]', 'pick_near'], ['[data-pick], [data-repick]', 'pick'],
@@ -2655,7 +2782,7 @@ function showFeed(){
 }
 function initLive(){
   if (!LIVE) return;
-  ping(); loadPulse();
+  ping(); loadPulse(); loadCodes();
   setInterval(ping, 60e3);
   setInterval(() => { if (!document.hidden) loadPulse(); }, 120e3);
   setInterval(() => { if (!document.hidden) showFeed(); }, 7000);
@@ -2892,7 +3019,15 @@ function initDetail(){
   $('#sheetBg').addEventListener('click', closeSheets);
   $('#meClose').addEventListener('click', closeSheets);
   $('#meBody').addEventListener('click', e => { const b = e.target.closest('[data-me]'); if (b) meAction(b.dataset.me); });
-  $('#rails').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) showDetail(b.dataset.open); });
+  $('#rails').addEventListener('click', e => {
+    const cp = e.target.closest('[data-copy]'); if (cp) return copyCode(cp.dataset.copy);
+    const cv = e.target.closest('[data-cvote]'); if (cv) return codeVote(cv.closest('[data-cid]').dataset.cid, cv.dataset.cvote);
+    if (e.target.closest('[data-code-new]')) return openCodeForm();
+    const b = e.target.closest('[data-open]'); if (b) showDetail(b.dataset.open);
+  });
+  $('#codeCancel').addEventListener('click', () => { $('#codeDlg').hidden = true; });
+  $('#codeDlg').addEventListener('click', e => { if (e.target.id === 'codeDlg') $('#codeDlg').hidden = true; });
+  $('#codeForm').addEventListener('submit', e => { e.preventDefault(); sendCode(); });
   $('#fbFoot').addEventListener('click', openFeedback);
   $('#fbCancel').addEventListener('click', () => { $('#fbDlg').hidden = true; });
   $('#fbDlg').addEventListener('click', e => { if (e.target.id === 'fbDlg') $('#fbDlg').hidden = true; });

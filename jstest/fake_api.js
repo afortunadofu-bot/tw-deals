@@ -7,7 +7,7 @@ const row = (id, title, extra = {}) => ({
 });
 
 function fakeApi({ offers = [], user = null, admin = false, favorites = [], pending = [], approved = [], rejected = [], mine = [],
-  stores = null, fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z', since = null, changes = [], submitApproved = false, pulse = null, proposals = [], trust = null, proposeApplied = false, crawlAuto = false, stats = null } = {}) {
+  stores = null, fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z', since = null, changes = [], submitApproved = false, pulse = null, proposals = [], trust = null, proposeApplied = false, crawlAuto = false, stats = null, codes = [], codesAdmin = [] } = {}) {
   const lists = {
     pending: pending.map(o => ({ status: 'pending', ...o })),
     approved: approved.map(o => ({ status: 'approved', ...o })),
@@ -37,6 +37,8 @@ function fakeApi({ offers = [], user = null, admin = false, favorites = [], pend
     if (path === 'vote') { log.votes = (log.votes || []).concat([body]); return res(200, { ok: true }); }
     if (path === 'ping') { log.pings = (log.pings || []).concat([body]); return res(200, { ok: true }); }
     if (path === 'feedback' && body) { log.feedback = (log.feedback || []).concat([body]); return res(200, { ok: true }); }
+    if (path === 'codes') return res(200, { items: codes });
+    if (path === 'code-vote') { log.codeVotes = (log.codeVotes || []).concat([body]); return res(200, { ok: true }); }
     if (path === 'track') { log.tracks = (log.tracks || []).concat([body]); return res(200, { ok: true }); }
     if (path === 'pulse') return pulse ? res(200, pulse) : res(404, { error: '找不到這個功能' });
     if (fail[path]) return res(fail[path][0], { error: fail[path][1] });
@@ -66,6 +68,12 @@ function fakeApi({ offers = [], user = null, admin = false, favorites = [], pend
     }
     if (path === 'submit') { log.submits.push(body); return res(200, { ok: true, approved: submitApproved }); }
     if (path === 'my-submissions') return res(200, { items: state.mine });
+    if (path === 'code') { log.codes = (log.codes || []).concat([body]); return res(200, { ok: true, approved: !!state.admin }); }
+    if (path === 'codes-admin' || path === 'code-review') {
+      if (!state.admin) return res(403, { error: '只有管理員可以審核' });
+      if (path === 'codes-admin') return res(200, { items: codesAdmin, pending: codesAdmin.filter(c => c.status === 'pending').length });
+      log.codeReviews = (log.codeReviews || []).concat([body]); return res(200, { ok: true });
+    }
     if (path === 'crawl-auto' || path === 'stats') {
       if (!state.admin) return res(403, { error: '只有管理員可以審核' });
       if (path === 'stats') { log.stats = (log.stats || []).concat([params.get('days')]); return res(200, stats || { days: 7, buttons: [], offers: [], visits: [] }); }

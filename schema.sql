@@ -128,6 +128,25 @@ create table if not exists auto_published (
   at       text not null
 );
 
+-- 大家分享的折扣碼（肯德基代碼、外送新戶碼…）。登入才能分享，管理員看過才公開（信任名單的人直接公開）。
+-- up／down＝還能用／不能用了的次數（不記是誰，同一台裝置由網頁記著）
+create table if not exists codes (
+  id           integer primary key autoincrement,
+  brand        text not null,
+  code         text not null,
+  what         text not null,                -- 這個代碼可以拿到什麼
+  channel      text not null default '',     -- 現場／App／網路訂餐／外送
+  ends_at      text,                         -- 'YYYY-MM-DD'，不知道就 null
+  source_url   text not null default '',
+  status       text not null default 'pending' check (status in ('pending','approved','rejected')),
+  submitted_by text,
+  up           integer not null default 0,
+  down         integer not null default 0,
+  created_at   text not null default (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  reviewed_at  text
+);
+create index if not exists codes_status on codes(status, ends_at);
+
 -- 意見回饋：網站有問題、建議、其他。不用登入；聯絡方式自己填才有。只有管理員看得到
 create table if not exists feedback (
   id         integer primary key autoincrement,

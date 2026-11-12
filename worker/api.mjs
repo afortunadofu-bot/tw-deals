@@ -15,6 +15,21 @@ export const KINDS = ['超商', '量販超市', '手搖飲', '咖啡', '速食',
 export const DEAL_TYPES = ['discount', 'spend_gift', 'bogo', 'gift', 'card_cashback', 'points'];
 export const MEAL_SLOTS = ['breakfast', 'lunch', 'afternoon', 'dinner', 'late'];   // 跟 crawler/extract.py 的 MEAL_SLOTS 同一份
 export const DAILY_SUBMIT_LIMIT = 10;
+export const CODE_CHANNELS = ['現場', 'App', '網路訂餐', '外送'];
+/* 折扣碼：欄位檢查。品牌 1～30 字、代碼 2～40 個不含空白的字、說明 2～80 字、到期日不能是過去、來源要是網址 */
+export function cleanCode(b, today) {
+  const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+  const brand = s(b.brand, 30), code = s(b.code, 40).replace(/\s+/g, ''), what = s(b.what, 80);
+  const channel = CODE_CHANNELS.includes(b.channel) ? b.channel : '';
+  const ends = s(b.ends_at, 10) || null, src = s(b.source_url, 300);
+  if (!brand) throw new HttpError(400, '店名要填');
+  if (code.length < 2) throw new HttpError(400, '代碼要填');
+  if (what.length < 2) throw new HttpError(400, '寫一下這個代碼可以拿到什麼');
+  if (ends && (!/^\d{4}-\d{2}-\d{2}$/.test(ends) || ends < today)) throw new HttpError(400, '到期日不對，或已經過期了');
+  if (src && !/^https?:\/\//i.test(src)) throw new HttpError(400, '資料來源要是網址（http 開頭）');
+  return {brand, code, what, channel, ends_at: ends, source_url: src};
+}
+const CODE_COLS = 'id, brand, code, what, channel, ends_at, source_url, up, down, created_at';
 const SESSION_DAYS = 30;
 const COOKIE = 'tw_session';
 const GOOGLE_ISS = ['accounts.google.com', 'https://accounts.google.com'];
@@ -145,7 +160,7 @@ const REVIEW_QUERY = {
 /* 點閱統計記得到的按鈕（網頁 TRACK_MAP 對應到這些名字）。不在清單上的直接丟掉，免得被塞爆 */
 export const TRACK_BUTTONS = new Set(['detail', 'fav', 'share', 'share_site', 'vote_up', 'vote_down', 'fix', 'propose', 'report',
   'submit', 'login', 'map', 'near', 'nav', 'source', 'coffee', 'install', 'filter_cat', 'filter_slot', 'filter_when', 'county',
-  'fav_only', 'sort', 'search', 'related', 'soon', 'newbar', 'totop', 'clear_filters', 'works_only', 'pick', 'pick_fav', 'pick_near', 'feed', 'coffee_go', 'coffee_seen', 'coffee_nudge', 'promo_bday', 'promo_brand', 'promo_seen', 'feedback', 'tab_home', 'tab_map', 'tab_fav', 'tab_me', 'filter_sheet', 'tab_pick', 'rail_last', 'rail_hot', 'support_x', 'more', 'filter_price', 'guide', 'rail_now', 'rail_week']);
+  'fav_only', 'sort', 'search', 'related', 'soon', 'newbar', 'totop', 'clear_filters', 'works_only', 'pick', 'pick_fav', 'pick_near', 'feed', 'coffee_go', 'coffee_seen', 'coffee_nudge', 'promo_bday', 'promo_brand', 'promo_seen', 'feedback', 'tab_home', 'tab_map', 'tab_fav', 'tab_me', 'filter_sheet', 'tab_pick', 'rail_last', 'rail_hot', 'support_x', 'more', 'filter_price', 'guide', 'rail_now', 'rail_week', 'code_copy', 'code_submit', 'code_open']);
 const STATS_KEEP_DAYS = 180;
 /* 網頁送來的 {t: ['o:12', 'btn:share', ...]} → 每個 +1 的 upsert（最多 40 個） */
 function trackStmts(db, t) {
@@ -282,6 +297,28 @@ export async function handle(req, env, deps = {}) {
     /* 「我在」：網頁開著的時候每 5 分鐘送一次。first＝這個瀏覽器今天第一次來，算進今天的人數。
        一個人一小時最多寫 12 次，遠低於 D1 一天 10 萬次寫入的免費額度。 */
     /* 「還能用嗎」：up＝還能用、down＝不能用了；undo＝改按另一個或收回。同一台裝置只算一次由網頁記著，這裡不記是誰 */
+    /* 大家分享的折扣碼（公開、快取 60 秒）：還能用的多的排前面 */
+    if (path === 'codes' && req.method === 'GET') {
+      const cache = deps.cache !== undefined ? deps.cache : (globalThis.caches && caches.default);
+      const key = new Request(url.origin + '/api/codes', {method: 'GET'});
+      if (cache) { const hit = await cache.match(key); if (hit) return hit; }
+      const r = await db.prepare(`select ${CODE_COLS} from codes where status = 'approved' and (ends_at is null or ends_at >= ?)
+          order by (up - down) desc, coalesce(reviewed_at, created_at) desc limit 100`).bind(todayTW()).all();
+      const res = json({items: r.results}, 200, {'Cache-Control': 'public, max-age=60'});
+      if (cache) await cache.put(key, res.clone());
+      return res;
+    }
+    if (path === 'code-vote' && req.method === 'POST') {
+      const b = await readBody(req);
+      const id = Number(b.id);
+      if (!Number.isInteger(id) || id <= 0 || !['up', 'down'].includes(b.v)) throw new HttpError(400, '送來的資料格式不對');
+      const col = b.v, d = b.undo ? -1 : 1;
+      const r = await db.prepare(`update codes set ${col} = max(0, ${col} + ?) where id = ? and status = 'approved'`).bind(d, id).run();
+      if (!r.meta || !r.meta.changes) throw new HttpError(404, '這個代碼已經拿掉了');
+      const x = await db.prepare('select up, down from codes where id = ?').bind(id).first();
+      return json({ok: true, up: x.up, down: x.down});
+    }
+
     if (path === 'vote' && req.method === 'POST') {
       const b = await readBody(req);
       const id = Number(b.offer_id);
@@ -372,6 +409,37 @@ export async function handle(req, env, deps = {}) {
           o.starts_at, o.ends_at, o.regions, o.meal_slots, o.time_from, o.time_to, o.source_url,
           admin ? 'approved' : 'pending', user.id, admin ? new Date().toISOString() : null).run();
       return json({ok: true, approved: admin});
+    }
+
+    /* 分享折扣碼：要登入。一天最多 10 個；同一家同一個代碼已經有了就不收。管理員、信任名單的人直接公開 */
+    if (path === 'code' && req.method === 'POST') {
+      needUser();
+      const c = cleanCode(await readBody(req), todayTW());
+      const trusted = (await isAdmin(db, user)) || (await isTrusted(db, user));
+      const n = await db.prepare('select count(*) as n from codes where submitted_by = ? and created_at >= ?').bind(user.id, twMidnightUTC()).first();
+      if (!trusted && n.n >= DAILY_SUBMIT_LIMIT) throw new HttpError(429, '今天分享太多次了，明天再來');
+      const dup = await db.prepare("select 1 as x from codes where lower(brand) = lower(?) and lower(code) = lower(?) and status != 'rejected'").bind(c.brand, c.code).first();
+      if (dup) throw new HttpError(409, '這個代碼已經有人分享了');
+      await db.prepare(`insert into codes(brand, code, what, channel, ends_at, source_url, status, submitted_by, reviewed_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .bind(c.brand, c.code, c.what, c.channel, c.ends_at, c.source_url, trusted ? 'approved' : 'pending', user.id, trusted ? new Date().toISOString() : null).run();
+      return json({ok: true, approved: trusted});
+    }
+    /* 管理員：待審的、已公開的折扣碼；公開／不要 */
+    if (path === 'codes-admin' && req.method === 'GET') {
+      await needAdmin();
+      const r = await db.prepare(`select c.*, u.name as by_name, u.email as by_email from codes c left join users u on u.id = c.submitted_by
+          where c.status != 'rejected' order by c.status = 'pending' desc, c.created_at desc limit 200`).all();
+      const p = await db.prepare("select count(*) as n from codes where status = 'pending'").first();
+      return json({items: r.results.map(x => ({id: x.id, brand: x.brand, code: x.code, what: x.what, channel: x.channel, ends_at: x.ends_at,
+        source_url: x.source_url, status: x.status, up: x.up, down: x.down, created_at: x.created_at, by: x.by_name || x.by_email || ''})), pending: p.n});
+    }
+    if (path === 'code-review' && req.method === 'POST') {
+      await needAdmin();
+      const b = await readBody(req);
+      if (!['approved', 'rejected'].includes(b && b.status)) throw new HttpError(400, '只能公開或不要');
+      const r = await db.prepare('update codes set status = ?, reviewed_at = ? where id = ?').bind(b.status, new Date().toISOString(), Number(b.id)).run();
+      if (!r.meta || !r.meta.changes) throw new HttpError(404, '這個代碼不存在');
+      return json({ok: true});
     }
 
     if (path === 'my-submissions' && req.method === 'GET') {
