@@ -366,6 +366,12 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
 table.st td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 table.st .st-n{text-align:right;font-variant-numeric:tabular-nums;width:3.5em}
 table.st .st-bar{width:35%}
+table.st .st-pct{text-align:right;font-variant-numeric:tabular-nums;color:var(--brand);font-weight:700;width:4.5em}
+.funnel{margin:10px 0 14px}
+.funnel ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.funnel li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:6px 10px;border-radius:10px;background:var(--soft)}
+.funnel li b{text-align:right;font-variant-numeric:tabular-nums}
+.funnel li small{grid-column:1/-1;color:var(--muted);font-size:12px}
 table.st .st-bar span{display:block;height:10px;border-radius:5px;background:var(--hot)}
 .rv-tabs b{font-weight:700;margin-left:4px;font-variant-numeric:tabular-nums}
 .rv-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
@@ -497,7 +503,14 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   margin-top:-20px;box-shadow:0 8px 18px rgba(255,90,54,.4);border:4px solid var(--card)}
 .tb-dice .ic{width:26px;height:26px}
 .tb-dot{position:absolute;top:12px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--brand)}
-html.reviewing .tabbar,html.reviewing .hello,html.reviewing .home-top{display:none}
+html.reviewing .tabbar,html.reviewing .hello,html.reviewing .home-top,html.reviewing .quick{display:none}
+.quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:0 16px 2px}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.quick button:hover{border-color:var(--brand)}
+.quick .qa-coffee{background:#fff8e1;border-color:#f2c94c;color:#7a4b00}
+@media (prefers-color-scheme:dark){.quick .qa-coffee{background:#3a2e10;border-color:#7a5a12;color:#ffd166}}
 /* QA 2026-11-11：提示訊息被底部那排蓋住 → 往上移 */
 .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 html.reviewing .toast{bottom:24px}
@@ -630,6 +643,11 @@ html.reviewing .toast{bottom:24px}
     <div class="auth" id="authBox"></div>
   </header>
   <section class="hello" id="hello" aria-live="polite"><div class="hello-d" id="helloDate"></div><div class="hello-t">今天有 <b id="todayN">0</b> 個好康</div></section>
+  <div class="quick" id="quickActs" role="group" aria-label="常用">
+    <button type="button" data-qa="submit">＋ 投稿優惠</button>
+    <button type="button" data-qa="code">🏷 分享折扣碼</button>
+    <button type="button" data-qa="coffee" class="qa-coffee">☕ 請我喝咖啡</button>
+  </div>
   <div id="modeBanner" class="banner" role="status"></div>
   <div class="live" id="liveBar" hidden><span id="liveNow"></span><div class="feed" id="liveFeed" aria-live="off"></div></div>
   <div class="banner newbar" id="newBar" hidden></div>
@@ -706,7 +724,7 @@ html.reviewing .toast{bottom:24px}
       </div>
     </div>
   </div>
-  <div class="asuser" id="asUserBar" hidden role="status">👀 你正在看一般使用者的畫面<button id="asUserExit">回到管理員</button></div>
+  <div class="asuser" id="asUserBar" hidden role="status"><span id="asUserText">👀 你正在看一般使用者的畫面</span><button id="asUserExit">回到管理員</button></div>
   <p class="geo-msg" id="geoMsg" role="status"></p>
 
   <main class="list" id="list"><!--__PRERENDER__--></main>
@@ -718,7 +736,8 @@ html.reviewing .toast{bottom:24px}
     <div class="review-head">
       <button class="btn back" id="closeReview">← 回到優惠</button>
       <h2>管理優惠</h2>
-      <button class="btn" id="asUserBtn" title="暫時用一般使用者看到的畫面看網站">👀 看使用者畫面</button>
+      <button class="btn" id="asUserBtn" title="暫時用一般登入使用者看到的畫面看網站">👀 看使用者畫面</button>
+      <button class="btn" id="asGuestBtn" title="暫時用沒登入的人看到的畫面看網站（不會真的登出）">🙈 看沒登入的畫面</button>
     </div>
     <div class="crawl-auto" id="crawlAuto"></div>
     <div class="rv-tabs" role="tablist" aria-label="優惠狀態">
@@ -1129,17 +1148,25 @@ async function logout(){
   try { if (gisReady()) window.google.accounts.id.disableAutoSelect(); } catch {}
   await onMe({user: null});
 }
-/* 管理員暫時用一般使用者的畫面看：藏起「審核」，下面一顆「回到管理員」（記在這台裝置） */
-let AS_USER = false;
-try { AS_USER = localStorage.getItem('twdeals.asUser') === '1'; } catch {}
-function setAsUser(on){
-  AS_USER = on;
-  try { on ? localStorage.setItem('twdeals.asUser', '1') : localStorage.removeItem('twdeals.asUser'); } catch {}
-  if (on) closeReview();
-  renderAuth(); render();
-  toast(on ? '現在看到的跟一般使用者一樣。按下面「回到管理員」就回來' : '回到管理員了');
+/* 管理員暫時用別人的畫面看（記在這台裝置）：
+   'user'＝登入的一般使用者（藏起審核）；'guest'＝沒登入的人（畫面上當作沒登入，但不會真的登出）。下面一顆「回到管理員」 */
+let VIEW_AS = '';
+try { const v = localStorage.getItem('twdeals.asUser'); VIEW_AS = v === 'guest' ? 'guest' : v ? 'user' : ''; } catch {}
+let AS_USER = !!VIEW_AS;
+let REAL_ME = null, REAL_ADMIN = false;   // 真正的登入狀態（看沒登入畫面的時候也記著，回來用）
+async function setAsUser(mode){
+  VIEW_AS = mode === 'guest' ? 'guest' : mode ? 'user' : '';
+  AS_USER = !!VIEW_AS;
+  try { VIEW_AS ? localStorage.setItem('twdeals.asUser', VIEW_AS === 'guest' ? 'guest' : '1') : localStorage.removeItem('twdeals.asUser'); } catch {}
+  if (VIEW_AS) closeReview();
+  await onMe(REAL_ME || {user: USER, admin: IS_ADMIN, favorites: [...FAVS]});
+  toast(VIEW_AS === 'guest' ? '現在看到的跟沒登入的人一樣（你沒有真的登出）。按下面「回到管理員」就回來'
+    : VIEW_AS ? '現在看到的跟一般使用者一樣。按下面「回到管理員」就回來' : '回到管理員了');
 }
-function renderAsUser(){ $('#asUserBar').hidden = !(IS_ADMIN && AS_USER); }
+function renderAsUser(){
+  $('#asUserBar').hidden = !(REAL_ADMIN && VIEW_AS);
+  $('#asUserText').textContent = VIEW_AS === 'guest' ? '🙈 你正在看沒登入的畫面' : '👀 你正在看一般使用者的畫面';
+}
 
 function renderAuth(){
   renderAsUser();
@@ -1153,6 +1180,9 @@ function renderAuth(){
 }
 /* /api/me、/api/login 回來的：{user, admin, favorites} */
 async function onMe(me){
+  REAL_ME = me;
+  REAL_ADMIN = !!(me && me.user && me.admin === true);
+  if (REAL_ADMIN && VIEW_AS === 'guest') me = {user: null, admin: false, favorites: []};   // 看沒登入的畫面：只在畫面上當作沒登入
   USER = me && me.user || null;
   IS_ADMIN = false; PENDING = []; RV.items = []; RV.counts = {pending: 0, approved: 0, rejected: 0}; RV.tab = 'pending';
   if (USER) {
@@ -1381,11 +1411,19 @@ const BTN_LABEL = {detail: '打開詳細頁', fav: '收藏', share: '分享優�
   fix: '✏️ 有錯／結束了', propose: '提議修改', report: '回報下架', submit: '投稿優惠', login: '登入', map: '看地圖', near: '找最近的分店',
   nav: '導航', source: '看原文／資料來源', coffee: '請我喝咖啡', install: '加到主畫面', filter_cat: '篩「吃什麼」', filter_slot: '篩「幾點吃」',
   filter_when: '篩「哪一天」', county: '選縣市', fav_only: '我的收藏', sort: '換排序', search: '搜尋', related: '點「其他優惠」',
-  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', support_x: '☕ 把清單裡的咖啡卡按掉', more: '按「再看 N 個」', guide: '我的 → 常見優惠', rail_now: '點「現在超商打折中」', rail_week: '點「每週固定」', rail_sale: '點「近期特賣會」', rail_gift: '點「免費領贈品、小樣」', code_copy: '🏷 複製折扣碼', code_submit: '🏷 打開分享折扣碼', code_open: '🏷 看折扣碼', feedback: '送出回報／建議', tab_home: '底部：優惠', tab_map: '底部：地圖', tab_pick: '底部：🎲 抽一個', tab_fav: '底部：收藏', tab_me: '底部：我的', filter_sheet: '打開篩選面板', rail_last: '點「今天最後一天」', rail_hot: '點「大家都在收藏」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
-function statBars(rows, label){
+  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', qa_submit: '首頁上方「＋ 投稿優惠」', qa_code: '首頁上方「分享折扣碼」', qa_coffee: '首頁上方「☕ 請我喝咖啡」', coffee_card_seen: '☕ 看到清單裡的咖啡卡', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', support_x: '☕ 把清單裡的咖啡卡按掉', more: '按「再看 N 個」', guide: '我的 → 常見優惠', rail_now: '點「現在超商打折中」', rail_week: '點「每週固定」', rail_sale: '點「近期特賣會」', rail_gift: '點「免費領贈品、小樣」', code_copy: '🏷 複製折扣碼', code_submit: '🏷 打開分享折扣碼', code_open: '🏷 看折扣碼', feedback: '送出回報／建議', tab_home: '底部：優惠', tab_map: '底部：地圖', tab_pick: '底部：🎲 抽一個', tab_fav: '底部：收藏', tab_me: '底部：我的', filter_sheet: '打開篩選面板', rail_last: '點「今天最後一天」', rail_hot: '點「大家都在收藏」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
+const pct = (a, b) => b ? `${Math.round(a / b * 1000) / 10}%` : '—';
+function statBars(rows, label, total){
   const max = Math.max(1, ...rows.map(r => r.n));
   return `<table class="st"><tbody>${rows.map(r => `<tr><td>${label(r)}</td><td class="st-n">${r.n}</td>
+    ${total != null ? `<td class="st-pct">${pct(r.n, total)}</td>` : ''}
     <td class="st-bar"><span style="width:${Math.max(2, Math.round(r.n / max * 100))}%"></span></td></tr>`).join('')}</tbody></table>`;
+}
+/* 漏斗：一步一步掉多少（例：看到咖啡 → 打開說明 → 真的點去 Buy Me a Coffee） */
+function funnelHtml(title, steps){
+  const top = steps[0].n;
+  return `<div class="funnel"><b>${title}</b><ol>${steps.map((s, i) => `<li><span>${esc(s.label)}</span><b>${s.n}</b>
+    <small>${i === 0 ? '' : `上一步的 ${pct(s.n, steps[i - 1].n)}・全部的 ${pct(s.n, top)}`}</small></li>`).join('')}</ol></div>`;
 }
 function renderStats(){
   $('#rvNote').textContent = '幾人點過：同一台裝置同一天點同一個東西只算一次，管理員自己點的不算。每 5 分鐘跟「在線人數」一起送，不多花資料庫額度；只留 180 天。';
@@ -1399,10 +1437,18 @@ function renderStats(){
   for (const o of st.offers) { const b = canonBrand(o.brand_name); brands[b] = (brands[b] || 0) + o.n; }
   const brandRows = Object.entries(brands).map(([brand, n]) => ({brand, n})).sort((a, b) => b.n - a.n);
   const opens = st.offers.reduce((a, o) => a + o.n, 0);
+  const bn = k => (st.buttons.find(b => b.key === k) || {}).n || 0;
   box.innerHTML = range + `<div class="st-sum"><div><b>${visits}</b>人來過</div><div><b>${opens}</b>人次打開優惠</div><div><b>${brandRows.length}</b>個品牌被點過</div></div>
     ${st.visits.length > 1 ? `<div class="trust-box"><b>每天來過幾人</b>${statBars(st.visits.map(v => ({day: v.day, n: v.visits})), r => esc(md(r.day)))}</div>` : ''}
     <div class="trust-box"><b>各品牌：幾人打開過這個品牌的優惠</b>${brandRows.length ? statBars(brandRows.slice(0, 30), r => esc(r.brand)) : '<p class="rv-meta">還沒有人點</p>'}</div>
-    <div class="trust-box"><b>各按鈕：幾人按過</b>${st.buttons.length ? statBars(st.buttons, r => esc(BTN_LABEL[r.key] || r.key)) : '<p class="rv-meta">還沒有人按</p>'}</div>
+    <div class="trust-box"><b>各按鈕：幾人按過、觸擊率</b><p class="rv-meta">觸擊率＝按過的人 ÷ 來過的人（${visits} 人）。同一個人同一天按很多次只算一次。</p>
+      ${st.buttons.length ? statBars(st.buttons.filter(r => !/_seen$/.test(r.key)), r => esc(BTN_LABEL[r.key] || r.key), visits) : '<p class="rv-meta">還沒有人按</p>'}</div>
+    <div class="trust-box"><b>轉換漏斗</b>
+      ${funnelHtml('☕ 請喝咖啡', [{label: '看到咖啡（提示＋清單裡的卡）', n: bn('coffee_seen') + bn('coffee_card_seen')}, {label: '打開咖啡說明', n: bn('coffee')},
+        {label: '真的點去 Buy Me a Coffee', n: bn('coffee_go')}])}
+      ${funnelHtml('🎂 壽星日', [{label: '看到清單裡的壽星日介紹', n: bn('promo_seen')}, {label: '點去壽星日', n: bn('promo_bday')}])}
+      ${funnelHtml('🏷 折扣碼', [{label: '來過的人', n: visits}, {label: '複製折扣碼', n: bn('code_copy')}, {label: '打開分享折扣碼', n: bn('code_submit')}])}
+    </div>
     <div class="trust-box"><b>最多人看的優惠</b>${st.offers.length ? statBars(st.offers.slice(0, 20), r =>
       `${esc(canonBrand(r.brand_name))}：${esc(r.title)}${r.status !== 'approved' ? ' <span class="tag past">已下架</span>' : ''}`) : '<p class="rv-meta">還沒有人點</p>'}</div>`;
 }
@@ -1582,7 +1628,14 @@ function initReview(){
   $('#rvKind').innerHTML = '<option value="">全部類型</option>' + KINDS.map(k => `<option>${k}</option>`).join('');
   $('#closeReview').addEventListener('click', closeReview);
   $('#asUserBtn').addEventListener('click', () => setAsUser(true));
+  $('#asGuestBtn').addEventListener('click', () => setAsUser('guest'));
   $('#asUserExit').addEventListener('click', () => setAsUser(false));
+  $('#quickActs').addEventListener('click', e => {
+    const b = e.target.closest('[data-qa]'); if (!b) return;
+    if (b.dataset.qa === 'submit') $('#submitBtn').click();
+    if (b.dataset.qa === 'code') openCodeForm();
+    if (b.dataset.qa === 'coffee') openCoffee();
+  });
   $('.rv-tabs').addEventListener('click', async e => {
     const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === RV.tab) return;
     RV.tab = b.dataset.tab; RV.items = []; renderReview();
@@ -2481,12 +2534,14 @@ function withPromo(cards){
 }
 /* 請喝咖啡：清單第 20 張後面（不夠 20 張就放最後）。寫清楚一個月實際花多少，按 ✕ 30 天不出現 */
 const SUPPORT_KEY = 'twdeals.supportHide';
+let SUPPORT_SEEN = false;
 function withSupport(cards){
   if (!LIVE || IS_ADMIN || state.favOnly || cards.length < 8) return cards;
   let hide = 0;
   try { hide = Number(localStorage.getItem(SUPPORT_KEY)) || 0; } catch {}
   if (Date.now() < hide) return cards;
   const at = Math.min(cards.length, 21);
+  if (!SUPPORT_SEEN) { SUPPORT_SEEN = true; setTimeout(() => track('btn:coffee_card_seen'), 0); }
   const html = `<aside class="promo support" aria-label="請我喝杯咖啡">
     <button class="x" data-support-x aria-label="先不要">×</button>
     <div class="p-k">好康地圖一個人做、沒有廣告</div>
@@ -2734,7 +2789,7 @@ let TRK = {day: '', sent: []};
 try { TRK = JSON.parse(localStorage.getItem(TRK_KEY) || 'null') || TRK; } catch {}
 const TRK_Q = new Set();
 function track(k){
-  if (!LIVE || IS_ADMIN) return;
+  if (!LIVE || IS_ADMIN || REAL_ADMIN) return;
   const day = todayTW();
   if (TRK.day !== day) TRK = {day, sent: []};
   if (TRK.sent.includes(k) || TRK_Q.has(k)) return;
@@ -2758,7 +2813,7 @@ const TRACK_MAP = [
   ['[data-fav], [data-dfav]', 'fav'], ['[data-share], [data-dshare]', 'share'], ['#shareSite', 'share_site'],
   ['[data-vote="up"]', 'vote_up'], ['[data-vote="down"]', 'vote_down'], ['[data-more]', 'fix'], ['[data-dedit], #moreEdit', 'propose'],
   ['[data-dreport], #moreRemove', 'report'], ['#submitBtn', 'submit'], ['#loginBtn', 'login'], ['#viewSeg [data-view="map"]', 'map'],
-  ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['[data-coffee-go]', 'coffee_go'], ['[data-coffee]', 'coffee_nudge'], ['[data-copy]', 'code_copy'], ['[data-guide]', 'guide'], ['[data-promo="bday"]', 'promo_bday'], ['[data-promo="brand"], .xsj-footer a', 'promo_brand'],
+  ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['[data-coffee-go]', 'coffee_go'], ['[data-coffee]', 'coffee_nudge'], ['[data-qa="submit"]', 'qa_submit'], ['[data-qa="code"]', 'qa_code'], ['[data-qa="coffee"]', 'qa_coffee'], ['[data-copy]', 'code_copy'], ['[data-guide]', 'guide'], ['[data-promo="bday"]', 'promo_bday'], ['[data-promo="brand"], .xsj-footer a', 'promo_brand'],
   ['#installYes', 'install'], ['#catChips .chip', 'filter_cat'], ['#slotChips .chip', 'filter_slot'], ['#whenChips .chip', 'filter_when'],
   ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-rail="sale"]', 'rail_sale'], ['[data-rail="gift"]', 'rail_gift'], ['[data-rail="now"]', 'rail_now'], ['[data-rail="week"]', 'rail_week'], ['[data-rail="last"]', 'rail_last'], ['[data-rail="hot"]', 'rail_hot'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
   ['#activeF [data-af], #activeF .clear, #resetAll', 'clear_filters'], ['#worksOnly', 'works_only'], ['[data-pick="fav"]', 'pick_fav'], ['[data-pick="near"]', 'pick_near'], ['[data-pick], [data-repick]', 'pick'],

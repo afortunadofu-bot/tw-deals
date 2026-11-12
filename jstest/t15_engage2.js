@@ -111,13 +111,14 @@ module.exports = async function () {
     D.doc.querySelector('#crawlAutoBtn').getAttribute('role') === 'switch' && D.doc.querySelector('#crawlAutoBtn').getAttribute('aria-checked') === 'false');
   check('審核頁不顯示抽一個、條件列', D.doc.querySelector('#pickOne').hidden && D.doc.querySelector('#activeF').hidden);
   click(D.win, D.doc.querySelector('#asUserBtn'));
-  await sleep(10);
+  await sleep(30);
   check('按「看使用者畫面」：回到清單、沒有審核按鈕、下面有「回到管理員」', D.doc.querySelector('#reviewWrap').hidden && !D.doc.querySelector('#reviewBtn') &&
     !D.doc.querySelector('#asUserBar').hidden && D.win.localStorage.getItem('twdeals.asUser') === '1');
   const D2 = await boot({ fetchImpl: fakeApi({ offers, user: ME, admin: true }).fetch, storage: { 'twdeals.asUser': '1' } });
   await sleep(20);
   check('重新整理還是使用者畫面', !D2.doc.querySelector('#reviewBtn') && !D2.doc.querySelector('#asUserBar').hidden);
   click(D2.win, D2.doc.querySelector('#asUserExit'));
+  await sleep(20);
   check('按「回到管理員」：審核按鈕回來', !!D2.doc.querySelector('#reviewBtn') && D2.doc.querySelector('#asUserBar').hidden && !D2.win.localStorage.getItem('twdeals.asUser'));
   const U = await boot({ fetchImpl: fakeApi({ offers, user: ME }).fetch, storage: { 'twdeals.asUser': '1' } });
   await sleep(20);
