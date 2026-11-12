@@ -74,6 +74,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 
 ## 版本紀錄
 
+- 2026-11-12：主畫面圖示：`tools/make_images.py` 產生圓角透明角的 icon-192／512（any）、滿版底色＋logo 縮在安全區的 icon-maskable-512（Android 自己裁形狀）、滿版不透明的 icon-180（iPhone 自己切圓角）；底色改淡橘 #FFF1EB；manifest 帶 purpose
 - 2026-11-12：外觀可選（跟手機／淺色／深色，`html[data-theme]`＋localStorage `twdeals.theme`，head 先套用不閃；build 時把所有 `prefers-color-scheme: dark` 規則改成「沒選淺色就跟系統」＋「選了深色」兩份，說明頁也跟）；加到主畫面彈出視窗（第二次來、4 秒後、一週最多一次、不要再問，Android 叫系統安裝、iPhone／其他寫步驟，我的 → 加到主畫面也開它）；常見優惠頁手機上表格改卡片；問候改早安／午安／晚安
 - 2026-11-12：地圖下面「離你由近到遠」清單（照目前篩選、每個優惠取最近的分店、最多 40 個，沒位置先請他給）；`data/seed_codes.json` 折扣碼範例（整理自 TVBS 11 月懶人包，publish 每次部署放一次：同店同碼有了就略過、含被拿掉的，過期不放）；咖啡說明拿掉 Claude、Cloudflare 字樣；壽星日卡片按鈕改成等高網格
 - 2026-11-12：店家頁：`state.brand`（照 `brandKey` 合併別名），卡片店名變成按鈕、詳細頁「看這家的全部 N 個優惠」，店家頁不管「哪一天」（之後開始的也列），上面一塊店名＋今天能用／之後開始／收藏／分店數＋分享；網址 `?b=店名`（pushState，返回鍵回全部，分享連結直接打開）。`/api/pulse` 多 `totals`（累計整理的優惠、會員、來過人次、收藏、回報次數，跟熱度一起快取 60 秒），首頁「好康地圖到現在」數字卡

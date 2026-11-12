@@ -45,7 +45,7 @@ def crawled_offers(today) -> list[dict]:
 
 
 SITE_FILES = ["index.html", "privacy.html", "about.html", "terms.html", "updates.html", "guide.html", "logo.svg", "og.png", "icon-180.png",
-              "icon-512.png", "sw.js"]
+              "icon-192.png", "icon-512.png", "icon-maskable-512.png", "sw.js"]
 INFO_PAGES = {   # 檔名：（標題, 說明）。內文在 pages/，更新紀錄從 site_updates.json 產生
     "about": ("關於好康地圖", "好康地圖的優惠從哪裡來、怎麼審核、怎麼養著。"),
     "terms": ("服務條款", "使用好康地圖要知道的事：優惠以品牌公告為準、投稿跟回報的規則。"),
@@ -175,8 +175,9 @@ def seo_files(site: Path, url: str, today: str) -> None:
         + "".join(f'  <url><loc>{url}{p}</loc></url>\n' for p in ("guide", "privacy", "about", "terms", "updates")) + '</urlset>\n', "utf-8")
     manifest = {"name": "好康地圖－全台優惠整理", "short_name": "好康地圖", "start_url": "/", "display": "standalone",
                 "lang": "zh-Hant-TW", "background_color": "#f7f5f2", "theme_color": "#ff5a36",
-                "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
-                          {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+                "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                          {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                          {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
     (site / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False), "utf-8")
     (site / "404.html").write_text(
         '<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8">'

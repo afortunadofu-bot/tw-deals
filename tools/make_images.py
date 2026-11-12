@@ -46,16 +46,33 @@ def og() -> None:
     img.save(ROOT / "og.png", optimize=True)
 
 
-def icon(size: int, name: str) -> None:
-    img = Image.new("RGB", (size, size), "white")
-    logo = pin(int(size * 0.78))
-    off = (size - logo.width) // 2
-    img.paste(logo, (off, off), logo)
-    img.save(ROOT / name, optimize=True)
+ICON_BG = (255, 241, 235)   # 很淡的橘，跟 logo 同色系；純白在手機桌面上太突兀
+
+
+def icon(size: int, name: str, kind: str = "any") -> None:
+    """手機主畫面圖示（2026-11-12 celine：方角太突兀）。
+    any：圓角方形、角落透明（電腦、舊手機直接顯示這張）；
+    maskable：整張填滿底色、logo 縮在中間安全區（Android 會自己裁成圓形／圓角，不會再出現方形白底）；
+    apple：iPhone 自己會切圓角，給滿版不透明的圖。"""
+    s = size * 4
+    if kind == "any":
+        img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+        ImageDraw.Draw(img).rounded_rectangle([0, 0, s - 1, s - 1], radius=int(s * 0.23), fill=ICON_BG)
+        ratio = 0.66
+    else:
+        img = Image.new("RGBA", (s, s), ICON_BG)
+        ratio = 0.56 if kind == "maskable" else 0.68
+    logo = pin(int(s * ratio))
+    off = (s - logo.width) // 2
+    img.paste(logo, (off, off + int(s * 0.01)), logo)
+    img = img.resize((size, size), Image.LANCZOS)
+    (img if kind == "any" else img.convert("RGB")).save(ROOT / name, optimize=True)
 
 
 if __name__ == "__main__":
     og()
-    icon(180, "icon-180.png")
+    icon(180, "icon-180.png", "apple")
+    icon(192, "icon-192.png")
     icon(512, "icon-512.png")
-    print("og.png、icon-180.png、icon-512.png 已產生")
+    icon(512, "icon-maskable-512.png", "maskable")
+    print("og.png、icon-180.png、icon-192.png、icon-512.png、icon-maskable-512.png 已產生")
