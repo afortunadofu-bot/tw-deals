@@ -829,6 +829,14 @@ class GeocodeTest(unittest.TestCase):
             return R([])
         self.assertIsNone(locate("某處（台中市北區三民路三段20號）", get=get_wrong_number, sleep=lambda s: None))   # 門牌對不上：不算
 
+    def test_multi_venue_skipped(self):
+        from crawler.geocode import geocode_venues
+        db = SqliteD1()
+        db.query("insert into offers(id, brand_name, category, title, status, venue_name) values (1, '愛買', '量販超市', 't', 'approved', '愛買水湳店、愛買桃園店')")
+        calls = []
+        self.assertEqual(geocode_venues(db, get=self._fake({}, calls), sleep=lambda s: None), 0)
+        self.assertEqual(calls, [])
+
     def test_v2_cache_migrates_keeps_hits(self):
         from crawler.geocode import geocode_venues
         db = SqliteD1()

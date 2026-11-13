@@ -121,6 +121,8 @@ def geocode_venues(db, limit: int = LIMIT, get=requests.get, sleep=time.sleep) -
     budget = [limit]
     done = 0
     for r in rows:
+        if re.search(r"[、，,／/]|等\s*\d*\s*[家間]", split_venue(r["venue_name"])[0] or r["venue_name"]):
+            continue                            # 「愛買水湳店、愛買桃園店」這種好幾個地點的：不放成一個點
         key = KEY + r["venue_name"].strip()
         c = db.rows("select lat, lng from geocode_cache where q = ?", [key])
         if c:
