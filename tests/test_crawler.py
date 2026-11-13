@@ -129,11 +129,16 @@ class PrefilterTest(unittest.TestCase):
             self.assertTrue(looks_like_deal(t), t)
 
     def test_consumer_category_needs_only_deal_word(self):
-        t = "老井麻神週年慶 全品項買一送一"           # 只有店名，沒有「餐廳」這種字
+        t = "老井麻神開幕慶 全品項買一送一"           # 只有店名，沒有「餐廳」這種字
         self.assertFalse(looks_like_deal(t))                         # 一般來源（三立全站）還是要有店家字眼
         self.assertTrue(looks_like_deal(t, need_store_word=False))
         self.assertFalse(looks_like_deal("台股大漲 ETF買一送一", need_store_word=False))   # 排除字眼照樣擋
         self.assertFalse(looks_like_deal("黃仁勳新聞", need_store_word=False))             # 沒有優惠字眼不收
+
+    def test_counter_and_drugstore_deals(self):
+        # 2026-11-13：專櫃滿額禮、買多少打折也要收
+        for t in ["SOGO週年慶開跑 滿3000送300", "屈臣氏指定商品任選2件75折", "蘭蔻專櫃滿額禮送7件組", "康是美保養品第二件5折"]:
+            self.assertTrue(looks_like_deal(t), t)
 
     def test_not_deal_titles(self):
         for t in ["0050跌破百元！郭哲榮賭年底沒5萬點發萬份雞排", "大樂透頭獎飆1.6億",
@@ -188,6 +193,12 @@ class MealSlotTest(unittest.TestCase):
 
 
 class KindPayTest(unittest.TestCase):
+    def test_guess_kind_counter_and_drugstore(self):
+        from crawler.kinds import guess_kind
+        self.assertEqual(guess_kind("屈臣氏", "指定商品任選2件75折"), "美妝藥妝")
+        self.assertEqual(guess_kind("SOGO", "週年慶滿3000送300"), "百貨專櫃")
+        self.assertEqual(guess_kind("蘭蔻", "專櫃滿額禮送7件組"), "百貨專櫃")
+
     def test_guess_kind_by_brand_first(self):
         from crawler.kinds import guess_kind
         self.assertEqual(guess_kind("全家", "拿鐵第二杯半價"), "超商")            # 超商的咖啡算超商

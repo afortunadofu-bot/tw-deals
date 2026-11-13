@@ -8,7 +8,7 @@
 create table if not exists offers (
   id           integer primary key autoincrement,
   brand_name   text not null,
-  category     text not null check (category in ('超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳','特賣會','贈品小樣')),
+  category     text not null check (category in ('超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳','特賣會','贈品小樣','百貨專櫃','美妝藥妝')),
   title        text not null,
   detail       text not null default '',
   deal_type    text not null default 'discount' check (deal_type in ('discount','spend_gift','bogo','gift','card_cashback','points')),

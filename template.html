@@ -758,7 +758,7 @@ html.reviewing .toast{bottom:24px}
       <div class="search"><input type="search" id="q" placeholder="搜尋店名或想吃的，例如：拿鐵" aria-label="搜尋"></div>
       <button class="filter-btn" id="filterBtn" type="button" aria-haspopup="dialog" aria-controls="filterSheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>篩選</span><b id="filterN" hidden></b></button>
     </div>
-    <div class="chips cat-row" id="catChips" role="group" aria-label="吃什麼"></div>
+    <div class="chips cat-row" id="catChips" role="group" aria-label="類型"></div>
     <p class="fhint" id="catHint">可以選好幾個</p>
   </div>
 
@@ -1076,9 +1076,9 @@ const COUNTIES = ['台北市','新北市','基隆市','桃園市','新竹市','�
 const DEAL_TYPES = {discount:'特價', spend_gift:'滿額送', bogo:'買一送一', gift:'免費送', card_cashback:'刷卡回饋', points:'點數加倍'};
 const TIERS = {1:'官方', 2:'新聞', 3:'部落格', 4:'網友分享'};
 /* 分類：跟 crawler/kinds.py、worker/api.mjs、schema.sql 同一份 */
-const KINDS = ['超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳','特賣會','贈品小樣'];
+const KINDS = ['超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳','特賣會','贈品小樣','百貨專櫃','美妝藥妝'];
 /* 按鈕顯示的順序：TA（學生、年輕上班族）最有感的手搖、咖啡、速食放前面；超商、量販的打折比較沒感覺，放後面 */
-const KINDS_SHOW = ['手搖飲','咖啡','速食','甜點麵包','吃到飽','火鍋燒肉','日式','早餐早午餐','其他餐廳','超商','量販超市','特賣會','贈品小樣'];
+const KINDS_SHOW = ['手搖飲','咖啡','速食','百貨專櫃','美妝藥妝','甜點麵包','吃到飽','火鍋燒肉','日式','早餐早午餐','其他餐廳','超商','量販超市','特賣會','贈品小樣'];
 
 /* 用餐時段：跟 crawler/extract.py 的 MEAL_SLOTS、worker/api.mjs 同一份切法。
    優惠沒標時段（空陣列）＝全天都能用，選任何時段都會出現。 */
@@ -1975,9 +1975,10 @@ function sortKey(o, p, near){
 }
 
 /* ---- 為你推薦 ----
-   TA：18–30 歲學生、剛出社會的上班族，手機看、預算有限，每天都在想「這餐吃什麼、喝什麼」，常揪朋友同事一起買。
+   TA：20–40 歲上班族為主、學生為輔。不是只找最便宜的，是台灣人愛「賺到」的感覺：買一送一、第二件折、滿額禮、
+   滿千送百、買多少打折、週年慶。預算可以高，會為了滿額禮多買一點，也願意吃好一點，只要覺得划算。
    所以排在前面的是：現在這個時段用得到的、大家點開／收藏／說還能用的、上次來之後才上架的、今天最後一天的、
-   便宜的、買一送一（可以揪人）的、你自己常看的那一類。每天微微洗牌，同一家不連著出現，滑下去一直有新東西。 */
+   划算感強的（買送、滿額送、多件折、折很多）、你自己常看的那一類。每天微微洗牌，同一家不連著出現。 */
 const AFF_KEY = 'twdeals.aff';
 let AFF = {};
 try { AFF = JSON.parse(localStorage.getItem(AFF_KEY) || '{}') || {}; } catch {}
@@ -1989,9 +1990,23 @@ function bumpAff(cat, n){
 function slotNowKey(now = nowMinTW()){ const m = now < 300 ? now + 1440 : now; return (SLOTS.find(s => m >= s.from && m < s.to) || SLOTS[0]).key; }
 function dayJitter(id){ let h = 7; for (const c of todayTW() + ':' + id) h = (h * 31 + c.charCodeAt(0)) | 0; return ((h >>> 0) % 1000) / 1000; }
 const isBogo = o => /買\s*[\d一二兩三四五六七八九十]+\s*送|買大送大|第\s*[2二]\s*(杯|件|份|個|支|瓶)?\s*(\d|半|[一二三四五六七八九]折|免費)/.test(String(o.title || '').normalize('NFKC'));
-/* 不是吃的（保健食品、衛生紙、清潔用品…）：TA 是在找這餐吃什麼，排後面、不放進時段那一列 */
+/* 划算感：台灣人最有感的是「多拿」跟「折很多」。0～2.5 分 */
+function dealFeel(o){
+  const t = String(o.title || '').normalize('NFKC');
+  let s = 0;
+  if (isBogo(o)) s += 1.2;
+  if (/滿\s*\d+\s*元?\s*(送|贈|折|現折|折抵|減)|滿額(禮|贈|送)|滿千送百|滿萬送千/.test(t)) s += 1;
+  if (/(買|任選)\s*\d+\s*件|\d+\s*件\s*\d+(\.\d+)?\s*折|多件|加\s*\d+\s*元多/.test(t)) s += 1;
+  const m = t.match(/(\d+(?:\.\d+)?)\s*折/);
+  if (m) { const n = +m[1] > 10 ? +m[1] / 10 : +m[1]; s += n <= 5 ? 1.2 : n <= 7 ? .6 : .2; }
+  if (/免費|送|贈/.test(t)) s += .4;
+  return Math.min(s, 2.5);
+}
+/* 不是吃的（保健食品、衛生紙、清潔用品…）：在吃的分類（超商、量販）裡出現的排後面、不放進時段那一列；
+   百貨專櫃、美妝藥妝本來就不是吃的，不扣 */
 const NONFOOD_RE = /錠|膠囊|保健|面膜|衛生紙|面紙|保養|維他命|洗髮|沐浴|牙膏|牙刷|洗衣|洗碗|尿布|益生菌|葉黃素|魚油|口罩|電池|清潔/;
-const isNonFood = o => NONFOOD_RE.test(String(o.title || ''));
+const NOT_FOOD_KINDS = ['百貨專櫃', '美妝藥妝', '特賣會', '贈品小樣'];
+const isNonFood = o => !NOT_FOOD_KINDS.includes(o.category) && NONFOOD_RE.test(String(o.title || ''));
 const fitsSlot = (o, slot = slotNowKey()) => !(o.mealSlots && o.mealSlots.length) || o.mealSlots.includes(slot);
 function hotOpens(o){ const h = PULSE && PULSE.hot && PULSE.hot.find(x => String(x.id) === String(o.id)); return h ? h.n : 0; }
 function forYouScore(o, p){
@@ -2002,8 +2017,8 @@ function forYouScore(o, p){
   if (isNew(o)) s += 2.5;                                                                        // 上次來之後才上架
   if (p.endIn === 0) s += 1.5; else if (p.endIn <= 2) s += .7;                                   // 快沒了
   const v = priceOf(o);
-  if (v != null) s += v <= 50 ? 1.3 : v <= 100 ? 1 : v <= 300 ? .3 : 0;                          // 便宜
-  if (isBogo(o)) s += 1;                                                                         // 可以揪人
+  if (v != null && v <= 100) s += .4;                                                            // 便宜小加一點就好（TA 不是只找最便宜的）
+  s += dealFeel(o) * 1.2;                                                                        // 划算感：買送、滿額送、多件折、折很多
   const mx = Math.max(1, ...Object.values(AFF));
   s += (AFF[o.category] || 0) / mx * 2;                                                          // 你常看的
   if (o.category === '特賣會' || o.category === '贈品小樣') s -= 1;                              // 首頁上面有自己的一列
@@ -2040,15 +2055,15 @@ function diversify(rows){
 }
 /* 首頁最上面：照現在幾點換一列（早餐便宜吃飽、午餐 100 元內、下午茶買一送一揪同事、晚餐 200 元內、宵夜超商速食） */
 const SLOT_PLAN = {
-  breakfast: {t: '早餐 80 元內', f: o => { const v = priceOf(o); return v != null && v <= 80; }},
-  lunch: {t: '午餐 100 元內', f: o => { const v = priceOf(o); return v != null && v <= 100; }},
+  breakfast: {t: '早餐划算吃', f: o => dealFeel(o) >= 1},
+  lunch: {t: '午餐划算吃：買送、第二份折', f: o => dealFeel(o) >= 1},
   afternoon: {t: '下午茶：買一送一揪同事', f: isBogo},
-  dinner: {t: '晚餐 200 元內', f: o => { const v = priceOf(o); return v != null && v <= 200; }},
+  dinner: {t: '晚餐吃好一點：聚餐、吃到飽優惠', f: o => ['吃到飽', '火鍋燒肉', '日式', '其他餐廳'].includes(o.category) && dealFeel(o) >= .4},
   late: {t: '宵夜：超商、速食還開著', f: o => ['超商', '速食'].includes(o.category)},
 };
 function slotRailHtml(today){
   const slot = slotNowKey(), plan = SLOT_PLAN[slot], label = SLOTS.find(s => s.key === slot).label;
-  const base = OFFERS.filter(o => { const p = phase(o, today); return !p.expired && !p.upcoming && !badSign(o) && !isNonFood(o) && fitsSlot(o, slot) && o.category !== '特賣會' && o.category !== '贈品小樣'; });
+  const base = OFFERS.filter(o => { const p = phase(o, today); return !p.expired && !p.upcoming && !badSign(o) && !isNonFood(o) && fitsSlot(o, slot) && !NOT_FOOD_KINDS.includes(o.category); });
   let list = base.filter(plan.f), title = plan.t;
   if (list.length < 3) { list = base; title = `現在${label}用得到的`; }
   list = list.map(o => [forYouScore(o, phase(o, today)), o]).sort((a, b) => b[0] - a[0]).map(x => x[1]).slice(0, 10);
@@ -2250,6 +2265,9 @@ function dealHeadline(o){
   let m;
   if ((m = t.match(/買\s*(\d+|[一二兩三四五六七八九十])\s*送\s*(\d+|[一二兩三四五六七八九十])/))) return `買 ${toNum(m[1])} 送 ${toNum(m[2])}`;
   if (/買大送大/.test(t)) return '買大送大';
+  if ((m = t.match(/(?:買|任選)?\s*(\d+)\s*件\s*(\d+(?:\.\d+)?)\s*折/))) return `${m[1]} 件 ${m[2]} 折`;
+  if (/滿千送百/.test(t)) return '滿千送百';
+  if (/滿額(禮|贈)/.test(t)) return '滿額禮';
   if ((m = t.match(/滿\s*(\d+)\s*元?\s*(?:現折|折抵|折|減)\s*(\d+)/))) return `滿 ${m[1]} 折 ${m[2]}`;
   if ((m = t.match(/滿\s*(\d+)\s*元?\s*(?:就)?送/))) return `滿 ${m[1]} 送`;
   if ((m = t.match(/第\s*(\d+|[一二兩三])\s*(杯|件|份|個|支|瓶|盒|片)?\s*(\d+(?:\.\d+)?)\s*折/))) return `第 ${toNum(m[1])} ${m[2] || '件'} ${m[3]} 折`;
@@ -2312,6 +2330,13 @@ function nowDiscountHtml(){
   const chips = on.map(x => card(x, false)).join('');
   return `<div class="sec"><h2><span class="now-dot" aria-hidden="true"></span>${on.length ? `現在 ${on.length} 家超商即期品打折中` : '超商即期品打折時段'}</h2><a class="sec-n" href="/guide" data-rail="now">看全部時段 ›</a></div>
     <div class="now-row">${chips || (next ? card(next, true) : '')}</div>`;
+}
+/* 百貨專櫃、美妝藥妝：一列「專櫃滿額禮、美妝買多打折」，照划算感跟熱度排 */
+function counterHtml(today){
+  const list = OFFERS.filter(o => ['百貨專櫃', '美妝藥妝'].includes(o.category) && !phase(o, today).expired)
+    .map(o => [forYouScore(o, phase(o, today)) - (phase(o, today).upcoming ? 2 : 0), o]).sort((a, b) => b[0] - a[0]).map(x => x[1]).slice(0, 10);
+  if (!list.length) return '';
+  return `<div class="sec"><h2>${ICO.gift}專櫃滿額禮、美妝買多打折</h2><span class="sec-n">${list.length} 個</span></div>` + miniRail(list, 'counter', today);
 }
 /* 特賣會、贈品小樣：各一列。特賣會寫日期跟地點，還沒開始的也列（標幾號開始） */
 function specialHtml(today, kind){
@@ -2492,7 +2517,7 @@ function renderRails(today){
     <ol class="ranks">${hot.map((o, i) => `<li><button class="rank" type="button" data-open="${esc(o.id)}" data-rail="hot">
       <span class="num">${i + 1}</span><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span>
       <span class="rk-b"><b>${esc(o.title)}</b><small>${esc(o.brand)}${o.favCount ? `・${o.favCount} 人收藏` : ''}${(o.votesUp || 0) ? `・${o.votesUp} 人說還能用` : ''}</small></span>
-    </button></li>`).join('')}</ol>` : '') + (evening ? '' : nowDiscountHtml()) + specialHtml(today, '特賣會') + specialHtml(today, '贈品小樣') + weeklyHtml(today) + codesHtml() + statsHtml() +
+    </button></li>`).join('')}</ol>` : '') + (evening ? '' : nowDiscountHtml()) + counterHtml(today) + specialHtml(today, '特賣會') + specialHtml(today, '贈品小樣') + weeklyHtml(today) + codesHtml() + statsHtml() +
     `<div class="sec"><h2>全部優惠</h2></div>`;
   box.hidden = false;
 }
@@ -3301,7 +3326,7 @@ const TRACK_MAP = [
   ['[data-dreport], #moreRemove', 'report'], ['#submitBtn', 'submit'], ['#loginBtn', 'login'], ['#viewSeg [data-view="map"]', 'map'],
   ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['[data-coffee-go]', 'coffee_go'], ['[data-coffee]', 'coffee_nudge'], ['[data-dbrand]', 'brand_open'], ['[data-qa="submit"]', 'qa_submit'], ['[data-qa="code"]', 'qa_code'], ['[data-qa="coffee"]', 'qa_coffee'], ['[data-copy]', 'code_copy'], ['[data-guide]', 'guide'], ['[data-promo="bday"]', 'promo_bday'], ['[data-promo="brand"], .xsj-footer a', 'promo_brand'],
   ['#installYes', 'install'], ['#catChips .chip', 'filter_cat'], ['#slotChips .chip', 'filter_slot'], ['#whenChips .chip', 'filter_when'],
-  ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-rail="sale"]', 'rail_sale'], ['[data-rail="gift"]', 'rail_gift'], ['[data-rail="now"]', 'rail_now'], ['[data-rail="week"]', 'rail_week'], ['[data-rail="last"]', 'rail_last'], ['[data-rail="hot"]', 'rail_hot'], ['[data-rail="slot"]', 'rail_slot'], ['[data-rail="aff"]', 'rail_aff'], ['[data-rail="works"]', 'rail_works'], ['.inpick [data-pick], .list-end [data-pick]', 'pick_inline'], ['[data-endnext]', 'end_next'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
+  ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-rail="sale"]', 'rail_sale'], ['[data-rail="gift"]', 'rail_gift'], ['[data-rail="now"]', 'rail_now'], ['[data-rail="week"]', 'rail_week'], ['[data-rail="last"]', 'rail_last'], ['[data-rail="hot"]', 'rail_hot'], ['[data-rail="slot"]', 'rail_slot'], ['[data-rail="counter"]', 'rail_counter'], ['[data-rail="aff"]', 'rail_aff'], ['[data-rail="works"]', 'rail_works'], ['.inpick [data-pick], .list-end [data-pick]', 'pick_inline'], ['[data-endnext]', 'end_next'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
   ['#activeF [data-af], #activeF .clear, #resetAll', 'clear_filters'], ['#worksOnly', 'works_only'], ['[data-pick="fav"]', 'pick_fav'], ['[data-pick="near"]', 'pick_near'], ['[data-pick], [data-repick]', 'pick'],
 ];
 function initTrack(){

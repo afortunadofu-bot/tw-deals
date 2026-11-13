@@ -34,7 +34,7 @@ module.exports = async function () {
   check('白天：超商即期品那列不在最前面（在今天最後一天後面）', !$('#rails .sec h2').textContent.includes('即期品'));
   // 首頁第一列跟著時段
   const first = $('#rails .sec h2');
-  check('中午：首頁第一列是「午餐 100 元內」', /午餐 100 元內/.test(first.textContent) && $('#rails [data-rail="slot"]'), first.textContent);
+  check('中午：首頁第一列是午餐的（午餐划算吃，沒有就「現在午餐用得到的」）', /午餐/.test(first.textContent) && $('#rails [data-rail="slot"]'), first.textContent);
   const B = await boot({ fetchImpl: fakeApi({ offers }).fetch, nowMin: 15 * 60 });
   await sleep(30);
   check('下午 3 點：第一列是「下午茶：買一送一揪同事」或這個時段用得到的', /下午茶|現在下午茶/.test(B.doc.querySelector('#rails .sec h2').textContent), B.doc.querySelector('#rails .sec h2').textContent);
@@ -76,4 +76,20 @@ module.exports = async function () {
   S.win.eval('state.sort = "foryou"');
   const st = titles(S.doc);
   check('清單裡冷門特賣會排很後面', st.indexOf('玉石協會年度出清特賣會') > st.length - 8, st.indexOf('玉石協會年度出清特賣會'));
+
+  // TA 不是只有窮學生：划算感（買送、滿額送、多件折）比便宜重要；百貨專櫃、美妝藥妝有自己一列
+  const rich = [row(80, '週年慶滿 3000 送 300', { brand_name: 'SOGO', category: '百貨專櫃', ends_at: plus(10) }),
+    row(81, '指定保養品 2 件 75 折', { brand_name: '屈臣氏', category: '美妝藥妝', ends_at: plus(10) }),
+    row(82, '小菜 30 元', { brand_name: '小吃店', category: '其他餐廳', ends_at: plus(10) }),
+    row(83, '雙人套餐買一送一 599 元', { brand_name: '餐酒館', category: '其他餐廳', ends_at: plus(10) })];
+  const R = await boot({ fetchImpl: fakeApi({ offers: rich }).fetch, nowMin: 16 * 60 });
+  await sleep(30);
+  const rt = titles(R.doc);
+  check('買一送一 599 元排在只是便宜的 30 元小菜前面', rt.indexOf('雙人套餐買一送一 599 元') < rt.indexOf('小菜 30 元'), rt);
+  check('保養品在美妝藥妝不會被當成「不是吃的」扣分', rt.indexOf('指定保養品 2 件 75 折') < rt.indexOf('小菜 30 元'), rt);
+  const cr = [...R.doc.querySelectorAll('[data-rail="counter"]')].map(b => b.textContent);
+  check('首頁有「專櫃滿額禮、美妝買多打折」那一列', /專櫃滿額禮、美妝買多打折/.test(R.doc.querySelector('#rails').textContent) && cr.length === 2, cr);
+  check('優惠大字：2 件 75 折、滿 3000 送', cr.some(x => /2 件 75 折/.test(x)) && cr.some(x => /滿 3000 送/.test(x)), cr);
+  const kc = [...R.doc.querySelectorAll('#catChips .chip')].map(c => c.dataset.v);
+  check('分類按鈕：百貨專櫃、美妝藥妝排在手搖、咖啡、速食後面', kc.indexOf('百貨專櫃') === 4 && kc.indexOf('美妝藥妝') === 5, kc);
 };

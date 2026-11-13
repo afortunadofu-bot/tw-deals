@@ -11,7 +11,7 @@
 
    錯誤一律回 {error: '中文訊息'}，前端直接顯示。 */
 
-export const KINDS = ['超商', '量販超市', '手搖飲', '咖啡', '速食', '早餐早午餐', '火鍋燒肉', '日式', '吃到飽', '甜點麵包', '其他餐廳', '特賣會', '贈品小樣'];
+export const KINDS = ['超商', '量販超市', '手搖飲', '咖啡', '速食', '早餐早午餐', '火鍋燒肉', '日式', '吃到飽', '甜點麵包', '其他餐廳', '特賣會', '贈品小樣', '百貨專櫃', '美妝藥妝'];
 export const DEAL_TYPES = ['discount', 'spend_gift', 'bogo', 'gift', 'card_cashback', 'points'];
 export const MEAL_SLOTS = ['breakfast', 'lunch', 'afternoon', 'dinner', 'late'];   // 跟 crawler/extract.py 的 MEAL_SLOTS 同一份
 export const DAILY_SUBMIT_LIMIT = 10;
@@ -162,7 +162,7 @@ const REVIEW_QUERY = {
 /* 點閱統計記得到的按鈕（網頁 TRACK_MAP 對應到這些名字）。不在清單上的直接丟掉，免得被塞爆 */
 export const TRACK_BUTTONS = new Set(['detail', 'fav', 'share', 'share_site', 'vote_up', 'vote_down', 'fix', 'propose', 'report',
   'submit', 'login', 'map', 'near', 'nav', 'source', 'coffee', 'install', 'filter_cat', 'filter_slot', 'filter_when', 'county',
-  'fav_only', 'sort', 'search', 'related', 'soon', 'newbar', 'totop', 'clear_filters', 'works_only', 'pick', 'pick_fav', 'pick_near', 'feed', 'coffee_go', 'coffee_seen', 'coffee_nudge', 'promo_bday', 'promo_brand', 'promo_seen', 'feedback', 'tab_home', 'tab_map', 'tab_fav', 'tab_me', 'filter_sheet', 'tab_pick', 'rail_last', 'rail_hot', 'support_x', 'more', 'filter_price', 'guide', 'rail_now', 'rail_week', 'code_copy', 'code_submit', 'code_open', 'rail_sale', 'rail_gift', 'qa_submit', 'qa_code', 'qa_coffee', 'coffee_card_seen', 'brand_open', 'brand_share', 'map_list', 'map_locate', 'pick_sheet', 'rail_slot', 'rail_aff', 'rail_works', 'pick_inline', 'end_next']);
+  'fav_only', 'sort', 'search', 'related', 'soon', 'newbar', 'totop', 'clear_filters', 'works_only', 'pick', 'pick_fav', 'pick_near', 'feed', 'coffee_go', 'coffee_seen', 'coffee_nudge', 'promo_bday', 'promo_brand', 'promo_seen', 'feedback', 'tab_home', 'tab_map', 'tab_fav', 'tab_me', 'filter_sheet', 'tab_pick', 'rail_last', 'rail_hot', 'support_x', 'more', 'filter_price', 'guide', 'rail_now', 'rail_week', 'code_copy', 'code_submit', 'code_open', 'rail_sale', 'rail_gift', 'qa_submit', 'qa_code', 'qa_coffee', 'coffee_card_seen', 'brand_open', 'brand_share', 'map_list', 'map_locate', 'pick_sheet', 'rail_slot', 'rail_aff', 'rail_works', 'pick_inline', 'end_next', 'rail_counter']);
 const STATS_KEEP_DAYS = 180;
 /* 網頁送來的 {t: ['o:12', 'btn:share', ...]} → 每個 +1 的 upsert（最多 40 個） */
 function trackStmts(db, t) {
