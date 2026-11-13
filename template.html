@@ -1985,6 +1985,9 @@ function bumpAff(cat, n){
 function slotNowKey(now = nowMinTW()){ const m = now < 300 ? now + 1440 : now; return (SLOTS.find(s => m >= s.from && m < s.to) || SLOTS[0]).key; }
 function dayJitter(id){ let h = 7; for (const c of todayTW() + ':' + id) h = (h * 31 + c.charCodeAt(0)) | 0; return ((h >>> 0) % 1000) / 1000; }
 const isBogo = o => /買\s*[\d一二兩三四五六七八九十]+\s*送|買大送大|第\s*[2二]\s*(杯|件|份|個|支|瓶)?\s*(\d|半|[一二三四五六七八九]折|免費)/.test(String(o.title || '').normalize('NFKC'));
+/* 不是吃的（保健食品、衛生紙、清潔用品…）：TA 是在找這餐吃什麼，排後面、不放進時段那一列 */
+const NONFOOD_RE = /錠|膠囊|保健|面膜|衛生紙|面紙|保養|維他命|洗髮|沐浴|牙膏|牙刷|洗衣|洗碗|尿布|益生菌|葉黃素|魚油|口罩|電池|清潔/;
+const isNonFood = o => NONFOOD_RE.test(String(o.title || ''));
 const fitsSlot = (o, slot = slotNowKey()) => !(o.mealSlots && o.mealSlots.length) || o.mealSlots.includes(slot);
 function hotOpens(o){ const h = PULSE && PULSE.hot && PULSE.hot.find(x => String(x.id) === String(o.id)); return h ? h.n : 0; }
 function forYouScore(o, p){
@@ -2000,6 +2003,7 @@ function forYouScore(o, p){
   const mx = Math.max(1, ...Object.values(AFF));
   s += (AFF[o.category] || 0) / mx * 2;                                                          // 你常看的
   if (o.category === '特賣會' || o.category === '贈品小樣') s -= 1;                              // 首頁上面有自己的一列
+  if (isNonFood(o)) s -= 3;                                                                      // 不是吃的
   return s + dayJitter(o.id) * .8;                                                               // 每天微微不一樣
 }
 /* 同一家不要連著出現（前 3 張有同一家就往後找），同一類不要連 3 張；往後最多看 8 張，找不到就照原本的 */
@@ -2026,7 +2030,7 @@ const SLOT_PLAN = {
 };
 function slotRailHtml(today){
   const slot = slotNowKey(), plan = SLOT_PLAN[slot], label = SLOTS.find(s => s.key === slot).label;
-  const base = OFFERS.filter(o => { const p = phase(o, today); return !p.expired && !p.upcoming && !badSign(o) && fitsSlot(o, slot) && o.category !== '特賣會' && o.category !== '贈品小樣'; });
+  const base = OFFERS.filter(o => { const p = phase(o, today); return !p.expired && !p.upcoming && !badSign(o) && !isNonFood(o) && fitsSlot(o, slot) && o.category !== '特賣會' && o.category !== '贈品小樣'; });
   let list = base.filter(plan.f), title = plan.t;
   if (list.length < 3) { list = base; title = `現在${label}用得到的`; }
   list = list.map(o => [forYouScore(o, phase(o, today)), o]).sort((a, b) => b[0] - a[0]).map(x => x[1]).slice(0, 10);

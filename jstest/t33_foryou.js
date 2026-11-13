@@ -15,6 +15,7 @@ module.exports = async function () {
   offers.push(row(22, '牛丼 89 元', { brand_name: '吉野家', category: '日式', ends_at: plus(10), meal_slots: ['lunch'] }));
   offers.push(row(23, '咖啡買一送一', { brand_name: '路易莎', category: '咖啡', ends_at: plus(10) }));
   for (let i = 30; i < 50; i++) offers.push(row(i, `普通優惠 ${i}`, { brand_name: `店${i}`, category: '速食', ends_at: plus(15) }));
+  offers.push(row(61, '保健錠買1送1', { brand_name: '全家', category: '超商', ends_at: today }));
   offers.push(row(60, '下週才開始', { starts_at: plus(3), ends_at: plus(20) }));
   const A = await boot({ fetchImpl: fakeApi({ offers }).fetch, nowMin: 12 * 60 });
   await sleep(30);
@@ -26,6 +27,7 @@ module.exports = async function () {
   const brands = t.map(x => x.startsWith('7-11') ? '7-11' : x);
   check('同一家不會連著出現（前 24 張）', brands.slice(0, 24).every((b, i) => !(b === '7-11' && brands[i - 1] === '7-11')), t);
 
+  check('不是吃的（保健錠）就算今天最後一天又買一送一，也不會排前面、不放進午餐那一列', t.indexOf('保健錠買1送1') > 15 && !/保健錠/.test($('#rails').textContent.split('即期品')[0]), t.indexOf('保健錠買1送1'));
   // 首頁第一列跟著時段
   const first = $('#rails .sec h2');
   check('中午：首頁第一列是「午餐 100 元內」', /午餐 100 元內/.test(first.textContent) && $('#rails [data-rail="slot"]'), first.textContent);
