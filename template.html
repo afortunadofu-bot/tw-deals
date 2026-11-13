@@ -81,7 +81,7 @@ header p{margin:2px 0 0;color:var(--muted);font-size:13px}
 .search::after{content:"";position:absolute;left:27px;top:27px;width:7px;height:2px;background:var(--muted);transform:rotate(45deg)}
 .frow{display:flex;align-items:center;gap:10px;padding:6px 0}
 .frow + .frow{border-top:1px dashed var(--line)}
-.flabel{flex:none;width:52px;font-size:13px;font-weight:700;color:var(--muted)}
+.flabel{flex:none;width:58px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
 .chip{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);
   cursor:pointer;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;position:relative}
@@ -98,7 +98,7 @@ select.chip.on{background-color:var(--sel);color:var(--sel-ink);border-color:var
 @media (max-width:600px){
   .filters{padding:12px}
   .frow{gap:8px}
-  .flabel{width:44px;font-size:12.5px}
+  .flabel{width:54px;font-size:12.5px}
   .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
   .chips.wrap{flex-wrap:wrap;overflow:visible}   /* 「其他」那行的按鈕滑出去就沒人看得到，寧可換行 */
@@ -603,7 +603,10 @@ html.reviewing .toast{bottom:24px}
 .ml-b span{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ml-b small{color:var(--muted);font-size:12px}
 .ml-nav{flex:none;font-size:13px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink)}
-.brand-link{all:unset;cursor:pointer;font-weight:600;color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.brand-link{all:unset;cursor:pointer;font-weight:600;color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;
+  padding:6px 4px;margin:-6px -4px}
+.meta a{display:inline-block;padding:7px 0;margin:-7px 0}
+.sec .sec-n.linkish2,.sec a.sec-n{padding:8px 0 8px 8px;margin:-8px 0}
 .brand-link:hover,.brand-link:focus-visible{color:var(--brand);text-decoration-color:var(--brand)}
 .brand-head{margin:14px 0 6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
 .bh-top{display:flex;align-items:center;gap:12px}
@@ -2089,12 +2092,19 @@ function slotRailHtml(today){
   if (list.length < 3) return '';
   return `<div class="sec"><h2>${ICO.clock}${esc(title)}</h2><span class="sec-n">${list.length} 個</span></div>` + miniRail(list, 'slot', today);
 }
+/* 小卡放得下的日期：今天最後一天／11/15 結束／11/20 開始／沒寫結束日 */
+function miniWhen(o, p, w){
+  if (p.endIn === 0) return '今天最後一天';
+  if (p.upcoming && o.startsAt) return `${md(o.startsAt)} 開始`;
+  if (o.endsAt) return `${md(o.endsAt)} 結束`;
+  return w.text.length <= 8 ? w.text : '沒寫結束日';
+}
 function miniRail(list, rail, today){
   return `<div class="rail">${list.map(o => { const p = phase(o, today), w = whenLabel(o, p);
     return `<button class="mini" type="button" data-open="${esc(o.id)}" data-rail="${rail}">
     <span class="mini-b"><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span><span>${esc(o.brand)}</span></span>
     <b class="deal-big">${esc(dealHeadline(o))}</b><span class="mini-t">${esc(o.title)}</span>
-    <span class="${p.endIn === 0 ? 'cd' : 'wk-tag'}">${esc(w.text)}</span></button>`; }).join('')}</div>`;
+    <span class="${p.endIn === 0 ? 'cd' : 'wk-tag'}">${esc(miniWhen(o, p, w))}</span></button>`; }).join('')}</div>`;
 }
 /* 清單中間穿插：第 10 張後面「你常看的〇〇」（還沒有就放「大家說還能用的」），第 24 張後面「滑這麼多還沒決定？抽一個」 */
 function withBreaks(cards, rows){
@@ -2553,7 +2563,10 @@ function tabGo(go){
   closeSheets();
   if (!$('#reviewWrap').hidden && go !== 'me') closeReview();
   if (go === 'home') { if (state.brand) setBrand(''); if (state.favOnly) setFavMode(false); setView('list'); try { scrollTo({top: 0, behavior: 'smooth'}); } catch {} }
-  if (go === 'map') { if (state.favOnly) setFavMode(false); setView('map'); }
+  if (go === 'map') {
+    if (state.favOnly) setFavMode(false); setView('map');
+    setTimeout(() => { const m = $('#map'); if (m) try { scrollTo({top: m.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth'}); } catch {} }, 60);
+  }
   if (go === 'pick') { setView('list'); openSheet('pick', $('#tabbar [data-go="pick"]')); }
   if (go === 'fav') { setView('list'); if (!state.favOnly) $('#favOnly').click(); }
   if (go === 'me') openSheet('me', $('#tabbar [data-go="me"]'));
@@ -2783,7 +2796,10 @@ async function drawMap(){
   setTimeout(() => {
     MAP.invalidateSize();
     if (ME) MAP.setView([ME.lat, ME.lng], 14);
-    else if (pts.length) MAP.fitBounds(pts, {padding: [30, 30], maxZoom: 15});
+    else if (pts.length) {
+      const main = pts.filter(([la, ln]) => la > 21.8 && la < 25.4 && ln > 119.9 && ln < 122.1);   // 台灣本島（含澎湖）
+      MAP.fitBounds(main.length ? main : pts, {padding: [30, 30], maxZoom: 15});
+    }
   }, 0);
 }
 
@@ -3442,7 +3458,9 @@ async function loadPulse(){
 /* 跑馬燈的順序：最近動態跟「很多人在看」輪流；點開最多的那個每隔一輪就出現一次 */
 function feedItems(){
   const recent = (PULSE && PULSE.recent) || [];
-  const hot = ((PULSE && PULSE.hot) || []).filter(h => OFFERS.some(o => String(o.id) === String(h.id))).map(h => ({...h, kind: 'hot'}));
+  const okHot = h => { const o = OFFERS.find(x => String(x.id) === String(h.id));
+    return o && !isNonFood(o) && !badSign(o) && !(o.category === '特賣會' && saleInterest(o) < 0); };
+  const hot = ((PULSE && PULSE.hot) || []).filter(okHot).map(h => ({...h, kind: 'hot'}));
   if (!hot.length) return recent;
   const seq = [];
   for (let i = 1; i < hot.length; i++) seq.push(hot[0], hot[i]);
@@ -3592,7 +3610,8 @@ function openDetail(id){
       <a class="nav" href="${esc(gmapsDir(o.venueName))}" target="_blank" rel="noopener">導航</a></span></p>` : ''}
     ${src ? `<p>${src}</p>` : ''}
     ${o.venueName ? '' : stores}
-    <p class="rv-meta">${o.favCount ? `♥ ${o.favCount} 人收藏・` : ''}👍 ${o.votesUp || 0} 人說還能用・👎 ${o.votesDown || 0} 人說不能用了</p>
+    <p class="rv-meta">${o.favCount ? `♥ ${o.favCount} 人收藏・` : ''}${(o.votesUp || o.votesDown)
+      ? `👍 ${o.votesUp || 0} 人說還能用・👎 ${o.votesDown || 0} 人說不能用了` : '還沒有人回報。用過了按下面「還能用」「不能用了」，幫其他人省時間'}</p>
     <div class="d-row">
       <button class="cf" data-dfav aria-pressed="${fav}">${fav ? '♥ 已收藏' : '♡ 收藏'}</button>
       <button class="cf" data-dshare>↗ 分享</button>
@@ -3653,8 +3672,10 @@ function showDetail(id){
     else { history.pushState({d: String(id)}, '', url); DETAIL_PUSHED = true; }
   } catch {}
 }
+let DETAILS_SEEN = 0;
 function hideDetail(){
   PICK_ID = null;
+  if (!$('#detailDlg').hidden && ++DETAILS_SEEN === 2) setTimeout(maybeAskInstall, 700);   // 看完第 2 個優惠：問要不要加到主畫面
   $('#detailDlg').hidden = true;
   document.documentElement.classList.remove('modal-open');
 }
@@ -3733,7 +3754,11 @@ function initDetail(){
       INSTALL_EVT = null; $('#installDlg').hidden = true; renderInstallBar();
     }
   });
-  setTimeout(maybeAskInstall, 4000);
+  // 不要一打開就跳出來擋住：看完 2 個優惠（關掉詳細頁那一刻），或往下滑了三個畫面以上、來了 20 秒以後，才問
+  const t0 = Date.now();
+  addEventListener('scroll', function askOnScroll(){
+    if (scrollY > innerHeight * 3 && Date.now() - t0 > 20000) { removeEventListener('scroll', askOnScroll); setTimeout(maybeAskInstall, 800); }
+  }, {passive: true});
   $('#rails').addEventListener('click', e => {
     const cp = e.target.closest('[data-copy]'); if (cp) return copyCode(cp.dataset.copy);
     const cv = e.target.closest('[data-cvote]'); if (cv) return codeVote(cv.closest('[data-cid]').dataset.cid, cv.dataset.cvote);
