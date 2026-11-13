@@ -17,14 +17,14 @@ module.exports = async function () {
   await sleep(20);
   const foot = cardOf(A.doc, '拿鐵第二杯半價').querySelector('.card-foot');
   const lbl = s => foot.querySelector(s).getAttribute('aria-label');
-  check('每張卡片下面一排小按鈕：👍、👎、✏️ 有錯（讀螢幕念得出還能用、不能用了、有錯／結束了）', foot && /👍/.test(foot.textContent) && /👎/.test(foot.textContent) && /✏️ 有錯/.test(foot.textContent) &&
+  check('每張卡片下面一排小按鈕：👍 還能用、👎 不能用、✏️ 有錯（讀螢幕念得出還能用、不能用了、有錯／結束了）', foot && /👍 還能用/.test(foot.textContent) && /👎 不能用/.test(foot.textContent) && /✏️ 有錯/.test(foot.textContent) &&
     lbl('[data-vote="up"]') === '還能用' && lbl('[data-vote="down"]') === '不能用了' && lbl('[data-more]') === '有錯／結束了');
   check('卡片縮小：回報按鈕跟地點、資料來源放在同一排', foot.parentElement.classList.contains('card-bot') && foot.parentElement.querySelector('.meta'));
   check('很多人說不能用了：卡片標警告', /4 人說不能用了/.test(cardOf(A.doc, '霜淇淋第二支6元').textContent) && !cardOf(A.doc, '拿鐵第二杯半價').querySelector('.warn'));
   click(A.win, foot.querySelector('[data-vote="up"]'));
   await sleep(20);
   check('按「還能用」：不用登入、送到後端、按鈕變按下', JSON.stringify(api.log.votes[0]) === '{"offer_id":1,"v":"up"}' &&
-    cardOf(A.doc, '拿鐵第二杯半價').querySelector('[data-vote="up"]').getAttribute('aria-pressed') === 'true' && /👍 1/.test(cardOf(A.doc, '拿鐵第二杯半價').querySelector('[data-vote="up"]').textContent));
+    cardOf(A.doc, '拿鐵第二杯半價').querySelector('[data-vote="up"]').getAttribute('aria-pressed') === 'true' && /👍 還能用 1/.test(cardOf(A.doc, '拿鐵第二杯半價').querySelector('[data-vote="up"]').textContent));
   click(A.win, cardOf(A.doc, '拿鐵第二杯半價').querySelector('[data-vote="down"]'));
   await sleep(20);
   check('改按「不能用了」：先收回還能用、再記不能用', JSON.stringify(api.log.votes.slice(1)) === '[{"offer_id":1,"v":"up","undo":true},{"offer_id":1,"v":"down"}]', api.log.votes);

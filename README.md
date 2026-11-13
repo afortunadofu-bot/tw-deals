@@ -98,7 +98,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 - 2026-11-13：推薦碼不預設是投稿者自己的：codes 加 owner 欄位（ensure_columns 自動補），表單選推薦碼才出現「誰的」；拿掉一人一家一個的限制；首頁、管理員顯示「〇〇的推薦碼」
 - 2026-11-13：KINDS_SHOW（按鈕順序，手搖咖啡在前、超商量販在後）；forYouScore 超商 −0.6、量販 −1.2、非食物 −3、特賣會 +saleInterest；diversify 超商量販不連著；即期品列白天往後；saleInterest（熱門／冷門關鍵字＋熱度）< 0 的特賣會不上首頁
 - 2026-11-13：重新定義 TA（見上方「目標使用者」）；預設排序改「為你推薦」（forYouScore＋diversify）、首頁第一列照時段換（slotRailHtml）、清單穿插（withBreaks）、滑到底（endHtml）、偏好 twdeals.aff 只存在手機
-- 2026-11-13：卡片縮小：card-foot 跟 .meta 包進 .card-bot 同一排（放不下才換行），回報按鈕只留 👍／👎＋人數、✏️ 有錯，完整文字放 aria-label
+- 2026-11-13：卡片縮小：card-foot 跟 .meta 包進 .card-bot 同一排（放不下才換行），回報按鈕改短字「👍 還能用｜👎 不能用｜✏️ 有錯」＋人數，完整文字放 aria-label
 - 2026-11-12：抽一個骰子動畫（rollDice，window.__PICK_MS 給測試設 0）；即期品卡片改 .mini 樣式（即期品打折中、幾折、到幾點剩多久）；.rail／.now-row 加 scroll-padding 不貼邊；/api/pulse 多回 hot（最近 7 天 o: 點開最多 5 個），跑馬燈 feedItems() 跟最近動態輪流、第一名每隔一則出現；投稿快捷按鈕實心品牌色；說明頁拿掉自己的深淺色按鈕
 - 2026-11-12：修正管理員切換使用者／沒登入畫面回來收藏被舊快照蓋掉（切換時重新抓 /api/me，收藏變動同步 REAL_ME）
 - 2026-11-12：詳細頁推薦卡片等高（grid-auto-rows:1fr、標題最多兩行、日期一行省略）

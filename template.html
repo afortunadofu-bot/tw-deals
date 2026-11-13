@@ -3552,8 +3552,8 @@ function warnHtml(o){
 function footHtml(o){
   const id = esc(o.id), my = VOTED[o.id];
   return `<div class="card-foot">
-      <button class="cf" data-vote="up" data-id="${id}" aria-pressed="${my === 'up'}" aria-label="還能用${o.votesUp ? `，${o.votesUp} 人說還能用` : ''}" title="用過了，還能用">👍${o.votesUp ? ` <b>${o.votesUp}</b>` : ''}</button>
-      <button class="cf" data-vote="down" data-id="${id}" aria-pressed="${my === 'down'}" aria-label="不能用了${o.votesDown ? `，${o.votesDown} 人說不能用了` : ''}" title="去了發現不能用">👎${o.votesDown ? ` <b>${o.votesDown}</b>` : ''}</button>
+      <button class="cf" data-vote="up" data-id="${id}" aria-pressed="${my === 'up'}" aria-label="還能用${o.votesUp ? `，${o.votesUp} 人說還能用` : ''}" title="用過了，還能用">👍 還能用${o.votesUp ? ` <b>${o.votesUp}</b>` : ''}</button>
+      <button class="cf" data-vote="down" data-id="${id}" aria-pressed="${my === 'down'}" aria-label="不能用了${o.votesDown ? `，${o.votesDown} 人說不能用了` : ''}" title="去了發現不能用">👎 不能用${o.votesDown ? ` <b>${o.votesDown}</b>` : ''}</button>
       <button class="cf fix" data-more="${id}" aria-label="有錯／結束了" title="內容有錯可以提議修改，活動結束了可以回報下架">✏️ 有錯</button>
     </div>`;
 }
