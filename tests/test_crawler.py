@@ -760,20 +760,13 @@ if __name__ == "__main__":
 
 
 class GeocodeTest(unittest.TestCase):
-    def test_queries_address_first_then_name(self):
-        from crawler.geocode import queries_for
-        self.assertEqual(queries_for("台北世貿一館（台北市信義路五段 5 號）"), ["台北市信義路五段 5 號", "台北世貿一館"])
-        self.assertEqual(queries_for("南港展覽館"), ["南港展覽館"])
-        self.assertEqual(queries_for(""), [])
+    def test_split_venue(self):
+        from crawler.geocode import split_venue
+        self.assertEqual(split_venue("台北世貿一館（台北市信義路五段 5 號）"), ("台北世貿一館", "台北市信義路五段 5 號"))
+        self.assertEqual(split_venue("南港展覽館"), ("南港展覽館", ""))
+        self.assertEqual(split_venue("新北市板橋區長江路二段 183 號"), ("", "新北市板橋區長江路二段 183 號"))
 
-    def test_geocode_venues_fills_and_caches(self):
-        from crawler.geocode import geocode_venues
-        db = SqliteD1()
-        db.query("insert into offers(id, brand_name, category, title, status, venue_name) values (1, '台北世貿', '特賣會', '旅展', 'approved', '台北世貿一館（台北市信義路五段 5 號）')")
-        db.query("insert into offers(id, brand_name, category, title, status, venue_name) values (2, '某處', '特賣會', '查不到', 'approved', '火星基地')")
-        db.query("insert into offers(id, brand_name, category, title, status) values (3, '全家', '超商', '連鎖店沒有地點', 'approved')")
-        calls = []
-
+    def _fake(self, table, calls):
         class R:
             def __init__(self, data): self.status_code, self._d = 200, data
             def json(self): return self._d
@@ -782,15 +775,32 @@ class GeocodeTest(unittest.TestCase):
             calls.append(params["q"])
             self.assertIn("tw-deals", headers["User-Agent"])
             self.assertEqual(params["countrycodes"], "tw")
-            return R([{"lat": "25.033", "lon": "121.563"}] if "信義路" in params["q"] else [])
-        n = geocode_venues(db, get=get, sleep=lambda s: None)
+            hit = table.get(params["q"])
+            return R([{"lat": str(hit[0]), "lon": str(hit[1]), "display_name": hit[2]}] if hit else [])
+        return get
+
+    def test_name_first_and_reject_wrong_address_match(self):
+        from crawler.geocode import geocode_venues
+        db = SqliteD1()
+        db.query("insert into offers(id, brand_name, category, title, status, venue_name) values (1, '台北世貿', '特賣會', '旅展', 'approved', '台北世貿一館（台北市信義路五段 5 號）')")
+        db.query("insert into offers(id, brand_name, category, title, status, venue_name) values (2, 'x', '特賣會', '地址模糊比對錯', 'approved', '小倉庫（台北市信義路五段 5 號）')")
+        db.query("insert into offers(id, brand_name, category, title, status) values (3, '全家', '超商', '連鎖店沒有地點', 'approved')")
+        calls = []
+        table = {"台北世貿一館": (25.034, 121.5623, "展覽大樓, 5, 信義路五段, 信義區, 臺北市, 臺灣"),
+                 "台北市信義路五段 5 號": (25.0434, 121.5816, "廣成頂好名邸, 忠孝東路五段, 信義區, 臺北市, 臺灣")}
+        n = geocode_venues(db, get=self._fake(table, calls), sleep=lambda s: None)
         self.assertEqual(n, 1)
-        self.assertEqual(db.rows("select lat, lng from offers where id = 1"), [{"lat": 25.033, "lng": 121.563}])
-        self.assertIsNone(db.rows("select lat from offers where id = 2")[0]["lat"])
-        self.assertEqual(sorted(calls), ["台北市信義路五段 5 號", "火星基地"])
+        self.assertEqual(db.rows("select lat, lng from offers where id = 1"), [{"lat": 25.034, "lng": 121.5623}])   # 照名稱查到、縣市對
+        self.assertIsNone(db.rows("select lat from offers where id = 2")[0]["lat"])                                 # 地址查到別條路：不算
         calls.clear()
-        geocode_venues(db, get=get, sleep=lambda s: None)        # 查過的（查不到的也是）不重查
+        geocode_venues(db, get=self._fake(table, calls), sleep=lambda s: None)        # 查過的（查不到的也是）不重查
         self.assertEqual(calls, [])
+
+    def test_name_in_other_county_rejected(self):
+        from crawler.geocode import locate
+        table = {"誠品書店": (25.04, 121.56, "誠品書店, 信義區, 臺北市, 臺灣"),
+                 "台中市北區三民路三段161號": (24.155, 120.685, "中友百貨, 三民路三段, 北區, 臺中市, 臺灣")}
+        self.assertEqual(locate("誠品書店（台中市北區三民路三段161號）", get=self._fake(table, []), sleep=lambda s: None), (24.155, 120.685))
 
     def test_geocode_network_error_not_cached(self):
         from crawler.geocode import geocode_venues
