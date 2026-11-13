@@ -772,10 +772,11 @@ class GeocodeTest(unittest.TestCase):
             def json(self): return self._d
 
         def get(url, params=None, headers=None, timeout=None):
-            calls.append(params["q"])
+            q = params.get("q") or f"{params.get('street')}|{params.get('city')}"
+            calls.append(q)
             self.assertIn("tw-deals", headers["User-Agent"])
             self.assertEqual(params["countrycodes"], "tw")
-            hit = table.get(params["q"])
+            hit = table.get(q)
             return R([{"lat": str(hit[0]), "lon": str(hit[1]), "display_name": hit[2]}] if hit else [])
         return get
 
@@ -801,6 +802,45 @@ class GeocodeTest(unittest.TestCase):
         table = {"誠品書店": (25.04, 121.56, "誠品書店, 信義區, 臺北市, 臺灣"),
                  "台中市北區三民路三段161號": (24.155, 120.685, "中友百貨, 三民路三段, 北區, 臺中市, 臺灣")}
         self.assertEqual(locate("誠品書店（台中市北區三民路三段161號）", get=self._fake(table, []), sleep=lambda s: None), (24.155, 120.685))
+
+    def test_floor_name_and_house_number(self):
+        from crawler.geocode import locate, clean_name
+        self.assertEqual(clean_name("中友百貨C棟13F國際大廳"), "中友百貨")
+        self.assertEqual(clean_name("小樹屋 大葉桉"), "小樹屋 大葉桉")
+        table = {"中友百貨": (24.1522, 120.6847, "中友百貨, 161, 三民路三段, 北區, 臺中市, 臺灣")}
+        self.assertEqual(locate("中友百貨C棟13F國際大廳（台中市北區三民路三段161號）", get=self._fake(table, []), sleep=lambda s: None), (24.1522, 120.6847))
+        calls = []
+
+        class R:
+            def __init__(self, data): self.status_code, self._d = 200, data
+            def json(self): return self._d
+
+        def get(url, params=None, headers=None, timeout=None):
+            calls.append(params.get("q") or (params.get("street"), params.get("city")))
+            if params.get("street") == "20 民權西路" and params.get("city") == "臺北市":
+                return R([{"lat": "25.0625", "lon": "121.5218", "display_name": "20號, 民權西路, 中山區, 臺北市, 臺灣"}])
+            return R([])
+        self.assertEqual(locate("小樹屋 大葉桉（台北市民權西路20號2樓）", get=get, sleep=lambda s: None), (25.0625, 121.5218))
+        self.assertIn("台北市民權西路20號", calls)                     # 地址去掉「2樓」再查
+
+        def get_wrong_number(url, params=None, headers=None, timeout=None):
+            if params.get("street"):
+                return R([{"lat": "24.15", "lon": "120.68", "display_name": "262之20號, 三民路三段, 北區, 臺中市, 臺灣"}])
+            return R([])
+        self.assertIsNone(locate("某處（台中市北區三民路三段20號）", get=get_wrong_number, sleep=lambda s: None))   # 門牌對不上：不算
+
+    def test_v2_cache_migrates_keeps_hits(self):
+        from crawler.geocode import geocode_venues
+        db = SqliteD1()
+        db.query("insert into offers(id, brand_name, category, title, status, venue_name, lat, lng) values (1, 'a', '特賣會', 't', 'approved', '台北世貿一館', 25.03, 121.56)")
+        db.query("insert into offers(id, brand_name, category, title, status, venue_name) values (2, 'b', '特賣會', 't', 'approved', '中友百貨C棟13F')")
+        db.query("insert into geocode_cache(q, lat, lng, at) values ('v2|台北世貿一館', 25.03, 121.56, 'x'), ('v2|中友百貨C棟13F', null, null, 'x')")
+        calls = []
+        table = {"中友百貨": (24.15, 120.68, "中友百貨, 臺中市, 臺灣")}
+        self.assertEqual(geocode_venues(db, get=self._fake(table, calls), sleep=lambda s: None), 1)
+        self.assertEqual(db.rows("select lat from offers where id = 1"), [{"lat": 25.03}])          # v2 查到的沿用，不重查
+        self.assertEqual(db.rows("select lat from offers where id = 2"), [{"lat": 24.15}])          # v2 沒查到的用新方法重查
+        self.assertNotIn("台北世貿一館", calls)
 
     def test_geocode_network_error_not_cached(self):
         from crawler.geocode import geocode_venues
