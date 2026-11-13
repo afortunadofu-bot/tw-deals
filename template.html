@@ -255,14 +255,17 @@ header .titles{flex:1;min-width:0}
 .bar-acts{display:flex;gap:6px}
 /* 卡片下面一排：還能用嗎、有錯／結束了。要讓人一眼看到可以回報（2026-11-11 使用者：提議修改、刪除要明顯一點） */
 .card{cursor:pointer}
-.card-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+/* 2026-11-13 使用者：卡片縮小，一個畫面多看幾張 → 跟地點、資料來源擠同一行，按鈕只留圖示＋人數 */
+.card-bot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+.card-bot .meta{flex:1 1 120px;min-width:0;margin:0;padding:0;border:0}
+.card-foot{display:flex;gap:5px;margin-left:auto;flex:none}
 .cf{height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);
   font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .cf b{font-weight:600;color:var(--muted)}
 .cf[aria-pressed="true"]{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
 .cf[aria-pressed="true"] b{color:var(--sel-ink)}
 /* 有錯／結束了：同一行放得下就把剩下的空間撐滿，放不下就自己一整行，不會歪一邊 */
-.cf.fix{flex:1 0 auto;justify-content:center;border-color:var(--hot);color:var(--hot)}
+.cf.fix{justify-content:center;border-color:var(--hot);color:var(--hot)}
 .when-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cd{font-size:12.5px;font-weight:700;color:#fff;background:var(--hot);border-radius:999px;padding:1px 8px;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.75}}
@@ -551,7 +554,7 @@ html.reviewing .toast{bottom:24px}
 .share,.fav{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 .fav{margin:-8px -10px -8px 0}
 .share{margin:-8px 0}
-.card-foot .cf{height:36px}
+.card-foot .cf{height:34px;padding:0 10px;min-width:40px;justify-content:center}
 /* 清單上的說明最多兩行，完整的在詳細頁 */
 .card .detail{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* 上面的提示一次只出現一條：收藏快結束 ＞ 新上架 ＞ 加到主畫面 */
@@ -2718,8 +2721,8 @@ function card(o, p, near){
     ${o.detail ? `<p class="detail">${esc(o.detail)}</p>` : ''}
     <div class="tags">${tags}</div>
     ${warnHtml(o)}
-    <div class="meta">${where}<span>${srcHtml}</span>${o.favCount ? `<span class="favn">♥ ${o.favCount} 人收藏</span>` : ''}</div>
-    ${footHtml(o)}
+    <div class="card-bot"><div class="meta">${where}<span>${srcHtml}</span>${o.favCount ? `<span class="favn">♥ ${o.favCount} 人收藏</span>` : ''}</div>
+    ${footHtml(o)}</div>
   </article>`;
 }
 
@@ -3549,9 +3552,9 @@ function warnHtml(o){
 function footHtml(o){
   const id = esc(o.id), my = VOTED[o.id];
   return `<div class="card-foot">
-      <button class="cf" data-vote="up" data-id="${id}" aria-pressed="${my === 'up'}" title="用過了，還能用">👍 還能用${o.votesUp ? ` <b>${o.votesUp}</b>` : ''}</button>
-      <button class="cf" data-vote="down" data-id="${id}" aria-pressed="${my === 'down'}" title="去了發現不能用">👎 不能用了${o.votesDown ? ` <b>${o.votesDown}</b>` : ''}</button>
-      <button class="cf fix" data-more="${id}" title="內容有錯可以提議修改，活動結束了可以回報下架">✏️ 有錯／結束了</button>
+      <button class="cf" data-vote="up" data-id="${id}" aria-pressed="${my === 'up'}" aria-label="還能用${o.votesUp ? `，${o.votesUp} 人說還能用` : ''}" title="用過了，還能用">👍${o.votesUp ? ` <b>${o.votesUp}</b>` : ''}</button>
+      <button class="cf" data-vote="down" data-id="${id}" aria-pressed="${my === 'down'}" aria-label="不能用了${o.votesDown ? `，${o.votesDown} 人說不能用了` : ''}" title="去了發現不能用">👎${o.votesDown ? ` <b>${o.votesDown}</b>` : ''}</button>
+      <button class="cf fix" data-more="${id}" aria-label="有錯／結束了" title="內容有錯可以提議修改，活動結束了可以回報下架">✏️ 有錯</button>
     </div>`;
 }
 async function vote(id, v){
