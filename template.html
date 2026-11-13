@@ -2565,7 +2565,7 @@ function tabGo(go){
   if (go === 'home') { if (state.brand) setBrand(''); if (state.favOnly) setFavMode(false); setView('list'); try { scrollTo({top: 0, behavior: 'smooth'}); } catch {} }
   if (go === 'map') {
     if (state.favOnly) setFavMode(false); setView('map');
-    setTimeout(() => { const m = $('#map'); if (m) try { scrollTo({top: m.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth'}); } catch {} }, 60);
+    setTimeout(() => { const m = $('#mapView'); if (m) try { scrollTo({top: m.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth'}); } catch {} }, 60);
   }
   if (go === 'pick') { setView('list'); openSheet('pick', $('#tabbar [data-go="pick"]')); }
   if (go === 'fav') { setView('list'); if (!state.favOnly) $('#favOnly').click(); }
