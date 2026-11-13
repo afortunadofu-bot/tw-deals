@@ -15,7 +15,11 @@ module.exports = async function () {
   check('筆數文字跟卡片數一致', doc.querySelector('#count').textContent === `找到 ${t.length} 個優惠`);
   check('示範資料有提示 banner', /示範資料/.test(doc.querySelector('#modeBanner').textContent));
 
-  // 排序：快結束的在前面，今天最後一天的排第一，沒寫結束日的排最後
+  // 預設「為你推薦」；換成「快結束的先」：今天最後一天的排第一，沒寫結束日的排最後
+  check('預設排序是「為你推薦」', doc.querySelector('#sort').value === 'foryou');
+  change(win, doc.querySelector('#sort'), 'ending');
+  await sleep(10);
+  t = titles(doc);
   check('今天最後一天的排第一', t[0] === '大杯拿鐵第二杯半價', t[0]);
   check('沒寫結束日的「加麵免費」排最後', t[t.length - 1] === '加麵免費', t[t.length - 1]);
   const first = doc.querySelector('.card .when');

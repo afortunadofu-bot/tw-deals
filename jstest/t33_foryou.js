@@ -1,0 +1,58 @@
+/* t33：為你推薦（照時段、熱度、新、便宜、揪人、你常看的；同一家不連著）、首頁照時段換第一列、清單中間穿插、滑到底 */
+const { boot, titles, check, sleep } = require('./harness');
+const { fakeApi, row } = require('./fake_api');
+
+module.exports = async function () {
+  console.log('t33 為你推薦');
+  const probe = await boot();
+  const today = probe.win.__TODAY;
+  const plus = n => new Date(Date.parse(today) + n * 864e5).toISOString().slice(0, 10);
+  const offers = [];
+  // 午餐時間：便當類 100 元內、可以午餐用的；另外一堆同一家的
+  for (let i = 1; i <= 6; i++) offers.push(row(i, `7-11 飲品 ${i}`, { brand_name: '7-11', category: '超商', ends_at: plus(20), meal_slots: ['breakfast'] }));
+  offers.push(row(20, '午間便當 79 元', { brand_name: '池上', category: '其他餐廳', ends_at: plus(10), meal_slots: ['lunch'] }));
+  offers.push(row(21, '拉麵 99 元', { brand_name: '一蘭', category: '日式', ends_at: plus(10), meal_slots: ['lunch', 'dinner'] }));
+  offers.push(row(22, '牛丼 89 元', { brand_name: '吉野家', category: '日式', ends_at: plus(10), meal_slots: ['lunch'] }));
+  offers.push(row(23, '咖啡買一送一', { brand_name: '路易莎', category: '咖啡', ends_at: plus(10) }));
+  for (let i = 30; i < 50; i++) offers.push(row(i, `普通優惠 ${i}`, { brand_name: `店${i}`, category: '速食', ends_at: plus(15) }));
+  offers.push(row(60, '下週才開始', { starts_at: plus(3), ends_at: plus(20) }));
+  const A = await boot({ fetchImpl: fakeApi({ offers }).fetch, nowMin: 12 * 60 });
+  await sleep(30);
+  const $ = s => A.doc.querySelector(s);
+  const t = titles(A.doc);
+
+  check('預設「為你推薦」：中午時，午餐用得到、便宜的排在前面', $('#sort').value === 'foryou' &&
+    ['午間便當 79 元', '拉麵 99 元', '牛丼 89 元'].every(x => t.indexOf(x) < 8), t.slice(0, 8));
+  const brands = t.map(x => x.startsWith('7-11') ? '7-11' : x);
+  check('同一家不會連著出現（前 24 張）', brands.slice(0, 24).every((b, i) => !(b === '7-11' && brands[i - 1] === '7-11')), t);
+
+  // 首頁第一列跟著時段
+  const first = $('#rails .sec h2');
+  check('中午：首頁第一列是「午餐 100 元內」', /午餐 100 元內/.test(first.textContent) && $('#rails [data-rail="slot"]'), first.textContent);
+  const B = await boot({ fetchImpl: fakeApi({ offers }).fetch, nowMin: 15 * 60 });
+  await sleep(30);
+  check('下午 3 點：第一列是「下午茶：買一送一揪同事」或這個時段用得到的', /下午茶|現在下午茶/.test(B.doc.querySelector('#rails .sec h2').textContent), B.doc.querySelector('#rails .sec h2').textContent);
+
+  // 清單中間：第 24 張後面「滑這麼多還沒決定？」，滑到底「今天的好康都看完了」
+  check('清單中間有「滑這麼多還沒決定？抽一個」', /滑這麼多還沒決定/.test($('#list').textContent));
+  check('滑到底：今天的看完了、接下來一週還有幾個要開始', /今天的好康都看完了/.test($('#list .list-end').textContent) && /還有 1 個要開始/.test($('#list .list-end').textContent));
+  $('#list [data-endnext]').click();
+  await sleep(10);
+  check('按「看接下來要開始的」：切到還沒開始', JSON.stringify(titles(A.doc)) === '["下週才開始"]');
+
+  // 你常看的：點開日式 3 次之後，清單中間出現「你常看的：日式」，日式也往前
+  const C = await boot({ fetchImpl: fakeApi({ offers }).fetch, nowMin: 16 * 60 + 30, storage: { 'twdeals.aff': JSON.stringify({ '日式': 5 }) } });
+  await sleep(30);
+  check('常看日式：清單中間有「你常看的：日式」', /你常看的：日式/.test(C.doc.querySelector('#list').textContent));
+  const C0 = await boot({ fetchImpl: fakeApi({ offers }).fetch, nowMin: 16 * 60 + 30 });
+  await sleep(30);
+  const pos = (D, x) => titles(D.doc).indexOf(x);
+  check('常看的那一類排得比沒偏好的人前面', pos(C, '拉麵 99 元') <= pos(C0, '拉麵 99 元'), [pos(C, '拉麵 99 元'), pos(C0, '拉麵 99 元')]);
+  A.win.eval("showDetail('21')"); A.win.eval("showDetail('22')");
+  check('點開會記住你常看哪一類（只存在自己手機）', JSON.parse(A.win.localStorage.getItem('twdeals.aff'))['日式'] >= 1);
+
+  // 換成別的排序：不穿插
+  const sel = $('#sort'); sel.value = 'ending'; sel.dispatchEvent(new A.win.Event('change'));
+  await sleep(10);
+  check('換成「快結束的先」：清單中間不穿插', !/滑這麼多還沒決定/.test($('#list').textContent));
+};

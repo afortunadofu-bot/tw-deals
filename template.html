@@ -480,6 +480,13 @@ html.sheet-filters,html.sheet-me{overflow:hidden}
 .sec .sec-n{font-size:13px;color:var(--muted)}
 .rail{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:16px}
 .rail::after,.now-row::after{content:"";flex:0 0 6px}
+.inrail{grid-column:1/-1;margin:4px 0 6px;min-width:0}
+.inrail .sec{margin-top:6px}
+.inpick,.list-end{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;text-align:center;
+  background:var(--soft);border-radius:18px;padding:16px;margin:4px 0}
+.inpick b,.list-end b{width:100%;font-size:16px}
+.inpick span,.list-end span{width:100%;color:var(--muted);font-size:13.5px;margin-bottom:4px}
+.list-end{margin-top:14px;padding:22px 16px}
 .rail::-webkit-scrollbar{display:none}
 .mini{flex:none;width:156px;scroll-snap-align:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
   display:flex;flex-direction:column;gap:6px;cursor:pointer;font:inherit;color:inherit}
@@ -805,6 +812,7 @@ html.reviewing .toast{bottom:24px}
     <div class="count" id="count" aria-live="polite"></div>
     <div class="tools">
       <select class="chip" id="sort" aria-label="排序">
+        <option value="foryou">為你推薦</option>
         <option value="ending">快結束的先</option>
         <option value="near">離我最近</option>
         <option value="newest">剛開始的先</option>
@@ -1216,6 +1224,7 @@ async function toggleFav(id){
   const bump = d => { if (o && LIVE) o.favCount = Math.max(0, (o.favCount || 0) + d); };
   had ? FAVS.delete(id) : FAVS.add(id);
   bump(had ? -1 : 1);
+  if (!had && o) bumpAff(o.category, 3);
   render(); renderSoonBar();
   if (!LIVE) return saveFavs();
   try { await api('favorites', {offer_id: Number(id), on: !had}); if (!had && FAVS.size >= 3) coffeeNudge('fav');
@@ -1902,7 +1911,7 @@ async function saveEdit(status){
 }
 
 /* ---- 篩選 ---- */
-const state = {cats:new Set(), slots:new Set(), price:new Set(), brand:'', when:'today', date:'', county:'', favOnly:false, onlyNew:false, works:false, q:'', sort:'ending', view:'list'};
+const state = {cats:new Set(), slots:new Set(), price:new Set(), brand:'', when:'today', date:'', county:'', favOnly:false, onlyNew:false, works:false, q:'', sort:'foryou', view:'list'};
 /* 預計花費：從標題（沒有再看說明）抓這個優惠大概要花多少。
    滿 N 元 → N；N 杯 M 元 → M（整組的錢）；M 元 → M。「加 5 元」「折 50 元」「送 100 元」不算價錢。抓不到 → null */
 const PRICE_LABEL = {p1: '$ 100 元內', p2: '$$ 100–300', p3: '$$$ 300–600', p4: '$$$$ 600 以上'};
@@ -1954,10 +1963,109 @@ function matches(o, p){
 function sortKey(o, p, near){
   if (p.upcoming) return 2e6 + p.startIn;            // 還沒開始的永遠排最後，照幾天後開始
   if (badSign(o)) return 1.5e6 + Math.min(p.endIn, 999);   // 很多人說不能用了的：排在能用的後面
+  if (state.sort === 'foryou') return -forYouScore(o, p);
   if (state.sort === 'near' && ME) return near ? near.km : 1e6;   // 沒有地點的排在後面
   if (state.sort === 'newest') return p.startIn === -Infinity ? 1e6 : -p.startIn;
   if (state.sort === 'popular') return -(o.favCount || 0) * 1000 + Math.min(p.endIn, 999);   // 收藏多的先，一樣多就快結束的先
   return p.endIn;
+}
+
+/* ---- 為你推薦 ----
+   TA：18–30 歲學生、剛出社會的上班族，手機看、預算有限，每天都在想「這餐吃什麼、喝什麼」，常揪朋友同事一起買。
+   所以排在前面的是：現在這個時段用得到的、大家點開／收藏／說還能用的、上次來之後才上架的、今天最後一天的、
+   便宜的、買一送一（可以揪人）的、你自己常看的那一類。每天微微洗牌，同一家不連著出現，滑下去一直有新東西。 */
+const AFF_KEY = 'twdeals.aff';
+let AFF = {};
+try { AFF = JSON.parse(localStorage.getItem(AFF_KEY) || '{}') || {}; } catch {}
+function bumpAff(cat, n){
+  if (!cat) return;
+  AFF[cat] = Math.min(60, (AFF[cat] || 0) + n);
+  try { localStorage.setItem(AFF_KEY, JSON.stringify(AFF)); } catch {}
+}
+function slotNowKey(now = nowMinTW()){ const m = now < 300 ? now + 1440 : now; return (SLOTS.find(s => m >= s.from && m < s.to) || SLOTS[0]).key; }
+function dayJitter(id){ let h = 7; for (const c of todayTW() + ':' + id) h = (h * 31 + c.charCodeAt(0)) | 0; return ((h >>> 0) % 1000) / 1000; }
+const isBogo = o => /買\s*[\d一二兩三四五六七八九十]+\s*送|買大送大|第\s*[2二]\s*(杯|件|份|個|支|瓶)?\s*(\d|半|[一二三四五六七八九]折|免費)/.test(String(o.title || '').normalize('NFKC'));
+const fitsSlot = (o, slot = slotNowKey()) => !(o.mealSlots && o.mealSlots.length) || o.mealSlots.includes(slot);
+function hotOpens(o){ const h = PULSE && PULSE.hot && PULSE.hot.find(x => String(x.id) === String(o.id)); return h ? h.n : 0; }
+function forYouScore(o, p){
+  let s = 0;
+  const slot = slotNowKey();
+  s += o.mealSlots && o.mealSlots.length ? (o.mealSlots.includes(slot) ? 3 : 0) : 1.5;          // 現在這個時段用得到
+  s += Math.log1p((o.favCount || 0) * 2 + (o.votesUp || 0) * 2 + hotOpens(o)) * 1.2;           // 大家都在看、收藏、說還能用
+  if (isNew(o)) s += 2.5;                                                                        // 上次來之後才上架
+  if (p.endIn === 0) s += 1.5; else if (p.endIn <= 2) s += .7;                                   // 快沒了
+  const v = priceOf(o);
+  if (v != null) s += v <= 50 ? 1.3 : v <= 100 ? 1 : v <= 300 ? .3 : 0;                          // 便宜
+  if (isBogo(o)) s += 1;                                                                         // 可以揪人
+  const mx = Math.max(1, ...Object.values(AFF));
+  s += (AFF[o.category] || 0) / mx * 2;                                                          // 你常看的
+  if (o.category === '特賣會' || o.category === '贈品小樣') s -= 1;                              // 首頁上面有自己的一列
+  return s + dayJitter(o.id) * .8;                                                               // 每天微微不一樣
+}
+/* 同一家不要連著出現（前 3 張有同一家就往後找），同一類不要連 3 張；往後最多看 8 張，找不到就照原本的 */
+function diversify(rows){
+  const out = [], pool = rows.slice();
+  while (pool.length) {
+    let i = 0;
+    if (pool[0][0] < 1e6) {
+      const k = pool.slice(0, 9).findIndex(r => r[0] < 1e6 && !out.slice(-3).some(x => brandKey(x[1]) === brandKey(r[1])) &&
+        !(out.length >= 2 && out.slice(-2).every(x => x[1].category === r[1].category)));
+      if (k > 0) i = k;
+    }
+    out.push(pool.splice(i, 1)[0]);
+  }
+  return out;
+}
+/* 首頁最上面：照現在幾點換一列（早餐便宜吃飽、午餐 100 元內、下午茶買一送一揪同事、晚餐 200 元內、宵夜超商速食） */
+const SLOT_PLAN = {
+  breakfast: {t: '早餐 80 元內', f: o => { const v = priceOf(o); return v != null && v <= 80; }},
+  lunch: {t: '午餐 100 元內', f: o => { const v = priceOf(o); return v != null && v <= 100; }},
+  afternoon: {t: '下午茶：買一送一揪同事', f: isBogo},
+  dinner: {t: '晚餐 200 元內', f: o => { const v = priceOf(o); return v != null && v <= 200; }},
+  late: {t: '宵夜：超商、速食還開著', f: o => ['超商', '速食'].includes(o.category)},
+};
+function slotRailHtml(today){
+  const slot = slotNowKey(), plan = SLOT_PLAN[slot], label = SLOTS.find(s => s.key === slot).label;
+  const base = OFFERS.filter(o => { const p = phase(o, today); return !p.expired && !p.upcoming && !badSign(o) && fitsSlot(o, slot) && o.category !== '特賣會' && o.category !== '贈品小樣'; });
+  let list = base.filter(plan.f), title = plan.t;
+  if (list.length < 3) { list = base; title = `現在${label}用得到的`; }
+  list = list.map(o => [forYouScore(o, phase(o, today)), o]).sort((a, b) => b[0] - a[0]).map(x => x[1]).slice(0, 10);
+  if (list.length < 3) return '';
+  return `<div class="sec"><h2>${ICO.clock}${esc(title)}</h2><span class="sec-n">${list.length} 個</span></div>` + miniRail(list, 'slot', today);
+}
+function miniRail(list, rail, today){
+  return `<div class="rail">${list.map(o => { const p = phase(o, today), w = whenLabel(o, p);
+    return `<button class="mini" type="button" data-open="${esc(o.id)}" data-rail="${rail}">
+    <span class="mini-b"><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span><span>${esc(o.brand)}</span></span>
+    <b class="deal-big">${esc(dealHeadline(o))}</b><span class="mini-t">${esc(o.title)}</span>
+    <span class="${p.endIn === 0 ? 'cd' : 'wk-tag'}">${esc(w.text)}</span></button>`; }).join('')}</div>`;
+}
+/* 清單中間穿插：第 10 張後面「你常看的〇〇」（還沒有就放「大家說還能用的」），第 24 張後面「滑這麼多還沒決定？抽一個」 */
+function withBreaks(cards, rows){
+  if (state.sort !== 'foryou' || !isHomeDefault() || cards.length < 12) return cards;
+  const today = todayTW(), early = new Set(rows.slice(0, 10).map(r => String(r[1].id)));
+  const ok = o => { const p = phase(o, today); return !p.expired && !p.upcoming && !badSign(o) && !early.has(String(o.id)); };
+  const top = Object.entries(AFF).sort((a, b) => b[1] - a[1])[0];
+  let block = '';
+  if (top && top[1] >= 3) {
+    const list = OFFERS.filter(o => o.category === top[0] && (ok(o) || early.has(String(o.id)) && (p => !p.expired && !p.upcoming)(phase(o, today)))).map(o => [forYouScore(o, phase(o, today)), o]).sort((a, b) => b[0] - a[0]).map(x => x[1]).slice(0, 8);
+    if (list.length >= 2) block = `<section class="inrail"><div class="sec"><h2>♥ 你常看的：${esc(top[0])}</h2><span class="sec-n">${list.length} 個</span></div>${miniRail(list, 'aff', today)}</section>`;
+  }
+  if (!block) {
+    const list = OFFERS.filter(o => (o.votesUp || 0) > 0 && ok(o)).sort((a, b) => (b.votesUp || 0) - (a.votesUp || 0)).slice(0, 8);
+    if (list.length >= 2) block = `<section class="inrail"><div class="sec"><h2>👍 大家說還能用的</h2><span class="sec-n">${list.length} 個</span></div>${miniRail(list, 'works', today)}</section>`;
+  }
+  const out = cards.slice();
+  if (cards.length >= 24) out.splice(24, 0, `<aside class="inpick"><b>滑這麼多還沒決定？</b><span>讓骰子幫你挑一個</span><button class="btn primary" type="button" data-pick="list">🎲 抽一個</button></aside>`);
+  if (block) out.splice(10, 0, block);
+  return out;
+}
+/* 滑到底：今天的看完了，告訴他接下來一週還有幾個要開始 */
+function endHtml(today){
+  if (state.sort !== 'foryou' || !isHomeDefault()) return '';
+  const n = OFFERS.filter(o => { const p = phase(o, today); return p.upcoming && p.startIn <= 7; }).length;
+  return `<div class="list-end"><b>今天的好康都看完了 👀</b><span>${n ? `接下來一週還有 ${n} 個要開始` : '每小時都會更新，晚點再回來看看'}</span>
+    ${n ? '<button class="btn" type="button" data-endnext>看接下來要開始的 ›</button>' : ''}<button class="btn primary" type="button" data-pick="list">🎲 抽一個</button></div>`;
 }
 
 let OFFERS = [];
@@ -1982,7 +2090,8 @@ function render(){
     rows.push([sortKey(o, p, near), o, p, near]);
   }
   rows.sort((a, b) => (a[0] === b[0] ? 0 : (a[0] < b[0] ? -1 : 1)) || a[1].brand.localeCompare(b[1].brand, 'zh-Hant'));
-  SHOWN = rows;
+  SHOWN = state.sort === 'foryou' ? diversify(rows) : rows;
+  rows.splice(0, rows.length, ...SHOWN);
   computeHot(today);
   const favAll = state.favOnly ? OFFERS.filter(o => FAVS.has(String(o.id)) && !phase(o, today).expired).length : 0;
   const favHidden = favAll - rows.length;
@@ -1997,8 +2106,8 @@ function render(){
   const sig = JSON.stringify([[...state.cats], [...state.slots], [...state.price], state.brand, state.when, state.date, state.county, state.favOnly, state.onlyNew, state.works, state.q, state.sort]);
   if (sig !== LIST_SIG) { LIST_SIG = sig; LIST_LIMIT = LIST_STEP; }
   const shownRows = rows.slice(0, LIST_LIMIT), left = rows.length - shownRows.length;
-  $('#list').innerHTML = rows.length ? withPromo(shownRows.map(([, o, p, near]) => card(o, p, near))).join('') +
-      (left > 0 ? `<div class="more-row" id="moreRow"><button class="btn" type="button" id="moreBtn">再看 ${Math.min(left, LIST_STEP)} 個（還有 ${left} 個）</button></div>` : '')
+  $('#list').innerHTML = rows.length ? withPromo(withBreaks(shownRows.map(([, o, p, near]) => card(o, p, near)), shownRows)).join('') +
+      (left > 0 ? `<div class="more-row" id="moreRow"><button class="btn" type="button" id="moreBtn">再看 ${Math.min(left, LIST_STEP)} 個（還有 ${left} 個）</button></div>` : endHtml(today))
     : state.favOnly
       ? (favAll ? `<div class="empty">收藏的 ${favAll} 個都不符合上面的條件。<br><button class="chip" id="resetKeepFav">清掉條件，看全部收藏</button></div>`
         : `<div class="empty">還沒有收藏。<br>看到喜歡的優惠，按卡片右上角的 ♡ 就會收進來。<br><button class="chip" id="favExit">看全部優惠</button></div>`)
@@ -2349,7 +2458,7 @@ function renderRails(today){
   if (!last.length && !hot.length && !GUIDE.length) { box.hidden = true; return; }
   const left = 1440 - nowMinTW();
   const cd = left > 0 ? `<span class="cd">${left < 60 ? '不到 1 小時' : `剩 ${Math.floor(left / 60)} 小時`}</span>` : '';
-  box.innerHTML = nowDiscountHtml() + (last.length ? `<div class="sec"><h2>${ICO.clock}今天最後一天</h2><span class="sec-n">${last.length} 個</span></div>
+  box.innerHTML = slotRailHtml(today) + nowDiscountHtml() + (last.length ? `<div class="sec"><h2>${ICO.clock}今天最後一天</h2><span class="sec-n">${last.length} 個</span></div>
     <div class="rail">${last.map(o => `<button class="mini" type="button" data-open="${esc(o.id)}" data-rail="last">
       <span class="mini-b"><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span><span>${esc(o.brand)}</span></span>
       <b class="deal-big">${esc(dealHeadline(o))}</b><span class="mini-t">${esc(o.title)}</span>${cd}</button>`).join('')}</div>` : '') +
@@ -2807,6 +2916,13 @@ function initFilters(){
   });
   // 收藏、清除條件：卡片會重畫，所以掛在外層
   $('#list').addEventListener('click', e => {
+    const ir = e.target.closest('.inrail [data-open]'); if (ir) return showDetail(ir.dataset.open);
+    const ip = e.target.closest('.inpick [data-pick], .list-end [data-pick]'); if (ip) return pickOne('list');
+    if (e.target.closest('[data-endnext]')) {
+      state.when = 'upcoming';
+      for (const x of $('#whenChips').querySelectorAll('.chip')) x.setAttribute('aria-pressed', String(x.dataset.when === 'upcoming'));
+      render(); return scrollTo({top: $('#count').getBoundingClientRect().top + scrollY - 80, behavior: 'smooth'});
+    }
     if (e.target.closest('[data-promo-x]')) {
       try { localStorage.setItem(PROMO_KEY, String(Date.now() + 14 * 864e5)); } catch {}
       return render();
@@ -3159,7 +3275,7 @@ const TRACK_MAP = [
   ['[data-dreport], #moreRemove', 'report'], ['#submitBtn', 'submit'], ['#loginBtn', 'login'], ['#viewSeg [data-view="map"]', 'map'],
   ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['[data-coffee-go]', 'coffee_go'], ['[data-coffee]', 'coffee_nudge'], ['[data-dbrand]', 'brand_open'], ['[data-qa="submit"]', 'qa_submit'], ['[data-qa="code"]', 'qa_code'], ['[data-qa="coffee"]', 'qa_coffee'], ['[data-copy]', 'code_copy'], ['[data-guide]', 'guide'], ['[data-promo="bday"]', 'promo_bday'], ['[data-promo="brand"], .xsj-footer a', 'promo_brand'],
   ['#installYes', 'install'], ['#catChips .chip', 'filter_cat'], ['#slotChips .chip', 'filter_slot'], ['#whenChips .chip', 'filter_when'],
-  ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-rail="sale"]', 'rail_sale'], ['[data-rail="gift"]', 'rail_gift'], ['[data-rail="now"]', 'rail_now'], ['[data-rail="week"]', 'rail_week'], ['[data-rail="last"]', 'rail_last'], ['[data-rail="hot"]', 'rail_hot'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
+  ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-rail="sale"]', 'rail_sale'], ['[data-rail="gift"]', 'rail_gift'], ['[data-rail="now"]', 'rail_now'], ['[data-rail="week"]', 'rail_week'], ['[data-rail="last"]', 'rail_last'], ['[data-rail="hot"]', 'rail_hot'], ['[data-rail="slot"]', 'rail_slot'], ['[data-rail="aff"]', 'rail_aff'], ['[data-rail="works"]', 'rail_works'], ['.inpick [data-pick], .list-end [data-pick]', 'pick_inline'], ['[data-endnext]', 'end_next'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
   ['#activeF [data-af], #activeF .clear, #resetAll', 'clear_filters'], ['#worksOnly', 'works_only'], ['[data-pick="fav"]', 'pick_fav'], ['[data-pick="near"]', 'pick_near'], ['[data-pick], [data-repick]', 'pick'],
 ];
 function initTrack(){
@@ -3366,7 +3482,7 @@ function openDetail(id){
     ${relatedHtml(o)}
     <div class="d-coffee">好康地圖一個人做、沒有廣告。覺得有用 → <button class="linkish" data-coffee>請我喝杯咖啡 ☕</button>
       <a class="d-promo" data-promo="bday" href="https://birthdaydeals.celine-fu-work.workers.dev/?utm_source=tw-deals&amp;utm_medium=web&amp;utm_campaign=detail" target="_blank" rel="noopener">🎂 生日快到了？「壽星日」整理全台生日當天的優惠 ↗</a></div>`;
-  if ($('#detailBox').dataset.id !== String(o.id) || $('#detailDlg').hidden) { track('o:' + o.id); track('btn:detail'); }
+  if ($('#detailBox').dataset.id !== String(o.id) || $('#detailDlg').hidden) { track('o:' + o.id); track('btn:detail'); bumpAff(o.category, 1); }
   $('#detailBox').dataset.id = o.id;
   $('#detailBox').scrollTop = 0;
   $('#detailDlg').hidden = false;
