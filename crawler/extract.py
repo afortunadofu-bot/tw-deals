@@ -19,7 +19,7 @@ import re
 from datetime import date
 
 from .kinds import KINDS as CATEGORIES, guess_kind  # noqa: E402
-DEAL_TYPES = ("discount", "spend_gift", "bogo", "gift", "card_cashback", "points")
+DEAL_TYPES = ("discount", "spend_gift", "bogo", "gift", "card_cashback", "points", "other")
 COUNTIES = ("台北市", "新北市", "基隆市", "桃園市", "新竹市", "新竹縣", "苗栗縣", "台中市", "彰化縣", "南投縣",
             "雲林縣", "嘉義市", "嘉義縣", "台南市", "高雄市", "屏東縣", "宜蘭縣", "花蓮縣", "台東縣", "澎湖縣",
             "金門縣", "連江縣")
@@ -88,7 +88,8 @@ SYSTEM = f"""你在幫一個整理台灣優惠的網站，把新聞文章整理�
 - brand：店家品牌，用一般人習慣的寫法（7-ELEVEN 寫「7-11」）。
 - title：一句話講清楚優惠，例如「大杯拿鐵第二杯半價」，20 字以內，不要加驚嘆號。
 - detail：條件、限制、適用品項、時段，沒有就空字串。
-- deal_type：discount 折扣／特價、spend_gift 滿額送、bogo 買一送一或買 N 送 N、gift 免費贈送、card_cashback 刷卡或支付回饋、points 點數加倍。
+- deal_type：discount 折扣／特價、spend_gift 滿額送、bogo 買一送一或買 N 送 N、gift 免費贈送、card_cashback 刷卡或支付回饋、points 點數加倍；上面都不是才填 other。
+- category 上面都不合、但符合收錄規則的（例如寵物用品店的買多打折），填「其他」。
 - payment_req：限定付款方式才寫，寫細節（「限 LINE Pay」「限玉山銀行信用卡」），不限就空字串。
 - membership：要加會員、下載 APP、加 LINE 好友才能用就寫，不用就空字串。
 - starts_at / ends_at：YYYY-MM-DD。文章沒寫年份就用發布日期推算（11 月發的文章寫 1/5，是隔年）。只寫「即日起」的開始日用發布日期；沒寫結束日填空字串。

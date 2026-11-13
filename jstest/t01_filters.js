@@ -50,7 +50,7 @@ module.exports = async function () {
   click(win, chip('catChips', '咖啡'));
   t = titles(doc);
   check('複選超商＋咖啡：兩種都有', t.includes('大杯拿鐵第二杯半價') && t.includes('指定飲料任選 2 件 59 元') && !t.includes('加麵免費'), t);
-  check('分類有 16 個按鈕（全部＋15 種，含特賣會、贈品小樣、百貨專櫃、美妝藥妝）', doc.querySelectorAll('#catChips .chip').length === 16);
+  check('分類有 17 個按鈕（全部＋16 種，含特賣會、贈品小樣、百貨專櫃、美妝藥妝、其他）', doc.querySelectorAll('#catChips .chip').length === 17);
   check('選了的分類寫在下面（手機滑出畫面也看得到）', doc.querySelector('#catHint').textContent === '已選：超商、咖啡', doc.querySelector('#catHint').textContent);
   click(win, chip('catChips', '超商'));
   check('再按一次超商就取消，只剩咖啡', titles(doc).every(x => ['大杯拿鐵第二杯半價', '週三美式咖啡買一送一'].includes(x)), titles(doc));

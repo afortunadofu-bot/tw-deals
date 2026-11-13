@@ -116,7 +116,8 @@ def migrate_offers_categories(db, root: Path = ROOT) -> bool:
         return False
     old_sql = db.rows("select sql from sqlite_master where type = 'table' and name = 'offers'")[0]["sql"] or ""
     from .kinds import KINDS
-    if all(f"'{k}'" in old_sql for k in KINDS):      # 分類都在了，不用搬
+    from .extract import DEAL_TYPES
+    if all(f"'{k}'" in old_sql for k in (*KINDS, *DEAL_TYPES)):      # 分類、優惠種類都在了，不用搬
         return False
     create = next(s for s in schema_statements(root) if s.lower().startswith("create table if not exists offers ("))
     db.query(create.replace("create table if not exists offers (", "create table offers_v2 (", 1))

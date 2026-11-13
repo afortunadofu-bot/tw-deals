@@ -181,6 +181,14 @@ header .titles{flex:1;min-width:0}
   width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:15px}
 .field textarea{height:72px;padding:10px 12px;resize:vertical}
 .pair{display:flex;gap:8px;align-items:center}
+.field .chips{flex-wrap:wrap;gap:6px}
+.field .chips .chip{height:34px;font-size:13.5px;padding:0 12px}
+.reg-chips{max-height:132px;overflow:auto;padding:2px 0}
+.field.hl{background:var(--soft);border-radius:12px;padding:8px 10px;margin-left:-10px;margin-right:-10px}
+.field .req{font-weight:700;color:var(--brand)}
+.map-chk{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--brand)}
+.d-venue{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px}
+.d-venue-a{display:flex;gap:12px;align-items:center;font-weight:700}
 .pair > *{flex:1;min-width:0}
 .pair > span{flex:none;color:var(--muted)}
 .checks{display:flex;flex-wrap:wrap;gap:6px}
@@ -1042,6 +1050,13 @@ html.reviewing .toast{bottom:24px}
     <p style="text-align:center" id="submitIntro">看到這裡沒有的優惠？填一下，審核過就會出現。</p>
     <div class="demo-note" id="submitDemo" hidden>示範模式：可以填看看，但不會真的送出。</div>
     <div class="mine" id="mySubs" hidden></div>
+    <div class="field"><span class="lbl">要投稿什麼</span><div class="chips sub-what" id="fWhat" role="group" aria-label="要投稿什麼">
+      <button type="button" class="chip" data-what="deal" aria-pressed="true">一般優惠</button>
+      <button type="button" class="chip" data-what="sale" aria-pressed="false">特賣會、展覽</button>
+      <button type="button" class="chip" data-what="gift" aria-pressed="false">免費贈品、小樣</button>
+      <button type="button" class="chip" data-what="weekly" aria-pressed="false">每週固定</button>
+      <button type="button" class="chip" data-what="code" aria-pressed="false">折扣碼、推薦碼</button>
+    </div></div>
     <div class="field"><label for="fBrand">店名</label><input type="text" id="fBrand" list="brandList" maxlength="40" placeholder="例如：全家" autocomplete="off"><datalist id="brandList"></datalist></div>
     <div class="field"><label for="fKind">類型</label><select id="fKind"></select></div>
     <div class="field"><label for="fTitle">優惠是什麼</label><input type="text" id="fTitle" maxlength="80" placeholder="例如：大杯拿鐵第二杯半價"></div>
@@ -1049,7 +1064,12 @@ html.reviewing .toast{bottom:24px}
     <div class="field"><label for="fDetail">條件、限制 <span class="opt">（選填）</span></label><textarea id="fDetail" maxlength="300" placeholder="例如：限門市、外送不適用"></textarea></div>
     <div class="field"><span class="lbl">哪幾天</span><div class="pair"><input type="date" id="fStart" aria-label="開始日"><span>到</span><input type="date" id="fEnd" aria-label="結束日"></div></div>
     <div class="field"><span class="lbl">幾點能用 <span class="opt">（全天都能用就不用填）</span></span><div class="pair"><input type="time" id="fFrom" aria-label="幾點開始"><span>到</span><input type="time" id="fTo" aria-label="幾點結束"></div></div>
-    <div class="field"><label for="fRegion">哪裡</label><select id="fRegion"></select></div>
+    <div class="field" id="fWeekWrap"><span class="lbl">每週幾才有 <span class="opt">（不是每週固定的就不用選）</span></span>
+      <div class="chips wd-chips" id="fWeek" role="group" aria-label="每週幾"></div></div>
+    <div class="field" id="fVenueWrap"><label for="fVenue" id="fVenueLbl">地點 <span class="opt">（選填，只有一個地點的才填）</span></label>
+      <input type="text" id="fVenue" maxlength="120" placeholder="場地名稱＋地址，例如：台北世貿一館（台北市信義路五段 5 號）" autocomplete="off">
+      <a class="map-chk" id="fVenueMap" href="https://www.google.com/maps" target="_blank" rel="noopener" hidden>📍 在 Google 地圖確認位置 ↗</a></div>
+    <div class="field"><span class="lbl">哪裡 <span class="opt">（可以選好幾個）</span></span><div class="chips reg-chips" id="fRegion" role="group" aria-label="哪裡"></div></div>
     <div class="field"><label for="fPay">付款限制 <span class="opt">（選填）</span></label><input type="text" id="fPay" maxlength="40" placeholder="例如：限 LINE Pay"></div>
     <div class="field"><label for="fMember">要加會員嗎 <span class="opt">（選填）</span></label><input type="text" id="fMember" maxlength="40" placeholder="例如：要下載品牌 App"></div>
     <div class="field"><label for="fUrl">在哪裡看到的 <span class="opt">（選填，貼網址）</span></label><input type="url" id="fUrl" maxlength="500" placeholder="https://（官網、FB、IG、PTT、Dcard 都可以）"></div>
@@ -1073,12 +1093,12 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 const COUNTIES = ['台北市','新北市','基隆市','桃園市','新竹市','新竹縣','苗栗縣','台中市','彰化縣','南投縣',
   '雲林縣','嘉義市','嘉義縣','台南市','高雄市','屏東縣','宜蘭縣','花蓮縣','台東縣','澎湖縣','金門縣','連江縣'];
-const DEAL_TYPES = {discount:'特價', spend_gift:'滿額送', bogo:'買一送一', gift:'免費送', card_cashback:'刷卡回饋', points:'點數加倍'};
+const DEAL_TYPES = {discount:'特價', spend_gift:'滿額送', bogo:'買一送一', gift:'免費送', card_cashback:'刷卡回饋', points:'點數加倍', other:'其他'};
 const TIERS = {1:'官方', 2:'新聞', 3:'部落格', 4:'網友分享'};
 /* 分類：跟 crawler/kinds.py、worker/api.mjs、schema.sql 同一份 */
-const KINDS = ['超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳','特賣會','贈品小樣','百貨專櫃','美妝藥妝'];
+const KINDS = ['超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳','特賣會','贈品小樣','百貨專櫃','美妝藥妝','其他'];
 /* 按鈕顯示的順序：TA（學生、年輕上班族）最有感的手搖、咖啡、速食放前面；超商、量販的打折比較沒感覺，放後面 */
-const KINDS_SHOW = ['手搖飲','咖啡','速食','百貨專櫃','美妝藥妝','甜點麵包','吃到飽','火鍋燒肉','日式','早餐早午餐','其他餐廳','超商','量販超市','特賣會','贈品小樣'];
+const KINDS_SHOW = ['手搖飲','咖啡','速食','百貨專櫃','美妝藥妝','甜點麵包','吃到飽','火鍋燒肉','日式','早餐早午餐','其他餐廳','超商','量販超市','特賣會','贈品小樣','其他'];
 
 /* 用餐時段：跟 crawler/extract.py 的 MEAL_SLOTS、worker/api.mjs 同一份切法。
    優惠沒標時段（空陣列）＝全天都能用，選任何時段都會出現。 */
@@ -1667,10 +1687,10 @@ function fillForm(o){
   set('#fBrand', o.brand); set('#fKind', o.category); set('#fTitle', o.title); set('#fType', o.dealType);
   set('#fDetail', o.detail); set('#fStart', o.startsAt); set('#fEnd', o.endsAt);
   set('#fFrom', o.timeFrom); set('#fTo', o.timeTo); set('#fPay', o.paymentReq); set('#fMember', o.membership); set('#fUrl', o.sourceUrl);
-  const reg = (o.regions || ['全台']).join('、');
-  $('#fRegion').querySelector('[data-multi]')?.remove();
-  if (![...$('#fRegion').options].some(op => op.value === reg)) $('#fRegion').insertAdjacentHTML('beforeend', `<option data-multi value="${esc(reg)}">${esc(reg)}</option>`);
-  $('#fRegion').value = reg;
+  setRegions(o.regions || ['全台']);
+  set('#fVenue', o.venueName); venueChanged(false);
+  setWeek([]);       // 每週幾已經寫在標題、說明裡了，不用再選
+  setWhat(o.category === '特賣會' ? 'sale' : o.category === '贈品小樣' ? 'gift' : 'deal', false);
 }
 async function sendPropose(){
   const msg = $('#fMsg');
@@ -1891,7 +1911,6 @@ function endEdit(){
   $('#submitIntro').textContent = '看到這裡沒有的優惠？填一下，審核過就會出現。';
   $('#fSend').textContent = '送出';
   $('#fSaveApprove').hidden = true;
-  $('#fRegion').querySelector('[data-multi]')?.remove();
 }
 async function saveEdit(status){
   const msg = $('#fMsg');
@@ -2279,7 +2298,7 @@ function dealHeadline(o){
   if ((m = t.match(/(\d+)\s*(杯|組|入|個|份|件|顆|瓶|片|支|盒)\s*(\d+)\s*元/))) return `${m[1]} ${m[2]} ${m[3]} 元`;
   if ((m = t.match(/(?:^|[^加折減抵送回饋\d])(\d+)\s*元/))) return `${m[1]} 元`;
   if (/免費|送/.test(t) && o.dealType === 'gift') return '免費送';
-  return DEAL_TYPES[o.dealType] || '優惠';
+  return (o.dealType !== 'other' && DEAL_TYPES[o.dealType]) || '優惠';
 }
 /* 品牌圓形縮寫：英數字的（7-11、OK）整個放，中文取前兩個字 */
 function brandIni(o){
@@ -2673,7 +2692,8 @@ function card(o, p, near){
   const where = near
     ? `<span class="dist">📍 ${esc(fmtDist(near.km))}・${esc(near.name || o.brand)}</span>
        <a class="nav" href="https://www.google.com/maps/dir/?api=1&destination=${near.lat},${near.lng}" target="_blank" rel="noopener">導航</a>`
-    : `<span>📍 ${esc(o.venueName ? o.venueName + '・' + regions : regions)}</span>`;
+    : o.venueName ? `<span>📍 ${esc(o.venueName)}</span><a class="nav" href="${esc(gmapsSearch(o.venueName))}" target="_blank" rel="noopener">地圖</a>`
+    : `<span>📍 ${esc(regions)}</span>`;
   return `<article class="card${String(o.id) === FLASH_ID ? ' flash' : ''}" data-id="${esc(o.id)}" tabindex="0" aria-label="${esc(o.brand + ' ' + o.title)}，按 Enter 看詳細">
     <div class="card-top"><div class="card-id"><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span><div>
       <span class="brand">${HOT.has(String(o.id)) ? `<span class="tag hot">🔥 熱門第 ${HOT.get(String(o.id))}</span> ` : ''}${isN ? '<span class="tag new">新</span> ' : ''}<button type="button" class="brand-link" data-brand="${esc(brandKey(o))}" title="看${esc(brandKey(o))}的全部優惠">${esc(o.brand)}</button></span>
@@ -3131,6 +3151,7 @@ function openSubmit(){
   if (LIVE && !USER) return openLogin('登入才能投稿', '登入之後可以投稿優惠，也看得到你投過的有沒有通過。');
   const f = $('#submitForm');
   f.reset(); DUP_WARNED = '';
+  setRegions(['全台']); setWeek([]); setWhat('deal', false); venueChanged(false);
   $('#fMsg').textContent = ''; $('#fMsg').className = 'form-msg';
   $('#submitDemo').hidden = LIVE;
   $('#fStart').value = todayTW();
@@ -3164,16 +3185,59 @@ function slotsForWindow(from, to){
   const out = SLOTS.filter(s => [0, 1440, -1440].some(sh => a < s.to + sh && s.from + sh < b)).map(s => s.key);
   return out.length === SLOTS.length ? [] : out;
 }
+/* ---- 投稿表單的小幫手：哪裡（複選）、每週幾、要投稿什麼、地點 ---- */
+function getRegions(){
+  const r = [...$('#fRegion').querySelectorAll('[data-reg][aria-pressed="true"]')].map(b => b.dataset.reg);
+  return !r.length || r.includes('全台') ? ['全台'] : r;
+}
+function setRegions(list){
+  const want = !list.length || list.includes('全台') ? ['全台'] : list;
+  for (const b of $('#fRegion').querySelectorAll('[data-reg]')) b.setAttribute('aria-pressed', String(want.includes(b.dataset.reg)));
+}
+const getWeek = () => [...$('#fWeek').querySelectorAll('[data-wd][aria-pressed="true"]')].map(b => b.dataset.wd);
+function setWeek(list){ for (const b of $('#fWeek').querySelectorAll('[data-wd]')) b.setAttribute('aria-pressed', String(list.includes(b.dataset.wd))); }
+/* 上面那排「要投稿什麼」：選了就幫他把類型、優惠種類先選好，該填的欄位標出來 */
+function setWhat(w, apply = true){
+  if (w === 'code') { $('#submitDlg').hidden = true; endEdit(); return openCodeForm(); }
+  for (const b of $('#fWhat').querySelectorAll('[data-what]')) b.setAttribute('aria-pressed', String(b.dataset.what === w));
+  if (apply) {
+    if (w === 'sale') { $('#fKind').value = '特賣會'; $('#fType').value = 'discount'; $('#fTitle').placeholder = '例如：Nike 員工特賣會 全面 3 折起'; }
+    else if (w === 'gift') { $('#fKind').value = '贈品小樣'; $('#fType').value = 'gift'; $('#fTitle').placeholder = '例如：免費領保養品小樣 3 件組'; }
+    else $('#fTitle').placeholder = w === 'weekly' ? '例如：每週三會員日 大杯美式買一送一' : '例如：大杯拿鐵第二杯半價';
+    if (w === 'weekly') setTimeout(() => { try { $('#fWeekWrap').scrollIntoView({block: 'center', behavior: 'smooth'}); } catch {} }, 0);
+  }
+  $('#fWeekWrap').classList.toggle('hl', w === 'weekly');
+  venueChanged(false);
+}
+/* 地點：特賣會一定要填；打了字就出現「在 Google 地圖確認」；地址裡有縣市就幫他把「哪裡」選好 */
+function venueChanged(typed){
+  const v = $('#fVenue').value.trim(), sale = $('#fKind').value === '特賣會';
+  $('#fVenueLbl').innerHTML = sale ? '地點 <span class="req">（特賣會一定要填）</span>' : '地點 <span class="opt">（選填，只有一個地點的才填）</span>';
+  $('#fVenueWrap').classList.toggle('hl', sale);
+  const a = $('#fVenueMap');
+  a.hidden = !v;
+  if (v) a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v);
+  if (typed && v) {
+    const c = COUNTIES.find(x => v.replace(/臺/g, '台').includes(x));
+    if (c && getRegions()[0] === '全台') setRegions([c]);
+  }
+}
+const gmapsSearch = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+const gmapsDir = q => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q);
 function readSubmit(editing = false){
   const v = id => $(id).value.trim();
   const o = {
     brand_name: v('#fBrand'), category: v('#fKind'), title: v('#fTitle'), deal_type: v('#fType'),
     detail: v('#fDetail'), starts_at: v('#fStart') || null, ends_at: v('#fEnd') || null,
     time_from: v('#fFrom') || null, time_to: v('#fTo') || null,
-    regions: (v('#fRegion') || '全台').split('、'), payment_req: v('#fPay'),
-    membership: v('#fMember'), source_url: v('#fUrl') || null,
+    regions: getRegions(), payment_req: v('#fPay'),
+    membership: v('#fMember'), source_url: v('#fUrl') || null, venue_name: v('#fVenue') || null,
   };
+  // 每週固定：選了星期幾，標題、說明裡又沒寫的話，加在說明最前面（「每週三、五才有。」），網站照這句認出每週固定
+  const wd = getWeek();
+  if (wd.length && !/(週|周|星期|禮拜)[一二三四五六日天]/.test(o.title + ' ' + o.detail)) o.detail = `每週${wd.join('、')}才有。` + (o.detail ? ' ' + o.detail : '');
   if (!o.brand_name) return [null, '店名要填'];
+  if (o.category === '特賣會' && !o.venue_name) return [null, '特賣會要寫地點（場地名稱或地址），大家才找得到'];
   if (!o.title) return [null, '優惠是什麼要填'];
   if (o.starts_at && o.ends_at && o.starts_at > o.ends_at) return [null, '結束那天比開始那天還早，再看一下日期'];
   if (!editing && o.ends_at && o.ends_at < todayTW()) return [null, '這個優惠已經結束了'];
@@ -3211,9 +3275,19 @@ async function sendSubmit(e){
   if (IS_ADMIN) { await loadPending(); renderAuth(); }
 }
 function initSubmit(){
-  $('#fKind').innerHTML = KINDS.map(k => `<option>${k}</option>`).join('');
+  $('#fKind').innerHTML = KINDS_SHOW.map(k => `<option>${k}</option>`).join('');
   $('#fType').innerHTML = Object.entries(DEAL_TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
-  $('#fRegion').innerHTML = '<option value="全台">全台都有</option>' + COUNTIES.map(c => `<option>${c}</option>`).join('');
+  $('#fRegion').innerHTML = ['全台', ...COUNTIES].map(c => `<button type="button" class="chip" data-reg="${c}" aria-pressed="${c === '全台'}">${c === '全台' ? '全台都有' : c}</button>`).join('');
+  $('#fWeek').innerHTML = '一二三四五六日'.split('').map(d => `<button type="button" class="chip" data-wd="${d}" aria-pressed="false">週${d}</button>`).join('');
+  $('#fRegion').addEventListener('click', e => {
+    const b = e.target.closest('[data-reg]'); if (!b) return;
+    const cur = getRegions().filter(r => r !== '全台'), c = b.dataset.reg;
+    setRegions(c === '全台' ? ['全台'] : cur.includes(c) ? cur.filter(r => r !== c) : [...cur, c]);
+  });
+  $('#fWeek').addEventListener('click', e => { const b = e.target.closest('[data-wd]'); if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+  $('#fWhat').addEventListener('click', e => { const b = e.target.closest('[data-what]'); if (b) setWhat(b.dataset.what); });
+  $('#fKind').addEventListener('change', () => venueChanged(false));
+  $('#fVenue').addEventListener('input', () => venueChanged(true));
   $('#submitBtn').addEventListener('click', openSubmit);
   $('#submitForm').addEventListener('submit', sendSubmit);
   $('#fCancel').addEventListener('click', () => { $('#submitDlg').hidden = true; endEdit(); });
@@ -3514,8 +3588,10 @@ function openDetail(id){
     ${o.detail ? `<p class="detail">${esc(o.detail)}</p>` : ''}
     ${warnHtml(o)}
     <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${o.venueName ? `<p class="d-venue"><span>📍 ${esc(o.venueName)}</span><span class="d-venue-a"><a href="${esc(gmapsSearch(o.venueName))}" target="_blank" rel="noopener">在 Google 地圖看 ↗</a>
+      <a class="nav" href="${esc(gmapsDir(o.venueName))}" target="_blank" rel="noopener">導航</a></span></p>` : ''}
     ${src ? `<p>${src}</p>` : ''}
-    ${stores}
+    ${o.venueName ? '' : stores}
     <p class="rv-meta">${o.favCount ? `♥ ${o.favCount} 人收藏・` : ''}👍 ${o.votesUp || 0} 人說還能用・👎 ${o.votesDown || 0} 人說不能用了</p>
     <div class="d-row">
       <button class="cf" data-dfav aria-pressed="${fav}">${fav ? '♥ 已收藏' : '♡ 收藏'}</button>

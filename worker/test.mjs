@@ -167,6 +167,15 @@ r = await call('POST', 'submit', { body: { ...sub, title: '隔天又能投' }, c
 ok('昨天投的不算今天的額度', r.status === 200);
 r = await call('POST', 'submit', { body: { ...sub, title: '小華投的' }, cookie: B.cookie });
 ok('別人不受我的額度影響', r.status === 200);
+r = await call('POST', 'submit', { body: { ...sub, category: '特賣會', title: '沒地點的特賣會' }, cookie: B.cookie });
+ok('特賣會沒寫地點：400、中文', r.status === 400 && /特賣會要寫地點/.test(r.data.error), r.data);
+r = await call('POST', 'submit', { body: { ...sub, category: '特賣會', title: '有地點的特賣會', regions: ['台北市', '新北市'], venue_name: '台北世貿一館（台北市信義路五段 5 號）' }, cookie: B.cookie });
+{ const x = q("select * from offers where title = '有地點的特賣會'")[0];
+  ok('特賣會寫了地點：存地點、哪裡可以複選、經緯度先空著（匯出時查）', r.status === 200 && x.venue_name === '台北世貿一館（台北市信義路五段 5 號）' &&
+    x.regions === '["台北市","新北市"]' && x.lat === null, x); }
+r = await call('POST', 'submit', { body: { ...sub, category: '其他', deal_type: 'other', title: '寵物店買三送一', regions: ['全台', '台北市'] }, cookie: B.cookie });
+{ const x = q("select * from offers where title = '寵物店買三送一'")[0];
+  ok('類型、優惠種類都可以選「其他」；選了全台就只存全台', r.status === 200 && x.category === '其他' && x.deal_type === 'other' && x.regions === '["全台"]', x); }
 r = await call('GET', 'my-submissions', { cookie: A.cookie });
 ok('我投過的：最多 5 筆、只有自己的、最新的在前', r.data.items.length === 5 && r.data.items[0].title === '隔天又能投' &&
   !r.data.items.some(x => x.title === '小華投的'), r.data.items.map(x => x.title));
@@ -179,7 +188,7 @@ r = await call('GET', 'me', { cookie: A.cookie });
 ok('admins 表有我的 Gmail（大小寫不同也算）：admin true', r.data.admin === true);
 r = await call('GET', 'review', { cookie: A.cookie });
 const pend = r.data.items;
-ok('管理員看得到全部待審核（含別人投的）', r.status === 200 && pend.length === 12 && pend.some(x => x.title === '小華投的'), pend.length);
+ok('管理員看得到全部待審核（含別人投的、特賣會、其他）', r.status === 200 && pend.length === 14 && pend.some(x => x.title === '小華投的'), pend.length);
 ok('待審核的格式跟 offers.json 一樣（地區是陣列、投稿人不露出帳號）', Array.isArray(pend[0].regions) && pend[0].submitted_by === true, pend[0]);
 const idA = pend.find(x => x.title === '隔天又能投').id, idB = pend.find(x => x.title === '小華投的').id;
 r = await call('POST', 'review', { body: { ids: [idA], status: 'approved' }, cookie: A.cookie });

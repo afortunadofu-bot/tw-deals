@@ -127,6 +127,13 @@ def main(argv=None) -> int:
         mark_published(db, args.mark)
         print("記下了這次部署的內容")
         return 0
+    from .geocode import geocode_venues
+    try:
+        geo = geocode_venues(db)
+        if geo:
+            print(f"查到 {geo} 個地點的經緯度（特賣會這種單一地點的，地圖上看得到）")
+    except Exception as e:                     # 查地點失敗不要擋住匯出
+        print(f"查地點經緯度沒成功，下次再查：{e}")
     from .dedupe import dedupe_db
     dup = dedupe_db(db)
     if dup:

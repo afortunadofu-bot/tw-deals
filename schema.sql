@@ -8,10 +8,10 @@
 create table if not exists offers (
   id           integer primary key autoincrement,
   brand_name   text not null,
-  category     text not null check (category in ('超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳','特賣會','贈品小樣','百貨專櫃','美妝藥妝')),
+  category     text not null check (category in ('超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳','特賣會','贈品小樣','百貨專櫃','美妝藥妝','其他')),
   title        text not null,
   detail       text not null default '',
-  deal_type    text not null default 'discount' check (deal_type in ('discount','spend_gift','bogo','gift','card_cashback','points')),
+  deal_type    text not null default 'discount' check (deal_type in ('discount','spend_gift','bogo','gift','card_cashback','points','other')),
   payment_req  text not null default '',
   membership   text not null default '',
   starts_at    text,                         -- 'YYYY-MM-DD'，台灣日期
@@ -150,6 +150,14 @@ create table if not exists codes (
   owner        text not null default ''          -- 推薦碼是誰的（投稿的人自己、網紅、KOL…），不知道就空白
 );
 create index if not exists codes_status on codes(status, ends_at);
+
+-- 特賣會這種單一地點的：地址 → 經緯度（OpenStreetMap Nominatim 查的），查過就記著，不重查。查不到的 lat/lng 是 null
+create table if not exists geocode_cache (
+  q    text primary key,
+  lat  real,
+  lng  real,
+  at   text not null
+);
 
 -- 意見回饋：網站有問題、建議、其他。不用登入；聯絡方式自己填才有。只有管理員看得到
 create table if not exists feedback (

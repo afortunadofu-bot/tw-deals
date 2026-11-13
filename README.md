@@ -90,6 +90,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 
 ## 版本紀錄
 
+- 2026-11-13：類型加「其他」、優惠種類加 other（migrate 檢查分類＋優惠種類）；投稿表單「要投稿什麼」（一般／特賣會／贈品／每週固定／折扣碼）、哪裡複選（chips）、地點 venue_name（特賣會必填、Google 地圖確認、地址自動選縣市）、每週幾（加在說明前面）；後端 submit/編輯/提議存 venue_name；crawler/geocode.py 匯出時用 OpenStreetMap Nominatim 把地點換成經緯度（一次最多 15 個、隔 1.1 秒、geocode_cache 不重查）；卡片、詳細頁 Google 地圖／導航連結
 - 2026-11-13：TA 第二版（上班族為主、愛賺到感）；KINDS 加「百貨專櫃」「美妝藥妝」（schema check、kinds.py、worker、前端；migrate_offers_categories 改成檢查全部分類都在才跳過）；prefilter 收滿額／多件折／週年慶與百貨藥妝店名；extract 提示改收週年慶、專櫃滿額禮、藥妝買多折；forYouScore 改用 dealFeel、便宜只 +0.4；首頁 counterHtml 一列；時段列改划算感
 - 2026-11-13：推薦碼不預設是投稿者自己的：codes 加 owner 欄位（ensure_columns 自動補），表單選推薦碼才出現「誰的」；拿掉一人一家一個的限制；首頁、管理員顯示「〇〇的推薦碼」
 - 2026-11-13：KINDS_SHOW（按鈕順序，手搖咖啡在前、超商量販在後）；forYouScore 超商 −0.6、量販 −1.2、非食物 −3、特賣會 +saleInterest；diversify 超商量販不連著；即期品列白天往後；saleInterest（熱門／冷門關鍵字＋熱度）< 0 的特賣會不上首頁

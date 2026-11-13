@@ -756,3 +756,47 @@ class StoresTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class GeocodeTest(unittest.TestCase):
+    def test_queries_address_first_then_name(self):
+        from crawler.geocode import queries_for
+        self.assertEqual(queries_for("台北世貿一館（台北市信義路五段 5 號）"), ["台北市信義路五段 5 號", "台北世貿一館"])
+        self.assertEqual(queries_for("南港展覽館"), ["南港展覽館"])
+        self.assertEqual(queries_for(""), [])
+
+    def test_geocode_venues_fills_and_caches(self):
+        from crawler.geocode import geocode_venues
+        db = SqliteD1()
+        db.query("insert into offers(id, brand_name, category, title, status, venue_name) values (1, '台北世貿', '特賣會', '旅展', 'approved', '台北世貿一館（台北市信義路五段 5 號）')")
+        db.query("insert into offers(id, brand_name, category, title, status, venue_name) values (2, '某處', '特賣會', '查不到', 'approved', '火星基地')")
+        db.query("insert into offers(id, brand_name, category, title, status) values (3, '全家', '超商', '連鎖店沒有地點', 'approved')")
+        calls = []
+
+        class R:
+            def __init__(self, data): self.status_code, self._d = 200, data
+            def json(self): return self._d
+
+        def get(url, params=None, headers=None, timeout=None):
+            calls.append(params["q"])
+            self.assertIn("tw-deals", headers["User-Agent"])
+            self.assertEqual(params["countrycodes"], "tw")
+            return R([{"lat": "25.033", "lon": "121.563"}] if "信義路" in params["q"] else [])
+        n = geocode_venues(db, get=get, sleep=lambda s: None)
+        self.assertEqual(n, 1)
+        self.assertEqual(db.rows("select lat, lng from offers where id = 1"), [{"lat": 25.033, "lng": 121.563}])
+        self.assertIsNone(db.rows("select lat from offers where id = 2")[0]["lat"])
+        self.assertEqual(sorted(calls), ["台北市信義路五段 5 號", "火星基地"])
+        calls.clear()
+        geocode_venues(db, get=get, sleep=lambda s: None)        # 查過的（查不到的也是）不重查
+        self.assertEqual(calls, [])
+
+    def test_geocode_network_error_not_cached(self):
+        from crawler.geocode import geocode_venues
+        db = SqliteD1()
+        db.query("insert into offers(id, brand_name, category, title, status, venue_name) values (1, 'x', '特賣會', 't', 'approved', '南港展覽館')")
+
+        def boom(*a, **k): raise OSError("連不上")
+        self.assertEqual(geocode_venues(db, get=boom, sleep=lambda s: None), 0)
+        self.assertEqual(db.rows("select * from geocode_cache"), [])

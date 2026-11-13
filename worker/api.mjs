@@ -11,8 +11,8 @@
 
    錯誤一律回 {error: '中文訊息'}，前端直接顯示。 */
 
-export const KINDS = ['超商', '量販超市', '手搖飲', '咖啡', '速食', '早餐早午餐', '火鍋燒肉', '日式', '吃到飽', '甜點麵包', '其他餐廳', '特賣會', '贈品小樣', '百貨專櫃', '美妝藥妝'];
-export const DEAL_TYPES = ['discount', 'spend_gift', 'bogo', 'gift', 'card_cashback', 'points'];
+export const KINDS = ['超商', '量販超市', '手搖飲', '咖啡', '速食', '早餐早午餐', '火鍋燒肉', '日式', '吃到飽', '甜點麵包', '其他餐廳', '特賣會', '贈品小樣', '百貨專櫃', '美妝藥妝', '其他'];
+export const DEAL_TYPES = ['discount', 'spend_gift', 'bogo', 'gift', 'card_cashback', 'points', 'other'];
 export const MEAL_SLOTS = ['breakfast', 'lunch', 'afternoon', 'dinner', 'late'];   // 跟 crawler/extract.py 的 MEAL_SLOTS 同一份
 export const DAILY_SUBMIT_LIMIT = 10;
 export const CODE_CHANNELS = ['現場', 'App', '網路訂餐', '外送'];
@@ -122,6 +122,7 @@ export function cleanSubmission(b, today) {
     time_from: str(b.time_from, 5) || null, time_to: str(b.time_to, 5) || null,
     payment_req: str(b.payment_req, 60), membership: str(b.membership, 40),
     source_url: str(b.source_url, 500) || null,
+    venue_name: str(b.venue_name, 120) || null,   // 單一地點的（特賣會、展覽、單店）：場地名稱＋地址。經緯度由匯出時查 OpenStreetMap 補
   };
   const regions = Array.isArray(b.regions) ? b.regions.map(r => str(r, 10)).filter(Boolean).slice(0, 25) : [];
   const slots = Array.isArray(b.meal_slots) ? b.meal_slots.filter(s => MEAL_SLOTS.includes(s)) : [];
@@ -130,13 +131,14 @@ export function cleanSubmission(b, today) {
   if (!o.title) throw new HttpError(400, '優惠是什麼要填');
   if (!KINDS.includes(o.category)) throw new HttpError(400, '類型要從清單裡選');
   if (!DEAL_TYPES.includes(o.deal_type)) throw new HttpError(400, '優惠方式要從清單裡選');
+  if (o.category === '特賣會' && !o.venue_name) throw new HttpError(400, '特賣會要寫地點（場地名稱或地址），大家才找得到');
   if ((o.starts_at && !date.test(o.starts_at)) || (o.ends_at && !date.test(o.ends_at))) throw new HttpError(400, '日期格式不對');
   if (o.starts_at && o.ends_at && o.starts_at > o.ends_at) throw new HttpError(400, '結束那天比開始那天還早，再看一下日期');
   if (o.ends_at && o.ends_at < today) throw new HttpError(400, '這個優惠已經結束了');
   if (!!o.time_from !== !!o.time_to) throw new HttpError(400, '幾點能用要填開始跟結束，或兩個都不填');
   if ((o.time_from && !time.test(o.time_from)) || (o.time_to && !time.test(o.time_to))) throw new HttpError(400, '時間格式不對');
   if (o.source_url && !/^https?:\/\/\S+\.\S+$/i.test(o.source_url)) throw new HttpError(400, '網址要是 https:// 開頭的完整網址');
-  return {...o, regions: JSON.stringify(regions.length ? regions : ['全台']), meal_slots: JSON.stringify(slots)};
+  return {...o, regions: JSON.stringify(regions.length && !regions.includes('全台') ? regions : ['全台']), meal_slots: JSON.stringify(slots), lat: null, lng: null};
 }
 
 /* 資料庫的一列 → 前端的格式（跟 offers.json 一樣，前端用同一個 fromRow） */
@@ -183,7 +185,7 @@ const ISO_MS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
    審核頁「網友提議」分頁看得到自動通過的紀錄，可以復原。也可以把特定的人設成一律通過／一律要審。 */
 export const PROPOSAL_DAILY_LIMIT = 20;
 const EDIT_FIELDS = ['brand_name', 'category', 'title', 'detail', 'deal_type', 'payment_req', 'membership', 'starts_at', 'ends_at',
-  'regions', 'meal_slots', 'time_from', 'time_to', 'source_url'];
+  'regions', 'meal_slots', 'time_from', 'time_to', 'source_url', 'venue_name', 'lat', 'lng'];
 async function trustSettings(db) {
   const r = await db.prepare("select key, value from meta where key in ('trust_auto', 'trust_threshold')").all();
   const m = Object.fromEntries(r.results.map(x => [x.key, x.value]));
@@ -212,7 +214,7 @@ async function applyProposal(db, kind, offerId, payload) {
   }
   const before = Object.fromEntries(EDIT_FIELDS.map(k => [k, cur[k]]));
   await db.prepare(`update offers set ${EDIT_FIELDS.map(k => k + ' = ?').join(', ')}, reviewed_at = ? where id = ?`)
-    .bind(...EDIT_FIELDS.map(k => payload[k] ?? null), nowIso(), offerId).run();
+    .bind(...EDIT_FIELDS.map(k => k in payload ? payload[k] ?? null : cur[k]), nowIso(), offerId).run();   // 舊的提議沒有的欄位（例如地點）照原本的
   return before;
 }
 async function undoProposal(db, pr) {
@@ -418,10 +420,10 @@ export async function handle(req, env, deps = {}) {
       if (!admin && n.n >= DAILY_SUBMIT_LIMIT) throw new HttpError(429, '今天投稿太多次了，明天再來');
       // 狀態、投稿人、來源等級由這裡決定，不管前端送什麼。管理員自己投的直接上架
       await db.prepare(`insert into offers(brand_name, category, title, detail, deal_type, payment_req, membership,
-          starts_at, ends_at, regions, meal_slots, time_from, time_to, source_url, source_tier, status, submitted_by, reviewed_at)
-          values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 4, ?, ?, ?)`)
+          starts_at, ends_at, regions, meal_slots, time_from, time_to, source_url, venue_name, source_tier, status, submitted_by, reviewed_at)
+          values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 4, ?, ?, ?)`)
         .bind(o.brand_name, o.category, o.title, o.detail, o.deal_type, o.payment_req, o.membership,
-          o.starts_at, o.ends_at, o.regions, o.meal_slots, o.time_from, o.time_to, o.source_url,
+          o.starts_at, o.ends_at, o.regions, o.meal_slots, o.time_from, o.time_to, o.source_url, o.venue_name,
           admin ? 'approved' : 'pending', user.id, admin ? new Date().toISOString() : null).run();
       return json({ok: true, approved: admin});
     }
@@ -532,9 +534,10 @@ export async function handle(req, env, deps = {}) {
       if (status && !['approved', 'rejected', 'pending'].includes(status)) throw new HttpError(400, '只能上架、不要或待審核');
       const r = await db.prepare(`update offers set brand_name = ?, category = ?, title = ?, detail = ?, deal_type = ?, payment_req = ?,
           membership = ?, starts_at = ?, ends_at = ?, regions = ?, meal_slots = ?, time_from = ?, time_to = ?, source_url = ?,
-          status = coalesce(?, status), reviewed_at = ? where id = ?`)
+          lat = case when coalesce(venue_name, '') = coalesce(?, '') then lat end, lng = case when coalesce(venue_name, '') = coalesce(?, '') then lng end,
+          venue_name = ?, status = coalesce(?, status), reviewed_at = ? where id = ?`)
         .bind(o.brand_name, o.category, o.title, o.detail, o.deal_type, o.payment_req, o.membership, o.starts_at, o.ends_at,
-          o.regions, o.meal_slots, o.time_from, o.time_to, o.source_url, status, new Date().toISOString(), id).run();
+          o.regions, o.meal_slots, o.time_from, o.time_to, o.source_url, o.venue_name, o.venue_name, o.venue_name, status, new Date().toISOString(), id).run();
       if (!r.meta || !r.meta.changes) throw new HttpError(404, '這個優惠不存在');
       const row = await db.prepare('select * from offers where id = ?').bind(id).first();
       return json({ok: true, item: rowOut(row)});
