@@ -27,7 +27,11 @@ module.exports = async function () {
   const brands = t.map(x => x.startsWith('7-11') ? '7-11' : x);
   check('同一家不會連著出現（前 24 張）', brands.slice(0, 24).every((b, i) => !(b === '7-11' && brands[i - 1] === '7-11')), t);
 
-  check('不是吃的（保健錠）就算今天最後一天又買一送一，也不會排前面、不放進午餐那一列', t.indexOf('保健錠買1送1') > 15 && !/保健錠/.test($('#rails').textContent.split('即期品')[0]), t.indexOf('保健錠買1送1'));
+  check('不是吃的（保健錠）就算今天最後一天又買一送一，也不會排前面、不放進午餐那一列', t.indexOf('保健錠買1送1') > 15 && ![...$('#rails').querySelectorAll('[data-rail="slot"]')].some(x => /保健錠/.test(x.textContent)), t.indexOf('保健錠買1送1'));
+  // 分類按鈕：手搖、咖啡在前，超商、量販在後；超商不連著出現
+  const chips = [...$('#catChips').querySelectorAll('.chip')].map(c => c.dataset.v).filter(Boolean);
+  check('分類按鈕：手搖飲、咖啡排前面，超商、量販排後面', chips[0] === '手搖飲' && chips[1] === '咖啡' && chips.indexOf('超商') > chips.indexOf('其他餐廳'), chips);
+  check('白天：超商即期品那列不在最前面（在今天最後一天後面）', !$('#rails .sec h2').textContent.includes('即期品'));
   // 首頁第一列跟著時段
   const first = $('#rails .sec h2');
   check('中午：首頁第一列是「午餐 100 元內」', /午餐 100 元內/.test(first.textContent) && $('#rails [data-rail="slot"]'), first.textContent);
@@ -57,4 +61,19 @@ module.exports = async function () {
   const sel = $('#sort'); sel.value = 'ending'; sel.dispatchEvent(new A.win.Event('change'));
   await sleep(10);
   check('換成「快結束的先」：清單中間不穿插', !/滑這麼多還沒決定/.test($('#list').textContent));
+
+  // 特賣會：冷門的不放首頁，有人想去的排前面
+  const sales = [row(70, '玉石協會年度出清特賣會', { brand_name: '中華民國玉石協會', category: '特賣會', ends_at: plus(3) }),
+    row(71, '美妝保養品開倉特賣 3 折起', { brand_name: '某美妝', category: '特賣會', ends_at: plus(5) }),
+    row(72, '南科名床特賣會', { brand_name: '名床展', category: '特賣會', ends_at: plus(5) }),
+    row(73, '台北國際冬季旅展', { brand_name: '旅展', category: '特賣會', starts_at: plus(10), ends_at: plus(14) })];
+  const S = await boot({ fetchImpl: fakeApi({ offers: [...offers, ...sales] }).fetch, nowMin: 12 * 60 });
+  await sleep(30);
+  const saleRail = [...S.doc.querySelectorAll('[data-rail="sale"]')].map(b => b.textContent);
+  check('近期特賣會：玉石、名床這種冷門的不放；美妝開倉、旅展有放', saleRail.length === 2 && saleRail.some(x => /美妝/.test(x)) && saleRail.some(x => /旅展/.test(x)) &&
+    !saleRail.some(x => /玉石|名床/.test(x)), saleRail);
+  check('還在進行的排前面（美妝開倉在旅展前面）', /美妝/.test(saleRail[0]));
+  S.win.eval('state.sort = "foryou"');
+  const st = titles(S.doc);
+  check('清單裡冷門特賣會排很後面', st.indexOf('玉石協會年度出清特賣會') > st.length - 8, st.indexOf('玉石協會年度出清特賣會'));
 };
