@@ -616,6 +616,7 @@ html.reviewing .toast{bottom:24px}
 .now-chip .now-lbl.soon{color:var(--muted);background:var(--soft)}
 .now-dot{width:9px;height:9px;border-radius:50%;background:var(--brand);display:inline-block;animation:blink 1.6s infinite}
 .sec a.sec-n{text-decoration:none}
+.cc-own{color:var(--muted);font-size:12.5px;margin-top:-4px}
 .code-card{flex:none;width:230px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
   display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit}
 .cc-top{display:flex;align-items:center;gap:8px;min-width:0}
@@ -947,11 +948,12 @@ html.reviewing .toast{bottom:24px}
 <div class="overlay" id="codeDlg" hidden role="dialog" aria-modal="true" aria-labelledby="codeTitle">
   <form class="modal fb-modal" id="codeForm" novalidate>
     <h2 id="codeTitle">分享折扣碼</h2>
-    <p class="fb-sub">肯德基優惠代碼、外送平台的活動碼這種大家都能用的，或你自己的推薦碼都可以。個人推薦碼會另外列、標清楚，一家放一個。管理員看過就會公開。</p>
+    <p class="fb-sub">肯德基優惠代碼、外送平台的活動碼這種大家都能用的，或推薦碼（你自己的、網紅或 KOL 分享的都可以）。推薦碼會另外列、標清楚。管理員看過就會公開。</p>
     <div class="checks" role="radiogroup" aria-label="代碼種類">
       <label><input type="radio" name="cKind" value="public" checked> 大家都能用的代碼</label>
-      <label><input type="radio" name="cKind" value="referral"> 我的個人推薦碼</label>
+      <label><input type="radio" name="cKind" value="referral"> 推薦碼（某個人的）</label>
     </div>
+    <label class="fb-l" id="cOwnerRow" hidden>這是誰的推薦碼（可以不填）<input id="cOwner" maxlength="30" placeholder="例如：我自己、某某 YouTuber、某 IG 帳號"></label>
     <label class="fb-l">店名／平台<input id="cBrand" maxlength="30" placeholder="例如：肯德基、foodpanda"></label>
     <label class="fb-l">代碼<input id="cCode" maxlength="40" placeholder="例如：26851" autocomplete="off" autocapitalize="characters"></label>
     <label class="fb-l">可以拿到什麼<input id="cWhat" maxlength="80" placeholder="例如：炸雞兩塊＋薯餅＋綠茶 100 元"></label>
@@ -1522,10 +1524,10 @@ async function actProposal(id, action){
 /* ---- 信任名單（管理員）：打開之後，被採用過 N 次的人投稿、提議自動通過 ---- */
 /* ---- 折扣碼（管理員）：待審的排前面，公開／不要；已公開的也可以拿掉 ---- */
 function renderCodesAdmin(){
-  $('#rvNote').textContent = '大家分享的折扣碼。看一下是不是真的，按「公開」就會出現在首頁；標「個人推薦碼」的會另外列在「個人推薦碼」那一列。';
+  $('#rvNote').textContent = '大家分享的折扣碼。看一下是不是真的，按「公開」就會出現在首頁；標「推薦碼」的會另外列在「推薦碼」那一列（不一定是投稿的人自己的，也可能是網紅分享的）。';
   const items = RV.codes || [];
   $('#reviewList').innerHTML = items.length ? items.map(c => `<article class="fbi${c.status === 'rejected' ? ' done' : ''}" data-codeid="${esc(c.id)}">
-      <div class="rv-meta"><span class="tag ${c.status === 'pending' ? 'soon' : c.status === 'rejected' ? 'past' : 'auto'}">${c.status === 'pending' ? '待審' : c.status === 'rejected' ? '已拿掉' : '已公開'}</span>${c.kind === 'referral' ? ' <span class="tag user">個人推薦碼</span>' : ''} ${esc(c.brand)}${c.channel ? '・' + esc(c.channel) : ''}・${esc(ago(c.created_at))}${c.by ? '・' + esc(c.by) : ''}</div>
+      <div class="rv-meta"><span class="tag ${c.status === 'pending' ? 'soon' : c.status === 'rejected' ? 'past' : 'auto'}">${c.status === 'pending' ? '待審' : c.status === 'rejected' ? '已拿掉' : '已公開'}</span>${c.kind === 'referral' ? ` <span class="tag user">推薦碼${c.owner ? '・' + esc(c.owner) + '的' : ''}</span>` : ''} ${esc(c.brand)}${c.channel ? '・' + esc(c.channel) : ''}・${esc(ago(c.created_at))}${c.by ? '・' + esc(c.by) : ''}</div>
       <p><b style="font-family:ui-monospace,monospace;font-size:17px">${esc(c.code)}</b>　${esc(c.what)}</p>
       <div class="rv-meta">${c.ends_at ? md(c.ends_at) + ' 到期' : '沒寫到期日'}${c.status === 'approved' ? `・👍 ${c.up}・👎 ${c.down}` : ''}${c.source_url ? `・<a href="${esc(c.source_url)}" target="_blank" rel="noopener">來源</a>` : '・沒附來源'}</div>
       <div class="rv-act">${c.status === 'rejected' ? '<button class="btn primary" data-codereview="approved">救回來</button>'
@@ -2363,8 +2365,8 @@ function codesHtml(){
   };
   const card = c => { const my = CODE_VOTED[c.id];
     return `<div class="code-card" data-cid="${esc(c.id)}">
-      <div class="cc-top"><span class="bav" aria-hidden="true">${esc(brandIni({brand: c.brand}))}</span><b>${esc(c.brand)}</b>${c.kind === 'referral' ? '<span class="cc-ch ref">個人推薦碼</span>' : c.channel ? `<span class="cc-ch">${esc(c.channel)}</span>` : ''}</div>
-      <div class="cc-what">${esc(c.what)}</div>
+      <div class="cc-top"><span class="bav" aria-hidden="true">${esc(brandIni({brand: c.brand}))}</span><b>${esc(c.brand)}</b>${c.kind === 'referral' ? '<span class="cc-ch ref">推薦碼</span>' : c.channel ? `<span class="cc-ch">${esc(c.channel)}</span>` : ''}</div>
+      <div class="cc-what">${esc(c.what)}</div>${c.kind === 'referral' && c.owner ? `<small class="cc-own">${esc(c.owner)}的推薦碼</small>` : ''}
       <button class="cc-code" type="button" data-copy="${esc(c.id)}" aria-label="複製代碼 ${esc(c.code)}"><span>${esc(c.code)}</span><span class="cc-cp">複製</span></button>
       <div class="cc-foot"><small>${c.ends_at ? `${md(c.ends_at)} 到期` : '沒寫到期日'}</small>
         <button class="cf" type="button" data-cvote="up" aria-pressed="${my === 'up'}" title="用過了，還能用">👍${c.up ? ' ' + c.up : ''}</button>
@@ -2374,7 +2376,7 @@ function codesHtml(){
   return `<div class="sec"><h2>${ICO.tag}大家分享的折扣碼</h2><button class="sec-n linkish2" type="button" data-code-new>＋ 分享代碼</button></div>
     <div class="rail">${list.map(card).join('')}<button class="code-card cc-new" type="button" data-code-new><b>＋ 分享折扣碼</b>
       <span>肯德基代碼、外送新戶碼、App 優惠碼…<br>看過才公開，大家都能用</span></button></div>` +
-    (refs.length ? `<div class="sec"><h2>${ICO.tag}個人推薦碼</h2><span class="sec-n">分享的人也會拿到回饋</span></div>
+    (refs.length ? `<div class="sec"><h2>${ICO.tag}推薦碼</h2><span class="sec-n">用了之後，推薦碼的主人也會拿到回饋</span></div>
     <div class="rail">${refs.map(card).join('')}</div>` : '');
 }
 async function copyCode(id){
@@ -2405,12 +2407,13 @@ function openCodeForm(){
 async function sendCode(){
   const v = s => $(s).value.trim();
   const kind = (document.querySelector('input[name="cKind"]:checked') || {}).value === 'referral' ? 'referral' : 'public';
-  const body = {brand: v('#cBrand'), code: v('#cCode'), what: v('#cWhat'), channel: $('#cChannel').value, ends_at: v('#cEnd') || null, source_url: v('#cSrc'), kind};
+  const owner = kind === 'referral' ? $('#cOwner').value.trim() : '';
+  const body = {brand: v('#cBrand'), code: v('#cCode'), what: v('#cWhat'), channel: $('#cChannel').value, ends_at: v('#cEnd') || null, source_url: v('#cSrc'), kind, owner};
   if (!body.brand || !body.code || !body.what) { $('#codeErr').textContent = '店名、代碼、可以拿到什麼都要填'; return; }
   $('#codeSend').disabled = true;
   try {
     const d = await api('code', body);
-    $('#codeDlg').hidden = true; $('#codeForm').reset();
+    $('#codeDlg').hidden = true; $('#codeForm').reset(); $('#cOwnerRow').hidden = true;
     toast(d.approved ? '公開了，謝謝分享！' : '收到了，管理員看過就會公開，謝謝分享！');
     if (d.approved) loadCodes();
   } catch (error) { $('#codeErr').textContent = '沒送出去：' + zhErr(error); }
@@ -3637,6 +3640,7 @@ function initDetail(){
     const b = e.target.closest('[data-open]'); if (b) showDetail(b.dataset.open);
   });
   $('#codeCancel').addEventListener('click', () => { $('#codeDlg').hidden = true; });
+  $('#codeForm').addEventListener('change', e => { if (e.target.name === 'cKind') $('#cOwnerRow').hidden = e.target.value !== 'referral'; });
   $('#codeDlg').addEventListener('click', e => { if (e.target.id === 'codeDlg') $('#codeDlg').hidden = true; });
   $('#codeForm').addEventListener('submit', e => { e.preventDefault(); sendCode(); });
   $('#fbFoot').addEventListener('click', openFeedback);

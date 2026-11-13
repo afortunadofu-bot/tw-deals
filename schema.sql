@@ -146,7 +146,8 @@ create table if not exists codes (
   reviewed_at  text,
   kind         text not null default 'public',   -- public 大家都能用／referral 個人推薦碼（另外列）
   last_up      text,                             -- 最近一次有人說還能用
-  last_down    text                              -- 最近一次有人說不能用了
+  last_down    text,                             -- 最近一次有人說不能用了
+  owner        text not null default ''          -- 推薦碼是誰的（投稿的人自己、網紅、KOL…），不知道就空白
 );
 create index if not exists codes_status on codes(status, ends_at);
 

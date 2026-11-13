@@ -75,7 +75,7 @@ def schema_statements(root: Path = ROOT) -> list[str]:
 
 # 後來才加的欄位：舊的表沒有就補上（SQLite 的 add column 不能寫 if not exists，所以先查）
 ADDED_COLUMNS = {
-    "codes": [("kind", "text not null default 'public'"), ("last_up", "text"), ("last_down", "text")],
+    "codes": [("kind", "text not null default 'public'"), ("last_up", "text"), ("last_down", "text"), ("owner", "text not null default ''")],
 }
 
 

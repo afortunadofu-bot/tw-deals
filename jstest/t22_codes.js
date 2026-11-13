@@ -11,7 +11,7 @@ module.exports = async function () {
     { id: 5, brand: '肯德基', code: '26851', what: '炸雞兩塊＋薯餅＋綠茶 100 元', channel: '現場', ends_at: '2099-10-31', source_url: '', up: 3, down: 0 },
     { id: 6, brand: 'foodpanda', code: 'PANDA100', what: '新用戶首單折 100', channel: '外送', ends_at: null, source_url: '', up: 0, down: 1 },
     { id: 7, brand: '過期的', code: 'OLD', what: '早就過期', channel: '', ends_at: '2000-01-01', source_url: '', up: 0, down: 0 },
-    { id: 8, brand: 'Uber Eats', code: 'REF-AMY', what: '用我的碼首單折 100', channel: '外送', ends_at: null, source_url: '', up: 1, down: 0, kind: 'referral', last_up: new Date(Date.now() - 3 * 3600e3).toISOString() },
+    { id: 8, brand: 'Uber Eats', code: 'REF-AMY', what: '用這個碼首單折 100', channel: '外送', ends_at: null, source_url: '', up: 1, down: 0, kind: 'referral', owner: '某 YouTuber', last_up: new Date(Date.now() - 3 * 3600e3).toISOString() },
   ];
   const api = fakeApi({ offers, codes });
   const A = await boot({ fetchImpl: api.fetch });
@@ -19,7 +19,7 @@ module.exports = async function () {
   const $ = s => A.doc.querySelector(s);
   const cards = [...A.doc.querySelectorAll('#rails .code-card[data-cid]')].filter(c => c.dataset.cid !== '8');
   const ref = A.doc.querySelector('#rails .code-card[data-cid="8"]');
-  check('個人推薦碼另外一列、標「個人推薦碼」、寫最新回報', /個人推薦碼/.test($('#rails').textContent) && ref && /個人推薦碼/.test(ref.textContent) &&
+  check('推薦碼另外一列、標「推薦碼」、寫是誰的、寫最新回報', /推薦碼/.test($('#rails').textContent) && ref && /推薦碼/.test(ref.textContent) && /某 YouTuber的推薦碼/.test(ref.textContent) &&
     /最近回報：還能用・3 小時前/.test(ref.textContent) && ref.closest('.rail') !== cards[0].closest('.rail'), ref && ref.textContent);
   check('沒人回報過的寫「還沒有人回報」', /還沒有人回報/.test(A.doc.querySelector('#rails .code-card[data-cid="6"]').textContent));
   check('首頁「大家分享的折扣碼」：列出代碼、說明、在哪用、到期；過期的不列', /大家分享的折扣碼/.test($('#rails').textContent) && cards.length === 2 &&
@@ -52,11 +52,15 @@ module.exports = async function () {
   B.doc.querySelector('#cCode').value = 'MC50';
   B.doc.querySelector('#cWhat').value = '大麥克套餐折 50';
   B.doc.querySelector('#cChannel').value = 'App';
-  B.doc.querySelector('input[name="cKind"][value="referral"]').checked = true;
+  check('選「大家都能用」時不問是誰的', B.doc.querySelector('#cOwnerRow').hidden);
+  const refR = B.doc.querySelector('input[name="cKind"][value="referral"]');
+  refR.checked = true; refR.dispatchEvent(new B.win.Event('change', { bubbles: true }));
+  check('選「推薦碼」：多一格「這是誰的推薦碼（可以不填）」，不預設是自己的', !B.doc.querySelector('#cOwnerRow').hidden && /網紅或 KOL/.test(dlg.textContent) && !/我的個人推薦碼/.test(dlg.textContent));
+  B.doc.querySelector('#cOwner').value = '某 IG 帳號';
   B.doc.querySelector('#codeForm').dispatchEvent(new B.win.Event('submit', { cancelable: true }));
   await sleep(20);
   check('送出：表單關掉、說管理員看過會公開、送到後端', dlg.hidden && /管理員看過就會公開/.test(B.doc.querySelector('#toast').textContent) &&
-    b.log.codes[0].brand === '麥當勞' && b.log.codes[0].code === 'MC50' && b.log.codes[0].channel === 'App' && b.log.codes[0].kind === 'referral');
+    b.log.codes[0].brand === '麥當勞' && b.log.codes[0].code === 'MC50' && b.log.codes[0].channel === 'App' && b.log.codes[0].kind === 'referral' && b.log.codes[0].owner === '某 IG 帳號');
 
   // 管理員審核
   const ad = fakeApi({ offers, user: ME, admin: true, codesAdmin: [{ id: 9, brand: '漢堡王', code: 'BK99', what: '華堡套餐 99', channel: '現場', ends_at: null, source_url: '', status: 'pending', up: 0, down: 0, created_at: new Date().toISOString(), by: '路人' }] });

@@ -22,15 +22,15 @@ export function cleanCode(b, today) {
   const brand = s(b.brand, 30), code = s(b.code, 40).replace(/\s+/g, ''), what = s(b.what, 80);
   const channel = CODE_CHANNELS.includes(b.channel) ? b.channel : '';
   const kind = b.kind === 'referral' ? 'referral' : 'public';
-  const ends = s(b.ends_at, 10) || null, src = s(b.source_url, 300);
+  const ends = s(b.ends_at, 10) || null, src = s(b.source_url, 300), owner = kind === 'referral' ? s(b.owner, 30) : '';
   if (!brand) throw new HttpError(400, '店名要填');
   if (code.length < 2) throw new HttpError(400, '代碼要填');
   if (what.length < 2) throw new HttpError(400, '寫一下這個代碼可以拿到什麼');
   if (ends && (!/^\d{4}-\d{2}-\d{2}$/.test(ends) || ends < today)) throw new HttpError(400, '到期日不對，或已經過期了');
   if (src && !/^https?:\/\//i.test(src)) throw new HttpError(400, '資料來源要是網址（http 開頭）');
-  return {brand, code, what, channel, ends_at: ends, source_url: src, kind};
+  return {brand, code, what, channel, ends_at: ends, source_url: src, kind, owner};
 }
-const CODE_COLS = 'id, brand, code, what, channel, ends_at, source_url, up, down, created_at, kind, last_up, last_down';
+const CODE_COLS = 'id, brand, code, what, channel, ends_at, source_url, up, down, created_at, kind, last_up, last_down, owner';
 export const CODE_DAILY_CAP = 200;   // 不是限制人，是防程式灌：一般人一天分享不到這麼多
 const SESSION_DAYS = 30;
 const COOKIE = 'tw_session';
@@ -427,7 +427,7 @@ export async function handle(req, env, deps = {}) {
     }
 
     /* 分享折扣碼：要登入，不限個數（只擋程式灌：一天 CODE_DAILY_CAP 個）；同一家同一個代碼已經有了就不收。
-       個人推薦碼另外列，一個人在同一家只能放一個。管理員、信任名單的人直接公開 */
+       推薦碼另外列；不一定是投稿的人自己的（也可能是看到網紅、KOL 分享的），所以不限一人一家一個，「誰的」可以填。管理員、信任名單的人直接公開 */
     if (path === 'code' && req.method === 'POST') {
       needUser();
       const c = cleanCode(await readBody(req), todayTW());
@@ -436,12 +436,8 @@ export async function handle(req, env, deps = {}) {
       if (!trusted && n.n >= CODE_DAILY_CAP) throw new HttpError(429, '今天分享太多次了，明天再來');
       const dup = await db.prepare("select 1 as x from codes where lower(brand) = lower(?) and lower(code) = lower(?) and status != 'rejected'").bind(c.brand, c.code).first();
       if (dup) throw new HttpError(409, '這個代碼已經有人分享了');
-      if (c.kind === 'referral') {
-        const mine = await db.prepare("select 1 as x from codes where submitted_by = ? and kind = 'referral' and lower(brand) = lower(?) and status != 'rejected'").bind(user.id, c.brand).first();
-        if (mine) throw new HttpError(409, '你在這一家已經分享過推薦碼了，一家放一個就好');
-      }
-      await db.prepare(`insert into codes(brand, code, what, channel, ends_at, source_url, status, submitted_by, reviewed_at, kind) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .bind(c.brand, c.code, c.what, c.channel, c.ends_at, c.source_url, trusted ? 'approved' : 'pending', user.id, trusted ? new Date().toISOString() : null, c.kind).run();
+      await db.prepare(`insert into codes(brand, code, what, channel, ends_at, source_url, status, submitted_by, reviewed_at, kind, owner) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .bind(c.brand, c.code, c.what, c.channel, c.ends_at, c.source_url, trusted ? 'approved' : 'pending', user.id, trusted ? new Date().toISOString() : null, c.kind, c.owner).run();
       return json({ok: true, approved: trusted});
     }
     /* 管理員：待審的、已公開的折扣碼；公開／不要 */
@@ -451,7 +447,7 @@ export async function handle(req, env, deps = {}) {
           order by case c.status when 'pending' then 0 when 'approved' then 1 else 2 end, c.created_at desc limit 300`).all();
       const p = await db.prepare("select count(*) as n from codes where status = 'pending'").first();
       return json({items: r.results.map(x => ({id: x.id, brand: x.brand, code: x.code, what: x.what, channel: x.channel, ends_at: x.ends_at,
-        source_url: x.source_url, status: x.status, up: x.up, down: x.down, created_at: x.created_at, kind: x.kind || 'public', by: x.by_name || x.by_email || ''})), pending: p.n});
+        source_url: x.source_url, status: x.status, up: x.up, down: x.down, created_at: x.created_at, kind: x.kind || 'public', owner: x.owner || '', by: x.by_name || x.by_email || ''})), pending: p.n});
     }
     if (path === 'code-review' && req.method === 'POST') {
       await needAdmin();

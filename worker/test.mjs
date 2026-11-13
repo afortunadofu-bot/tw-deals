@@ -283,8 +283,10 @@ for (let i = 0; i < 12; i++) await call('POST', 'code', { cookie: B2.cookie, bod
 ok('一般人一天分享超過 10 個也可以（只擋程式灌）', q("select count(*) as n from codes where code like 'CODE%'")[0].n === 12);
 r = await call('POST', 'code', { cookie: B2.cookie, body: { brand: 'Uber Eats', code: 'REF-ME', what: '用我的碼首單折 100', kind: 'referral' } });
 ok('個人推薦碼：記成 referral', r.status === 200 && q("select kind from codes where code = 'REF-ME'")[0].kind === 'referral');
-r = await call('POST', 'code', { cookie: B2.cookie, body: { brand: 'uber eats', code: 'REF-ME2', what: '第二個推薦碼', kind: 'referral' } });
-ok('同一個人在同一家只能放一個推薦碼', r.status === 409 && /一家放一個/.test(r.data.error));
+r = await call('POST', 'code', { cookie: B2.cookie, body: { brand: 'uber eats', code: 'REF-KOL', what: '某 YouTuber 的推薦碼', kind: 'referral', owner: '某 YouTuber' } });
+ok('推薦碼不一定是自己的：同一家可以再分享別人的、記下是誰的', r.status === 200 && q("select owner from codes where code = 'REF-KOL'")[0].owner === '某 YouTuber');
+r = await call('POST', 'code', { cookie: B2.cookie, body: { brand: 'foodpanda', code: 'PUB-OWN', what: '大家都能用的', owner: '亂填' } });
+ok('大家都能用的代碼不記「誰的」', q("select owner from codes where code = 'PUB-OWN'")[0].owner === '');
 r = await call('GET', 'codes-admin', { cookie: A.cookie });
 ok('管理員看得到哪個是推薦碼', r.data.items.find(x => x.code === 'REF-ME').kind === 'referral');
 r = await call('POST', 'code', { cookie: A.cookie, body: { brand: 'foodpanda', code: 'PANDA100', what: '新用戶首單折 100', channel: '外送' } });
