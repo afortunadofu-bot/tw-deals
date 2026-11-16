@@ -1,0 +1,102 @@
+[
+ {
+  "brand_name": "星巴克",
+  "category": "咖啡",
+  "title": "大杯指定飲品雙杯組買一送一",
+  "detail": "11/16上午10點起至11/19，使用APP星送禮購買大杯雙杯組，其中一杯招待：那堤雙杯組140元、美式咖啡雙杯組115元、焦糖瑪奇朵雙杯組160元、巧克力可可碎片星冰樂雙杯組150元。不適用門市內星禮程活動、外送外賣、預訂與行動預點，雙杯組需一次兌換，不限購買次數。",
+  "deal_type": "bogo",
+  "payment_req": "限全額使用APP星送禮購買",
+  "membership": "限星禮程會員",
+  "starts_at": "2026-11-16",
+  "ends_at": "2026-11-19",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6892544",
+  "source_tier": 2,
+  "content_hash": "78a55d06ce81017f81cf6fb59c19691524a3028b"
+ },
+ {
+  "brand_name": "CAMA CAFE",
+  "category": "咖啡",
+  "title": "厚蜜地瓜系列飲品折5元",
+  "detail": "即日起至11月底，厚蜜地瓜系列飲品享5元折扣。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-15",
+  "ends_at": "2026-11-30",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6892544",
+  "source_tier": 2,
+  "content_hash": "f1cc693e8724cb32b60868a6c4bd92ed4af895e7"
+ },
+ {
+  "brand_name": "CAMA CAFE",
+  "category": "咖啡",
+  "title": "厚蜜地瓜系列會員領券折10元",
+  "detail": "即日起至11月底，會員於App領券，厚蜜地瓜系列飲品享10元折扣及任選兩杯88折。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "需為會員並於App領券",
+  "starts_at": "2026-11-15",
+  "ends_at": "2026-11-30",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6892544",
+  "source_tier": 2,
+  "content_hash": "62e874bf8516aeb7789c08182fbd9c635d42df77"
+ },
+ {
+  "brand_name": "星巴克",
+  "category": "咖啡",
+  "title": "星送禮指定大杯飲品買一送一",
+  "detail": "11/16上午10時起至11/19，星禮程會員使用APP星送禮購買指定大杯飲品雙杯組：那堤雙杯140元、美式咖啡雙杯115元、焦糖瑪奇朵雙杯160元、巧克力可可碎片星冰樂雙杯150元。不限購買次數，雙杯組須一次兌換，不適用門市內星禮程活動、外送外賣、預訂及行動預點。",
+  "deal_type": "bogo",
+  "payment_req": "限APP星送禮全額支付",
+  "membership": "限星禮程會員",
+  "starts_at": "2026-11-16",
+  "ends_at": "2026-11-19",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1939573",
+  "source_tier": 2,
+  "content_hash": "97f00ea603988a0c74f3a6a048155f39661860e2"
+ }
+]
