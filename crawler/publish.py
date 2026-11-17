@@ -24,6 +24,7 @@ from pathlib import Path
 
 from . import d1
 from .kinds import canon_brand
+from .share_cards import home_meta, inject_meta, write_images
 
 ROOT = Path(__file__).resolve().parent.parent
 TW = timezone(timedelta(hours=8))
@@ -142,8 +143,17 @@ def main(argv=None) -> int:
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), "utf-8")
     index = OUT.parent / "index.html"
+    today = datetime.now(TW).date().isoformat()
+    try:                                       # 分享預覽每天跟著今天的好康換（crawler/share_cards.py）；畫不出來不要擋住匯出
+        drawn = write_images(payload["offers"], today, OUT.parent)
+        print(f"分享預覽圖：畫了 {drawn} 張" if drawn else "分享預覽圖：沒有 Pillow 或中文字型，沿用原本的 og.png")
+    except Exception as e:
+        drawn = 0
+        print(f"分享預覽圖沒畫成功：{e}")
     if index.exists():
-        index.write_text(inject(index.read_text("utf-8"), payload["offers"]), "utf-8")
+        page = inject(index.read_text("utf-8"), payload["offers"])
+        page = inject_meta(page, home_meta(payload["offers"], today), (today.replace("-", "") + digest[:6]) if drawn else "")
+        index.write_text(page, "utf-8")
     changed = digest != last_published(db)
     print(f"offers.json：{len(payload['offers'])} 筆上架中；這次改成過期 {expired} 筆；{'有變動' if changed else '跟上次一樣'}")
     if os.environ.get("GITHUB_OUTPUT"):

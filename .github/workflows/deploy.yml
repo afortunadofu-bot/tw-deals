@@ -61,7 +61,21 @@ jobs:
         with:
           python-version: "3.12"
       - if: steps.cfg.outputs.ready == 'true'
-        run: pip install requests
+        run: pip install requests pillow
+
+      # 分享預覽圖（今天幾個好康、每個優惠一張）要中文字型：思源黑體，下載一次存在快取
+      - name: 中文字型（快取）
+        if: steps.cfg.outputs.ready == 'true'
+        uses: actions/cache@v4
+        with:
+          path: .fonts
+          key: noto-sans-tc-bold-v1
+      - name: 下載中文字型（快取沒有才下載；失敗就沿用原本的 og.png，不擋部署）
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          mkdir -p .fonts
+          [ -s .fonts/NotoSansTC-Bold.otf ] || curl -fsSL -o .fonts/NotoSansTC-Bold.otf             https://github.com/notofonts/noto-cjk/raw/main/Sans/SubsetOTF/TC/NotoSansTC-Bold.otf || rm -f .fonts/NotoSansTC-Bold.otf
+          echo "TWDEALS_FONT=$PWD/.fonts/NotoSansTC-Bold.otf" >> "$GITHUB_ENV"
 
       # publish 會先建資料表（schema.sql 全是 if not exists），再匯出
       - name: 匯出 offers.json

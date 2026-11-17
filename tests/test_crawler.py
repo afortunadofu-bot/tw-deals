@@ -754,6 +754,55 @@ class StoresTest(unittest.TestCase):
         self.assertEqual({r["county"] for r in rows}, {"台北市"})
 
 
+class ShareCardsTest(unittest.TestCase):
+    """分享預覽每天跟著今天的好康換（crawler/share_cards.py）。"""
+    T = "2026-11-17"
+
+    def offers(self):
+        o = lambda i, b, t, cat="咖啡", dt="discount", **kw: {"id": i, "brand_name": b, "title": t, "category": cat, "deal_type": dt,
+                                                              "starts_at": None, "ends_at": "2026-11-20", "regions": ["全台"], **kw}
+        return [o(1, "全家", "霜淇淋買一送一", "超商", "bogo"), o(2, "星巴克", "大杯指定飲品買一送一", dt="bogo"),
+                o(3, "路易莎", "拿鐵第二杯半價"), o(4, "星巴克", "星冰樂買一送一", dt="bogo"),
+                o(5, "麥當勞", "大薯買一送一", "速食", "bogo", ends_at="2026-11-17"),
+                o(6, "還沒開始", "下週買一送一", dt="bogo", starts_at="2026-11-25", ends_at="2026-11-30")]
+
+    def test_headline(self):
+        from crawler.share_cards import headline
+        self.assertEqual(headline({"title": "大杯買一送一"}), "買 1 送 1")
+        self.assertEqual(headline({"title": "拿鐵第二杯半價"}), "第 2 杯半價")
+        self.assertEqual(headline({"title": "全品項6折"}), "6 折")
+
+    def test_top_picks_skip_store_and_same_brand(self):
+        from crawler.share_cards import top_picks
+        picks = [o["brand_name"] for o in top_picks(self.offers(), self.T)]
+        self.assertEqual(len(picks), 3)
+        self.assertEqual(len(set(picks)), 3)                       # 同一家只放一個
+        self.assertEqual(picks[-1], "全家")                          # 超商同樣買一送一也排在後面
+        self.assertNotIn("還沒開始", picks)                          # 今天還不能用的不放
+
+    def test_home_meta_and_inject(self):
+        from crawler.share_cards import home_meta, inject_meta
+        m = home_meta(self.offers(), self.T)
+        self.assertEqual(m["count"], 5)
+        self.assertIn("今天 5 個好康：買一送一 4 個、今天最後一天 1 個", m["og_title"])
+        page = ('<title>舊</title><meta name="description" content="舊"><meta property="og:title" content="舊">'
+                '<meta property="og:description" content="舊"><meta property="og:image" content="https://x/og.png">')
+        out = inject_meta(page, m, "20261117abc")
+        self.assertIn("<title>今天 5 個好康｜", out)
+        self.assertIn('og.png?v=20261117abc"', out)
+        self.assertNotIn('content="舊"', out)
+        self.assertIn('content="https://x/og.png"', inject_meta(page, m, ""))   # 沒畫圖：圖網址不動
+
+    def test_images(self):
+        from crawler.share_cards import can_draw, write_images
+        if not can_draw():
+            self.skipTest("沒有 Pillow 或中文字型")
+        with tempfile.TemporaryDirectory() as d:
+            n = write_images(self.offers(), self.T, Path(d))
+            self.assertEqual(n, 7)
+            self.assertTrue((Path(d) / "og.png").exists() and (Path(d) / "og" / "2.png").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
 

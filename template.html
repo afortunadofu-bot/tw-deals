@@ -3349,8 +3349,9 @@ let FLASH_ID = null;
 async function shareOffer(id){
   const o = OFFERS.find(x => String(x.id) === String(id));
   if (!o) return;
-  const url = `${location.origin}/?o=${encodeURIComponent(id)}`;
-  const text = `${o.brand}：${o.title}` + (o.endsAt ? `（${md(o.endsAt)} 結束）` : '');
+  // /o/編號：分享到 LINE、Threads 時預覽是這個優惠的圖（functions/o/[id].js），打開一樣跳到這張卡片
+  const url = `${location.origin}/o/${encodeURIComponent(id)}`;
+  const text = `${o.brand} ${dealHeadline(o)}！${o.title}` + (o.endsAt ? `（${md(o.endsAt)} 結束）` : '');
   await shareLink({title: `${text}｜好康地圖`, text, url});
 }
 async function shareLink(data){
@@ -3901,8 +3902,13 @@ function initChrome(){
   });
   $('#coffeeClose').addEventListener('click', () => { $('#coffeeDlg').hidden = true; });
   $('#coffeeDlg').addEventListener('click', e => { if (e.target.id === 'coffeeDlg') $('#coffeeDlg').hidden = true; });
-  $('#shareSite').addEventListener('click', () => shareLink({title: '好康地圖－全台優惠整理',
-    text: '全台超商、手搖飲、速食、餐廳今天有什麼優惠，一次看完', url: location.origin + '/'}));
+  $('#shareSite').addEventListener('click', () => {
+    // 寫今天的數字跟最划算的一個，比「全台優惠整理」更讓人想點
+    const t = todayTW(), act = OFFERS.filter(o => !phase(o, t).upcoming);
+    const bogo = act.filter(o => o.dealType === 'bogo').length;
+    shareLink({title: '好康地圖－全台優惠整理',
+      text: `今天有 ${act.length} 個好康${bogo ? `，光買一送一就 ${bogo} 個` : ''}，手搖、咖啡、餐廳一次看完`, url: location.origin + '/'});
+  });
   $('#soonBar').addEventListener('click', e => {
     if (e.target.closest('#soonGo')) { state.sort = 'ending'; $('#sort').value = 'ending'; setFavMode(true); renderSoonBar(); }
     if (e.target.closest('#soonNo')) { try { localStorage.setItem(SOON_KEY, todayTW()); } catch {} renderSoonBar(); }

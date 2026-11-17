@@ -62,10 +62,10 @@ module.exports = async function () {
   L.win.navigator.clipboard = { writeText: async t => { copied = t; } };
   click(L.win, L.doc.querySelector('.card [data-share]'));
   await sleep(10);
-  check('分享：複製帶編號的連結', /\/\?o=2/.test(copied || '') && /霜淇淋/.test(copied), copied);
+  check('分享：複製 /o/編號 的連結（預覽是這個優惠的圖），文字開頭寫品牌＋多划算', /\/o\/2$/.test((copied || '').trim()) && /霜淇淋/.test(copied), copied);
   click(L.win, $l('#shareSite'));
   await sleep(10);
-  check('分享整個網站', /好康地圖|一次看完/.test(copied) && /localhost\/$/.test(copied.trim()), copied);
+  check('分享整個網站：寫今天有幾個好康', /今天有 \d+ 個好康/.test(copied) && /localhost\/$/.test(copied.trim()), copied);
 
   // 分享出去的連結：打開直接跳到那張卡片
   const S = await boot({ fetchImpl: fakeApi({ offers }).fetch, url: 'http://localhost/?o=3' });

@@ -469,5 +469,20 @@ r = await handle(new Request(ORIGIN + '/api/me'), { GOOGLE_CLIENT_ID: CLIENT }, 
 ok('資料庫沒綁上：503 中文', r.status === 503 && /資料庫還沒準備好/.test((await r.json()).error));
 resetJwksCache();
 
+console.log('分享頁 /o/<編號>：預覽是這個優惠');
+{
+  const { onRequest } = await import('../functions/o/[id].js');
+  const assets = { fetch: async u => { const p = new URL(u).pathname;
+    if (p === '/offers.json') return new Response(JSON.stringify({ offers: [{ id: 7, brand_name: '星巴克', title: '大杯<買一送一>', ends_at: '2026-11-20', regions: ['全台'], detail: '' }] }));
+    return new Response('', { status: p === '/og/7.png' ? 200 : 404 }); } };
+  const page = async id => (await onRequest({ request: new Request(ORIGIN + '/o/' + id), env: { ASSETS: assets }, params: { id } })).text();
+  const h = await page('7');
+  ok('標題是品牌＋優惠（有轉義）', h.includes('<meta property="og:title" content="星巴克：大杯&lt;買一送一&gt;｜好康地圖">'), h.slice(0, 400));
+  ok('預覽圖用這個優惠的 og/7.png、說明寫幾號結束', h.includes(`content="${ORIGIN}/og/7.png"`) && /11\/20 結束・全台/.test(h));
+  ok('一般人打開跳到 /?o=7', h.includes(`location.replace("${ORIGIN}/?o=7")`));
+  const g = await page('99');
+  ok('已經下架的：用首頁的圖、跳回首頁', g.includes(`content="${ORIGIN}/og.png"`) && g.includes(`location.replace("${ORIGIN}/")`) && /已經結束/.test(g));
+}
+
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 過 / ${fail} 失敗（台灣今天 ${todayTW()}）`);
 process.exit(fail ? 1 : 0);

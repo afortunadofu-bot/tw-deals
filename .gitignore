@@ -26,3 +26,6 @@ preview-map.jpg
 
 # wrangler 本機開發的資料（本機 D1 等）
 .wrangler/
+
+# 分享預覽圖的中文字型（deploy.yml 下載，crawler/share_cards.py 用）
+.fonts/
