@@ -19,7 +19,11 @@ export async function onRequest({request, env, params}) {
   const title = o ? `${o.brand_name}：${o.title}｜好康地圖` : '好康地圖－全台優惠整理';
   const when = o ? (o.ends_at ? `${md(o.ends_at)} 結束` : '現在就能用') : '';
   const where = o ? ((o.regions || []).includes('全台') || !(o.regions || []).length ? '全台' : o.regions.slice(0, 3).join('、')) : '';
-  const desc = o ? `${when}・${where}。${o.detail ? o.detail.slice(0, 60) + '。' : ''}好康地圖每天整理全台限時優惠。`
+  // 說明太長就在標點切，不要切在數字中間（「美式咖啡雙杯組11。」）
+  const cut = s => { s = String(s || '').trim(); if (s.length <= 60) return s.replace(/[。，、；\s]*$/, '') + '。';
+    const k = Math.max(...['。', '，', '；', '、'].map(c => s.lastIndexOf(c, 60)));
+    return (k > 20 ? s.slice(0, k) : s.slice(0, 58)) + '…'; };
+  const desc = o ? `${when}・${where}。${o.detail ? cut(o.detail) : ''}好康地圖每天整理全台限時優惠。`
     : '這個優惠已經結束了，看看今天其他的好康。';
   const page = `<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow">
