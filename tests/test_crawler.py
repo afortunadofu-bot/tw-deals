@@ -799,8 +799,28 @@ class ShareCardsTest(unittest.TestCase):
             self.skipTest("沒有 Pillow 或中文字型")
         with tempfile.TemporaryDirectory() as d:
             n = write_images(self.offers(), self.T, Path(d))
-            self.assertEqual(n, 7)
-            self.assertTrue((Path(d) / "og.png").exists() and (Path(d) / "og" / "2.png").exists())
+            self.assertEqual(n, 8)
+            self.assertTrue((Path(d) / "og.png").exists() and (Path(d) / "og" / "2.png").exists() and (Path(d) / "post.png").exists())
+            page = (Path(d) / "post.html").read_text("utf-8")
+            self.assertIn("noindex", page)
+            self.assertIn("複製文字", page)
+            self.assertIn("post.png?v=", page)
+
+    def test_post_caption_and_variety(self):
+        from crawler.share_cards import post_caption, top_picks
+        cap = post_caption(self.offers(), self.T)
+        self.assertTrue(cap.startswith("11/17 週二 今天的好康"))
+        self.assertIn("☕ 星巴克｜買 1 送 1：大杯指定飲品買一送一（到 11/20）", cap)
+        self.assertIn("今天最後一天", cap)                            # 麥當勞今天最後一天
+        self.assertIn("今天一共 5 個好康，光買一送一就 4 個", cap)
+        self.assertIn("tw-deals.pages.dev", cap)
+        self.assertNotIn("下週買一送一", cap)
+        many = [{"id": i, "brand_name": f"速食{i}", "title": "買一送一", "category": "速食", "deal_type": "bogo", "regions": ["全台"]}
+                for i in range(5)] + [{"id": 9, "brand_name": "路易莎", "title": "拿鐵第二杯半價", "category": "咖啡",
+                                        "deal_type": "discount", "regions": ["全台"]}]
+        cats = [o["category"] for o in top_picks(many, self.T, 3)]
+        self.assertEqual(cats.count("速食"), 2)                       # 同一類最多兩個，留位子給別的
+        self.assertEqual(len(top_picks(many, self.T, 6)), 6)          # 不夠的話放寬補滿
 
 
 if __name__ == "__main__":

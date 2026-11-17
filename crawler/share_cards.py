@@ -79,14 +79,23 @@ def appeal(o: dict, today: str) -> float:
 
 
 def top_picks(offers: list[dict], today: str, n: int = 3) -> list[dict]:
-    out, brands = [], set()
-    for o in sorted(active(offers, today), key=lambda o: (-appeal(o, today), o.get("ends_at") or "9999", o["id"])):
-        if o["brand_name"] in brands:
-            continue
-        out.append(o)
-        brands.add(o["brand_name"])
-        if len(out) == n:
-            break
+    """同一家只放一個；同一類（速食、咖啡…）最多兩個、同一種（買 1 送 1）最多三個，不要整張都是速食買一送一。
+    不夠的話再放寬補滿。"""
+    ranked = sorted(active(offers, today), key=lambda o: (-appeal(o, today), o.get("ends_at") or "9999", o["id"]))
+    out, brands, cats, heads = [], set(), {}, {}
+    for strict in (True, False):
+        for o in ranked:
+            if len(out) == n:
+                return out
+            if o["brand_name"] in brands:
+                continue
+            c, h = o.get("category"), headline(o)
+            if strict and (cats.get(c, 0) >= 2 or heads.get(h, 0) >= 3):
+                continue
+            out.append(o)
+            brands.add(o["brand_name"])
+            cats[c] = cats.get(c, 0) + 1
+            heads[h] = heads.get(h, 0) + 1
     return out
 
 
@@ -227,11 +236,105 @@ def draw_home(offers: list[dict], today: str, path: Path) -> None:
     img.save(path, optimize=True)
 
 
+# ---- 每日貼文（2026-11-17）：一張 4:5 的圖＋貼文文字，發 Threads／IG 用。網站 /post.html 打開就能存圖、複製文字 ----
+WEEK = "一二三四五六日"
+EMOJI = {"咖啡": "☕", "手搖飲": "🧋", "速食": "🍔", "超商": "🏪", "量販超市": "🛒", "量販": "🛒", "餐廳": "🍽️", "吃到飽": "🍽️",
+         "甜點": "🍰", "麵包": "🥐", "百貨專櫃": "🛍️", "美妝藥妝": "💄", "特賣會": "🏷️", "贈品小樣": "🎁"}
+POST_N = 6
+
+
+def _day(today: str) -> str:
+    from datetime import date
+    return f"{_md(today)} 週{WEEK[date.fromisoformat(today).weekday()]}"
+
+
+def _till(o: dict, today: str) -> str:
+    if not o.get("ends_at"):
+        return ""
+    return "今天最後一天" if o["ends_at"] == today else f"到 {_md(o['ends_at'])}"
+
+
+def post_caption(offers: list[dict], today: str, site_url: str = "https://tw-deals.pages.dev/") -> str:
+    meta = home_meta(offers, today)
+    lines = [f"{_day(today)} 今天的好康 🔥", ""]
+    for o in top_picks(offers, today, POST_N):
+        t = _till(o, today)
+        lines.append(f"{EMOJI.get(o.get('category'), '✨')} {o['brand_name']}｜{headline(o)}：{o['title']}" + (f"（{t}）" if t else ""))
+    lines += ["", f"今天一共 {meta['count']} 個好康" + (f"，光買一送一就 {meta['bogo']} 個" if meta["bogo"] else "")
+              + (f"，{meta['last']} 個今天最後一天" if meta["last"] else ""),
+              f"全部都在 👉 {site_url.replace('https://', '').rstrip('/')}（IG 的話連結在個人檔案）",
+              "", "#好康 #優惠 #買一送一 #今日優惠 #好康地圖"]
+    return "\n".join(lines)
+
+
+def draw_post(offers: list[dict], today: str, path: Path) -> None:
+    from PIL import Image, ImageDraw, ImageFont
+    fp = _font_path()
+    F = lambda n: ImageFont.truetype(fp, n)
+    W, H = 1080, 1350
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 200], fill=BRAND)
+    d.text((60, 52), f"{_day(today)} 今天的好康", font=F(68), fill="white")
+    meta = home_meta(offers, today)
+    sub = f"今天一共 {meta['count']} 個" + (f"・買一送一 {meta['bogo']} 個" if meta["bogo"] else "")
+    d.text((62, 140), sub, font=F(36), fill=(255, 228, 218))
+    y, rh = 236, 158
+    for o in top_picks(offers, today, POST_N):
+        d.rounded_rectangle([40, y, W - 40, y + rh - 16], radius=26, fill="white", outline=(240, 220, 210), width=2)
+        h = headline(o)
+        hf = _fit(d, h, 60, 330, fp, 36)
+        d.text((72, y + (rh - 16) // 2), h, font=hf, fill=BRAND, anchor="lm")
+        x = 72 + max(d.textlength(h, font=hf), 200) + 30
+        bf, tf = F(40), F(32)
+        d.text((x, y + 30), _clip(d, o["brand_name"], bf, W - 80 - x), font=bf, fill=INK)
+        t = _till(o, today)
+        line2 = o["title"] + (f"・{t}" if t else "")
+        d.text((x, y + 84), _clip(d, line2, tf, W - 80 - x), font=tf, fill=HOT if t == "今天最後一天" else MUTED)
+        y += rh
+    logo = pin(76)
+    img.paste(logo, (60, H - 118), logo)
+    d.text((150, H - 108), "好康地圖", font=F(46), fill=INK)
+    d.text((W - 60, H - 98), "全部好康 → tw-deals.pages.dev", font=F(34), fill=MUTED, anchor="ra")
+    img.save(path, optimize=True)
+
+
+def post_page(caption: str, ver: str) -> str:
+    """/post.html：手機打開，長按圖存起來、按鈕複製文字，直接貼到 Threads／IG。不給搜尋引擎收。"""
+    e = html.escape
+    return f"""<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>今天的貼文｜好康地圖</title>
+<style>:root{{--bg:#fff8f3;--ink:#1c1c1e;--muted:#6e6e73;--brand:#ff5a36;--card:#fff;--line:#f0dcd2}}
+@media (prefers-color-scheme:dark){{:root{{--bg:#1c1c1e;--ink:#f2f2f7;--muted:#a1a1a6;--card:#2c2c2e;--line:#3a3a3c}}}}
+body{{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}}
+main{{max-width:560px;margin:0 auto;padding:16px}}h1{{font-size:20px;margin:4px 0 4px}}p{{color:var(--muted);font-size:14px;margin:0 0 12px}}
+img{{width:100%;border-radius:14px;border:1px solid var(--line);display:block}}
+textarea{{width:100%;box-sizing:border-box;min-height:300px;margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);font:inherit;font-size:15px;line-height:1.6}}
+.row{{display:flex;gap:8px;margin-top:10px}}.row a,.row button{{flex:1;height:46px;border-radius:999px;border:0;background:var(--brand);color:#fff;
+font:inherit;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}}
+.row .alt{{background:var(--card);color:var(--brand);border:1.5px solid var(--brand)}}</style></head>
+<body><main><h1>今天的貼文</h1><p>每小時跟著網站更新。手機長按圖片存起來，再按「複製文字」，貼到 Threads／IG。</p>
+<img src="post.png?v={e(ver)}" alt="今天的好康整理圖" width="1080" height="1350">
+<div class="row"><a class="alt" href="post.png?v={e(ver)}" download="好康地圖-今天的好康.png">下載圖片</a><button id="cp" type="button">複製文字</button></div>
+<textarea id="cap" readonly>{e(caption)}</textarea>
+<script>document.getElementById('cp').onclick=async()=>{{const t=document.getElementById('cap');
+try{{await navigator.clipboard.writeText(t.value)}}catch{{t.select();document.execCommand('copy')}}
+document.getElementById('cp').textContent='複製好了 ✓';}};</script></main></body></html>"""
+
+
 def write_images(offers: list[dict], today: str, site: Path) -> int:
-    """畫首頁 og.png 跟每個優惠的 og/<編號>.png。回傳畫了幾張；沒有 Pillow 或字型回傳 0。"""
+    """畫首頁 og.png、每個優惠的 og/<編號>.png、每日貼文 post.png（＋post.html）。回傳畫了幾張；沒有 Pillow 或字型回傳 0。"""
     if not can_draw():
         return 0
     draw_home(offers, today, site / "og.png")
     for o in offers:
         draw_offer(o, site / "og" / f"{o['id']}.png")
-    return len(offers) + 1
+    draw_post(offers, today, site / "post.png")
+    import hashlib
+    cap = post_caption(offers, today)
+    ver = hashlib.sha1((today + cap).encode("utf-8")).hexdigest()[:8]
+    (site / "post.html").write_text(post_page(cap, ver), "utf-8")
+    (site / "post.txt").write_text(cap, "utf-8")
+    return len(offers) + 2

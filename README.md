@@ -145,6 +145,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 - 2026-11-10：長期免費方案規劃（FREE_TIER_PLAN.md）：壽星日 Supabase 額度用爆，比較另開 Supabase 帳號、全放 Cloudflare（Workers＋D1）、完全不要後端三條路，建議全放 Cloudflare；SETUP.md 先標暫停
 - 2026-11-10：為了不超過免費額度：分店改放網站自己的 `stores.json`（Cloudflare 靜態檔，流量不限），不從 Supabase 讀；讀優惠只拿要用的欄位；`python build.py --site` 產生要上傳的 `site/` 資料夾；SETUP.md 改寫成完整上線步驟，附 Supabase、Cloudflare、GitHub、Claude API 的用量估算
 - 2026-11-17：分享預覽跟著今天換（crawler/share_cards.py）：publish 改首頁 title／description／og（今天幾個好康、買一送一幾個、最划算三個），畫 og.png 跟 og/<編號>.png（Pillow＋deploy.yml 快取的思源黑體，沒有就沿用舊圖）；分享單一優惠改用 /o/<編號>（functions/o/[id].js 回預覽 meta 再跳 /?o=）
+- 2026-11-17：每日貼文：share_cards 畫 post.png（1080×1350，今天最划算 6 個，同類最多 2、同種最多 3）＋ post.txt／post.html（noindex，存圖、複製文字）；審核頁「📣 今天的貼文」
 
 - 2026-11-09：真實分店位置：從 OpenStreetMap 抓全台 80 個連鎖品牌、21,209 家店（7-11 5,954、全家 3,629、萊爾富 1,723、全聯 1,073…），沒寫縣市的用附近的店補；品牌別名統一（7-Eleven／OKmart…）；地圖一家店一個點、點下去列出能用的優惠；線上模式分店要用才載；預覽版用真實分店；import_stores 匯入資料庫
 - 2026-11-09：付款方式篩選先拿掉（篩選列、投稿勾選、爬蟲、資料庫欄位都拿掉；卡片上的付款限制文字照舊）；schema_v6 改名 schema_v6_kinds.sql、只留分類
