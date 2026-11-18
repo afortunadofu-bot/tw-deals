@@ -176,6 +176,16 @@ create index if not exists feedback_status on feedback(status, created_at);
 -- 點閱人數：一天一格，每個「東西」一列。同一台裝置同一天同一個東西只算一次（網頁記著），所以 n 約等於人數。
 -- key：o:優惠id（打開詳細頁；品牌在讀的時候再對 offers 加總）、btn:按鈕名稱（固定清單，見 worker/api.mjs TRACK_BUTTONS）。
 -- 網頁把要記的併在每 5 分鐘一次的 /api/ping 裡送，不多花一次請求；只留 180 天
+-- 不用登入就能按的（還能用嗎、折扣碼還能用嗎、沒登入的意見回饋）防程式灌：who＝「IP＋日期」雜湊的前 6 碼（反推不回某個人），
+-- 同一天同一個 who 同一筆只算一次；兩天前的刪掉（worker/api.mjs voteLog）
+create table if not exists vote_log (
+  day    text not null,
+  who    text not null,
+  target text not null,          -- o:優惠id、c:折扣碼id、f:回饋
+  v      text not null,
+  primary key (day, who, target)
+) without rowid;
+
 create table if not exists stats (
   day text not null,
   key text not null,

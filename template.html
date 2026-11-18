@@ -2735,8 +2735,10 @@ function loadLeaflet(){
   if (LEAFLET_LOADING) return LEAFLET_LOADING;
   const css = document.createElement('link');
   css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+  css.integrity = 'sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw=='; css.crossOrigin = 'anonymous';
   document.head.appendChild(css);
-  LEAFLET_LOADING = loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', 10000)
+  LEAFLET_LOADING = loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', 10000,
+    'sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==')
     .then(ok => ok && !!window.L);
   return LEAFLET_LOADING;
 }
@@ -2812,9 +2814,10 @@ async function drawMap(){
    優惠讀網站上的 offers.json：每小時由 GitHub Actions 從資料庫匯出「已上架、還沒過期」的，跟網頁一起放 Cloudflare。
    靜態檔流量不限，看清單完全不經過後端，後端掛了也看得到。分店也是靜態檔 stores.json（見 ensureStores）。
    從檔案直接開、沒有 offers.json（本機開發）、或讀失敗，就用內建的示範資料。 */
-function loadScript(src, ms){
+function loadScript(src, ms, integrity){
   return new Promise(res => {
     const s = document.createElement('script');
+    if (integrity) { s.integrity = integrity; s.crossOrigin = 'anonymous'; }   // 外部 CDN 的檔案被換掉就不執行
     const t = setTimeout(() => res(false), ms);
     s.onload = () => { clearTimeout(t); res(true); };
     s.onerror = () => { clearTimeout(t); res(false); };

@@ -233,6 +233,38 @@ function proposalOut(pr, offer, who) {
     offer: offer ? rowOut(offer) : null, by: who || null};
 }
 
+/* ---- 不用登入就能寫的（還能用嗎、折扣碼還能用嗎、意見回饋、ping）：防程式灌（OWASP A04） ----
+   不記 IP：用「IP＋日期」的雜湊前 6 碼當「誰」（約 1600 萬格，一格平均 250 個 IP，反推不回某一個人），隔天就換、兩天後刪。
+   - 還能用嗎：同一個「誰」同一天同一筆只算一次；收回只能收回今天自己按的；一天最多 VOTE_DAILY_CAP 次
+   - 意見回饋（沒登入）：一天最多 FEEDBACK_ANON_CAP 則
+   - ping／track：同一個 Worker 裡每分鐘最多 PING_PER_MIN 次（盡力而為，不多花資料庫寫入） */
+export const VOTE_DAILY_CAP = 60, FEEDBACK_ANON_CAP = 5, PING_PER_MIN = 10;
+async function whoOf(req) {
+  const ip = req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || 'unknown';
+  return (await sha256(ip.split(',')[0].trim() + '|' + todayTW() + '|tw-deals')).slice(0, 6);
+}
+const PING_SEEN = new Map();
+function pingAllowed(who, now = Date.now()) {
+  const min = Math.floor(now / 60e3);
+  if (PING_SEEN.size > 5000) PING_SEEN.clear();
+  const k = who + ':' + min, n = (PING_SEEN.get(k) || 0) + 1;
+  PING_SEEN.set(k, n);
+  return n <= PING_PER_MIN;
+}
+export function resetPingLimiter() { PING_SEEN.clear(); }
+/* 記一次「誰按了什麼」；回傳 'new'（第一次）、'dup'（今天按過了）、'cap'（今天按太多了）、'gone'（要收回但今天沒按過） */
+async function voteLog(db, who, target, v, undo) {
+  const day = todayTW();
+  if (undo) {
+    const r = await db.prepare('delete from vote_log where day = ? and who = ? and target = ? and v = ?').bind(day, who, target, v).run();
+    return r.meta && r.meta.changes ? 'new' : 'gone';
+  }
+  const c = await db.prepare('select count(*) as n from vote_log where day = ? and who = ?').bind(day, who).first();
+  if (c && c.n >= VOTE_DAILY_CAP) return 'cap';
+  const r = await db.prepare('insert or ignore into vote_log(day, who, target, v) values (?, ?, ?, ?)').bind(day, who, target, v).run();
+  return r.meta && r.meta.changes ? 'new' : 'dup';
+}
+
 /* ---- 路由 ---- */
 async function readBody(req) {
   try { return await req.json(); } catch { throw new HttpError(400, '送來的資料格式不對'); }
@@ -254,7 +286,9 @@ export async function handle(req, env, deps = {}) {
       const key = new Request(url.toString(), {method: 'GET'});
       if (cache) { const hit = await cache.match(key); if (hit) return hit; }
       const r = await db.prepare('select * from offers where reviewed_at > ? order by reviewed_at limit 500').bind(since).all();
-      const res = json({items: r.results.map(rowOut)}, 200, {'Cache-Control': 'public, max-age=60'});
+      // 沒上架的（不要的、待審、過期）只回編號跟狀態，網頁拿來把它從清單拿掉就好；被拿掉的投稿內容不公開（OWASP A01）
+      const items = r.results.map(x => x.status === 'approved' ? rowOut(x) : {id: x.id, status: x.status, reviewed_at: x.reviewed_at});
+      const res = json({items}, 200, {'Cache-Control': 'public, max-age=60'});
       if (cache) await cache.put(key, res.clone());
       return res;
     }
@@ -328,6 +362,13 @@ export async function handle(req, env, deps = {}) {
       const id = Number(b.id);
       if (!Number.isInteger(id) || id <= 0 || !['up', 'down'].includes(b.v)) throw new HttpError(400, '送來的資料格式不對');
       const col = b.v, d = b.undo ? -1 : 1, now = new Date().toISOString();
+      const lg = await voteLog(db, await whoOf(req), 'c:' + id, col, !!b.undo);
+      if (lg === 'cap') throw new HttpError(429, '今天回報太多次了，明天再來');
+      if (lg !== 'new') {   // 今天按過了／收回不是今天按的：不重複算，回目前的數字
+        const x = await db.prepare("select up, down, last_up, last_down from codes where id = ? and status = 'approved'").bind(id).first();
+        if (!x) throw new HttpError(404, '這個代碼已經拿掉了');
+        return json({ok: true, up: x.up, down: x.down, last_up: x.last_up, last_down: x.last_down});
+      }
       // 按下去的時候記「最近回報」的時間；收回的時候不動（不知道上一次是誰、什麼時候）
       const r = await db.prepare(`update codes set ${col} = max(0, ${col} + ?), last_${col} = coalesce(?, last_${col}) where id = ? and status = 'approved'`)
         .bind(d, d > 0 ? now : null, id).run();
@@ -343,6 +384,12 @@ export async function handle(req, env, deps = {}) {
       const ok = await db.prepare("select 1 as ok from offers where id = ? and status = 'approved'").bind(id).first();
       if (!ok) throw new HttpError(404, '這個優惠已經下架或不存在');
       const col = b.v, d = b.undo ? -1 : 1, now = new Date().toISOString();
+      const lg = await voteLog(db, await whoOf(req), 'o:' + id, col, !!b.undo);
+      if (lg === 'cap') throw new HttpError(429, '今天回報太多次了，明天再來');
+      if (lg !== 'new') {   // 今天按過了／收回不是今天按的：不重複算，回目前的數字
+        const x = await db.prepare('select up, down from votes where offer_id = ?').bind(id).first();
+        return json({ok: true, up: x ? x.up : 0, down: x ? x.down : 0});
+      }
       await db.prepare(`insert into votes(offer_id, ${col}, last_${col}) values (?, ?, ?)
           on conflict(offer_id) do update set ${col} = max(0, ${col} + ?), last_${col} = coalesce(?, last_${col})`)
         .bind(id, Math.max(0, d), d > 0 ? now : null, d, d > 0 ? now : null).run();
@@ -352,12 +399,14 @@ export async function handle(req, env, deps = {}) {
 
     if (path === 'ping' && req.method === 'POST') {
       const b = await readBody(req);
+      if (!pingAllowed(await whoOf(req))) return json({ok: true, skipped: true});
       const bucket = Math.floor(Date.now() / 300e3);
       const stmts = [db.prepare('insert into presence(bucket, n) values (?, 1) on conflict(bucket) do update set n = n + 1').bind(bucket)];
       if (b && b.first === true) stmts.push(db.prepare('insert into daily_visits(day, visits) values (?, 1) on conflict(day) do update set visits = visits + 1').bind(todayTW()));
       if (bucket % 12 === 0) {
         stmts.push(db.prepare('delete from presence where bucket < ?').bind(bucket - 24));   // 兩小時前的不用留
         stmts.push(db.prepare('delete from stats where day < ?').bind(todayTW(Date.now() - STATS_KEEP_DAYS * 864e5)));
+        stmts.push(db.prepare('delete from vote_log where day < ?').bind(todayTW(Date.now() - 2 * 864e5)));
       }
       stmts.push(...trackStmts(db, b && b.t));
       await db.batch(stmts);
@@ -367,6 +416,7 @@ export async function handle(req, env, deps = {}) {
     /* 關掉網頁前還沒送的點閱（平常併在 ping 裡），只記點閱、不算在線人數 */
     if (path === 'track' && req.method === 'POST') {
       const b = await readBody(req);
+      if (!pingAllowed(await whoOf(req))) return json({ok: true, n: 0, skipped: true});
       const stmts = trackStmts(db, b && b.t);
       if (stmts.length) await db.batch(stmts);
       return json({ok: true, n: stmts.length});
@@ -627,6 +677,11 @@ export async function handle(req, env, deps = {}) {
       if (user) {
         const mine = await db.prepare("select count(*) as n from feedback where user_id = ? and created_at >= strftime('%Y-%m-%dT%H:%M:%SZ', ?, '-8 hours')").bind(user.id, day).first();
         if (mine.n >= 10) throw new HttpError(429, '今天送太多次了，明天再來');
+      } else {   // 沒登入：同一個「誰」一天最多 FEEDBACK_ANON_CAP 則，免得一個人就把全站 300 則用完
+        const who = await whoOf(req);
+        const c = await db.prepare("select count(*) as n from vote_log where day = ? and who = ? and target like 'f:%'").bind(todayTW(), who).first();
+        if (c && c.n >= FEEDBACK_ANON_CAP) throw new HttpError(429, '今天送太多次了，明天再來，或寄信到 dayscount.tw@gmail.com');
+        await db.prepare('insert or ignore into vote_log(day, who, target, v) values (?, ?, ?, ?)').bind(todayTW(), who, 'f:' + Date.now() + Math.random().toString(36).slice(2, 6), 'fb').run();
       }
       await db.prepare('insert into feedback(kind, message, contact, page, ua, user_id) values (?, ?, ?, ?, ?, ?)')
         .bind(kind, message, contact, page, ua, user ? user.id : null).run();

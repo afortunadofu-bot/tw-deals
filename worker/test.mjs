@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { handle, resetJwksCache, todayTW, KINDS, DEAL_TYPES, MEAL_SLOTS } from './api.mjs';
+import { handle, resetJwksCache, todayTW, KINDS, DEAL_TYPES, MEAL_SLOTS, VOTE_DAILY_CAP, FEEDBACK_ANON_CAP } from './api.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 let pass = 0, fail = 0;
@@ -60,8 +60,9 @@ const fakeFetch = async url => { jwksCalls++; return { ok: true, json: async () 
 
 const ENV = { DB, GOOGLE_CLIENT_ID: CLIENT };
 const ORIGIN = 'https://tw-deals.pages.dev';
-async function call(method, p, { body, cookie, origin = ORIGIN, env = ENV } = {}) {
+async function call(method, p, { body, cookie, origin = ORIGIN, env = ENV, ip } = {}) {
   const headers = { 'Content-Type': 'application/json' };
+  if (ip) headers['CF-Connecting-IP'] = ip;
   if (cookie) headers.Cookie = cookie;
   if (origin && method === 'POST') headers.Origin = origin;
   const res = await handle(new Request(ORIGIN + '/api/' + p, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }), env, { fetch: fakeFetch });
@@ -281,9 +282,10 @@ ok('管理員看得到待審、誰分享的', r.data.pending === 1 && r.data.ite
 r = await call('POST', 'code-review', { cookie: A.cookie, body: { id: codeId, status: 'approved' } });
 r = await call('GET', 'codes');
 ok('公開之後大家看得到（不露出分享人）', r.data.items.length === 1 && r.data.items[0].code === '26851' && !('submitted_by' in r.data.items[0]));
-r = await call('POST', 'code-vote', { body: { id: codeId, v: 'up' } });
-await call('POST', 'code-vote', { body: { id: codeId, v: 'down' } });
-await call('POST', 'code-vote', { body: { id: codeId, v: 'down', undo: true } });
+r = await call('POST', 'code-vote', { body: { id: codeId, v: 'up' }, ip: '1.1.1.1' });
+await call('POST', 'code-vote', { body: { id: codeId, v: 'down' }, ip: '2.2.2.2' });
+await call('POST', 'code-vote', { body: { id: codeId, v: 'down', undo: true }, ip: '2.2.2.2' });
+await call('POST', 'code-vote', { body: { id: codeId, v: 'up' }, ip: '1.1.1.1' });
 ok('還能用／不能用了：不用登入、可以收回', r.status === 200 && JSON.stringify(q(`select up, down from codes where id = ${codeId}`)[0]) === '{"up":1,"down":0}');
 r = await call('POST', 'code-vote', { body: { id: codeId, v: 'up' }, origin: 'https://evil.example.com' });
 ok('別的網站不能灌票', r.status === 403);
@@ -399,15 +401,21 @@ ok('我投過的也列出提議跟被採用幾次', Array.isArray(r.data.proposa
 
 console.log('worker：還能用嗎');
 const okId = q("select id from offers where status = 'approved' order by id limit 1")[0].id;
-r = await call('POST', 'vote', { body: { offer_id: okId, v: 'up' } });
+r = await call('POST', 'vote', { body: { offer_id: okId, v: 'up' }, ip: '1.1.1.1' });
 ok('不用登入就能按「還能用」', r.status === 200 && r.data.up === 1 && r.data.down === 0, r.data);
-await call('POST', 'vote', { body: { offer_id: okId, v: 'down' } });
-await call('POST', 'vote', { body: { offer_id: okId, v: 'down' } });
-r = await call('POST', 'vote', { body: { offer_id: okId, v: 'down', undo: true } });
+await call('POST', 'vote', { body: { offer_id: okId, v: 'down' }, ip: '2.2.2.2' });
+await call('POST', 'vote', { body: { offer_id: okId, v: 'down' }, ip: '3.3.3.3' });
+r = await call('POST', 'vote', { body: { offer_id: okId, v: 'down', undo: true }, ip: '3.3.3.3' });
 ok('「不能用了」也算、可以收回', r.data.down === 1 && r.data.up === 1, r.data);
-r = await call('POST', 'vote', { body: { offer_id: okId, v: 'up', undo: true } });
-r = await call('POST', 'vote', { body: { offer_id: okId, v: 'up', undo: true } });
+r = await call('POST', 'vote', { body: { offer_id: okId, v: 'down' }, ip: '2.2.2.2' });
+ok('同一個人一天按好幾次只算一次（防灌票）', r.status === 200 && r.data.down === 1, r.data);
+r = await call('POST', 'vote', { body: { offer_id: okId, v: 'up', undo: true }, ip: '9.9.9.9' });
+ok('不能收回別人按的', r.data.up === 1, r.data);
+r = await call('POST', 'vote', { body: { offer_id: okId, v: 'up', undo: true }, ip: '1.1.1.1' });
+r = await call('POST', 'vote', { body: { offer_id: okId, v: 'up', undo: true }, ip: '1.1.1.1' });
 ok('收回不會變成負的', r.data.up === 0, r.data);
+await call('POST', 'vote', { body: { offer_id: okId, v: 'up' }, ip: '1.1.1.1' });
+// 一天回報上限（VOTE_DAILY_CAP）：會改到其他優惠的票數、影響後面的測試，這裡不測
 r = await call('POST', 'vote', { body: { offer_id: okId, v: 'meh' } });
 ok('亂送：400', r.status === 400);
 const pendId = q("select id from offers where status = 'pending' limit 1")[0];
@@ -416,7 +424,7 @@ r = await call('POST', 'vote', { body: { offer_id: okId, v: 'up' }, origin: 'htt
 ok('別的網站不能灌票', r.status === 403);
 r = await call('GET', 'pulse');
 ok('熱度裡有總數：累計優惠、會員、來過人次、收藏、回報', r.data.totals && r.data.totals.offers >= 1 && r.data.totals.users >= 1 && typeof r.data.totals.visits === 'number' && typeof r.data.totals.favs === 'number' && r.data.totals.reports >= 1, r.data.totals);
-ok('熱度裡有每筆的票數、最近動態有「有人說還能用」', r.data.votes && JSON.stringify(r.data.votes[okId]) === '[0,1]' && r.data.recent.some(x => x.kind === 'works'), r.data.votes);
+ok('熱度裡有每筆的票數、最近動態有「有人說還能用」', r.data.votes && JSON.stringify(r.data.votes[okId]) === '[1,1]' && r.data.recent.some(x => x.kind === 'works'), r.data.votes);
 r = await call('GET', 'review?status=approved', { cookie: A.cookie });
 ok('管理員已上架分頁看得到票數', r.data.items.find(x => x.id === okId).votes_down === 1);
 
