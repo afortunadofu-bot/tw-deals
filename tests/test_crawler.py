@@ -809,11 +809,12 @@ class ShareCardsTest(unittest.TestCase):
     def test_post_caption_and_variety(self):
         from crawler.share_cards import post_caption, top_picks
         cap = post_caption(self.offers(), self.T)
-        self.assertTrue(cap.startswith("11/17 週二 今天的好康"))
-        self.assertIn("☕ 星巴克｜買 1 送 1：大杯指定飲品買一送一（到 11/20）", cap)
-        self.assertIn("今天最後一天", cap)                            # 麥當勞今天最後一天
-        self.assertIn("今天一共 5 個好康，光買一送一就 4 個", cap)
-        self.assertIn("tw-deals.pages.dev", cap)
+        self.assertIn("11/17", cap.split("\n")[0])
+        self.assertIn("\n星巴克 大杯指定飲品買一送一\n", cap)            # 品牌＋標題就好，不加 emoji、｜、到幾號
+        self.assertIn("麥當勞 大薯買一送一，今天最後一天", cap)          # 只有快結束的才補一句
+        self.assertIn("今天一共整理了 5 個，其他的放這\ntw-deals.pages.dev", cap)
+        for ai in ("🔥", "👉", "光買一送一就", "#", "IG", "｜"):        # 2026-11-18：不要 AI 文、預設發 Threads
+            self.assertNotIn(ai, cap)
         self.assertNotIn("下週買一送一", cap)
         many = [{"id": i, "brand_name": f"速食{i}", "title": "買一送一", "category": "速食", "deal_type": "bogo", "regions": ["全台"]}
                 for i in range(5)] + [{"id": 9, "brand_name": "路易莎", "title": "拿鐵第二杯半價", "category": "咖啡",

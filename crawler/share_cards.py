@@ -236,7 +236,7 @@ def draw_home(offers: list[dict], today: str, path: Path) -> None:
     img.save(path, optimize=True)
 
 
-# ---- 每日貼文（2026-11-17）：一張 4:5 的圖＋貼文文字，發 Threads／IG 用。網站 /post.html 打開就能存圖、複製文字 ----
+# ---- 每日貼文（2026-11-17）：一張 4:5 的圖＋貼文文字，預設發 Threads。網站 /post.html 打開就能存圖、複製文字 ----
 WEEK = "一二三四五六日"
 EMOJI = {"咖啡": "☕", "手搖飲": "🧋", "速食": "🍔", "超商": "🏪", "量販超市": "🛒", "量販": "🛒", "餐廳": "🍽️", "吃到飽": "🍽️",
          "甜點": "🍰", "麵包": "🥐", "百貨專櫃": "🛍️", "美妝藥妝": "💄", "特賣會": "🏷️", "贈品小樣": "🎁"}
@@ -254,16 +254,28 @@ def _till(o: dict, today: str) -> str:
     return "今天最後一天" if o["ends_at"] == today else f"到 {_md(o['ends_at'])}"
 
 
+# 2026-11-18 使用者：貼文「很 AI 文」（每行同一個格式、emoji 開頭、🔥、👉、「光買一送一就」、一排 hashtag），以後都不要；預設發 Threads。
+# 所以寫得像真人隨手整理：一行一個、品牌＋標題就好、只有快結束的才補一句，結尾一句話＋網址（Threads 連結點得到）。
+OPENERS = ("{d} 今天可以撿的好康", "{d} 整理到這些", "今天 {d}，這幾個比較划算", "{d} 有在找優惠的可以看一下")
+
+
+def _plain_title(o: dict) -> str:
+    t = re.sub(r"\s+", " ", str(o.get("title") or "")).strip()
+    t = re.sub(r"買\s*1\s*送\s*1", "買一送一", t)
+    b = o["brand_name"]
+    return t if t.startswith(b) else f"{b} {t}"
+
+
 def post_caption(offers: list[dict], today: str, site_url: str = "https://tw-deals.pages.dev/") -> str:
+    from datetime import date, timedelta
     meta = home_meta(offers, today)
-    lines = [f"{_day(today)} 今天的好康 🔥", ""]
+    tomorrow = (date.fromisoformat(today) + timedelta(days=1)).isoformat()
+    opener = OPENERS[date.fromisoformat(today).toordinal() % len(OPENERS)].format(d=_md(today))
+    lines = [opener, ""]
     for o in top_picks(offers, today, POST_N):
-        t = _till(o, today)
-        lines.append(f"{EMOJI.get(o.get('category'), '✨')} {o['brand_name']}｜{headline(o)}：{o['title']}" + (f"（{t}）" if t else ""))
-    lines += ["", f"今天一共 {meta['count']} 個好康" + (f"，光買一送一就 {meta['bogo']} 個" if meta["bogo"] else "")
-              + (f"，{meta['last']} 個今天最後一天" if meta["last"] else ""),
-              f"全部都在 👉 {site_url.replace('https://', '').rstrip('/')}（IG 的話連結在個人檔案）",
-              "", "#好康 #優惠 #買一送一 #今日優惠 #好康地圖"]
+        end = "，今天最後一天" if o.get("ends_at") == today else "，明天截止" if o.get("ends_at") == tomorrow else ""
+        lines.append(_plain_title(o) + end)
+    lines += ["", f"今天一共整理了 {meta['count']} 個，其他的放這", site_url.replace("https://", "").rstrip("/")]
     return "\n".join(lines)
 
 
@@ -300,7 +312,7 @@ def draw_post(offers: list[dict], today: str, path: Path) -> None:
 
 
 def post_page(caption: str, ver: str) -> str:
-    """/post.html：手機打開，長按圖存起來、按鈕複製文字，直接貼到 Threads／IG。不給搜尋引擎收。"""
+    """/post.html：手機打開，長按圖存起來、按鈕複製文字，直接貼到 Threads。不給搜尋引擎收。"""
     e = html.escape
     return f"""<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -315,9 +327,10 @@ background:var(--card);color:var(--ink);font:inherit;font-size:15px;line-height:
 .row{{display:flex;gap:8px;margin-top:10px}}.row a,.row button{{flex:1;height:46px;border-radius:999px;border:0;background:var(--brand);color:#fff;
 font:inherit;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}}
 .row .alt{{background:var(--card);color:var(--brand);border:1.5px solid var(--brand)}}</style></head>
-<body><main><h1>今天的貼文</h1><p>每小時跟著網站更新。手機長按圖片存起來，再按「複製文字」，貼到 Threads／IG。</p>
+<body><main><h1>今天的貼文</h1><p>每小時跟著網站更新。手機長按圖片存起來，再按「複製文字」，貼到 Threads。</p>
 <img src="post.png?v={e(ver)}" alt="今天的好康整理圖" width="1080" height="1350">
 <div class="row"><a class="alt" href="post.png?v={e(ver)}" download="好康地圖-今天的好康.png">下載圖片</a><button id="cp" type="button">複製文字</button></div>
+<div class="row"><a href="https://www.threads.com/" target="_blank" rel="noopener">打開 Threads</a></div>
 <textarea id="cap" readonly>{e(caption)}</textarea>
 <script>document.getElementById('cp').onclick=async()=>{{const t=document.getElementById('cap');
 try{{await navigator.clipboard.writeText(t.value)}}catch{{t.select();document.execCommand('copy')}}
