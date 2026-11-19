@@ -1,0 +1,33 @@
+{
+ "_說明": "管理員先放上去的優惠（公開新聞、官方公告查證過，見 source_url）。crawler/publish.py 每次部署跑一次：同一家同一個標題已經有了（含被拿掉的）就略過，過期的不放。",
+ "offers": [
+  {
+   "brand_name": "Taiwan PASS",
+   "category": "交通旅遊",
+   "title": "台鐵版周遊券五折 1250 元",
+   "deal_type": "discount",
+   "detail": "台鐵 3 日周遊券＋都會捷運任選 1 項＋景區接駁任選 1 項，原價 2500 元；兒童、敬老票 850 元。第二波加碼 4 萬 2400 套，賣完就沒了。12/31 前要買並開通，開通後一年內選連續 7 天用完。",
+   "starts_at": "2026-11-17",
+   "ends_at": "2026-12-31",
+   "regions": [
+    "全台"
+   ],
+   "source_url": "https://www.nownews.com/news/6892962",
+   "source_tier": 2
+  },
+  {
+   "brand_name": "TPASS",
+   "category": "交通旅遊",
+   "title": "12/31 前註冊綠色運輸平臺，常客回饋加碼 3%",
+   "deal_type": "card_cashback",
+   "detail": "已參加 TPASS 2.0 常客優惠的人，12/31 前到「綠色運輸服務平臺」註冊，達標月份回饋加碼 3% 到明年 6 月底（明年 1 月起註冊只加 2%）。",
+   "starts_at": "2026-07-01",
+   "ends_at": "2026-12-31",
+   "regions": [
+    "全台"
+   ],
+   "source_url": "https://www.tpass.tw/news/93",
+   "source_tier": 1
+  }
+ ]
+}

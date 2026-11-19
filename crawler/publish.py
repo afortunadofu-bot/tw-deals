@@ -112,6 +112,28 @@ def seed_codes(db, path: Path | None = None, today: str | None = None) -> int:
     return n
 
 
+def seed_offers(db, path: Path | None = None, today: str | None = None) -> int:
+    """data/seed_offers.json 裡管理員查證過的優惠（2026-11-19 起：TPASS、Taiwan PASS 這種爬蟲來源沒寫到的）：
+    同一家同一個標題已經有了（含被拿掉的）就略過，過期的不放。直接上架，記上架時間。回傳放了幾個。"""
+    path = path or (ROOT / "data" / "seed_offers.json")
+    if not path.exists():
+        return 0
+    today = today or datetime.now(TW).date().isoformat()
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    n = 0
+    for o in json.loads(path.read_text("utf-8")).get("offers", []):
+        if o.get("ends_at") and o["ends_at"] < today:
+            continue
+        if db.rows("select 1 as x from offers where lower(brand_name) = lower(?) and title = ?", [o["brand_name"], o["title"]]):
+            continue
+        n += db.changes("insert into offers(brand_name, category, title, detail, deal_type, starts_at, ends_at, regions, meal_slots, "
+                        "source_url, source_tier, status, reviewed_at) values (?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, 'approved', ?)",
+                        [o["brand_name"], o["category"], o["title"], o.get("detail", ""), o.get("deal_type", "discount"), o.get("starts_at"),
+                         o.get("ends_at"), json.dumps(o.get("regions") or ["全台"], ensure_ascii=False), o.get("source_url"),
+                         o.get("source_tier", 2), now])
+    return n
+
+
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -124,6 +146,9 @@ def main(argv=None) -> int:
     seeded = seed_codes(db)
     if seeded:
         print(f"放上折扣碼範例 {seeded} 個（data/seed_codes.json）")
+    so = seed_offers(db)
+    if so:
+        print(f"放上管理員查證過的優惠 {so} 個（data/seed_offers.json）")
     if args.mark:
         mark_published(db, args.mark)
         print("記下了這次部署的內容")

@@ -420,6 +420,31 @@ class D1StoreTest(unittest.TestCase):
         self.db.query("update codes set status = 'rejected'")
         self.assertEqual(seed_codes(self.db, f, "2026-11-12"), 0)                                   # 管理員拿掉的不會又放回去
 
+    def test_seed_offers_travel(self):
+        import tempfile
+        from crawler.publish import seed_offers
+        f = Path(tempfile.mkdtemp()) / "seed.json"
+        f.write_text(json.dumps({"offers": [
+            {"brand_name": "Taiwan PASS", "category": "交通旅遊", "title": "台鐵版周遊券五折 1250 元", "ends_at": "2099-12-31", "source_tier": 2},
+            {"brand_name": "舊的", "category": "外送", "title": "過期", "ends_at": "2000-01-01"}]}, ensure_ascii=False), "utf-8")
+        self.assertEqual(seed_offers(self.db, f, "2026-11-19"), 1)                                  # 新分類「交通旅遊」資料庫收得下
+        self.assertEqual(seed_offers(self.db, f, "2026-11-19"), 0)                                  # 第二次不重複
+        row = self.db.rows("select status, category, regions, reviewed_at from offers where brand_name = 'Taiwan PASS'")[0]
+        self.assertEqual((row["status"], row["category"], row["regions"]), ("approved", "交通旅遊", '["全台"]'))
+        self.assertTrue(row["reviewed_at"])
+        self.db.query("update offers set status = 'rejected' where brand_name = 'Taiwan PASS'")
+        self.assertEqual(seed_offers(self.db, f, "2026-11-19"), 0)                                  # 管理員拿掉的不會又放回去
+
+    def test_travel_and_delivery_kinds(self):
+        from crawler.kinds import guess_kind, KINDS
+        from crawler.prefilter import looks_like_deal
+        self.assertIn("交通旅遊", KINDS)
+        self.assertEqual(guess_kind("Taiwan PASS", "台鐵版五折"), "交通旅遊")
+        self.assertEqual(guess_kind("Uber", "新用戶首趟折200"), "交通旅遊")
+        self.assertEqual(guess_kind("foodpanda", "滿 299 折 100"), "外送")
+        self.assertTrue(looks_like_deal("TPASS常客優惠加碼3%回饋 年底前註冊"))
+        self.assertTrue(looks_like_deal("Taiwan PASS台鐵版5折再加碼"))
+
     def test_twtc_and_accupass_sources(self):
         from crawler.sources import Twtc, Accupass, Article
         from datetime import datetime

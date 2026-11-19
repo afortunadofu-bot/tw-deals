@@ -14,8 +14,11 @@ import re
 # 2026-11-12 celine：「哪裡有特賣會、哪裡有贈品或小樣拿」也要收 → 加「特賣會」「贈品小樣」（不限餐飲）
 # 2026-11-13 celine：TA 不是只有窮學生，台灣人愛「賺到」的感覺，專櫃滿額禮、買多少打折也要 → 加「百貨專櫃」「美妝藥妝」
 # 2026-11-13 celine：類型、優惠種類都要有「其他」
+# 2026-11-19 celine：省錢懶人包那種 TPASS、Taiwan PASS、外送平台、叫車優惠碼也要 → 加「外送」「交通旅遊」
 KINDS = ("超商", "量販超市", "手搖飲", "咖啡", "速食", "早餐早午餐", "火鍋燒肉", "日式", "吃到飽", "甜點麵包", "其他餐廳", "特賣會", "贈品小樣",
-         "百貨專櫃", "美妝藥妝", "其他")
+         "百貨專櫃", "美妝藥妝", "外送", "交通旅遊", "其他")
+TRAVEL_RE = r"TPASS|Taiwan ?PASS|周遊券|週遊券|高鐵|台鐵|捷運|客運|公車|悠遊卡|一卡通|iPASS|機票|航空|虎航|長榮|華航|星宇|樂桃|酷航|Uber(?! ?Eats)|小黃|計程車|叫車|飯店|住宿|訂房|旅展|Klook|KKday|Agoda"
+DELIVERY_RE = r"foodpanda|熊貓|Uber ?Eats|外送"
 SALE_RE = r"特賣會|特賣|倉庫拍賣|倉拍|清倉|開倉|暢貨|Outlet|outlet|員購"
 FREEBIE_RE = r"小樣|試用品|試用包|試用裝|免費領|免費索取|免費兌換|贈品|體驗包"
 
@@ -52,6 +55,10 @@ def guess_kind(brand: str, title: str = "", detail: str = "", old: str = "") -> 
         return "贈品小樣"
     if re.search(r"週年慶|滿額禮|滿額贈|專櫃", title or ""):
         return "百貨專櫃"
+    if re.search(DELIVERY_RE, f"{brand} {title}", re.I):
+        return "外送"
+    if re.search(TRAVEL_RE, f"{brand} {title}", re.I):
+        return "交通旅遊"
     for kind, pat in _KIND_RULES:           # 先只看品牌
         if re.search(pat, brand or "", re.I):
             return kind

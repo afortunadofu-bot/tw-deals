@@ -11,7 +11,7 @@
 
    錯誤一律回 {error: '中文訊息'}，前端直接顯示。 */
 
-export const KINDS = ['超商', '量販超市', '手搖飲', '咖啡', '速食', '早餐早午餐', '火鍋燒肉', '日式', '吃到飽', '甜點麵包', '其他餐廳', '特賣會', '贈品小樣', '百貨專櫃', '美妝藥妝', '其他'];
+export const KINDS = ['超商', '量販超市', '手搖飲', '咖啡', '速食', '早餐早午餐', '火鍋燒肉', '日式', '吃到飽', '甜點麵包', '其他餐廳', '特賣會', '贈品小樣', '百貨專櫃', '美妝藥妝', '外送', '交通旅遊', '其他'];
 export const DEAL_TYPES = ['discount', 'spend_gift', 'bogo', 'gift', 'card_cashback', 'points', 'other'];
 export const MEAL_SLOTS = ['breakfast', 'lunch', 'afternoon', 'dinner', 'late'];   // 跟 crawler/extract.py 的 MEAL_SLOTS 同一份
 export const DAILY_SUBMIT_LIMIT = 10;

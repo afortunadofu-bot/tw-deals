@@ -1,21 +1,77 @@
 {
-  "_說明": "管理員先放上去的折扣碼範例（整理自公開的新聞懶人包，見 source_url）。crawler/publish.py 每次部署都會跑一次，同一家同一個代碼已經有了就略過，不會重複；過期的不放。要加就照格式寫進來。",
-  "codes": [
-    {"brand": "肯德基", "code": "16411", "what": "10 顆雙色轉轉 QQ 球 2 份 59 元", "channel": "", "ends_at": "2027-01-31",
-     "source_url": "https://news.tvbs.com.tw/life/4017877"},
-    {"brand": "肯德基", "code": "50516", "what": "原味蛋撻＋冰奶茶＋薯餅 99 元", "channel": "", "ends_at": "2026-12-31",
-     "source_url": "https://news.tvbs.com.tw/life/4017877"},
-    {"brand": "肯德基", "code": "50562", "what": "上校雞塊 8 塊＋原味蛋撻 2 個 111 元", "channel": "", "ends_at": "2026-11-23",
-     "source_url": "https://news.tvbs.com.tw/life/4017877"},
-    {"brand": "肯德基", "code": "50521", "what": "中杯可樂 2 杯 38 元", "channel": "", "ends_at": "2026-11-23",
-     "source_url": "https://news.tvbs.com.tw/life/4017877"},
-    {"brand": "foodpanda", "code": "爽爽吃", "what": "精選餐廳外送滿 200／260／360 折 80／110／150", "channel": "外送", "ends_at": "2026-11-30",
-     "source_url": "https://news.tvbs.com.tw/life/2543843"},
-    {"brand": "foodpanda", "code": "十一爽訂餐", "what": "舊會員精選餐廳滿 299 打 85 折，最多折 45，可用 2 次", "channel": "外送", "ends_at": "2026-11-30",
-     "source_url": "https://news.tvbs.com.tw/life/2543843"},
-    {"brand": "foodpanda", "code": "自取感謝祭", "what": "指定餐廳自取滿 100 打 5 折，最多折 60", "channel": "App", "ends_at": "2026-11-30",
-     "source_url": "https://news.tvbs.com.tw/life/2543843"},
-    {"brand": "foodpanda", "code": "週二星享日", "what": "星巴克限時優惠區每週二滿 279 折 70", "channel": "外送", "ends_at": "2026-12-31",
-     "source_url": "https://news.tvbs.com.tw/life/2543843"}
-  ]
+ "_說明": "管理員先放上去的折扣碼範例（整理自公開的新聞懶人包，見 source_url）。crawler/publish.py 每次部署都會跑一次，同一家同一個代碼已經有了就略過，不會重複；過期的不放。要加就照格式寫進來。",
+ "codes": [
+  {
+   "brand": "肯德基",
+   "code": "16411",
+   "what": "10 顆雙色轉轉 QQ 球 2 份 59 元",
+   "channel": "",
+   "ends_at": "2027-01-31",
+   "source_url": "https://news.tvbs.com.tw/life/4017877"
+  },
+  {
+   "brand": "肯德基",
+   "code": "50516",
+   "what": "原味蛋撻＋冰奶茶＋薯餅 99 元",
+   "channel": "",
+   "ends_at": "2026-12-31",
+   "source_url": "https://news.tvbs.com.tw/life/4017877"
+  },
+  {
+   "brand": "肯德基",
+   "code": "50562",
+   "what": "上校雞塊 8 塊＋原味蛋撻 2 個 111 元",
+   "channel": "",
+   "ends_at": "2026-11-23",
+   "source_url": "https://news.tvbs.com.tw/life/4017877"
+  },
+  {
+   "brand": "肯德基",
+   "code": "50521",
+   "what": "中杯可樂 2 杯 38 元",
+   "channel": "",
+   "ends_at": "2026-11-23",
+   "source_url": "https://news.tvbs.com.tw/life/4017877"
+  },
+  {
+   "brand": "foodpanda",
+   "code": "爽爽吃",
+   "what": "精選餐廳外送滿 200／260／360 折 80／110／150",
+   "channel": "外送",
+   "ends_at": "2026-11-30",
+   "source_url": "https://news.tvbs.com.tw/life/2543843"
+  },
+  {
+   "brand": "foodpanda",
+   "code": "十一爽訂餐",
+   "what": "舊會員精選餐廳滿 299 打 85 折，最多折 45，可用 2 次",
+   "channel": "外送",
+   "ends_at": "2026-11-30",
+   "source_url": "https://news.tvbs.com.tw/life/2543843"
+  },
+  {
+   "brand": "foodpanda",
+   "code": "自取感謝祭",
+   "what": "指定餐廳自取滿 100 打 5 折，最多折 60",
+   "channel": "App",
+   "ends_at": "2026-11-30",
+   "source_url": "https://news.tvbs.com.tw/life/2543843"
+  },
+  {
+   "brand": "foodpanda",
+   "code": "週二星享日",
+   "what": "星巴克限時優惠區每週二滿 279 折 70",
+   "channel": "外送",
+   "ends_at": "2026-12-31",
+   "source_url": "https://news.tvbs.com.tw/life/2543843"
+  },
+  {
+   "brand": "Uber",
+   "code": "930回家",
+   "what": "新用戶首趟折 200 元、之後指定車型 8 折；舊用戶沒搭過的車型 8 折",
+   "channel": "App",
+   "ends_at": "2026-12-31",
+   "source_url": "https://news.cts.com.tw/cts/pr/202608/202608263071727.html"
+  }
+ ]
 }

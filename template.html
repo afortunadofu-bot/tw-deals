@@ -1104,9 +1104,9 @@ const COUNTIES = ['台北市','新北市','基隆市','桃園市','新竹市','�
 const DEAL_TYPES = {discount:'特價', spend_gift:'滿額送', bogo:'買一送一', gift:'免費送', card_cashback:'刷卡回饋', points:'點數加倍', other:'其他'};
 const TIERS = {1:'官方', 2:'新聞', 3:'部落格', 4:'網友分享'};
 /* 分類：跟 crawler/kinds.py、worker/api.mjs、schema.sql 同一份 */
-const KINDS = ['超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳','特賣會','贈品小樣','百貨專櫃','美妝藥妝','其他'];
+const KINDS = ['超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳','特賣會','贈品小樣','百貨專櫃','美妝藥妝','外送','交通旅遊','其他'];
 /* 按鈕顯示的順序：TA（學生、年輕上班族）最有感的手搖、咖啡、速食放前面；超商、量販的打折比較沒感覺，放後面 */
-const KINDS_SHOW = ['手搖飲','咖啡','速食','百貨專櫃','美妝藥妝','甜點麵包','吃到飽','火鍋燒肉','日式','早餐早午餐','其他餐廳','超商','量販超市','特賣會','贈品小樣','其他'];
+const KINDS_SHOW = ['手搖飲','咖啡','速食','百貨專櫃','美妝藥妝','外送','甜點麵包','吃到飽','火鍋燒肉','日式','早餐早午餐','其他餐廳','交通旅遊','超商','量販超市','特賣會','贈品小樣','其他'];
 
 /* 用餐時段：跟 crawler/extract.py 的 MEAL_SLOTS、worker/api.mjs 同一份切法。
    優惠沒標時段（空陣列）＝全天都能用，選任何時段都會出現。 */
@@ -2032,7 +2032,7 @@ function dealFeel(o){
 /* 不是吃的（保健食品、衛生紙、清潔用品…）：在吃的分類（超商、量販）裡出現的排後面、不放進時段那一列；
    百貨專櫃、美妝藥妝本來就不是吃的，不扣 */
 const NONFOOD_RE = /錠|膠囊|保健|面膜|衛生紙|面紙|保養|維他命|洗髮|沐浴|牙膏|牙刷|洗衣|洗碗|尿布|益生菌|葉黃素|魚油|口罩|電池|清潔/;
-const NOT_FOOD_KINDS = ['百貨專櫃', '美妝藥妝', '特賣會', '贈品小樣'];
+const NOT_FOOD_KINDS = ['百貨專櫃', '美妝藥妝', '特賣會', '贈品小樣', '交通旅遊'];
 const isNonFood = o => !NOT_FOOD_KINDS.includes(o.category) && NONFOOD_RE.test(String(o.title || ''));
 const fitsSlot = (o, slot = slotNowKey()) => !(o.mealSlots && o.mealSlots.length) || o.mealSlots.includes(slot);
 function hotOpens(o){ const h = PULSE && PULSE.hot && PULSE.hot.find(x => String(x.id) === String(o.id)); return h ? h.n : 0; }
