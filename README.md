@@ -149,6 +149,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 - 2026-11-18：每日貼文文字改成真人口吻（她說很 AI 文）：開頭四句輪流、一行「品牌 標題」、只有今天最後一天／明天截止才補一句，拿掉 emoji 開頭、🔥、👉、hashtag、IG 那句；post.html 預設發 Threads、加「打開 Threads」
 - 2026-11-18：OWASP Top 10 檢查：不用登入的回報加 vote_log（IP＋日期雜湊前 6 碼，同人同日同筆一次、一天 60 次、只能收回自己今天按的、匿名回饋一天 5 則、ping 每分鐘 10 次）；/api/changes 沒上架的只回 id、status；build.py 產生 _headers（X-Frame-Options、CSP frame-ancestors／object-src／base-uri／form-action、Permissions-Policy）；Leaflet 加 SRI
 - 2026-11-19：分類加「外送」「交通旅遊」（kinds.py、worker、template、schema；d1 遷移自動重建 check）；prefilter 收 TPASS／Taiwan PASS／機票／叫車，EXCLUDE 拿掉「補助」「國道」；extract 提示寫收錄規則；data/seed_offers.json＋publish.seed_offers 放管理員查證過的優惠；seed_codes 加 Uber 930回家
+- 2026-11-23：更新紀錄頁（/updates）加寫回饋的表單（build.py UPD_FEEDBACK，送 /api/feedback，page=/updates，沒登入照樣有每日上限）
 
 - 2026-11-09：真實分店位置：從 OpenStreetMap 抓全台 80 個連鎖品牌、21,209 家店（7-11 5,954、全家 3,629、萊爾富 1,723、全聯 1,073…），沒寫縣市的用附近的店補；品牌別名統一（7-Eleven／OKmart…）；地圖一家店一個點、點下去列出能用的優惠；線上模式分店要用才載；預覽版用真實分店；import_stores 匯入資料庫
 - 2026-11-09：付款方式篩選先拿掉（篩選列、投稿勾選、爬蟲、資料庫欄位都拿掉；卡片上的付款限制文字照舊）；schema_v6 改名 schema_v6_kinds.sql、只留分類

@@ -74,6 +74,12 @@ def info_page(title: str, desc: str, body: str) -> str:
 <!-- 由 build.py 產生，不要手改：內文改 pages/ 或 site_updates.json -->
 <style>{css}.foot-nav{{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}}.foot-nav a{{color:var(--muted)}}
 .upd h2{{font-size:1.02rem}}.upd .d{{color:var(--muted);font-size:13px;font-weight:600}}
+.ufb{{border:1px solid var(--line, #e6e2dc);border-radius:14px;padding:12px 14px;margin:14px 0 22px}}.ufb h2{{font-size:1.02rem;margin:0 0 4px}}
+.ufb-sub{{color:var(--muted);font-size:14px;margin:0 0 8px}}.ufb-k{{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-bottom:8px}}
+.ufb textarea{{box-sizing:border-box;width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line, #e6e2dc);border-radius:10px;background:transparent;color:inherit;resize:vertical}}
+.ufb-row{{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}}
+.ufb button{{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 18px;background:#f0562f;color:#fff;cursor:pointer}}.ufb button:disabled{{opacity:.6}}
+#ufbMsg.err{{color:#d33}}#ufbMsg.ok{{color:#1a8a4a}}
 .tbl{{overflow-x:auto;margin:8px 0 14px}}.guide-t{{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}}
 .guide-t th,.guide-t td{{border-bottom:1px solid var(--line, #e6e2dc);padding:8px 6px;text-align:left;vertical-align:top}}
 .guide-t thead th{{font-size:13px;color:var(--muted)}}.guide-t small{{color:var(--muted)}}
@@ -102,6 +108,33 @@ addEventListener('pageshow',twTheme);addEventListener('storage',function(e){{if(
 """
 
 
+# 2026-11-23：更新紀錄頁可以直接寫回饋（送到 /api/feedback，跟首頁「回報問題／給建議」同一個地方，管理員在「意見回饋」看）
+UPD_FEEDBACK = """<section class="ufb" id="ufb"><h2>對這些改動有想法？</h2>
+<p class="ufb-sub">好用、不好用、想要什麼，直接寫在這裡。不用登入，每一則都會看。</p>
+<div class="ufb-k" role="radiogroup" aria-label="回饋種類">
+<label><input type="radio" name="ufbKind" value="idea" checked> 建議</label>
+<label><input type="radio" name="ufbKind" value="bug"> 有問題</label>
+<label><input type="radio" name="ufbKind" value="other"> 其他</label></div>
+<textarea id="ufbText" rows="3" maxlength="1000" placeholder="例如：新的回報按鈕很好按／希望可以…" aria-label="回饋內容"></textarea>
+<div class="ufb-row"><button type="button" id="ufbSend">送出</button><span id="ufbMsg" role="status"></span></div>
+</section>
+<script>(function(){
+var btn=document.getElementById('ufbSend'),txt=document.getElementById('ufbText'),msg=document.getElementById('ufbMsg');
+btn.addEventListener('click',function(){
+  var m=txt.value.trim(),k=(document.querySelector('input[name="ufbKind"]:checked')||{}).value||'idea';
+  msg.className='';
+  if(m.length<5){msg.textContent='多寫幾個字，我才看得懂';msg.className='err';return}
+  btn.disabled=true;msg.textContent='送出中…';
+  fetch('/api/feedback',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({kind:k,message:m,contact:'',page:'/updates',ua:''})})
+  .then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok)throw new Error(d.error||'伺服器暫時有問題，等一下再試');return d})})
+  .then(function(){txt.value='';msg.textContent='收到了，謝謝你！';msg.className='ok'})
+  .catch(function(e){var t=String(e&&e.message||'');msg.textContent='沒送出去：'+(/[\\u4e00-\\u9fff]/.test(t)?t:'網路好像斷了，等一下再試');msg.className='err'})
+  .then(function(){btn.disabled=false});
+});})();</script>
+"""
+
+
 def build_info_pages() -> None:
     from html import escape
     for slug in ("about", "terms"):
@@ -109,7 +142,7 @@ def build_info_pages() -> None:
         body = (HERE / "pages" / f"{slug}.html").read_text(encoding="utf-8")
         (HERE / f"{slug}.html").write_text(info_page(title, desc, body), encoding="utf-8")
     ups = json.loads((HERE / "site_updates.json").read_text(encoding="utf-8"))
-    body = '<h1>更新紀錄</h1>\n<p class="updated">好康地圖每次改了什麼，都記在這裡。由新到舊。</p>\n' + "\n".join(
+    body = '<h1>更新紀錄</h1>\n<p class="updated">好康地圖每次改了什麼，都記在這裡。由新到舊。</p>\n' + UPD_FEEDBACK + "\n".join(
         f'<section class="upd"><div class="d">{escape(u["date"])}</div><h2>{escape(u["title"])}</h2><ul>'
         + "".join(f"<li>{escape(i)}</li>" for i in u["items"]) + "</ul></section>" for u in ups)
     title, desc = INFO_PAGES["updates"]

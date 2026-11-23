@@ -953,3 +953,14 @@ class GeocodeTest(unittest.TestCase):
         def boom(*a, **k): raise OSError("連不上")
         self.assertEqual(geocode_venues(db, get=boom, sleep=lambda s: None), 0)
         self.assertEqual(db.rows("select * from geocode_cache"), [])
+
+
+class UpdatesFeedbackTest(unittest.TestCase):
+    """更新紀錄頁有寫回饋的表單，送到 /api/feedback（2026-11-23）"""
+    def test_form_on_updates_page(self):
+        import build
+        build.build_info_pages()
+        html = (build.HERE / "updates.html").read_text(encoding="utf-8")
+        self.assertIn('id="ufbText"', html)
+        self.assertIn("/api/feedback", html)
+        self.assertLess(html.index('id="ufb"'), html.index('class="upd"'))   # 在紀錄上面，一打開就看得到
