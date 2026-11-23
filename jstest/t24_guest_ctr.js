@@ -10,7 +10,7 @@ module.exports = async function () {
   const U = await boot({ fetchImpl: fakeApi({ offers, user: ME }).fetch });
   await sleep(20);
   const qa = [...U.doc.querySelectorAll('#quickActs [data-qa]')].map(b => b.textContent);
-  check('首頁上方常用按鈕：投稿優惠排第一，分享折扣碼、回報問題、請我喝咖啡都在', qa[0] === '＋ 投稿優惠' && ['🏷 分享折扣碼', '💬 回報問題／建議', '☕ 請我喝咖啡'].every(t => qa.includes(t)), qa);
+  check('首頁上方常用按鈕：投稿優惠排第一，分享折扣碼、回報問題、請我喝咖啡都在', qa[0] === '＋ 投稿優惠' && ['🏷 分享折扣碼', '💬 回報問題', '☕ 請我喝咖啡'].every(t => qa.includes(t)), qa);
   click(U.win, U.doc.querySelector('[data-qa="coffee"]'));
   check('按「請我喝咖啡」：打開咖啡說明', !U.doc.querySelector('#coffeeDlg').hidden);
   click(U.win, U.doc.querySelector('#coffeeClose'));
