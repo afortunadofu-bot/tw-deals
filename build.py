@@ -323,6 +323,10 @@ def main() -> None:
     html = html.replace("/*__GOOGLE_CLIENT_ID__*/''", json.dumps(google_client_id()))
     v = site_vars()
     html = html.replace("__SITE_URL__", v.get("SITE_URL", "/"))
+    # 首頁上面那行「🆕 最近更新：…」：放最新一筆更新紀錄的標題（2026-11-23：更新紀錄只在頁尾，找不到）
+    from html import escape as _esc
+    ups = json.loads((HERE / "site_updates.json").read_text(encoding="utf-8"))
+    html = html.replace("__LATEST_UPDATE__", _esc(ups[0]["title"]) if ups else "看好康地圖改了什麼")
     if v.get("GOOGLE_SITE_VERIFICATION"):
         html = html.replace("<!--__SITE_VERIFICATION__-->",
                             f'<meta name="google-site-verification" content="{v["GOOGLE_SITE_VERIFICATION"]}">')

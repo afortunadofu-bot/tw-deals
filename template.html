@@ -545,6 +545,10 @@ html.reviewing .tabbar,html.reviewing .hello,html.reviewing .home-top,html.revie
 .quick .qa-coffee{background:#fff8e1;border-color:#f2c94c;color:#7a4b00}
 .quick .qa-post{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:800;box-shadow:0 3px 10px rgba(233,90,54,.28)}
 .quick .qa-post:hover{filter:brightness(1.06);border-color:var(--brand)}
+.quick .qa-fb{border-color:var(--brand);color:var(--brand);font-weight:700}
+.upd-line{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-size:13.5px}
+.upd-line:hover{border-color:var(--brand)}.upd-new{flex:none;font-weight:800;color:var(--brand)}
+.upd-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.upd-go{flex:none;color:var(--muted);font-size:12.5px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .quick .qa-coffee{background:#3a2e10;border-color:#7a5a12;color:#ffd166}}
 :root[data-theme="dark"] .quick .qa-coffee{background:#3a2e10;border-color:#7a5a12;color:#ffd166}
 /* QA 2026-11-11：提示訊息被底部那排蓋住 → 往上移 */
@@ -759,8 +763,10 @@ html.reviewing .toast{bottom:24px}
   <div class="quick" id="quickActs" role="group" aria-label="常用">
     <button type="button" data-qa="submit" class="qa-post">＋ 投稿優惠</button>
     <button type="button" data-qa="code">🏷 分享折扣碼</button>
+    <button type="button" data-qa="feedback" class="qa-fb">💬 回報問題／建議</button>
     <button type="button" data-qa="coffee" class="qa-coffee">☕ 請我喝咖啡</button>
   </div>
+  <a class="upd-line" id="updLine" href="/updates"><span class="upd-new">🆕 最近更新</span><span class="upd-t">__LATEST_UPDATE__</span><span class="upd-go">更新紀錄 →</span></a>
   <div id="modeBanner" class="banner" role="status"></div>
   <div class="live" id="liveBar" hidden><span id="liveNow"></span><div class="feed" id="liveFeed" aria-live="off"></div></div>
   <div class="banner newbar" id="newBar" hidden></div>
@@ -1872,6 +1878,7 @@ ${url}`); toast('連結複製好了，貼給朋友就好'); } catch { toast(url)
     if (b.dataset.qa === 'submit') $('#submitBtn').click();
     if (b.dataset.qa === 'code') openCodeForm();
     if (b.dataset.qa === 'coffee') openCoffee();
+    if (b.dataset.qa === 'feedback') openFeedback();
   });
   $('.rv-tabs').addEventListener('click', async e => {
     const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === RV.tab) return;
@@ -3423,7 +3430,7 @@ const TRACK_MAP = [
   ['[data-fav], [data-dfav]', 'fav'], ['[data-share], [data-dshare]', 'share'], ['#shareSite', 'share_site'],
   ['[data-vote="up"]', 'vote_up'], ['[data-vote="down"]', 'vote_down'], ['[data-more]', 'fix'], ['[data-dedit], #moreEdit', 'propose'],
   ['[data-dreport], #moreRemove', 'report'], ['#submitBtn', 'submit'], ['#loginBtn', 'login'], ['#viewSeg [data-view="map"]', 'map'],
-  ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['[data-coffee-go]', 'coffee_go'], ['[data-coffee]', 'coffee_nudge'], ['[data-dbrand]', 'brand_open'], ['[data-qa="submit"]', 'qa_submit'], ['[data-qa="code"]', 'qa_code'], ['[data-qa="coffee"]', 'qa_coffee'], ['[data-copy]', 'code_copy'], ['[data-guide]', 'guide'], ['[data-promo="bday"]', 'promo_bday'], ['[data-promo="brand"], .xsj-footer a', 'promo_brand'],
+  ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['[data-coffee-go]', 'coffee_go'], ['[data-coffee]', 'coffee_nudge'], ['[data-dbrand]', 'brand_open'], ['[data-qa="submit"]', 'qa_submit'], ['[data-qa="code"]', 'qa_code'], ['[data-qa="coffee"]', 'qa_coffee'], ['[data-qa="feedback"]', 'qa_feedback'], ['#updLine', 'updates_line'], ['[data-copy]', 'code_copy'], ['[data-guide]', 'guide'], ['[data-promo="bday"]', 'promo_bday'], ['[data-promo="brand"], .xsj-footer a', 'promo_brand'],
   ['#installYes', 'install'], ['#catChips .chip', 'filter_cat'], ['#slotChips .chip', 'filter_slot'], ['#whenChips .chip', 'filter_when'],
   ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-rail="sale"]', 'rail_sale'], ['[data-rail="gift"]', 'rail_gift'], ['[data-rail="now"]', 'rail_now'], ['[data-rail="week"]', 'rail_week'], ['[data-rail="last"]', 'rail_last'], ['[data-rail="hot"]', 'rail_hot'], ['[data-rail="slot"]', 'rail_slot'], ['[data-rail="counter"]', 'rail_counter'], ['[data-rail="aff"]', 'rail_aff'], ['[data-rail="works"]', 'rail_works'], ['.inpick [data-pick], .list-end [data-pick]', 'pick_inline'], ['[data-endnext]', 'end_next'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
   ['#activeF [data-af], #activeF .clear, #resetAll', 'clear_filters'], ['#worksOnly', 'works_only'], ['[data-pick="fav"]', 'pick_fav'], ['[data-pick="near"]', 'pick_near'], ['[data-pick], [data-repick]', 'pick'],
