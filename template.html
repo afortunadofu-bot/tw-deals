@@ -640,6 +640,12 @@ html.reviewing .toast{bottom:24px}
 .cc-top{display:flex;align-items:center;gap:8px;min-width:0}
 .cc-top .bav{width:30px;height:30px;font-size:10px}
 .cc-ch{margin-left:auto;font-size:11.5px;color:var(--muted);background:var(--soft);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.cc-open{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;width:100%}
+.cc-more{margin-left:auto;color:var(--muted);font-size:18px;line-height:1}.cc-ch+.cc-more{margin-left:6px}
+.cc-off{font-size:12.5px;font-weight:700;color:var(--brand);text-decoration:none}
+.code-hits{margin-bottom:8px}.code-info .cc-top{gap:10px}.code-info h2{margin:0;font-size:18px}.code-info small{color:var(--muted)}
+.ci-what{margin:10px 0;font-size:15px;line-height:1.5}.code-info .cc-code{margin:6px 0}
+.ci-links{display:flex;flex-direction:column;gap:8px;margin-top:12px}.ci-links .btn{text-align:center;text-decoration:none}
 .cc-what{font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
 .cc-code{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:1.5px dashed var(--brand);background:var(--hot-soft);
   color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit}
@@ -985,6 +991,12 @@ html.reviewing .toast{bottom:24px}
     <p class="form-msg" id="codeErr" role="alert"></p>
     <div class="fb-acts"><button type="button" class="btn ghost" id="codeCancel">算了</button><button type="submit" class="btn primary" id="codeSend">分享</button></div>
   </form>
+</div>
+<div class="overlay" id="codeInfo" hidden role="dialog" aria-modal="true" aria-labelledby="codeInfoTitle">
+  <div class="modal fb-modal code-info">
+    <div id="codeInfoBox"></div>
+    <div class="fb-acts"><button type="button" class="btn ghost" id="codeInfoClose">關掉</button></div>
+  </div>
 </div>
 <div class="overlay" id="myFbDlg" hidden role="dialog" aria-modal="true" aria-labelledby="myFbTitle">
   <div class="modal fb-modal">
@@ -2184,12 +2196,14 @@ function render(){
   const sig = JSON.stringify([[...state.cats], [...state.slots], [...state.price], state.brand, state.when, state.date, state.county, state.favOnly, state.onlyNew, state.works, state.q, state.sort]);
   if (sig !== LIST_SIG) { LIST_SIG = sig; LIST_LIMIT = LIST_STEP; }
   const shownRows = rows.slice(0, LIST_LIMIT), left = rows.length - shownRows.length;
-  $('#list').innerHTML = rows.length ? withPromo(withBreaks(shownRows.map(([, o, p, near]) => card(o, p, near)), shownRows)).join('') +
+  const codeTop = codeHitsHtml();
+  $('#list').innerHTML = codeTop + (rows.length ? withPromo(withBreaks(shownRows.map(([, o, p, near]) => card(o, p, near)), shownRows)).join('') +
       (left > 0 ? `<div class="more-row" id="moreRow"><button class="btn" type="button" id="moreBtn">再看 ${Math.min(left, LIST_STEP)} 個（還有 ${left} 個）</button></div>` : endHtml(today))
     : state.favOnly
       ? (favAll ? `<div class="empty">收藏的 ${favAll} 個都不符合上面的條件。<br><button class="chip" id="resetKeepFav">清掉條件，看全部收藏</button></div>`
         : `<div class="empty">還沒有收藏。<br>看到喜歡的優惠，按卡片右上角的 ♡ 就會收進來。<br><button class="chip" id="favExit">看全部優惠</button></div>`)
-      : `<div class="empty">沒有符合的優惠。<br>少選幾個條件試試看。<br><button class="chip" id="resetAll">清除全部條件</button></div>`;
+      : codeTop ? `<div class="empty">上面是找到的折扣碼，沒有其他符合的優惠。<br><button class="chip" id="resetAll">清除全部條件</button></div>`
+      : `<div class="empty">沒有符合的優惠。<br>少選幾個條件試試看。<br><button class="chip" id="resetAll">清除全部條件</button></div>`);
   $('#county').classList.toggle('on', !!state.county);
   renderActiveF();
   syncDateUI();
@@ -2424,26 +2438,77 @@ function codesHtml(){
   const today = todayTW();
   const live = CODES.filter(c => !c.ends_at || c.ends_at >= today);
   const list = live.filter(c => c.kind !== 'referral'), refs = live.filter(c => c.kind === 'referral');
-  const lastHtml = c => {
-    const u = c.last_up || '', d = c.last_down || '';
-    if (!u && !d) return '<small class="cc-last">還沒有人回報</small>';
-    return u >= d ? `<small class="cc-last ok">最近回報：還能用・${esc(ago(u))}</small>` : `<small class="cc-last bad">最近回報：不能用了・${esc(ago(d))}</small>`;
-  };
-  const card = c => { const my = CODE_VOTED[c.id];
+  const card = codeCard;
+  return codesSecHtml(list, refs, card);
+}
+function codeLastHtml(c){
+  const u = c.last_up || '', d = c.last_down || '';
+  if (!u && !d) return '<small class="cc-last">還沒有人回報</small>';
+  return u >= d ? `<small class="cc-last ok">最近回報：還能用・${esc(ago(u))}</small>` : `<small class="cc-last bad">最近回報：不能用了・${esc(ago(d))}</small>`;
+}
+/* 官方「全部優惠代碼」頁（2026-12-02：肯德基代碼網站要好找）。只放查證過的官方網址 */
+const OFFICIAL_CODE_PAGES = {'肯德基': ['https://www.kfcclub.com.tw/coupon', '肯德基官網・全部優惠代碼']};
+const officialOf = b => OFFICIAL_CODE_PAGES[b] || OFFICIAL_CODE_PAGES[brandKey({brand: b})] || null;
+function codeCard(c){ const my = CODE_VOTED[c.id], off = officialOf(c.brand);
     return `<div class="code-card" data-cid="${esc(c.id)}">
-      <div class="cc-top"><span class="bav" aria-hidden="true">${esc(brandIni({brand: c.brand}))}</span><b>${esc(c.brand)}</b>${c.kind === 'referral' ? '<span class="cc-ch ref">推薦碼</span>' : c.channel ? `<span class="cc-ch">${esc(c.channel)}</span>` : ''}</div>
+      <button class="cc-top cc-open" type="button" data-copen="${esc(c.id)}" aria-label="看 ${esc(c.brand)} 這個代碼的詳細"><span class="bav" aria-hidden="true">${esc(brandIni({brand: c.brand}))}</span><b>${esc(c.brand)}</b>${c.kind === 'referral' ? '<span class="cc-ch ref">推薦碼</span>' : c.channel ? `<span class="cc-ch">${esc(c.channel)}</span>` : ''}<span class="cc-more" aria-hidden="true">›</span></button>
       <div class="cc-what">${esc(c.what)}</div>${c.kind === 'referral' && c.owner ? `<small class="cc-own">${esc(c.owner)}的推薦碼</small>` : ''}
       <button class="cc-code" type="button" data-copy="${esc(c.id)}" aria-label="複製代碼 ${esc(c.code)}"><span>${esc(c.code)}</span><span class="cc-cp">複製</span></button>
       <div class="cc-foot"><small>${c.ends_at ? `${md(c.ends_at)} 到期` : '沒寫到期日'}</small>
         <button class="cf" type="button" data-cvote="up" aria-pressed="${my === 'up'}" title="用過了，還能用">👍${c.up ? ' ' + c.up : ''}</button>
         <button class="cf" type="button" data-cvote="down" aria-pressed="${my === 'down'}" title="不能用了">👎${c.down ? ' ' + c.down : ''}</button></div>
-      ${lastHtml(c)}
-    </div>`; };
+      ${codeLastHtml(c)}
+      ${off ? `<a class="cc-off" href="${esc(off[0])}" target="_blank" rel="noopener" data-coff>🔗 ${esc(off[1])} ›</a>` : ''}
+    </div>`; }
+function codesSecHtml(list, refs, card){
   return `<div class="sec"><h2>${ICO.tag}大家分享的折扣碼</h2><button class="sec-n linkish2" type="button" data-code-new>＋ 分享代碼</button></div>
     <div class="rail">${list.map(card).join('')}<button class="code-card cc-new" type="button" data-code-new><b>＋ 分享折扣碼</b>
       <span>肯德基代碼、外送新戶碼、App 優惠碼…<br>看過才公開，大家都能用</span></button></div>` +
     (refs.length ? `<div class="sec"><h2>${ICO.tag}推薦碼</h2><span class="sec-n">用了之後，推薦碼的主人也會拿到回饋</span></div>
     <div class="rail">${refs.map(card).join('')}</div>` : '');
+}
+/* 搜尋、店家頁也看得到折扣碼（2026-12-02：搜「肯德基」找不到代碼） */
+function codeHits(){
+  if (!LIVE || !CODES.length || (!state.q && !state.brand)) return [];
+  const today = todayTW(), q = state.q ? norm(state.q) : '';
+  return CODES.filter(c => (!c.ends_at || c.ends_at >= today) &&
+    (state.brand ? (c.brand === state.brand || brandKey({brand: c.brand}) === state.brand) : true) &&
+    (!q || norm([c.brand, brandKey({brand: c.brand}), c.what, c.code, c.owner || ''].join(' ')).includes(q)));
+}
+function codeHitsHtml(){
+  if (!LIVE || (!state.q && !state.brand)) return '';
+  const hits = codeHits();
+  const off = state.brand ? officialOf(state.brand)
+    : hits.length && hits.every(c => c.brand === hits[0].brand) ? officialOf(hits[0].brand)
+    : Object.keys(OFFICIAL_CODE_PAGES).includes(String(state.q).trim()) ? officialOf(String(state.q).trim()) : null;
+  if (!hits.length && !off) return '';
+  return `<div class="code-hits"><div class="sec"><h2>${ICO.tag}${hits.length ? `折扣碼 ${hits.length} 個` : '折扣碼'}</h2>${off ? `<a class="sec-n linkish2" href="${esc(off[0])}" target="_blank" rel="noopener" data-coff>🔗 ${esc(off[1])} ›</a>` : ''}</div>
+    ${hits.length ? `<div class="rail">${hits.map(codeCard).join('')}</div>` : ''}</div>`;
+}
+function openCodeInfo(id){
+  const c = CODES.find(x => String(x.id) === String(id)); if (!c) return;
+  const off = officialOf(c.brand), bk = brandKey({brand: c.brand}), n = brandCount(bk);
+  let host = ''; try { host = c.source_url ? new URL(c.source_url).hostname.replace(/^www\./, '') : ''; } catch {}
+  $('#codeInfoBox').innerHTML = `<div class="cc-top"><span class="bav big" aria-hidden="true">${esc(brandIni({brand: c.brand}))}</span><div><h2 id="codeInfoTitle">${esc(c.brand)}</h2><small>${c.kind === 'referral' ? '推薦碼' : '折扣碼'}${c.channel ? '・' + esc(c.channel) : ''}${c.ends_at ? `・${md(c.ends_at)} 到期` : ''}</small></div></div>
+    <p class="ci-what">${esc(c.what)}</p>${c.kind === 'referral' && c.owner ? `<small class="cc-own">${esc(c.owner)}的推薦碼</small>` : ''}
+    <button class="cc-code" type="button" data-copy="${esc(c.id)}" aria-label="複製代碼 ${esc(c.code)}"><span>${esc(c.code)}</span><span class="cc-cp">複製</span></button>
+    ${codeLastHtml(c)}
+    <div class="ci-links">
+      ${off ? `<a class="btn" href="${esc(off[0])}" target="_blank" rel="noopener" data-coff>🔗 ${esc(off[1])}</a>` : ''}
+      ${c.source_url ? `<a class="btn ghost" href="${esc(c.source_url)}" target="_blank" rel="noopener" data-csrc>📰 代碼出處${host ? `（${esc(host)}）` : ''}</a>` : ''}
+      ${n ? `<button class="btn ghost" type="button" data-cbrand="${esc(bk)}">🏪 看${esc(bk)}的 ${n} 個優惠</button>` : ''}
+    </div>`;
+  $('#codeInfo').hidden = false;
+  track('btn:code_open');
+}
+function codeClick(e){
+  const cp = e.target.closest('[data-copy]'); if (cp) { copyCode(cp.dataset.copy); return true; }
+  const cv = e.target.closest('[data-cvote]'); if (cv) { codeVote(cv.closest('[data-cid]').dataset.cid, cv.dataset.cvote); return true; }
+  const co = e.target.closest('[data-copen]'); if (co) { openCodeInfo(co.dataset.copen); return true; }
+  if (e.target.closest('[data-coff]')) { track('btn:code_official'); return true; }
+  if (e.target.closest('[data-csrc]')) { track('btn:code_source'); return true; }
+  const cb = e.target.closest('[data-cbrand]'); if (cb) { $('#codeInfo').hidden = true; setBrand(cb.dataset.cbrand); return true; }
+  return false;
 }
 async function copyCode(id){
   const c = CODES.find(x => String(x.id) === String(id)); if (!c) return;
@@ -3018,6 +3083,7 @@ function initFilters(){
   });
   // 收藏、清除條件：卡片會重畫，所以掛在外層
   $('#list').addEventListener('click', e => {
+    if (codeClick(e)) return;
     const ir = e.target.closest('.inrail [data-open]'); if (ir) return showDetail(ir.dataset.open);
     const ip = e.target.closest('.inpick [data-pick], .list-end [data-pick]'); if (ip) return pickOne('list');
     if (e.target.closest('[data-endnext]')) {
@@ -3731,7 +3797,7 @@ function initDetail(){
     }
   });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#detailDlg').hidden) closeDetail(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheets(); $('#fbDlg').hidden = true; } });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheets(); $('#fbDlg').hidden = true; $('#codeInfo').hidden = true; } });
   $('#priceChips').addEventListener('click', e => {
     const b = e.target.closest('[data-price]'); if (!b) return;
     state.price.has(b.dataset.price) ? state.price.delete(b.dataset.price) : state.price.add(b.dataset.price);
@@ -3776,12 +3842,12 @@ function initDetail(){
     if (scrollY > innerHeight * 3 && Date.now() - t0 > 20000) { removeEventListener('scroll', askOnScroll); setTimeout(maybeAskInstall, 800); }
   }, {passive: true});
   $('#rails').addEventListener('click', e => {
-    const cp = e.target.closest('[data-copy]'); if (cp) return copyCode(cp.dataset.copy);
-    const cv = e.target.closest('[data-cvote]'); if (cv) return codeVote(cv.closest('[data-cid]').dataset.cid, cv.dataset.cvote);
+    if (codeClick(e)) return;
     if (e.target.closest('[data-code-new]')) return openCodeForm();
     const b = e.target.closest('[data-open]'); if (b) showDetail(b.dataset.open);
   });
   $('#codeCancel').addEventListener('click', () => { $('#codeDlg').hidden = true; });
+  $('#codeInfo').addEventListener('click', e => { if (e.target.id === 'codeInfo' || e.target.closest('#codeInfoClose')) { $('#codeInfo').hidden = true; return; } codeClick(e); });
   $('#codeForm').addEventListener('change', e => { if (e.target.name === 'cKind') $('#cOwnerRow').hidden = e.target.value !== 'referral'; });
   $('#codeDlg').addEventListener('click', e => { if (e.target.id === 'codeDlg') $('#codeDlg').hidden = true; });
   $('#codeForm').addEventListener('submit', e => { e.preventDefault(); sendCode(); });
