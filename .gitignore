@@ -27,5 +27,8 @@ preview-map.jpg
 # wrangler 本機開發的資料（本機 D1 等）
 .wrangler/
 
+# rag/ 的 embedding 模型與向量快取（可重建）
+rag/.cache/
+
 # 分享預覽圖的中文字型（deploy.yml 下載，crawler/share_cards.py 用）
 .fonts/

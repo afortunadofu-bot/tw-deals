@@ -1,0 +1,5 @@
+anthropic>=2.4
+mcp>=2.3
+# optional: dense retrieval (local embeddings, no API key). Without these, retrieval falls back to BM25.
+fastembed>=0.7
+numpy>=2.0
