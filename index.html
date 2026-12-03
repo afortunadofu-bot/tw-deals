@@ -81,7 +81,7 @@ header p{margin:2px 0 0;color:var(--muted);font-size:13px}
 .search::after{content:"";position:absolute;left:27px;top:27px;width:7px;height:2px;background:var(--muted);transform:rotate(45deg)}
 .frow{display:flex;align-items:center;gap:10px;padding:6px 0}
 .frow + .frow{border-top:1px dashed var(--line)}
-.flabel{flex:none;width:52px;font-size:13px;font-weight:700;color:var(--muted)}
+.flabel{flex:none;width:58px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
 .chip{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);
   cursor:pointer;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;position:relative}
@@ -98,7 +98,7 @@ select.chip.on{background-color:var(--sel);color:var(--sel-ink);border-color:var
 @media (max-width:600px){
   .filters{padding:12px}
   .frow{gap:8px}
-  .flabel{width:44px;font-size:12.5px}
+  .flabel{width:54px;font-size:12.5px}
   .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
   .chips.wrap{flex-wrap:wrap;overflow:visible}   /* 「其他」那行的按鈕滑出去就沒人看得到，寧可換行 */
@@ -181,6 +181,14 @@ header .titles{flex:1;min-width:0}
   width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:15px}
 .field textarea{height:72px;padding:10px 12px;resize:vertical}
 .pair{display:flex;gap:8px;align-items:center}
+.field .chips{flex-wrap:wrap;gap:6px}
+.field .chips .chip{height:34px;font-size:13.5px;padding:0 12px}
+.reg-chips{max-height:132px;overflow:auto;padding:2px 0}
+.field.hl{background:var(--soft);border-radius:12px;padding:8px 10px;margin-left:-10px;margin-right:-10px}
+.field .req{font-weight:700;color:var(--brand)}
+.map-chk{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--brand)}
+.d-venue{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px}
+.d-venue-a{display:flex;gap:12px;align-items:center;font-weight:700}
 .pair > *{flex:1;min-width:0}
 .pair > span{flex:none;color:var(--muted)}
 .checks{display:flex;flex-wrap:wrap;gap:6px}
@@ -247,14 +255,17 @@ header .titles{flex:1;min-width:0}
 .bar-acts{display:flex;gap:6px}
 /* 卡片下面一排：還能用嗎、有錯／結束了。要讓人一眼看到可以回報（2026-11-11 使用者：提議修改、刪除要明顯一點） */
 .card{cursor:pointer}
-.card-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+/* 2026-11-13 使用者：卡片縮小，一個畫面多看幾張 → 跟地點、資料來源擠同一行，按鈕只留圖示＋人數 */
+.card-bot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+.card-bot .meta{flex:1 1 120px;min-width:0;margin:0;padding:0;border:0}
+.card-foot{display:flex;gap:5px;margin-left:auto;flex:none}
 .cf{height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);
   font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .cf b{font-weight:600;color:var(--muted)}
 .cf[aria-pressed="true"]{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
 .cf[aria-pressed="true"] b{color:var(--sel-ink)}
 /* 有錯／結束了：同一行放得下就把剩下的空間撐滿，放不下就自己一整行，不會歪一邊 */
-.cf.fix{flex:1 0 auto;justify-content:center;border-color:var(--hot);color:var(--hot)}
+.cf.fix{justify-content:center;border-color:var(--hot);color:var(--hot)}
 .when-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cd{font-size:12.5px;font-weight:700;color:#fff;background:var(--hot);border-radius:999px;padding:1px 8px;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.75}}
@@ -478,7 +489,15 @@ html.sheet-filters,html.sheet-me{overflow:hidden}
 .sec h2{margin:0;font-size:18px;font-weight:900;display:flex;align-items:center;gap:6px}
 .sec h2 .ic{width:19px;height:19px}
 .sec .sec-n{font-size:13px;color:var(--muted)}
-.rail{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory}
+.rail{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:16px}
+.rail::after,.now-row::after{content:"";flex:0 0 6px}
+.inrail{grid-column:1/-1;margin:4px 0 6px;min-width:0}
+.inrail .sec{margin-top:6px}
+.inpick,.list-end{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;text-align:center;
+  background:var(--soft);border-radius:18px;padding:16px;margin:4px 0}
+.inpick b,.list-end b{width:100%;font-size:16px}
+.inpick span,.list-end span{width:100%;color:var(--muted);font-size:13.5px;margin-bottom:4px}
+.list-end{margin-top:14px;padding:22px 16px}
 .rail::-webkit-scrollbar{display:none}
 .mini{flex:none;width:156px;scroll-snap-align:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
   display:flex;flex-direction:column;gap:6px;cursor:pointer;font:inherit;color:inherit}
@@ -524,6 +543,12 @@ html.reviewing .tabbar,html.reviewing .hello,html.reviewing .home-top,html.revie
   font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .quick button:hover{border-color:var(--brand)}
 .quick .qa-coffee{background:#fff8e1;border-color:#f2c94c;color:#7a4b00}
+.quick .qa-post{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:800;box-shadow:0 3px 10px rgba(233,90,54,.28)}
+.quick .qa-post:hover{filter:brightness(1.06);border-color:var(--brand)}
+.quick .qa-fb{border-color:var(--brand);color:var(--brand);font-weight:700}
+.upd-line{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-size:13.5px}
+.upd-line:hover{border-color:var(--brand)}.upd-new{flex:none;font-weight:800;color:var(--brand)}
+.upd-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.upd-go{flex:none;color:var(--muted);font-size:12.5px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .quick .qa-coffee{background:#3a2e10;border-color:#7a5a12;color:#ffd166}}
 :root[data-theme="dark"] .quick .qa-coffee{background:#3a2e10;border-color:#7a5a12;color:#ffd166}
 /* QA 2026-11-11：提示訊息被底部那排蓋住 → 往上移 */
@@ -533,7 +558,7 @@ html.reviewing .toast{bottom:24px}
 .share,.fav{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 .fav{margin:-8px -10px -8px 0}
 .share{margin:-8px 0}
-.card-foot .cf{height:36px}
+.card-foot .cf{height:34px;padding:0 10px;min-width:40px;justify-content:center}
 /* 清單上的說明最多兩行，完整的在詳細頁 */
 .card .detail{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* 上面的提示一次只出現一條：收藏快結束 ＞ 新上架 ＞ 加到主畫面 */
@@ -544,6 +569,24 @@ html.reviewing .toast{bottom:24px}
 .toast:not([hidden]){display:flex;align-items:center;gap:12px}
 .toast-undo{border:0;background:none;color:#ffb199;font:inherit;font-weight:800;cursor:pointer;padding:4px 6px;text-decoration:underline;text-underline-offset:3px}
 .confirm-modal{text-align:left;max-width:380px}
+.dice-dlg{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(20,14,10,.45);backdrop-filter:blur(3px)}
+.dice-dlg[hidden]{display:none}
+.dice-box{background:var(--card);color:var(--ink);border-radius:24px;padding:26px 28px 22px;width:min(300px,84vw);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:dicePop .25s ease-out}
+.dice{width:64px;height:64px;margin:0 auto;border-radius:16px;background:var(--brand);position:relative;animation:diceRoll .5s linear infinite;box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)}
+.dice i{position:absolute;width:11px;height:11px;border-radius:50%;background:#fff}
+.dice i:nth-child(1){left:12px;top:12px}.dice i:nth-child(2){right:12px;top:12px}.dice i:nth-child(3){left:26.5px;top:26.5px}
+.dice i:nth-child(4){left:12px;bottom:12px}.dice i:nth-child(5){right:12px;bottom:12px}
+.dice-t{margin:14px 0 6px;color:var(--muted);font-size:14px}
+.dice-name{min-height:58px;display:grid;gap:2px;align-content:center}
+.dice-name b{font-size:15px}
+.dice-name span{font-size:22px;font-weight:900;color:var(--brand)}
+.dice-dlg.land .dice{animation:diceLand .35s ease-out forwards}
+.dice-dlg.land .dice-name{animation:dicePop .3s ease-out}
+.dice-dlg.land .dice-t{visibility:hidden}
+@keyframes diceRoll{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-8px)}50%{transform:rotate(180deg) translateY(0)}75%{transform:rotate(270deg) translateY(-8px)}100%{transform:rotate(360deg) translateY(0)}}
+@keyframes diceLand{0%{transform:scale(1.25) rotate(-12deg)}60%{transform:scale(.92) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes dicePop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.dice,.dice-dlg.land .dice{animation:none}}
 .confirm-modal h2{text-align:left;margin:0 0 6px}
 .confirm-modal p{color:var(--muted);font-size:14.5px;margin:0 0 12px}
 .btn.danger{background:#d9381e;border-color:#d9381e;color:#fff}
@@ -567,7 +610,10 @@ html.reviewing .toast{bottom:24px}
 .ml-b span{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ml-b small{color:var(--muted);font-size:12px}
 .ml-nav{flex:none;font-size:13px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink)}
-.brand-link{all:unset;cursor:pointer;font-weight:600;color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.brand-link{all:unset;cursor:pointer;font-weight:600;color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;
+  padding:6px 4px;margin:-6px -4px}
+.meta a{display:inline-block;padding:7px 0;margin:-7px 0}
+.sec .sec-n.linkish2,.sec a.sec-n{padding:8px 0 8px 8px;margin:-8px 0}
 .brand-link:hover,.brand-link:focus-visible{color:var(--brand);text-decoration-color:var(--brand)}
 .brand-head{margin:14px 0 6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
 .bh-top{display:flex;align-items:center;gap:12px}
@@ -579,19 +625,27 @@ html.reviewing .toast{bottom:24px}
 .totals{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .totals b{color:var(--brand)}
 .detail-modal .d-brandall{width:100%;justify-content:center;height:42px;margin:6px 0;font-weight:700}
-.now-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+.now-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:16px}
 .now-row::-webkit-scrollbar{display:none}
-.now-chip{flex:none;display:flex;flex-direction:column;gap:1px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);
-  border-left:4px solid var(--brand);border-radius:12px;padding:8px 12px;font-size:12.5px;min-width:130px}
-.now-chip b{font-size:15px}
-.now-chip span{color:var(--brand);font-weight:700}
+.now-chip{text-decoration:none}
+.now-chip .now-lbl{align-self:flex-start;font-size:12px;font-weight:800;color:#1f7a3f;background:#e3f5e9;border-radius:999px;padding:2px 8px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .now-chip .now-lbl{color:#8fe0aa;background:#173322}}
+:root[data-theme="dark"] .now-chip .now-lbl{color:#8fe0aa;background:#173322}
+.now-chip .now-lbl.soon{color:var(--muted);background:var(--soft)}
 .now-dot{width:9px;height:9px;border-radius:50%;background:var(--brand);display:inline-block;animation:blink 1.6s infinite}
 .sec a.sec-n{text-decoration:none}
+.cc-own{color:var(--muted);font-size:12.5px;margin-top:-4px}
 .code-card{flex:none;width:230px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
   display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit}
 .cc-top{display:flex;align-items:center;gap:8px;min-width:0}
 .cc-top .bav{width:30px;height:30px;font-size:10px}
 .cc-ch{margin-left:auto;font-size:11.5px;color:var(--muted);background:var(--soft);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.cc-open{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;width:100%}
+.cc-more{margin-left:auto;color:var(--muted);font-size:18px;line-height:1}.cc-ch+.cc-more{margin-left:6px}
+.cc-off{font-size:12.5px;font-weight:700;color:var(--brand);text-decoration:none}
+.code-hits{margin-bottom:8px}.code-info .cc-top{gap:10px}.code-info h2{margin:0;font-size:18px}.code-info small{color:var(--muted)}
+.ci-what{margin:10px 0;font-size:15px;line-height:1.5}.code-info .cc-code{margin:6px 0}
+.ci-links{display:flex;flex-direction:column;gap:8px;margin-top:12px}.ci-links .btn{text-align:center;text-decoration:none}
 .cc-what{font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
 .cc-code{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:1.5px dashed var(--brand);background:var(--hot-soft);
   color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit}
@@ -629,6 +683,9 @@ html.reviewing .toast{bottom:24px}
 .tick-in.run{animation:tick var(--dur,4s) linear 1.2s 1 forwards}
 @keyframes tick{to{transform:translateX(var(--dist,0))}}
 .fago{color:var(--muted)}
+.fk.fk-hot{background:#fff0e0;color:#b4500a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fk.fk-hot{background:#3a2410;color:#ffb27a}}
+:root[data-theme="dark"] .fk.fk-hot{background:#3a2410;color:#ffb27a}
 .fgo{flex:none;color:var(--muted);font-size:18px}
 @media (prefers-reduced-motion:reduce){.tick{white-space:normal;mask-image:none}.tick-in.run{animation:none}}
 /* 推薦：品牌圓、優惠大字 */
@@ -636,6 +693,12 @@ html.reviewing .toast{bottom:24px}
 .rel-b{min-width:0;display:grid;gap:1px}
 .rel-d{font-size:14px;font-weight:900;color:var(--brand)}
 .detail-modal .rel .bav{width:34px;height:34px;font-size:10.5px}
+/* 每一格一樣高：同一排撐滿、標題最多兩行、下面那行一行就好 */
+.detail-modal .d-rel{grid-auto-rows:1fr}
+.detail-modal .d-rel > li{display:flex;min-width:0}
+.detail-modal .rel{height:100%;min-height:86px}
+.rel-b b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.rel-b small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:560px){.detail-modal .d-rel{grid-template-columns:1fr 1fr}}
 /* 電腦版：底部那排變浮在下面的膠囊；面板改在畫面中間 */
 @media (min-width:900px){
@@ -704,10 +767,12 @@ html.reviewing .toast{bottom:24px}
   </header>
   <section class="hello" id="hello" aria-live="polite"><div class="hello-d" id="helloDate"></div><div class="hello-t">今天有 <b id="todayN">0</b> 個好康</div></section>
   <div class="quick" id="quickActs" role="group" aria-label="常用">
-    <button type="button" data-qa="submit">＋ 投稿優惠</button>
+    <button type="button" data-qa="submit" class="qa-post">＋ 投稿優惠</button>
     <button type="button" data-qa="code">🏷 分享折扣碼</button>
+    <button type="button" data-qa="feedback" class="qa-fb" aria-label="回報問題、給建議">💬 回報問題</button>
     <button type="button" data-qa="coffee" class="qa-coffee">☕ 請我喝咖啡</button>
   </div>
+  <a class="upd-line" id="updLine" href="/updates"><span class="upd-new">🆕 最近更新</span><span class="upd-t">折扣碼點得進去、搜店名也找得到代碼</span><span class="upd-go">更新紀錄 →</span></a>
   <div id="modeBanner" class="banner" role="status"></div>
   <div class="live" id="liveBar" hidden><span id="liveNow"></span><div class="feed" id="liveFeed" aria-live="off"></div></div>
   <div class="banner newbar" id="newBar" hidden></div>
@@ -719,7 +784,7 @@ html.reviewing .toast{bottom:24px}
       <div class="search"><input type="search" id="q" placeholder="搜尋店名或想吃的，例如：拿鐵" aria-label="搜尋"></div>
       <button class="filter-btn" id="filterBtn" type="button" aria-haspopup="dialog" aria-controls="filterSheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>篩選</span><b id="filterN" hidden></b></button>
     </div>
-    <div class="chips cat-row" id="catChips" role="group" aria-label="吃什麼"></div>
+    <div class="chips cat-row" id="catChips" role="group" aria-label="類型"></div>
     <p class="fhint" id="catHint">可以選好幾個</p>
   </div>
 
@@ -774,6 +839,7 @@ html.reviewing .toast{bottom:24px}
     <div class="count" id="count" aria-live="polite"></div>
     <div class="tools">
       <select class="chip" id="sort" aria-label="排序">
+        <option value="foryou">為你推薦</option>
         <option value="ending">快結束的先</option>
         <option value="near">離我最近</option>
         <option value="newest">剛開始的先</option>
@@ -800,6 +866,8 @@ html.reviewing .toast{bottom:24px}
       <h2>管理優惠</h2>
       <button class="btn" id="asUserBtn" title="暫時用一般登入使用者看到的畫面看網站">👀 看使用者畫面</button>
       <button class="btn" id="asGuestBtn" title="暫時用沒登入的人看到的畫面看網站（不會真的登出）">🙈 看沒登入的畫面</button>
+      <a class="btn" id="postLink" href="/post.html" target="_blank" rel="noopener" title="今天的好康整理圖＋貼文文字，發 Threads 用"
+        style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">📣 今天的貼文</a>
     </div>
     <div class="crawl-auto" id="crawlAuto"></div>
     <div class="rv-tabs" role="tablist" aria-label="優惠狀態">
@@ -884,6 +952,9 @@ html.reviewing .toast{bottom:24px}
   <div class="sheet-head"><b>我的</b><button class="x" id="meClose" type="button" aria-label="關掉">×</button></div>
   <div id="meBody"></div>
 </section>
+<div class="dice-dlg" id="diceDlg" hidden role="status" aria-live="polite">
+  <div class="dice-box"><div class="dice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p class="dice-t">幫你抽一個…</p><div class="dice-name" id="diceName"></div></div>
+</div>
 <div class="overlay" id="confirmDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
   <div class="modal confirm-modal">
     <h2 id="confirmTitle">確定嗎？</h2>
@@ -905,11 +976,12 @@ html.reviewing .toast{bottom:24px}
 <div class="overlay" id="codeDlg" hidden role="dialog" aria-modal="true" aria-labelledby="codeTitle">
   <form class="modal fb-modal" id="codeForm" novalidate>
     <h2 id="codeTitle">分享折扣碼</h2>
-    <p class="fb-sub">肯德基優惠代碼、外送平台的活動碼這種大家都能用的，或你自己的推薦碼都可以。個人推薦碼會另外列、標清楚，一家放一個。管理員看過就會公開。</p>
+    <p class="fb-sub">肯德基優惠代碼、外送平台的活動碼這種大家都能用的，或推薦碼（你自己的、網紅或 KOL 分享的都可以）。推薦碼會另外列、標清楚。管理員看過就會公開。</p>
     <div class="checks" role="radiogroup" aria-label="代碼種類">
       <label><input type="radio" name="cKind" value="public" checked> 大家都能用的代碼</label>
-      <label><input type="radio" name="cKind" value="referral"> 我的個人推薦碼</label>
+      <label><input type="radio" name="cKind" value="referral"> 推薦碼（某個人的）</label>
     </div>
+    <label class="fb-l" id="cOwnerRow" hidden>這是誰的推薦碼（可以不填）<input id="cOwner" maxlength="30" placeholder="例如：我自己、某某 YouTuber、某 IG 帳號"></label>
     <label class="fb-l">店名／平台<input id="cBrand" maxlength="30" placeholder="例如：肯德基、foodpanda"></label>
     <label class="fb-l">代碼<input id="cCode" maxlength="40" placeholder="例如：26851" autocomplete="off" autocapitalize="characters"></label>
     <label class="fb-l">可以拿到什麼<input id="cWhat" maxlength="80" placeholder="例如：炸雞兩塊＋薯餅＋綠茶 100 元"></label>
@@ -919,6 +991,12 @@ html.reviewing .toast{bottom:24px}
     <p class="form-msg" id="codeErr" role="alert"></p>
     <div class="fb-acts"><button type="button" class="btn ghost" id="codeCancel">算了</button><button type="submit" class="btn primary" id="codeSend">分享</button></div>
   </form>
+</div>
+<div class="overlay" id="codeInfo" hidden role="dialog" aria-modal="true" aria-labelledby="codeInfoTitle">
+  <div class="modal fb-modal code-info">
+    <div id="codeInfoBox"></div>
+    <div class="fb-acts"><button type="button" class="btn ghost" id="codeInfoClose">關掉</button></div>
+  </div>
 </div>
 <div class="overlay" id="myFbDlg" hidden role="dialog" aria-modal="true" aria-labelledby="myFbTitle">
   <div class="modal fb-modal">
@@ -998,6 +1076,13 @@ html.reviewing .toast{bottom:24px}
     <p style="text-align:center" id="submitIntro">看到這裡沒有的優惠？填一下，審核過就會出現。</p>
     <div class="demo-note" id="submitDemo" hidden>示範模式：可以填看看，但不會真的送出。</div>
     <div class="mine" id="mySubs" hidden></div>
+    <div class="field"><span class="lbl">要投稿什麼</span><div class="chips sub-what" id="fWhat" role="group" aria-label="要投稿什麼">
+      <button type="button" class="chip" data-what="deal" aria-pressed="true">一般優惠</button>
+      <button type="button" class="chip" data-what="sale" aria-pressed="false">特賣會、展覽</button>
+      <button type="button" class="chip" data-what="gift" aria-pressed="false">免費贈品、小樣</button>
+      <button type="button" class="chip" data-what="weekly" aria-pressed="false">每週固定</button>
+      <button type="button" class="chip" data-what="code" aria-pressed="false">折扣碼、推薦碼</button>
+    </div></div>
     <div class="field"><label for="fBrand">店名</label><input type="text" id="fBrand" list="brandList" maxlength="40" placeholder="例如：全家" autocomplete="off"><datalist id="brandList"></datalist></div>
     <div class="field"><label for="fKind">類型</label><select id="fKind"></select></div>
     <div class="field"><label for="fTitle">優惠是什麼</label><input type="text" id="fTitle" maxlength="80" placeholder="例如：大杯拿鐵第二杯半價"></div>
@@ -1005,7 +1090,12 @@ html.reviewing .toast{bottom:24px}
     <div class="field"><label for="fDetail">條件、限制 <span class="opt">（選填）</span></label><textarea id="fDetail" maxlength="300" placeholder="例如：限門市、外送不適用"></textarea></div>
     <div class="field"><span class="lbl">哪幾天</span><div class="pair"><input type="date" id="fStart" aria-label="開始日"><span>到</span><input type="date" id="fEnd" aria-label="結束日"></div></div>
     <div class="field"><span class="lbl">幾點能用 <span class="opt">（全天都能用就不用填）</span></span><div class="pair"><input type="time" id="fFrom" aria-label="幾點開始"><span>到</span><input type="time" id="fTo" aria-label="幾點結束"></div></div>
-    <div class="field"><label for="fRegion">哪裡</label><select id="fRegion"></select></div>
+    <div class="field" id="fWeekWrap"><span class="lbl">每週幾才有 <span class="opt">（不是每週固定的就不用選）</span></span>
+      <div class="chips wd-chips" id="fWeek" role="group" aria-label="每週幾"></div></div>
+    <div class="field" id="fVenueWrap"><label for="fVenue" id="fVenueLbl">地點 <span class="opt">（選填，只有一個地點的才填）</span></label>
+      <input type="text" id="fVenue" maxlength="120" placeholder="場地名稱＋地址，例如：台北世貿一館（台北市信義路五段 5 號）" autocomplete="off">
+      <a class="map-chk" id="fVenueMap" href="https://www.google.com/maps" target="_blank" rel="noopener" hidden>📍 在 Google 地圖確認位置 ↗</a></div>
+    <div class="field"><span class="lbl">哪裡 <span class="opt">（可以選好幾個）</span></span><div class="chips reg-chips" id="fRegion" role="group" aria-label="哪裡"></div></div>
     <div class="field"><label for="fPay">付款限制 <span class="opt">（選填）</span></label><input type="text" id="fPay" maxlength="40" placeholder="例如：限 LINE Pay"></div>
     <div class="field"><label for="fMember">要加會員嗎 <span class="opt">（選填）</span></label><input type="text" id="fMember" maxlength="40" placeholder="例如：要下載品牌 App"></div>
     <div class="field"><label for="fUrl">在哪裡看到的 <span class="opt">（選填，貼網址）</span></label><input type="url" id="fUrl" maxlength="500" placeholder="https://（官網、FB、IG、PTT、Dcard 都可以）"></div>
@@ -1022,17 +1112,19 @@ html.reviewing .toast{bottom:24px}
 <script>
 'use strict';
 /* 示範／離線資料，build.py 會把 offers.json 換算好日期塞進來 */
-const SEED = {"meta":{"demo":true,"note":"示範資料：品牌和優惠都是虛構的，只用來展示畫面跟篩選。日期寫成「距離 build 那天幾天」（startOffset / endOffset），build.py 換算成真的日期，示範資料才不會放一陣子就全部過期。null 表示沒有開始日／結束日。 mealSlots 空陣列＝不限時段。 stores 是虛構店名放在真實地點附近，只用來展示地圖和離我最近。","builtOn":"2026-11-12","preview":false},"offers":[{"id":"seed-1","brand":"示範咖啡","category":"咖啡","title":"大杯拿鐵第二杯半價","detail":"限門市現點，外送平台不適用。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-09","endsAt":"2026-11-12","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-2","brand":"示範咖啡","category":"咖啡","title":"週三美式咖啡買一送一","detail":"每週三全天。","dealType":"bogo","paymentReq":"","membership":"品牌 APP 會員","startsAt":"2026-11-02","endsAt":"2026-12-07","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-3","brand":"示範便利商店","category":"超商","title":"指定飲料任選 2 件 59 元","detail":"冷藏櫃貼有活動標示的品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-07","endsAt":"2026-11-15","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-4","brand":"示範便利商店","category":"超商","title":"行動支付滿 100 回饋 10 點","detail":"每人每天限回饋一次。","dealType":"points","paymentReq":"限示範 Pay","membership":"","startsAt":"2026-11-11","endsAt":"2026-11-18","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-5","brand":"示範超商","category":"超商","title":"御飯糰第二件 6 折","detail":"鮮食櫃全品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-17","endsAt":"2026-11-30","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-6","brand":"示範超商","category":"超商","title":"刷示範銀行信用卡滿 300 回饋 5%","detail":"回饋上限 100 元，次月入帳。","dealType":"card_cashback","paymentReq":"限示範銀行信用卡","membership":"","startsAt":"2026-10-23","endsAt":"2026-12-22","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-7","brand":"示範炸雞","category":"速食","title":"兩塊雞套餐 99 元","detail":"早上 10 點到下午 2 點。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-10","endsAt":"2026-11-24","regions":["台北市","新北市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast","lunch"],"timeFrom":"10:00","timeTo":"14:00"},{"id":"seed-8","brand":"示範手搖飲","category":"手搖飲","title":"滿 150 送珍珠鮮奶茶一杯","detail":"自備杯另折 5 元。","dealType":"spend_gift","paymentReq":"","membership":"LINE 官方帳號好友","startsAt":"2026-11-05","endsAt":"2026-11-13","regions":["台中市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":4,"mealSlots":["lunch","afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-9","brand":"示範拉麵","category":"日式","title":"加麵免費","detail":"常態優惠，店家沒有公布結束日。","dealType":"gift","paymentReq":"","membership":"","startsAt":null,"endsAt":null,"regions":["高雄市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-10","brand":"示範早午餐","category":"早餐早午餐","title":"平日早上 9 點前套餐 85 折","detail":"內用限定。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-10-13","endsAt":"2027-01-11","regions":["台南市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast"],"timeFrom":"07:00","timeTo":"09:00"},{"id":"seed-11","brand":"示範火鍋","category":"火鍋燒肉","title":"四人同行一人免費","detail":"需事先訂位，假日不適用。","dealType":"bogo","paymentReq":"","membership":"品牌會員","startsAt":"2026-11-14","endsAt":"2026-12-12","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-12","brand":"示範市集","category":"其他餐廳","title":"週末市集攤位消費滿 200 抽獎","detail":"單點活動，不是連鎖店。","dealType":"spend_gift","paymentReq":"","membership":"","startsAt":"2026-11-11","endsAt":"2026-11-16","regions":["台北市"],"venueName":"示範廣場","lat":25.0478,"lng":121.517,"sourceUrl":null,"sourceTier":2,"mealSlots":["afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-13","brand":"示範披薩","category":"速食","title":"外帶大披薩買一送一","detail":"這筆已經結束，畫面上不應該出現。","dealType":"bogo","paymentReq":"","membership":"","startsAt":"2026-10-23","endsAt":"2026-11-11","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-14","brand":"示範量販","category":"量販超市","title":"家庭號鮮乳第二件 6 折","detail":"限門市，數量有限。","dealType":"discount","paymentReq":"限 LINE Pay、街口支付","membership":"","startsAt":"2026-11-10","endsAt":"2026-11-21","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null}],"stores":[{"brand":"示範咖啡","name":"示範咖啡 台北車站店","county":"台北市","lat":25.0478,"lng":121.517},{"brand":"示範咖啡","name":"示範咖啡 信義店","county":"台北市","lat":25.033,"lng":121.5654},{"brand":"示範咖啡","name":"示範咖啡 台中車站店","county":"台中市","lat":24.137,"lng":120.686},{"brand":"示範咖啡","name":"示範咖啡 高雄車站店","county":"高雄市","lat":22.639,"lng":120.302},{"brand":"示範便利商店","name":"示範便利商店 忠孝店","county":"台北市","lat":25.0418,"lng":121.544},{"brand":"示範便利商店","name":"示範便利商店 板橋店","county":"新北市","lat":25.0143,"lng":121.4637},{"brand":"示範便利商店","name":"示範便利商店 台中公園店","county":"台中市","lat":24.144,"lng":120.683},{"brand":"示範便利商店","name":"示範便利商店 台南火車站店","county":"台南市","lat":22.997,"lng":120.212},{"brand":"示範超商","name":"示範超商 西門店","county":"台北市","lat":25.0421,"lng":121.5081},{"brand":"示範超商","name":"示範超商 中壢店","county":"桃園市","lat":24.9536,"lng":121.2256},{"brand":"示範超商","name":"示範超商 高雄夢時代店","county":"高雄市","lat":22.595,"lng":120.307},{"brand":"示範炸雞","name":"示範炸雞 公館店","county":"台北市","lat":25.0143,"lng":121.5338},{"brand":"示範炸雞","name":"示範炸雞 永和店","county":"新北市","lat":25.009,"lng":121.516},{"brand":"示範手搖飲","name":"示範手搖飲 一中店","county":"台中市","lat":24.15,"lng":120.685},{"brand":"示範手搖飲","name":"示範手搖飲 逢甲店","county":"台中市","lat":24.1789,"lng":120.6467},{"brand":"示範拉麵","name":"示範拉麵 新堀江店","county":"高雄市","lat":22.623,"lng":120.301},{"brand":"示範早午餐","name":"示範早午餐 赤崁店","county":"台南市","lat":22.9973,"lng":120.2027},{"brand":"示範火鍋","name":"示範火鍋 東區店","county":"台北市","lat":25.0418,"lng":121.5513},{"brand":"示範火鍋","name":"示範火鍋 台中七期店","county":"台中市","lat":24.161,"lng":120.639},{"brand":"示範披薩","name":"示範披薩 南京店","county":"台北市","lat":25.052,"lng":121.544},{"brand":"示範量販","name":"示範量販 內湖店","county":"台北市","lat":25.0806,"lng":121.575},{"brand":"示範量販","name":"示範量販 台中文心店","county":"台中市","lat":24.152,"lng":120.664}]};
+const SEED = {"meta":{"demo":true,"note":"示範資料：品牌和優惠都是虛構的，只用來展示畫面跟篩選。日期寫成「距離 build 那天幾天」（startOffset / endOffset），build.py 換算成真的日期，示範資料才不會放一陣子就全部過期。null 表示沒有開始日／結束日。 mealSlots 空陣列＝不限時段。 stores 是虛構店名放在真實地點附近，只用來展示地圖和離我最近。","builtOn":"2026-12-02","preview":false},"offers":[{"id":"seed-1","brand":"示範咖啡","category":"咖啡","title":"大杯拿鐵第二杯半價","detail":"限門市現點，外送平台不適用。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-29","endsAt":"2026-12-02","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-2","brand":"示範咖啡","category":"咖啡","title":"週三美式咖啡買一送一","detail":"每週三全天。","dealType":"bogo","paymentReq":"","membership":"品牌 APP 會員","startsAt":"2026-11-22","endsAt":"2026-12-27","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-3","brand":"示範便利商店","category":"超商","title":"指定飲料任選 2 件 59 元","detail":"冷藏櫃貼有活動標示的品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-27","endsAt":"2026-12-05","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-4","brand":"示範便利商店","category":"超商","title":"行動支付滿 100 回饋 10 點","detail":"每人每天限回饋一次。","dealType":"points","paymentReq":"限示範 Pay","membership":"","startsAt":"2026-12-01","endsAt":"2026-12-08","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-5","brand":"示範超商","category":"超商","title":"御飯糰第二件 6 折","detail":"鮮食櫃全品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-07","endsAt":"2026-12-20","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-6","brand":"示範超商","category":"超商","title":"刷示範銀行信用卡滿 300 回饋 5%","detail":"回饋上限 100 元，次月入帳。","dealType":"card_cashback","paymentReq":"限示範銀行信用卡","membership":"","startsAt":"2026-11-12","endsAt":"2027-01-11","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-7","brand":"示範炸雞","category":"速食","title":"兩塊雞套餐 99 元","detail":"早上 10 點到下午 2 點。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-30","endsAt":"2026-12-14","regions":["台北市","新北市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast","lunch"],"timeFrom":"10:00","timeTo":"14:00"},{"id":"seed-8","brand":"示範手搖飲","category":"手搖飲","title":"滿 150 送珍珠鮮奶茶一杯","detail":"自備杯另折 5 元。","dealType":"spend_gift","paymentReq":"","membership":"LINE 官方帳號好友","startsAt":"2026-11-25","endsAt":"2026-12-03","regions":["台中市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":4,"mealSlots":["lunch","afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-9","brand":"示範拉麵","category":"日式","title":"加麵免費","detail":"常態優惠，店家沒有公布結束日。","dealType":"gift","paymentReq":"","membership":"","startsAt":null,"endsAt":null,"regions":["高雄市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-10","brand":"示範早午餐","category":"早餐早午餐","title":"平日早上 9 點前套餐 85 折","detail":"內用限定。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-02","endsAt":"2027-01-31","regions":["台南市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast"],"timeFrom":"07:00","timeTo":"09:00"},{"id":"seed-11","brand":"示範火鍋","category":"火鍋燒肉","title":"四人同行一人免費","detail":"需事先訂位，假日不適用。","dealType":"bogo","paymentReq":"","membership":"品牌會員","startsAt":"2026-12-04","endsAt":"2027-01-01","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-12","brand":"示範市集","category":"其他餐廳","title":"週末市集攤位消費滿 200 抽獎","detail":"單點活動，不是連鎖店。","dealType":"spend_gift","paymentReq":"","membership":"","startsAt":"2026-12-01","endsAt":"2026-12-06","regions":["台北市"],"venueName":"示範廣場","lat":25.0478,"lng":121.517,"sourceUrl":null,"sourceTier":2,"mealSlots":["afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-13","brand":"示範披薩","category":"速食","title":"外帶大披薩買一送一","detail":"這筆已經結束，畫面上不應該出現。","dealType":"bogo","paymentReq":"","membership":"","startsAt":"2026-11-12","endsAt":"2026-12-01","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-14","brand":"示範量販","category":"量販超市","title":"家庭號鮮乳第二件 6 折","detail":"限門市，數量有限。","dealType":"discount","paymentReq":"限 LINE Pay、街口支付","membership":"","startsAt":"2026-11-30","endsAt":"2026-12-11","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null}],"stores":[{"brand":"示範咖啡","name":"示範咖啡 台北車站店","county":"台北市","lat":25.0478,"lng":121.517},{"brand":"示範咖啡","name":"示範咖啡 信義店","county":"台北市","lat":25.033,"lng":121.5654},{"brand":"示範咖啡","name":"示範咖啡 台中車站店","county":"台中市","lat":24.137,"lng":120.686},{"brand":"示範咖啡","name":"示範咖啡 高雄車站店","county":"高雄市","lat":22.639,"lng":120.302},{"brand":"示範便利商店","name":"示範便利商店 忠孝店","county":"台北市","lat":25.0418,"lng":121.544},{"brand":"示範便利商店","name":"示範便利商店 板橋店","county":"新北市","lat":25.0143,"lng":121.4637},{"brand":"示範便利商店","name":"示範便利商店 台中公園店","county":"台中市","lat":24.144,"lng":120.683},{"brand":"示範便利商店","name":"示範便利商店 台南火車站店","county":"台南市","lat":22.997,"lng":120.212},{"brand":"示範超商","name":"示範超商 西門店","county":"台北市","lat":25.0421,"lng":121.5081},{"brand":"示範超商","name":"示範超商 中壢店","county":"桃園市","lat":24.9536,"lng":121.2256},{"brand":"示範超商","name":"示範超商 高雄夢時代店","county":"高雄市","lat":22.595,"lng":120.307},{"brand":"示範炸雞","name":"示範炸雞 公館店","county":"台北市","lat":25.0143,"lng":121.5338},{"brand":"示範炸雞","name":"示範炸雞 永和店","county":"新北市","lat":25.009,"lng":121.516},{"brand":"示範手搖飲","name":"示範手搖飲 一中店","county":"台中市","lat":24.15,"lng":120.685},{"brand":"示範手搖飲","name":"示範手搖飲 逢甲店","county":"台中市","lat":24.1789,"lng":120.6467},{"brand":"示範拉麵","name":"示範拉麵 新堀江店","county":"高雄市","lat":22.623,"lng":120.301},{"brand":"示範早午餐","name":"示範早午餐 赤崁店","county":"台南市","lat":22.9973,"lng":120.2027},{"brand":"示範火鍋","name":"示範火鍋 東區店","county":"台北市","lat":25.0418,"lng":121.5513},{"brand":"示範火鍋","name":"示範火鍋 台中七期店","county":"台中市","lat":24.161,"lng":120.639},{"brand":"示範披薩","name":"示範披薩 南京店","county":"台北市","lat":25.052,"lng":121.544},{"brand":"示範量販","name":"示範量販 內湖店","county":"台北市","lat":25.0806,"lng":121.575},{"brand":"示範量販","name":"示範量販 台中文心店","county":"台中市","lat":24.152,"lng":120.664}]};
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const COUNTIES = ['台北市','新北市','基隆市','桃園市','新竹市','新竹縣','苗栗縣','台中市','彰化縣','南投縣',
   '雲林縣','嘉義市','嘉義縣','台南市','高雄市','屏東縣','宜蘭縣','花蓮縣','台東縣','澎湖縣','金門縣','連江縣'];
-const DEAL_TYPES = {discount:'特價', spend_gift:'滿額送', bogo:'買一送一', gift:'免費送', card_cashback:'刷卡回饋', points:'點數加倍'};
+const DEAL_TYPES = {discount:'特價', spend_gift:'滿額送', bogo:'買一送一', gift:'免費送', card_cashback:'刷卡回饋', points:'點數加倍', other:'其他'};
 const TIERS = {1:'官方', 2:'新聞', 3:'部落格', 4:'網友分享'};
 /* 分類：跟 crawler/kinds.py、worker/api.mjs、schema.sql 同一份 */
-const KINDS = ['超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳','特賣會','贈品小樣'];
+const KINDS = ['超商','量販超市','手搖飲','咖啡','速食','早餐早午餐','火鍋燒肉','日式','吃到飽','甜點麵包','其他餐廳','特賣會','贈品小樣','百貨專櫃','美妝藥妝','外送','交通旅遊','其他'];
+/* 按鈕顯示的順序：TA（學生、年輕上班族）最有感的手搖、咖啡、速食放前面；超商、量販的打折比較沒感覺，放後面 */
+const KINDS_SHOW = ['手搖飲','咖啡','速食','百貨專櫃','美妝藥妝','外送','甜點麵包','吃到飽','火鍋燒肉','日式','早餐早午餐','其他餐廳','交通旅遊','超商','量販超市','特賣會','贈品小樣','其他'];
 
 /* 用餐時段：跟 crawler/extract.py 的 MEAL_SLOTS、worker/api.mjs 同一份切法。
    優惠沒標時段（空陣列）＝全天都能用，選任何時段都會出現。 */
@@ -1182,9 +1274,11 @@ async function toggleFav(id){
   const bump = d => { if (o && LIVE) o.favCount = Math.max(0, (o.favCount || 0) + d); };
   had ? FAVS.delete(id) : FAVS.add(id);
   bump(had ? -1 : 1);
+  if (!had && o) bumpAff(o.category, 3);
   render(); renderSoonBar();
   if (!LIVE) return saveFavs();
-  try { await api('favorites', {offer_id: Number(id), on: !had}); if (!had && FAVS.size >= 3) coffeeNudge('fav'); }
+  try { await api('favorites', {offer_id: Number(id), on: !had}); if (!had && FAVS.size >= 3) coffeeNudge('fav');
+    if (REAL_ME && REAL_ME.user) REAL_ME.favorites = [...FAVS]; }   // 記著的也跟著改，切換畫面回來才不會變回舊的
   catch (error) {         // 存不進去就改回來，不要讓畫面騙人
     had ? FAVS.add(id) : FAVS.delete(id);
     bump(had ? 1 : -1);
@@ -1273,7 +1367,10 @@ async function setAsUser(mode){
   AS_USER = !!VIEW_AS;
   try { VIEW_AS ? localStorage.setItem('twdeals.asUser', VIEW_AS === 'guest' ? 'guest' : '1') : localStorage.removeItem('twdeals.asUser'); } catch {}
   if (VIEW_AS) closeReview();
-  await onMe(REAL_ME || {user: USER, admin: IS_ADMIN, favorites: [...FAVS]});
+  // 重新跟後端拿一次（收藏、待審都是最新的）；拿不到才用剛打開網頁時記的
+  let me = REAL_ME || {user: USER, admin: IS_ADMIN, favorites: [...FAVS]};
+  if (LIVE) try { me = await api('me'); } catch {}
+  await onMe(me);
   toast(VIEW_AS === 'guest' ? '現在看到的跟沒登入的人一樣（你沒有真的登出）。按下面「回到管理員」就回來'
     : VIEW_AS ? '現在看到的跟一般使用者一樣。按下面「回到管理員」就回來' : '回到管理員了');
 }
@@ -1473,10 +1570,10 @@ async function actProposal(id, action){
 /* ---- 信任名單（管理員）：打開之後，被採用過 N 次的人投稿、提議自動通過 ---- */
 /* ---- 折扣碼（管理員）：待審的排前面，公開／不要；已公開的也可以拿掉 ---- */
 function renderCodesAdmin(){
-  $('#rvNote').textContent = '大家分享的折扣碼。看一下是不是真的，按「公開」就會出現在首頁；標「個人推薦碼」的會另外列在「個人推薦碼」那一列。';
+  $('#rvNote').textContent = '大家分享的折扣碼。看一下是不是真的，按「公開」就會出現在首頁；標「推薦碼」的會另外列在「推薦碼」那一列（不一定是投稿的人自己的，也可能是網紅分享的）。';
   const items = RV.codes || [];
   $('#reviewList').innerHTML = items.length ? items.map(c => `<article class="fbi${c.status === 'rejected' ? ' done' : ''}" data-codeid="${esc(c.id)}">
-      <div class="rv-meta"><span class="tag ${c.status === 'pending' ? 'soon' : c.status === 'rejected' ? 'past' : 'auto'}">${c.status === 'pending' ? '待審' : c.status === 'rejected' ? '已拿掉' : '已公開'}</span>${c.kind === 'referral' ? ' <span class="tag user">個人推薦碼</span>' : ''} ${esc(c.brand)}${c.channel ? '・' + esc(c.channel) : ''}・${esc(ago(c.created_at))}${c.by ? '・' + esc(c.by) : ''}</div>
+      <div class="rv-meta"><span class="tag ${c.status === 'pending' ? 'soon' : c.status === 'rejected' ? 'past' : 'auto'}">${c.status === 'pending' ? '待審' : c.status === 'rejected' ? '已拿掉' : '已公開'}</span>${c.kind === 'referral' ? ` <span class="tag user">推薦碼${c.owner ? '・' + esc(c.owner) + '的' : ''}</span>` : ''} ${esc(c.brand)}${c.channel ? '・' + esc(c.channel) : ''}・${esc(ago(c.created_at))}${c.by ? '・' + esc(c.by) : ''}</div>
       <p><b style="font-family:ui-monospace,monospace;font-size:17px">${esc(c.code)}</b>　${esc(c.what)}</p>
       <div class="rv-meta">${c.ends_at ? md(c.ends_at) + ' 到期' : '沒寫到期日'}${c.status === 'approved' ? `・👍 ${c.up}・👎 ${c.down}` : ''}${c.source_url ? `・<a href="${esc(c.source_url)}" target="_blank" rel="noopener">來源</a>` : '・沒附來源'}</div>
       <div class="rv-act">${c.status === 'rejected' ? '<button class="btn primary" data-codereview="approved">救回來</button>'
@@ -1616,10 +1713,10 @@ function fillForm(o){
   set('#fBrand', o.brand); set('#fKind', o.category); set('#fTitle', o.title); set('#fType', o.dealType);
   set('#fDetail', o.detail); set('#fStart', o.startsAt); set('#fEnd', o.endsAt);
   set('#fFrom', o.timeFrom); set('#fTo', o.timeTo); set('#fPay', o.paymentReq); set('#fMember', o.membership); set('#fUrl', o.sourceUrl);
-  const reg = (o.regions || ['全台']).join('、');
-  $('#fRegion').querySelector('[data-multi]')?.remove();
-  if (![...$('#fRegion').options].some(op => op.value === reg)) $('#fRegion').insertAdjacentHTML('beforeend', `<option data-multi value="${esc(reg)}">${esc(reg)}</option>`);
-  $('#fRegion').value = reg;
+  setRegions(o.regions || ['全台']);
+  set('#fVenue', o.venueName); venueChanged(false);
+  setWeek([]);       // 每週幾已經寫在標題、說明裡了，不用再選
+  setWhat(o.category === '特賣會' ? 'sale' : o.category === '贈品小樣' ? 'gift' : 'deal', false);
 }
 async function sendPropose(){
   const msg = $('#fMsg');
@@ -1793,6 +1890,7 @@ ${url}`); toast('連結複製好了，貼給朋友就好'); } catch { toast(url)
     if (b.dataset.qa === 'submit') $('#submitBtn').click();
     if (b.dataset.qa === 'code') openCodeForm();
     if (b.dataset.qa === 'coffee') openCoffee();
+    if (b.dataset.qa === 'feedback') openFeedback();
   });
   $('.rv-tabs').addEventListener('click', async e => {
     const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === RV.tab) return;
@@ -1840,7 +1938,6 @@ function endEdit(){
   $('#submitIntro').textContent = '看到這裡沒有的優惠？填一下，審核過就會出現。';
   $('#fSend').textContent = '送出';
   $('#fSaveApprove').hidden = true;
-  $('#fRegion').querySelector('[data-multi]')?.remove();
 }
 async function saveEdit(status){
   const msg = $('#fMsg');
@@ -1864,7 +1961,7 @@ async function saveEdit(status){
 }
 
 /* ---- 篩選 ---- */
-const state = {cats:new Set(), slots:new Set(), price:new Set(), brand:'', when:'today', date:'', county:'', favOnly:false, onlyNew:false, works:false, q:'', sort:'ending', view:'list'};
+const state = {cats:new Set(), slots:new Set(), price:new Set(), brand:'', when:'today', date:'', county:'', favOnly:false, onlyNew:false, works:false, q:'', sort:'foryou', view:'list'};
 /* 預計花費：從標題（沒有再看說明）抓這個優惠大概要花多少。
    滿 N 元 → N；N 杯 M 元 → M（整組的錢）；M 元 → M。「加 5 元」「折 50 元」「送 100 元」不算價錢。抓不到 → null */
 const PRICE_LABEL = {p1: '$ 100 元內', p2: '$$ 100–300', p3: '$$$ 300–600', p4: '$$$$ 600 以上'};
@@ -1916,10 +2013,149 @@ function matches(o, p){
 function sortKey(o, p, near){
   if (p.upcoming) return 2e6 + p.startIn;            // 還沒開始的永遠排最後，照幾天後開始
   if (badSign(o)) return 1.5e6 + Math.min(p.endIn, 999);   // 很多人說不能用了的：排在能用的後面
+  if (state.sort === 'foryou') return -forYouScore(o, p);
   if (state.sort === 'near' && ME) return near ? near.km : 1e6;   // 沒有地點的排在後面
   if (state.sort === 'newest') return p.startIn === -Infinity ? 1e6 : -p.startIn;
   if (state.sort === 'popular') return -(o.favCount || 0) * 1000 + Math.min(p.endIn, 999);   // 收藏多的先，一樣多就快結束的先
   return p.endIn;
+}
+
+/* ---- 為你推薦 ----
+   TA：20–40 歲上班族為主、學生為輔。不是只找最便宜的，是台灣人愛「賺到」的感覺：買一送一、第二件折、滿額禮、
+   滿千送百、買多少打折、週年慶。預算可以高，會為了滿額禮多買一點，也願意吃好一點，只要覺得划算。
+   所以排在前面的是：現在這個時段用得到的、大家點開／收藏／說還能用的、上次來之後才上架的、今天最後一天的、
+   划算感強的（買送、滿額送、多件折、折很多）、你自己常看的那一類。每天微微洗牌，同一家不連著出現。 */
+const AFF_KEY = 'twdeals.aff';
+let AFF = {};
+try { AFF = JSON.parse(localStorage.getItem(AFF_KEY) || '{}') || {}; } catch {}
+function bumpAff(cat, n){
+  if (!cat) return;
+  AFF[cat] = Math.min(60, (AFF[cat] || 0) + n);
+  try { localStorage.setItem(AFF_KEY, JSON.stringify(AFF)); } catch {}
+}
+function slotNowKey(now = nowMinTW()){ const m = now < 300 ? now + 1440 : now; return (SLOTS.find(s => m >= s.from && m < s.to) || SLOTS[0]).key; }
+function dayJitter(id){ let h = 7; for (const c of todayTW() + ':' + id) h = (h * 31 + c.charCodeAt(0)) | 0; return ((h >>> 0) % 1000) / 1000; }
+const isBogo = o => /買\s*[\d一二兩三四五六七八九十]+\s*送|買大送大|第\s*[2二]\s*(杯|件|份|個|支|瓶)?\s*(\d|半|[一二三四五六七八九]折|免費)/.test(String(o.title || '').normalize('NFKC'));
+/* 划算感：台灣人最有感的是「多拿」跟「折很多」。0～2.5 分 */
+function dealFeel(o){
+  const t = String(o.title || '').normalize('NFKC');
+  let s = 0;
+  if (isBogo(o)) s += 1.2;
+  if (/滿\s*\d+\s*元?\s*(送|贈|折|現折|折抵|減)|滿額(禮|贈|送)|滿千送百|滿萬送千/.test(t)) s += 1;
+  if (/(買|任選)\s*\d+\s*件|\d+\s*件\s*\d+(\.\d+)?\s*折|多件|加\s*\d+\s*元多/.test(t)) s += 1;
+  const m = t.match(/(\d+(?:\.\d+)?)\s*折/);
+  if (m) { const n = +m[1] > 10 ? +m[1] / 10 : +m[1]; s += n <= 5 ? 1.2 : n <= 7 ? .6 : .2; }
+  if (/免費|送|贈/.test(t)) s += .4;
+  return Math.min(s, 2.5);
+}
+/* 不是吃的（保健食品、衛生紙、清潔用品…）：在吃的分類（超商、量販）裡出現的排後面、不放進時段那一列；
+   百貨專櫃、美妝藥妝本來就不是吃的，不扣 */
+const NONFOOD_RE = /錠|膠囊|保健|面膜|衛生紙|面紙|保養|維他命|洗髮|沐浴|牙膏|牙刷|洗衣|洗碗|尿布|益生菌|葉黃素|魚油|口罩|電池|清潔/;
+const NOT_FOOD_KINDS = ['百貨專櫃', '美妝藥妝', '特賣會', '贈品小樣', '交通旅遊'];
+const isNonFood = o => !NOT_FOOD_KINDS.includes(o.category) && NONFOOD_RE.test(String(o.title || ''));
+const fitsSlot = (o, slot = slotNowKey()) => !(o.mealSlots && o.mealSlots.length) || o.mealSlots.includes(slot);
+function hotOpens(o){ const h = PULSE && PULSE.hot && PULSE.hot.find(x => String(x.id) === String(o.id)); return h ? h.n : 0; }
+function forYouScore(o, p){
+  let s = 0;
+  const slot = slotNowKey();
+  s += o.mealSlots && o.mealSlots.length ? (o.mealSlots.includes(slot) ? 3 : 0) : 1.5;          // 現在這個時段用得到
+  s += Math.log1p((o.favCount || 0) * 2 + (o.votesUp || 0) * 2 + hotOpens(o)) * 1.2;           // 大家都在看、收藏、說還能用
+  if (isNew(o)) s += 2.5;                                                                        // 上次來之後才上架
+  if (p.endIn === 0) s += 1.5; else if (p.endIn <= 2) s += .7;                                   // 快沒了
+  const v = priceOf(o);
+  if (v != null && v <= 100) s += .4;                                                            // 便宜小加一點就好（TA 不是只找最便宜的）
+  s += dealFeel(o) * 1.2;                                                                        // 划算感：買送、滿額送、多件折、折很多
+  const mx = Math.max(1, ...Object.values(AFF));
+  s += (AFF[o.category] || 0) / mx * 2;                                                          // 你常看的
+  if (o.category === '特賣會' || o.category === '贈品小樣') s -= 1;                              // 首頁上面有自己的一列
+  if (isNonFood(o)) s -= 3;                                                                      // 不是吃的
+  if (o.category === '超商') s -= .6; else if (o.category === '量販超市') s -= 1.2;             // 超商、量販打折比較沒感覺
+  if (o.category === '特賣會') s += saleInterest(o) - 1;
+  return s + dayJitter(o.id) * .8;                                                               // 每天微微不一樣
+}
+/* 特賣會有沒有人想去：年輕人有感的（美妝、服飾、3C、零食、咖啡、酒、旅展、開倉、知名品牌）加分；
+   冷門的（玉石、古董、名床家具、宗教、專業展、同業公會辦的 B2B 展）扣分。< 0 的不放進首頁「近期特賣會」那列 */
+const SALE_HOT_RE = /美妝|化妝品|保養|香水|服飾|衣|鞋|包|運動|潮流|3C|家電|手機|耳機|電腦|相機|遊戲|動漫|公仔|玩具|零食|食品|甜點|咖啡|茶|酒|旅展|旅遊|開倉|清倉|outlet|週年慶|百貨|誠品|IKEA|無印|UNIQLO|NET|GU\b|Nike|adidas|New Balance|寶可夢|三麗鷗|迪士尼|文具|書/gi;
+const SALE_COLD_RE = /玉石|古董|字畫|書畫|佛|宗教|名床|床墊|家具|建材|機械|設備|工業|專業展|醫療|殯葬|農機|五金|零件|協會|公會|地毯|藝品|珠寶|錢幣|郵票/g;
+function saleInterest(o){
+  const t = `${o.title} ${o.brand}`;
+  const hot = new Set((t.match(SALE_HOT_RE) || []).map(x => x.toLowerCase())).size;
+  const cold = new Set(t.match(SALE_COLD_RE) || []).size;
+  const pop = Math.log1p((o.favCount || 0) * 2 + hotOpens(o));
+  return Math.min(hot, 3) * 1.5 - cold * 2.5 + pop;
+}
+/* 同一家不要連著出現（前 3 張有同一家就往後找），同一類不要連 3 張、超商量販不要連 2 張；往後最多看 8 張，找不到就照原本的 */
+function diversify(rows){
+  const out = [], pool = rows.slice();
+  while (pool.length) {
+    let i = 0;
+    if (pool[0][0] < 1e6) {
+      const k = pool.slice(0, 9).findIndex(r => r[0] < 1e6 && !out.slice(-3).some(x => brandKey(x[1]) === brandKey(r[1])) &&
+        !(out.length >= 2 && out.slice(-2).every(x => x[1].category === r[1].category)) &&
+        !(['超商', '量販超市'].includes(r[1].category) && out.length && ['超商', '量販超市'].includes(out[out.length - 1][1].category)));
+      if (k > 0) i = k;
+    }
+    out.push(pool.splice(i, 1)[0]);
+  }
+  return out;
+}
+/* 首頁最上面：照現在幾點換一列（早餐便宜吃飽、午餐 100 元內、下午茶買一送一揪同事、晚餐 200 元內、宵夜超商速食） */
+const SLOT_PLAN = {
+  breakfast: {t: '早餐划算吃', f: o => dealFeel(o) >= 1},
+  lunch: {t: '午餐划算吃：買送、第二份折', f: o => dealFeel(o) >= 1},
+  afternoon: {t: '下午茶：買一送一揪同事', f: isBogo},
+  dinner: {t: '晚餐吃好一點：聚餐、吃到飽優惠', f: o => ['吃到飽', '火鍋燒肉', '日式', '其他餐廳'].includes(o.category) && dealFeel(o) >= .4},
+  late: {t: '宵夜：超商、速食還開著', f: o => ['超商', '速食'].includes(o.category)},
+};
+function slotRailHtml(today){
+  const slot = slotNowKey(), plan = SLOT_PLAN[slot], label = SLOTS.find(s => s.key === slot).label;
+  const base = OFFERS.filter(o => { const p = phase(o, today); return !p.expired && !p.upcoming && !badSign(o) && !isNonFood(o) && fitsSlot(o, slot) && !NOT_FOOD_KINDS.includes(o.category); });
+  let list = base.filter(plan.f), title = plan.t;
+  if (list.length < 3) { list = base; title = `現在${label}用得到的`; }
+  list = list.map(o => [forYouScore(o, phase(o, today)), o]).sort((a, b) => b[0] - a[0]).map(x => x[1]).slice(0, 10);
+  if (list.length < 3) return '';
+  return `<div class="sec"><h2>${ICO.clock}${esc(title)}</h2><span class="sec-n">${list.length} 個</span></div>` + miniRail(list, 'slot', today);
+}
+/* 小卡放得下的日期：今天最後一天／11/15 結束／11/20 開始／沒寫結束日 */
+function miniWhen(o, p, w){
+  if (p.endIn === 0) return '今天最後一天';
+  if (p.upcoming && o.startsAt) return `${md(o.startsAt)} 開始`;
+  if (o.endsAt) return `${md(o.endsAt)} 結束`;
+  return w.text.length <= 8 ? w.text : '沒寫結束日';
+}
+function miniRail(list, rail, today){
+  return `<div class="rail">${list.map(o => { const p = phase(o, today), w = whenLabel(o, p);
+    return `<button class="mini" type="button" data-open="${esc(o.id)}" data-rail="${rail}">
+    <span class="mini-b"><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span><span>${esc(o.brand)}</span></span>
+    <b class="deal-big">${esc(dealHeadline(o))}</b><span class="mini-t">${esc(o.title)}</span>
+    <span class="${p.endIn === 0 ? 'cd' : 'wk-tag'}">${esc(miniWhen(o, p, w))}</span></button>`; }).join('')}</div>`;
+}
+/* 清單中間穿插：第 10 張後面「你常看的〇〇」（還沒有就放「大家說還能用的」），第 24 張後面「滑這麼多還沒決定？抽一個」 */
+function withBreaks(cards, rows){
+  if (state.sort !== 'foryou' || !isHomeDefault() || cards.length < 12) return cards;
+  const today = todayTW(), early = new Set(rows.slice(0, 10).map(r => String(r[1].id)));
+  const ok = o => { const p = phase(o, today); return !p.expired && !p.upcoming && !badSign(o) && !early.has(String(o.id)); };
+  const top = Object.entries(AFF).sort((a, b) => b[1] - a[1])[0];
+  let block = '';
+  if (top && top[1] >= 3) {
+    const list = OFFERS.filter(o => o.category === top[0] && (ok(o) || early.has(String(o.id)) && (p => !p.expired && !p.upcoming)(phase(o, today)))).map(o => [forYouScore(o, phase(o, today)), o]).sort((a, b) => b[0] - a[0]).map(x => x[1]).slice(0, 8);
+    if (list.length >= 2) block = `<section class="inrail"><div class="sec"><h2>♥ 你常看的：${esc(top[0])}</h2><span class="sec-n">${list.length} 個</span></div>${miniRail(list, 'aff', today)}</section>`;
+  }
+  if (!block) {
+    const list = OFFERS.filter(o => (o.votesUp || 0) > 0 && ok(o)).sort((a, b) => (b.votesUp || 0) - (a.votesUp || 0)).slice(0, 8);
+    if (list.length >= 2) block = `<section class="inrail"><div class="sec"><h2>👍 大家說還能用的</h2><span class="sec-n">${list.length} 個</span></div>${miniRail(list, 'works', today)}</section>`;
+  }
+  const out = cards.slice();
+  if (cards.length >= 24) out.splice(24, 0, `<aside class="inpick"><b>滑這麼多還沒決定？</b><span>讓骰子幫你挑一個</span><button class="btn primary" type="button" data-pick="list">🎲 抽一個</button></aside>`);
+  if (block) out.splice(10, 0, block);
+  return out;
+}
+/* 滑到底：今天的看完了，告訴他接下來一週還有幾個要開始 */
+function endHtml(today){
+  if (state.sort !== 'foryou' || !isHomeDefault()) return '';
+  const n = OFFERS.filter(o => { const p = phase(o, today); return p.upcoming && p.startIn <= 7; }).length;
+  return `<div class="list-end"><b>今天的好康都看完了 👀</b><span>${n ? `接下來一週還有 ${n} 個要開始` : '每小時都會更新，晚點再回來看看'}</span>
+    ${n ? '<button class="btn" type="button" data-endnext>看接下來要開始的 ›</button>' : ''}<button class="btn primary" type="button" data-pick="list">🎲 抽一個</button></div>`;
 }
 
 let OFFERS = [];
@@ -1944,7 +2180,8 @@ function render(){
     rows.push([sortKey(o, p, near), o, p, near]);
   }
   rows.sort((a, b) => (a[0] === b[0] ? 0 : (a[0] < b[0] ? -1 : 1)) || a[1].brand.localeCompare(b[1].brand, 'zh-Hant'));
-  SHOWN = rows;
+  SHOWN = state.sort === 'foryou' ? diversify(rows) : rows;
+  rows.splice(0, rows.length, ...SHOWN);
   computeHot(today);
   const favAll = state.favOnly ? OFFERS.filter(o => FAVS.has(String(o.id)) && !phase(o, today).expired).length : 0;
   const favHidden = favAll - rows.length;
@@ -1959,12 +2196,14 @@ function render(){
   const sig = JSON.stringify([[...state.cats], [...state.slots], [...state.price], state.brand, state.when, state.date, state.county, state.favOnly, state.onlyNew, state.works, state.q, state.sort]);
   if (sig !== LIST_SIG) { LIST_SIG = sig; LIST_LIMIT = LIST_STEP; }
   const shownRows = rows.slice(0, LIST_LIMIT), left = rows.length - shownRows.length;
-  $('#list').innerHTML = rows.length ? withPromo(shownRows.map(([, o, p, near]) => card(o, p, near))).join('') +
-      (left > 0 ? `<div class="more-row" id="moreRow"><button class="btn" type="button" id="moreBtn">再看 ${Math.min(left, LIST_STEP)} 個（還有 ${left} 個）</button></div>` : '')
+  const codeTop = codeHitsHtml();
+  $('#list').innerHTML = codeTop + (rows.length ? withPromo(withBreaks(shownRows.map(([, o, p, near]) => card(o, p, near)), shownRows)).join('') +
+      (left > 0 ? `<div class="more-row" id="moreRow"><button class="btn" type="button" id="moreBtn">再看 ${Math.min(left, LIST_STEP)} 個（還有 ${left} 個）</button></div>` : endHtml(today))
     : state.favOnly
       ? (favAll ? `<div class="empty">收藏的 ${favAll} 個都不符合上面的條件。<br><button class="chip" id="resetKeepFav">清掉條件，看全部收藏</button></div>`
         : `<div class="empty">還沒有收藏。<br>看到喜歡的優惠，按卡片右上角的 ♡ 就會收進來。<br><button class="chip" id="favExit">看全部優惠</button></div>`)
-      : `<div class="empty">沒有符合的優惠。<br>少選幾個條件試試看。<br><button class="chip" id="resetAll">清除全部條件</button></div>`;
+      : codeTop ? `<div class="empty">上面是找到的折扣碼，沒有其他符合的優惠。<br><button class="chip" id="resetAll">清除全部條件</button></div>`
+      : `<div class="empty">沒有符合的優惠。<br>少選幾個條件試試看。<br><button class="chip" id="resetAll">清除全部條件</button></div>`);
   $('#county').classList.toggle('on', !!state.county);
   renderActiveF();
   syncDateUI();
@@ -2017,7 +2256,7 @@ function renderPickSheet(){
   const src = [['list', '全部'], ['fav', '♥ 我的收藏'], ['near', '📍 我附近']];
   $('#pickBody').innerHTML = `
     <div class="pk-row"><b>從哪裡抽</b><div class="chips">${src.map(([k, l]) => `<button class="chip" type="button" data-pksrc="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div></div>
-    <div class="pk-row"><b>想吃什麼（可以選好幾個，不選就是都可以）</b><div class="chips">${KINDS.map(k => `<button class="chip" type="button" data-pkcat="${esc(k)}" aria-pressed="${state.cats.has(k)}">${esc(k)}</button>`).join('')}</div></div>
+    <div class="pk-row"><b>想吃什麼（可以選好幾個，不選就是都可以）</b><div class="chips">${KINDS_SHOW.map(k => `<button class="chip" type="button" data-pkcat="${esc(k)}" aria-pressed="${state.cats.has(k)}">${esc(k)}</button>`).join('')}</div></div>
     <div class="pk-row"><b>預算</b><div class="chips">${Object.entries(PRICE_LABEL).map(([k, l]) => `<button class="chip" type="button" data-pkprice="${k}" aria-pressed="${state.price.has(k)}">${esc(l)}</button>`).join('')}</div></div>
     <button class="btn primary pk-go" type="button" id="pickGo" ${n === 0 ? 'disabled' : ''}>🎲 抽一個</button>
     <p class="pk-n">${n === null ? '按了會先問你在哪裡，從附近 2 公里內抽' : n ? `從 ${n} 個裡面抽${mode === 'fav' ? '（你的收藏）' : mode === 'near' ? '（你附近）' : ''}` : mode === 'fav' ? (FAVS.size ? '收藏裡沒有符合的，少選幾個條件試試' : '還沒有收藏，先去收藏幾個吧') : '沒有符合的，少選幾個條件試試'}</p>`;
@@ -2048,7 +2287,29 @@ async function pickOne(mode = PICK_MODE, except = null){
   if (++PICKS === 3) setTimeout(() => coffeeNudge('pick'), 1500);
   const n = mode === 'near' ? nearestOf(o) : null;
   PICK_NOTE = mode === 'near' && n ? `從你附近抽到這個（${fmtDist(n.km)}）！` : `${PICK_LABEL[mode]}${PICK_LABEL[mode] ? '抽' : '幫你抽'}到這個！`;
+  const ms = window.__PICK_MS != null ? window.__PICK_MS : (matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1300);
+  if (ms) await rollDice(pool, o, ms);
   showDetail(o.id);
+}
+/* 抽的動畫：骰子滾、店名跟優惠一個一個跳過去（越跳越慢），最後停在抽到的 */
+function rollDice(pool, o, ms){
+  return new Promise(resolve => {
+    const d = $('#diceDlg'), face = $('#diceName');
+    const show = x => { face.innerHTML = `<b>${esc(x.brand)}</b><span>${esc(dealHeadline(x))}</span>`; };
+    d.hidden = false; d.classList.remove('land'); show(pool[Math.floor(Math.random() * pool.length)]);
+    const end = Date.now() + ms * .75;
+    let gap = 60;
+    const step = () => {
+      if (Date.now() >= end) {
+        show(o); d.classList.add('land');
+        return setTimeout(() => { d.hidden = true; d.classList.remove('land'); resolve(); }, ms * .25);
+      }
+      if (pool.length > 1) show(pool[Math.floor(Math.random() * pool.length)]);
+      gap = Math.min(gap * 1.18, 220);
+      setTimeout(step, gap);
+    };
+    setTimeout(step, gap);
+  });
 }
 
 /* 優惠大字：從標題抓出最吸引人的那幾個字（買 10 送 10、第 2 杯 5 折、39 元…），抓不到就用優惠種類 */
@@ -2059,6 +2320,9 @@ function dealHeadline(o){
   let m;
   if ((m = t.match(/買\s*(\d+|[一二兩三四五六七八九十])\s*送\s*(\d+|[一二兩三四五六七八九十])/))) return `買 ${toNum(m[1])} 送 ${toNum(m[2])}`;
   if (/買大送大/.test(t)) return '買大送大';
+  if ((m = t.match(/(?:買|任選)?\s*(\d+)\s*件\s*(\d+(?:\.\d+)?)\s*折/))) return `${m[1]} 件 ${m[2]} 折`;
+  if (/滿千送百/.test(t)) return '滿千送百';
+  if (/滿額(禮|贈)/.test(t)) return '滿額禮';
   if ((m = t.match(/滿\s*(\d+)\s*元?\s*(?:現折|折抵|折|減)\s*(\d+)/))) return `滿 ${m[1]} 折 ${m[2]}`;
   if ((m = t.match(/滿\s*(\d+)\s*元?\s*(?:就)?送/))) return `滿 ${m[1]} 送`;
   if ((m = t.match(/第\s*(\d+|[一二兩三])\s*(杯|件|份|個|支|瓶|盒|片)?\s*(\d+(?:\.\d+)?)\s*折/))) return `第 ${toNum(m[1])} ${m[2] || '件'} ${m[3]} 折`;
@@ -2070,7 +2334,7 @@ function dealHeadline(o){
   if ((m = t.match(/(\d+)\s*(杯|組|入|個|份|件|顆|瓶|片|支|盒)\s*(\d+)\s*元/))) return `${m[1]} ${m[2]} ${m[3]} 元`;
   if ((m = t.match(/(?:^|[^加折減抵送回饋\d])(\d+)\s*元/))) return `${m[1]} 元`;
   if (/免費|送/.test(t) && o.dealType === 'gift') return '免費送';
-  return DEAL_TYPES[o.dealType] || '優惠';
+  return (o.dealType !== 'other' && DEAL_TYPES[o.dealType]) || '優惠';
 }
 /* 品牌圓形縮寫：英數字的（7-11、OK）整個放，中文取前兩個字 */
 function brandIni(o){
@@ -2102,7 +2366,7 @@ function slotNow(s, now){ const a = hm(s[0]), b = hm(s[1]); return a <= b ? now 
 function nowDiscounts(now = nowMinTW()){
   const on = [], next = [];
   for (const g of GUIDE) for (const s of g.slots) {
-    if (slotNow(s, now)) on.push({...g, until: s[1] === '24:00' ? '午夜' : s[1]});
+    if (slotNow(s, now)) on.push({...g, until: s[1] === '24:00' ? '午夜' : s[1], end: s[1]});
     else { const a = hm(s[0]); next.push({...g, from: s[0], wait: (a - now + 1440) % 1440}); }
   }
   const seen = new Set();
@@ -2111,14 +2375,30 @@ function nowDiscounts(now = nowMinTW()){
 function nowDiscountHtml(){
   if (!GUIDE.length) return '';
   const {on, next} = nowDiscounts();
-  const chips = on.map(x => `<a class="now-chip" href="/guide" data-rail="now"><b>${esc(x.brand)}</b>${esc(x.name)}<span>${esc(x.off.split('（')[0])}・到 ${esc(x.until)}</span></a>`).join('');
+  const big = x => { const m = x.off.match(/\d+(?:\.\d+)?\s*折/); return m ? m[0] : x.off.split('（')[0]; };
+  const left = x => { const m = ((hm(x.end) - nowMinTW()) % 1440 + 1440) % 1440 || 1440; return m < 60 ? `剩 ${m} 分鐘` : `剩 ${Math.floor(m / 60)} 小時`; };
+  const card = (x, soon) => `<a class="mini now-chip" href="/guide" data-rail="now">
+      <span class="mini-b"><span class="bav" aria-hidden="true">${esc(brandIni({brand: x.brand}))}</span><span>${esc(x.brand)}</span></span>
+      <span class="now-lbl${soon ? ' soon' : ''}">${soon ? '還沒開始' : '● 即期品打折中'}</span>
+      <b class="deal-big">${esc(big(x))}</b><span class="mini-t">${esc(x.name)}${x.off.trim() !== big(x) ? '・' + esc(x.off) : ''}</span>
+      <span class="${soon ? 'wk-tag' : 'cd'}">${soon ? `${esc(x.from)} 開始` : `到 ${esc(x.until)}・${left(x)}`}</span></a>`;
+  const chips = on.map(x => card(x, false)).join('');
   return `<div class="sec"><h2><span class="now-dot" aria-hidden="true"></span>${on.length ? `現在 ${on.length} 家超商即期品打折中` : '超商即期品打折時段'}</h2><a class="sec-n" href="/guide" data-rail="now">看全部時段 ›</a></div>
-    <div class="now-row">${chips || (next ? `<a class="now-chip" href="/guide" data-rail="now"><b>${esc(next.brand)}</b>${esc(next.name)}<span>${esc(next.from)} 開始 ${esc(next.off.split('（')[0])}</span></a>` : '')}</div>`;
+    <div class="now-row">${chips || (next ? card(next, true) : '')}</div>`;
+}
+/* 百貨專櫃、美妝藥妝：一列「專櫃滿額禮、美妝買多打折」，照划算感跟熱度排 */
+function counterHtml(today){
+  const list = OFFERS.filter(o => ['百貨專櫃', '美妝藥妝'].includes(o.category) && !phase(o, today).expired)
+    .map(o => [forYouScore(o, phase(o, today)) - (phase(o, today).upcoming ? 2 : 0), o]).sort((a, b) => b[0] - a[0]).map(x => x[1]).slice(0, 10);
+  if (!list.length) return '';
+  return `<div class="sec"><h2>${ICO.gift}專櫃滿額禮、美妝買多打折</h2><span class="sec-n">${list.length} 個</span></div>` + miniRail(list, 'counter', today);
 }
 /* 特賣會、贈品小樣：各一列。特賣會寫日期跟地點，還沒開始的也列（標幾號開始） */
 function specialHtml(today, kind){
-  const list = OFFERS.filter(o => o.category === kind && !phase(o, today).expired)
-    .sort((a, b) => (a.startsAt || '') < (b.startsAt || '') ? -1 : 1).slice(0, 12);
+  let list = OFFERS.filter(o => o.category === kind && !phase(o, today).expired);
+  if (kind === '特賣會') list = list.filter(o => saleInterest(o) >= 0)
+    .sort((a, b) => (phase(b, today).upcoming ? 0 : 1) - (phase(a, today).upcoming ? 0 : 1) || saleInterest(b) - saleInterest(a)).slice(0, 10);
+  else list = list.sort((a, b) => (a.startsAt || '') < (b.startsAt || '') ? -1 : 1).slice(0, 12);
   if (!list.length) return '';
   const head = kind === '特賣會' ? `${ICO.bag}近期特賣會` : `${ICO.gift}免費領贈品、小樣`;
   return `<div class="sec"><h2>${head}</h2><span class="sec-n">${list.length} 個</span></div>
@@ -2158,26 +2438,77 @@ function codesHtml(){
   const today = todayTW();
   const live = CODES.filter(c => !c.ends_at || c.ends_at >= today);
   const list = live.filter(c => c.kind !== 'referral'), refs = live.filter(c => c.kind === 'referral');
-  const lastHtml = c => {
-    const u = c.last_up || '', d = c.last_down || '';
-    if (!u && !d) return '<small class="cc-last">還沒有人回報</small>';
-    return u >= d ? `<small class="cc-last ok">最近回報：還能用・${esc(ago(u))}</small>` : `<small class="cc-last bad">最近回報：不能用了・${esc(ago(d))}</small>`;
-  };
-  const card = c => { const my = CODE_VOTED[c.id];
+  const card = codeCard;
+  return codesSecHtml(list, refs, card);
+}
+function codeLastHtml(c){
+  const u = c.last_up || '', d = c.last_down || '';
+  if (!u && !d) return '<small class="cc-last">還沒有人回報</small>';
+  return u >= d ? `<small class="cc-last ok">最近回報：還能用・${esc(ago(u))}</small>` : `<small class="cc-last bad">最近回報：不能用了・${esc(ago(d))}</small>`;
+}
+/* 官方「全部優惠代碼」頁（2026-12-02：肯德基代碼網站要好找）。只放查證過的官方網址 */
+const OFFICIAL_CODE_PAGES = {'肯德基': ['https://www.kfcclub.com.tw/coupon', '肯德基官網・全部優惠代碼']};
+const officialOf = b => OFFICIAL_CODE_PAGES[b] || OFFICIAL_CODE_PAGES[brandKey({brand: b})] || null;
+function codeCard(c){ const my = CODE_VOTED[c.id], off = officialOf(c.brand);
     return `<div class="code-card" data-cid="${esc(c.id)}">
-      <div class="cc-top"><span class="bav" aria-hidden="true">${esc(brandIni({brand: c.brand}))}</span><b>${esc(c.brand)}</b>${c.kind === 'referral' ? '<span class="cc-ch ref">個人推薦碼</span>' : c.channel ? `<span class="cc-ch">${esc(c.channel)}</span>` : ''}</div>
-      <div class="cc-what">${esc(c.what)}</div>
+      <button class="cc-top cc-open" type="button" data-copen="${esc(c.id)}" aria-label="看 ${esc(c.brand)} 這個代碼的詳細"><span class="bav" aria-hidden="true">${esc(brandIni({brand: c.brand}))}</span><b>${esc(c.brand)}</b>${c.kind === 'referral' ? '<span class="cc-ch ref">推薦碼</span>' : c.channel ? `<span class="cc-ch">${esc(c.channel)}</span>` : ''}<span class="cc-more" aria-hidden="true">›</span></button>
+      <div class="cc-what">${esc(c.what)}</div>${c.kind === 'referral' && c.owner ? `<small class="cc-own">${esc(c.owner)}的推薦碼</small>` : ''}
       <button class="cc-code" type="button" data-copy="${esc(c.id)}" aria-label="複製代碼 ${esc(c.code)}"><span>${esc(c.code)}</span><span class="cc-cp">複製</span></button>
       <div class="cc-foot"><small>${c.ends_at ? `${md(c.ends_at)} 到期` : '沒寫到期日'}</small>
         <button class="cf" type="button" data-cvote="up" aria-pressed="${my === 'up'}" title="用過了，還能用">👍${c.up ? ' ' + c.up : ''}</button>
         <button class="cf" type="button" data-cvote="down" aria-pressed="${my === 'down'}" title="不能用了">👎${c.down ? ' ' + c.down : ''}</button></div>
-      ${lastHtml(c)}
-    </div>`; };
+      ${codeLastHtml(c)}
+      ${off ? `<a class="cc-off" href="${esc(off[0])}" target="_blank" rel="noopener" data-coff>🔗 ${esc(off[1])} ›</a>` : ''}
+    </div>`; }
+function codesSecHtml(list, refs, card){
   return `<div class="sec"><h2>${ICO.tag}大家分享的折扣碼</h2><button class="sec-n linkish2" type="button" data-code-new>＋ 分享代碼</button></div>
     <div class="rail">${list.map(card).join('')}<button class="code-card cc-new" type="button" data-code-new><b>＋ 分享折扣碼</b>
       <span>肯德基代碼、外送新戶碼、App 優惠碼…<br>看過才公開，大家都能用</span></button></div>` +
-    (refs.length ? `<div class="sec"><h2>${ICO.tag}個人推薦碼</h2><span class="sec-n">分享的人也會拿到回饋</span></div>
+    (refs.length ? `<div class="sec"><h2>${ICO.tag}推薦碼</h2><span class="sec-n">用了之後，推薦碼的主人也會拿到回饋</span></div>
     <div class="rail">${refs.map(card).join('')}</div>` : '');
+}
+/* 搜尋、店家頁也看得到折扣碼（2026-12-02：搜「肯德基」找不到代碼） */
+function codeHits(){
+  if (!LIVE || !CODES.length || (!state.q && !state.brand)) return [];
+  const today = todayTW(), q = state.q ? norm(state.q) : '';
+  return CODES.filter(c => (!c.ends_at || c.ends_at >= today) &&
+    (state.brand ? (c.brand === state.brand || brandKey({brand: c.brand}) === state.brand) : true) &&
+    (!q || norm([c.brand, brandKey({brand: c.brand}), c.what, c.code, c.owner || ''].join(' ')).includes(q)));
+}
+function codeHitsHtml(){
+  if (!LIVE || (!state.q && !state.brand)) return '';
+  const hits = codeHits();
+  const off = state.brand ? officialOf(state.brand)
+    : hits.length && hits.every(c => c.brand === hits[0].brand) ? officialOf(hits[0].brand)
+    : Object.keys(OFFICIAL_CODE_PAGES).includes(String(state.q).trim()) ? officialOf(String(state.q).trim()) : null;
+  if (!hits.length && !off) return '';
+  return `<div class="code-hits"><div class="sec"><h2>${ICO.tag}${hits.length ? `折扣碼 ${hits.length} 個` : '折扣碼'}</h2>${off ? `<a class="sec-n linkish2" href="${esc(off[0])}" target="_blank" rel="noopener" data-coff>🔗 ${esc(off[1])} ›</a>` : ''}</div>
+    ${hits.length ? `<div class="rail">${hits.map(codeCard).join('')}</div>` : ''}</div>`;
+}
+function openCodeInfo(id){
+  const c = CODES.find(x => String(x.id) === String(id)); if (!c) return;
+  const off = officialOf(c.brand), bk = brandKey({brand: c.brand}), n = brandCount(bk);
+  let host = ''; try { host = c.source_url ? new URL(c.source_url).hostname.replace(/^www\./, '') : ''; } catch {}
+  $('#codeInfoBox').innerHTML = `<div class="cc-top"><span class="bav big" aria-hidden="true">${esc(brandIni({brand: c.brand}))}</span><div><h2 id="codeInfoTitle">${esc(c.brand)}</h2><small>${c.kind === 'referral' ? '推薦碼' : '折扣碼'}${c.channel ? '・' + esc(c.channel) : ''}${c.ends_at ? `・${md(c.ends_at)} 到期` : ''}</small></div></div>
+    <p class="ci-what">${esc(c.what)}</p>${c.kind === 'referral' && c.owner ? `<small class="cc-own">${esc(c.owner)}的推薦碼</small>` : ''}
+    <button class="cc-code" type="button" data-copy="${esc(c.id)}" aria-label="複製代碼 ${esc(c.code)}"><span>${esc(c.code)}</span><span class="cc-cp">複製</span></button>
+    ${codeLastHtml(c)}
+    <div class="ci-links">
+      ${off ? `<a class="btn" href="${esc(off[0])}" target="_blank" rel="noopener" data-coff>🔗 ${esc(off[1])}</a>` : ''}
+      ${c.source_url ? `<a class="btn ghost" href="${esc(c.source_url)}" target="_blank" rel="noopener" data-csrc>📰 代碼出處${host ? `（${esc(host)}）` : ''}</a>` : ''}
+      ${n ? `<button class="btn ghost" type="button" data-cbrand="${esc(bk)}">🏪 看${esc(bk)}的 ${n} 個優惠</button>` : ''}
+    </div>`;
+  $('#codeInfo').hidden = false;
+  track('btn:code_open');
+}
+function codeClick(e){
+  const cp = e.target.closest('[data-copy]'); if (cp) { copyCode(cp.dataset.copy); return true; }
+  const cv = e.target.closest('[data-cvote]'); if (cv) { codeVote(cv.closest('[data-cid]').dataset.cid, cv.dataset.cvote); return true; }
+  const co = e.target.closest('[data-copen]'); if (co) { openCodeInfo(co.dataset.copen); return true; }
+  if (e.target.closest('[data-coff]')) { track('btn:code_official'); return true; }
+  if (e.target.closest('[data-csrc]')) { track('btn:code_source'); return true; }
+  const cb = e.target.closest('[data-cbrand]'); if (cb) { $('#codeInfo').hidden = true; setBrand(cb.dataset.cbrand); return true; }
+  return false;
 }
 async function copyCode(id){
   const c = CODES.find(x => String(x.id) === String(id)); if (!c) return;
@@ -2207,12 +2538,13 @@ function openCodeForm(){
 async function sendCode(){
   const v = s => $(s).value.trim();
   const kind = (document.querySelector('input[name="cKind"]:checked') || {}).value === 'referral' ? 'referral' : 'public';
-  const body = {brand: v('#cBrand'), code: v('#cCode'), what: v('#cWhat'), channel: $('#cChannel').value, ends_at: v('#cEnd') || null, source_url: v('#cSrc'), kind};
+  const owner = kind === 'referral' ? $('#cOwner').value.trim() : '';
+  const body = {brand: v('#cBrand'), code: v('#cCode'), what: v('#cWhat'), channel: $('#cChannel').value, ends_at: v('#cEnd') || null, source_url: v('#cSrc'), kind, owner};
   if (!body.brand || !body.code || !body.what) { $('#codeErr').textContent = '店名、代碼、可以拿到什麼都要填'; return; }
   $('#codeSend').disabled = true;
   try {
     const d = await api('code', body);
-    $('#codeDlg').hidden = true; $('#codeForm').reset();
+    $('#codeDlg').hidden = true; $('#codeForm').reset(); $('#cOwnerRow').hidden = true;
     toast(d.approved ? '公開了，謝謝分享！' : '收到了，管理員看過就會公開，謝謝分享！');
     if (d.approved) loadCodes();
   } catch (error) { $('#codeErr').textContent = '沒送出去：' + zhErr(error); }
@@ -2282,7 +2614,8 @@ function renderRails(today){
   if (!last.length && !hot.length && !GUIDE.length) { box.hidden = true; return; }
   const left = 1440 - nowMinTW();
   const cd = left > 0 ? `<span class="cd">${left < 60 ? '不到 1 小時' : `剩 ${Math.floor(left / 60)} 小時`}</span>` : '';
-  box.innerHTML = nowDiscountHtml() + (last.length ? `<div class="sec"><h2>${ICO.clock}今天最後一天</h2><span class="sec-n">${last.length} 個</span></div>
+  const evening = nowMinTW() >= 17 * 60 || nowMinTW() < 3 * 60;
+  box.innerHTML = slotRailHtml(today) + (evening ? nowDiscountHtml() : '') + (last.length ? `<div class="sec"><h2>${ICO.clock}今天最後一天</h2><span class="sec-n">${last.length} 個</span></div>
     <div class="rail">${last.map(o => `<button class="mini" type="button" data-open="${esc(o.id)}" data-rail="last">
       <span class="mini-b"><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span><span>${esc(o.brand)}</span></span>
       <b class="deal-big">${esc(dealHeadline(o))}</b><span class="mini-t">${esc(o.title)}</span>${cd}</button>`).join('')}</div>` : '') +
@@ -2290,7 +2623,7 @@ function renderRails(today){
     <ol class="ranks">${hot.map((o, i) => `<li><button class="rank" type="button" data-open="${esc(o.id)}" data-rail="hot">
       <span class="num">${i + 1}</span><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span>
       <span class="rk-b"><b>${esc(o.title)}</b><small>${esc(o.brand)}${o.favCount ? `・${o.favCount} 人收藏` : ''}${(o.votesUp || 0) ? `・${o.votesUp} 人說還能用` : ''}</small></span>
-    </button></li>`).join('')}</ol>` : '') + specialHtml(today, '特賣會') + specialHtml(today, '贈品小樣') + weeklyHtml(today) + codesHtml() + statsHtml() +
+    </button></li>`).join('')}</ol>` : '') + (evening ? '' : nowDiscountHtml()) + counterHtml(today) + specialHtml(today, '特賣會') + specialHtml(today, '贈品小樣') + weeklyHtml(today) + codesHtml() + statsHtml() +
     `<div class="sec"><h2>全部優惠</h2></div>`;
   box.hidden = false;
 }
@@ -2307,7 +2640,10 @@ function tabGo(go){
   closeSheets();
   if (!$('#reviewWrap').hidden && go !== 'me') closeReview();
   if (go === 'home') { if (state.brand) setBrand(''); if (state.favOnly) setFavMode(false); setView('list'); try { scrollTo({top: 0, behavior: 'smooth'}); } catch {} }
-  if (go === 'map') { if (state.favOnly) setFavMode(false); setView('map'); }
+  if (go === 'map') {
+    if (state.favOnly) setFavMode(false); setView('map');
+    setTimeout(() => { const m = $('#mapView'); if (m) try { scrollTo({top: m.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth'}); } catch {} }, 60);
+  }
   if (go === 'pick') { setView('list'); openSheet('pick', $('#tabbar [data-go="pick"]')); }
   if (go === 'fav') { setView('list'); if (!state.favOnly) $('#favOnly').click(); }
   if (go === 'me') openSheet('me', $('#tabbar [data-go="me"]'));
@@ -2446,7 +2782,8 @@ function card(o, p, near){
   const where = near
     ? `<span class="dist">📍 ${esc(fmtDist(near.km))}・${esc(near.name || o.brand)}</span>
        <a class="nav" href="https://www.google.com/maps/dir/?api=1&destination=${near.lat},${near.lng}" target="_blank" rel="noopener">導航</a>`
-    : `<span>📍 ${esc(o.venueName ? o.venueName + '・' + regions : regions)}</span>`;
+    : o.venueName ? `<span>📍 ${esc(o.venueName)}</span><a class="nav" href="${esc(gmapsSearch(o.venueName))}" target="_blank" rel="noopener">地圖</a>`
+    : `<span>📍 ${esc(regions)}</span>`;
   return `<article class="card${String(o.id) === FLASH_ID ? ' flash' : ''}" data-id="${esc(o.id)}" tabindex="0" aria-label="${esc(o.brand + ' ' + o.title)}，按 Enter 看詳細">
     <div class="card-top"><div class="card-id"><span class="bav" aria-hidden="true">${esc(brandIni(o))}</span><div>
       <span class="brand">${HOT.has(String(o.id)) ? `<span class="tag hot">🔥 熱門第 ${HOT.get(String(o.id))}</span> ` : ''}${isN ? '<span class="tag new">新</span> ' : ''}<button type="button" class="brand-link" data-brand="${esc(brandKey(o))}" title="看${esc(brandKey(o))}的全部優惠">${esc(o.brand)}</button></span>
@@ -2458,8 +2795,8 @@ function card(o, p, near){
     ${o.detail ? `<p class="detail">${esc(o.detail)}</p>` : ''}
     <div class="tags">${tags}</div>
     ${warnHtml(o)}
-    <div class="meta">${where}<span>${srcHtml}</span>${o.favCount ? `<span class="favn">♥ ${o.favCount} 人收藏</span>` : ''}</div>
-    ${footHtml(o)}
+    <div class="card-bot"><div class="meta">${where}<span>${srcHtml}</span>${o.favCount ? `<span class="favn">♥ ${o.favCount} 人收藏</span>` : ''}</div>
+    ${footHtml(o)}</div>
   </article>`;
 }
 
@@ -2470,8 +2807,10 @@ function loadLeaflet(){
   if (LEAFLET_LOADING) return LEAFLET_LOADING;
   const css = document.createElement('link');
   css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+  css.integrity = 'sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw=='; css.crossOrigin = 'anonymous';
   document.head.appendChild(css);
-  LEAFLET_LOADING = loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', 10000)
+  LEAFLET_LOADING = loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', 10000,
+    'sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==')
     .then(ok => ok && !!window.L);
   return LEAFLET_LOADING;
 }
@@ -2536,7 +2875,10 @@ async function drawMap(){
   setTimeout(() => {
     MAP.invalidateSize();
     if (ME) MAP.setView([ME.lat, ME.lng], 14);
-    else if (pts.length) MAP.fitBounds(pts, {padding: [30, 30], maxZoom: 15});
+    else if (pts.length) {
+      const main = pts.filter(([la, ln]) => la > 21.8 && la < 25.4 && ln > 119.9 && ln < 122.1);   // 台灣本島（含澎湖）
+      MAP.fitBounds(main.length ? main : pts, {padding: [30, 30], maxZoom: 15});
+    }
   }, 0);
 }
 
@@ -2544,9 +2886,10 @@ async function drawMap(){
    優惠讀網站上的 offers.json：每小時由 GitHub Actions 從資料庫匯出「已上架、還沒過期」的，跟網頁一起放 Cloudflare。
    靜態檔流量不限，看清單完全不經過後端，後端掛了也看得到。分店也是靜態檔 stores.json（見 ensureStores）。
    從檔案直接開、沒有 offers.json（本機開發）、或讀失敗，就用內建的示範資料。 */
-function loadScript(src, ms){
+function loadScript(src, ms, integrity){
   return new Promise(res => {
     const s = document.createElement('script');
+    if (integrity) { s.integrity = integrity; s.crossOrigin = 'anonymous'; }   // 外部 CDN 的檔案被換掉就不執行
     const t = setTimeout(() => res(false), ms);
     s.onload = () => { clearTimeout(t); res(true); };
     s.onerror = () => { clearTimeout(t); res(false); };
@@ -2690,7 +3033,7 @@ function initFilters(){
       render();
     });
   };
-  multi('#catChips', 'cats', '全部', KINDS, updateCatHint);
+  multi('#catChips', 'cats', '全部', KINDS_SHOW, updateCatHint);
 
   $('#slotChips').addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return;
@@ -2740,6 +3083,14 @@ function initFilters(){
   });
   // 收藏、清除條件：卡片會重畫，所以掛在外層
   $('#list').addEventListener('click', e => {
+    if (codeClick(e)) return;
+    const ir = e.target.closest('.inrail [data-open]'); if (ir) return showDetail(ir.dataset.open);
+    const ip = e.target.closest('.inpick [data-pick], .list-end [data-pick]'); if (ip) return pickOne('list');
+    if (e.target.closest('[data-endnext]')) {
+      state.when = 'upcoming';
+      for (const x of $('#whenChips').querySelectorAll('.chip')) x.setAttribute('aria-pressed', String(x.dataset.when === 'upcoming'));
+      render(); return scrollTo({top: $('#count').getBoundingClientRect().top + scrollY - 80, behavior: 'smooth'});
+    }
     if (e.target.closest('[data-promo-x]')) {
       try { localStorage.setItem(PROMO_KEY, String(Date.now() + 14 * 864e5)); } catch {}
       return render();
@@ -2897,6 +3248,7 @@ function openSubmit(){
   if (LIVE && !USER) return openLogin('登入才能投稿', '登入之後可以投稿優惠，也看得到你投過的有沒有通過。');
   const f = $('#submitForm');
   f.reset(); DUP_WARNED = '';
+  setRegions(['全台']); setWeek([]); setWhat('deal', false); venueChanged(false);
   $('#fMsg').textContent = ''; $('#fMsg').className = 'form-msg';
   $('#submitDemo').hidden = LIVE;
   $('#fStart').value = todayTW();
@@ -2930,16 +3282,59 @@ function slotsForWindow(from, to){
   const out = SLOTS.filter(s => [0, 1440, -1440].some(sh => a < s.to + sh && s.from + sh < b)).map(s => s.key);
   return out.length === SLOTS.length ? [] : out;
 }
+/* ---- 投稿表單的小幫手：哪裡（複選）、每週幾、要投稿什麼、地點 ---- */
+function getRegions(){
+  const r = [...$('#fRegion').querySelectorAll('[data-reg][aria-pressed="true"]')].map(b => b.dataset.reg);
+  return !r.length || r.includes('全台') ? ['全台'] : r;
+}
+function setRegions(list){
+  const want = !list.length || list.includes('全台') ? ['全台'] : list;
+  for (const b of $('#fRegion').querySelectorAll('[data-reg]')) b.setAttribute('aria-pressed', String(want.includes(b.dataset.reg)));
+}
+const getWeek = () => [...$('#fWeek').querySelectorAll('[data-wd][aria-pressed="true"]')].map(b => b.dataset.wd);
+function setWeek(list){ for (const b of $('#fWeek').querySelectorAll('[data-wd]')) b.setAttribute('aria-pressed', String(list.includes(b.dataset.wd))); }
+/* 上面那排「要投稿什麼」：選了就幫他把類型、優惠種類先選好，該填的欄位標出來 */
+function setWhat(w, apply = true){
+  if (w === 'code') { $('#submitDlg').hidden = true; endEdit(); return openCodeForm(); }
+  for (const b of $('#fWhat').querySelectorAll('[data-what]')) b.setAttribute('aria-pressed', String(b.dataset.what === w));
+  if (apply) {
+    if (w === 'sale') { $('#fKind').value = '特賣會'; $('#fType').value = 'discount'; $('#fTitle').placeholder = '例如：Nike 員工特賣會 全面 3 折起'; }
+    else if (w === 'gift') { $('#fKind').value = '贈品小樣'; $('#fType').value = 'gift'; $('#fTitle').placeholder = '例如：免費領保養品小樣 3 件組'; }
+    else $('#fTitle').placeholder = w === 'weekly' ? '例如：每週三會員日 大杯美式買一送一' : '例如：大杯拿鐵第二杯半價';
+    if (w === 'weekly') setTimeout(() => { try { $('#fWeekWrap').scrollIntoView({block: 'center', behavior: 'smooth'}); } catch {} }, 0);
+  }
+  $('#fWeekWrap').classList.toggle('hl', w === 'weekly');
+  venueChanged(false);
+}
+/* 地點：特賣會一定要填；打了字就出現「在 Google 地圖確認」；地址裡有縣市就幫他把「哪裡」選好 */
+function venueChanged(typed){
+  const v = $('#fVenue').value.trim(), sale = $('#fKind').value === '特賣會';
+  $('#fVenueLbl').innerHTML = sale ? '地點 <span class="req">（特賣會一定要填）</span>' : '地點 <span class="opt">（選填，只有一個地點的才填）</span>';
+  $('#fVenueWrap').classList.toggle('hl', sale);
+  const a = $('#fVenueMap');
+  a.hidden = !v;
+  if (v) a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v);
+  if (typed && v) {
+    const c = COUNTIES.find(x => v.replace(/臺/g, '台').includes(x));
+    if (c && getRegions()[0] === '全台') setRegions([c]);
+  }
+}
+const gmapsSearch = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+const gmapsDir = q => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q);
 function readSubmit(editing = false){
   const v = id => $(id).value.trim();
   const o = {
     brand_name: v('#fBrand'), category: v('#fKind'), title: v('#fTitle'), deal_type: v('#fType'),
     detail: v('#fDetail'), starts_at: v('#fStart') || null, ends_at: v('#fEnd') || null,
     time_from: v('#fFrom') || null, time_to: v('#fTo') || null,
-    regions: (v('#fRegion') || '全台').split('、'), payment_req: v('#fPay'),
-    membership: v('#fMember'), source_url: v('#fUrl') || null,
+    regions: getRegions(), payment_req: v('#fPay'),
+    membership: v('#fMember'), source_url: v('#fUrl') || null, venue_name: v('#fVenue') || null,
   };
+  // 每週固定：選了星期幾，標題、說明裡又沒寫的話，加在說明最前面（「每週三、五才有。」），網站照這句認出每週固定
+  const wd = getWeek();
+  if (wd.length && !/(週|周|星期|禮拜)[一二三四五六日天]/.test(o.title + ' ' + o.detail)) o.detail = `每週${wd.join('、')}才有。` + (o.detail ? ' ' + o.detail : '');
   if (!o.brand_name) return [null, '店名要填'];
+  if (o.category === '特賣會' && !o.venue_name) return [null, '特賣會要寫地點（場地名稱或地址），大家才找得到'];
   if (!o.title) return [null, '優惠是什麼要填'];
   if (o.starts_at && o.ends_at && o.starts_at > o.ends_at) return [null, '結束那天比開始那天還早，再看一下日期'];
   if (!editing && o.ends_at && o.ends_at < todayTW()) return [null, '這個優惠已經結束了'];
@@ -2977,9 +3372,19 @@ async function sendSubmit(e){
   if (IS_ADMIN) { await loadPending(); renderAuth(); }
 }
 function initSubmit(){
-  $('#fKind').innerHTML = KINDS.map(k => `<option>${k}</option>`).join('');
+  $('#fKind').innerHTML = KINDS_SHOW.map(k => `<option>${k}</option>`).join('');
   $('#fType').innerHTML = Object.entries(DEAL_TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
-  $('#fRegion').innerHTML = '<option value="全台">全台都有</option>' + COUNTIES.map(c => `<option>${c}</option>`).join('');
+  $('#fRegion').innerHTML = ['全台', ...COUNTIES].map(c => `<button type="button" class="chip" data-reg="${c}" aria-pressed="${c === '全台'}">${c === '全台' ? '全台都有' : c}</button>`).join('');
+  $('#fWeek').innerHTML = '一二三四五六日'.split('').map(d => `<button type="button" class="chip" data-wd="${d}" aria-pressed="false">週${d}</button>`).join('');
+  $('#fRegion').addEventListener('click', e => {
+    const b = e.target.closest('[data-reg]'); if (!b) return;
+    const cur = getRegions().filter(r => r !== '全台'), c = b.dataset.reg;
+    setRegions(c === '全台' ? ['全台'] : cur.includes(c) ? cur.filter(r => r !== c) : [...cur, c]);
+  });
+  $('#fWeek').addEventListener('click', e => { const b = e.target.closest('[data-wd]'); if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+  $('#fWhat').addEventListener('click', e => { const b = e.target.closest('[data-what]'); if (b) setWhat(b.dataset.what); });
+  $('#fKind').addEventListener('change', () => venueChanged(false));
+  $('#fVenue').addEventListener('input', () => venueChanged(true));
   $('#submitBtn').addEventListener('click', openSubmit);
   $('#submitForm').addEventListener('submit', sendSubmit);
   $('#fCancel').addEventListener('click', () => { $('#submitDlg').hidden = true; endEdit(); });
@@ -3022,8 +3427,9 @@ let FLASH_ID = null;
 async function shareOffer(id){
   const o = OFFERS.find(x => String(x.id) === String(id));
   if (!o) return;
-  const url = `${location.origin}/?o=${encodeURIComponent(id)}`;
-  const text = `${o.brand}：${o.title}` + (o.endsAt ? `（${md(o.endsAt)} 結束）` : '');
+  // /o/編號：分享到 LINE、Threads 時預覽是這個優惠的圖（functions/o/[id].js），打開一樣跳到這張卡片
+  const url = `${location.origin}/o/${encodeURIComponent(id)}`;
+  const text = `${o.brand} ${dealHeadline(o)}！${o.title}` + (o.endsAt ? `（${md(o.endsAt)} 結束）` : '');
   await shareLink({title: `${text}｜好康地圖`, text, url});
 }
 async function shareLink(data){
@@ -3090,9 +3496,9 @@ const TRACK_MAP = [
   ['[data-fav], [data-dfav]', 'fav'], ['[data-share], [data-dshare]', 'share'], ['#shareSite', 'share_site'],
   ['[data-vote="up"]', 'vote_up'], ['[data-vote="down"]', 'vote_down'], ['[data-more]', 'fix'], ['[data-dedit], #moreEdit', 'propose'],
   ['[data-dreport], #moreRemove', 'report'], ['#submitBtn', 'submit'], ['#loginBtn', 'login'], ['#viewSeg [data-view="map"]', 'map'],
-  ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['[data-coffee-go]', 'coffee_go'], ['[data-coffee]', 'coffee_nudge'], ['[data-dbrand]', 'brand_open'], ['[data-qa="submit"]', 'qa_submit'], ['[data-qa="code"]', 'qa_code'], ['[data-qa="coffee"]', 'qa_coffee'], ['[data-copy]', 'code_copy'], ['[data-guide]', 'guide'], ['[data-promo="bday"]', 'promo_bday'], ['[data-promo="brand"], .xsj-footer a', 'promo_brand'],
+  ['#dNear', 'near'], ['a.nav, .d-stores a', 'nav'], ['.meta a[target], #detailBox a[target]', 'source'], ['[data-coffee-go]', 'coffee_go'], ['[data-coffee]', 'coffee_nudge'], ['[data-dbrand]', 'brand_open'], ['[data-qa="submit"]', 'qa_submit'], ['[data-qa="code"]', 'qa_code'], ['[data-qa="coffee"]', 'qa_coffee'], ['[data-qa="feedback"]', 'qa_feedback'], ['#updLine', 'updates_line'], ['[data-copy]', 'code_copy'], ['[data-guide]', 'guide'], ['[data-promo="bday"]', 'promo_bday'], ['[data-promo="brand"], .xsj-footer a', 'promo_brand'],
   ['#installYes', 'install'], ['#catChips .chip', 'filter_cat'], ['#slotChips .chip', 'filter_slot'], ['#whenChips .chip', 'filter_when'],
-  ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-rail="sale"]', 'rail_sale'], ['[data-rail="gift"]', 'rail_gift'], ['[data-rail="now"]', 'rail_now'], ['[data-rail="week"]', 'rail_week'], ['[data-rail="last"]', 'rail_last'], ['[data-rail="hot"]', 'rail_hot'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
+  ['#favOnly', 'fav_only'], ['[data-rel]', 'related'], ['#soonGo', 'soon'], ['[data-rail="sale"]', 'rail_sale'], ['[data-rail="gift"]', 'rail_gift'], ['[data-rail="now"]', 'rail_now'], ['[data-rail="week"]', 'rail_week'], ['[data-rail="last"]', 'rail_last'], ['[data-rail="hot"]', 'rail_hot'], ['[data-rail="slot"]', 'rail_slot'], ['[data-rail="counter"]', 'rail_counter'], ['[data-rail="aff"]', 'rail_aff'], ['[data-rail="works"]', 'rail_works'], ['.inpick [data-pick], .list-end [data-pick]', 'pick_inline'], ['[data-endnext]', 'end_next'], ['[data-open]', 'feed'], ['#newBar', 'newbar'], ['#toTop', 'totop'],
   ['#activeF [data-af], #activeF .clear, #resetAll', 'clear_filters'], ['#worksOnly', 'works_only'], ['[data-pick="fav"]', 'pick_fav'], ['[data-pick="near"]', 'pick_near'], ['[data-pick], [data-repick]', 'pick'],
 ];
 function initTrack(){
@@ -3131,13 +3537,27 @@ async function loadPulse(){
   showFeed();
   render();
 }
+/* 跑馬燈的順序：最近動態跟「很多人在看」輪流；點開最多的那個每隔一輪就出現一次 */
+function feedItems(){
+  const recent = (PULSE && PULSE.recent) || [];
+  const okHot = h => { const o = OFFERS.find(x => String(x.id) === String(h.id));
+    return o && !isNonFood(o) && !badSign(o) && !(o.category === '特賣會' && saleInterest(o) < 0); };
+  const hot = ((PULSE && PULSE.hot) || []).filter(okHot).map(h => ({...h, kind: 'hot'}));
+  if (!hot.length) return recent;
+  const seq = [];
+  for (let i = 1; i < hot.length; i++) seq.push(hot[0], hot[i]);
+  if (!seq.length) seq.push(hot[0]);
+  const out = [], n = Math.max(recent.length, seq.length);
+  for (let i = 0; i < n; i++) { out.push(seq[i % seq.length]); if (recent[i]) out.push(recent[i]); }
+  return out;
+}
 function showFeed(){
-  const items = (PULSE && PULSE.recent) || [];
+  const items = feedItems();
   if (!items.length) { $('#liveFeed').textContent = ''; return; }
   const r = items[FEED_I++ % items.length];
   const has = OFFERS.some(o => String(o.id) === String(r.id));
-  const kind = {fav: ['fk-fav', '♥ 有人收藏'], new: ['fk-new', '✦ 新上架'], works: ['fk-ok', '👍 還能用']}[r.kind] || ['fk-new', '動態'];
-  const inner = `<span class="fk ${kind[0]}">${kind[1]}</span><span class="tick"><span class="tick-in"><b>${esc(r.brand)}</b> ${esc(r.title)}<span class="fago">・${esc(ago(r.t))}</span></span></span>`;
+  const kind = {fav: ['fk-fav', '♥ 有人收藏'], new: ['fk-new', '✦ 新上架'], works: ['fk-ok', '👍 還能用'], hot: ['fk-hot', '🔥 很多人在看']}[r.kind] || ['fk-new', '動態'];
+  const inner = `<span class="fk ${kind[0]}">${kind[1]}</span><span class="tick"><span class="tick-in"><b>${esc(r.brand)}</b> ${esc(r.title)}${r.t ? `<span class="fago">・${esc(ago(r.t))}</span>` : ''}</span></span>`;
   $('#liveFeed').innerHTML = has ? `<button class="feed-link" data-open="${esc(r.id)}" title="看這個優惠">${inner}<span class="fgo" aria-hidden="true">›</span></button>`
     : `<span class="feed-link">${inner}</span>`;
   // 放不下就慢慢往左捲到看完（不喜歡動畫的人：換成兩行）
@@ -3211,9 +3631,9 @@ function warnHtml(o){
 function footHtml(o){
   const id = esc(o.id), my = VOTED[o.id];
   return `<div class="card-foot">
-      <button class="cf" data-vote="up" data-id="${id}" aria-pressed="${my === 'up'}" title="用過了，還能用">👍 還能用${o.votesUp ? ` <b>${o.votesUp}</b>` : ''}</button>
-      <button class="cf" data-vote="down" data-id="${id}" aria-pressed="${my === 'down'}" title="去了發現不能用">👎 不能用了${o.votesDown ? ` <b>${o.votesDown}</b>` : ''}</button>
-      <button class="cf fix" data-more="${id}" title="內容有錯可以提議修改，活動結束了可以回報下架">✏️ 有錯／結束了</button>
+      <button class="cf" data-vote="up" data-id="${id}" aria-pressed="${my === 'up'}" aria-label="還能用${o.votesUp ? `，${o.votesUp} 人說還能用` : ''}" title="用過了，還能用">👍 還能用${o.votesUp ? ` <b>${o.votesUp}</b>` : ''}</button>
+      <button class="cf" data-vote="down" data-id="${id}" aria-pressed="${my === 'down'}" aria-label="不能用了${o.votesDown ? `，${o.votesDown} 人說不能用了` : ''}" title="去了發現不能用">👎 不能用${o.votesDown ? ` <b>${o.votesDown}</b>` : ''}</button>
+      <button class="cf fix" data-more="${id}" aria-label="有錯／結束了" title="內容有錯可以提議修改，活動結束了可以回報下架">✏️ 有錯</button>
     </div>`;
 }
 async function vote(id, v){
@@ -3268,9 +3688,12 @@ function openDetail(id){
     ${o.detail ? `<p class="detail">${esc(o.detail)}</p>` : ''}
     ${warnHtml(o)}
     <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${o.venueName ? `<p class="d-venue"><span>📍 ${esc(o.venueName)}</span><span class="d-venue-a"><a href="${esc(gmapsSearch(o.venueName))}" target="_blank" rel="noopener">在 Google 地圖看 ↗</a>
+      <a class="nav" href="${esc(gmapsDir(o.venueName))}" target="_blank" rel="noopener">導航</a></span></p>` : ''}
     ${src ? `<p>${src}</p>` : ''}
-    ${stores}
-    <p class="rv-meta">${o.favCount ? `♥ ${o.favCount} 人收藏・` : ''}👍 ${o.votesUp || 0} 人說還能用・👎 ${o.votesDown || 0} 人說不能用了</p>
+    ${o.venueName ? '' : stores}
+    <p class="rv-meta">${o.favCount ? `♥ ${o.favCount} 人收藏・` : ''}${(o.votesUp || o.votesDown)
+      ? `👍 ${o.votesUp || 0} 人說還能用・👎 ${o.votesDown || 0} 人說不能用了` : '還沒有人回報。用過了按下面「還能用」「不能用了」，幫其他人省時間'}</p>
     <div class="d-row">
       <button class="cf" data-dfav aria-pressed="${fav}">${fav ? '♥ 已收藏' : '♡ 收藏'}</button>
       <button class="cf" data-dshare>↗ 分享</button>
@@ -3287,7 +3710,7 @@ function openDetail(id){
     ${relatedHtml(o)}
     <div class="d-coffee">好康地圖一個人做、沒有廣告。覺得有用 → <button class="linkish" data-coffee>請我喝杯咖啡 ☕</button>
       <a class="d-promo" data-promo="bday" href="https://birthdaydeals.celine-fu-work.workers.dev/?utm_source=tw-deals&amp;utm_medium=web&amp;utm_campaign=detail" target="_blank" rel="noopener">🎂 生日快到了？「壽星日」整理全台生日當天的優惠 ↗</a></div>`;
-  if ($('#detailBox').dataset.id !== String(o.id) || $('#detailDlg').hidden) { track('o:' + o.id); track('btn:detail'); }
+  if ($('#detailBox').dataset.id !== String(o.id) || $('#detailDlg').hidden) { track('o:' + o.id); track('btn:detail'); bumpAff(o.category, 1); }
   $('#detailBox').dataset.id = o.id;
   $('#detailBox').scrollTop = 0;
   $('#detailDlg').hidden = false;
@@ -3331,8 +3754,10 @@ function showDetail(id){
     else { history.pushState({d: String(id)}, '', url); DETAIL_PUSHED = true; }
   } catch {}
 }
+let DETAILS_SEEN = 0;
 function hideDetail(){
   PICK_ID = null;
+  if (!$('#detailDlg').hidden && ++DETAILS_SEEN === 2) setTimeout(maybeAskInstall, 700);   // 看完第 2 個優惠：問要不要加到主畫面
   $('#detailDlg').hidden = true;
   document.documentElement.classList.remove('modal-open');
 }
@@ -3372,7 +3797,7 @@ function initDetail(){
     }
   });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#detailDlg').hidden) closeDetail(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheets(); $('#fbDlg').hidden = true; } });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheets(); $('#fbDlg').hidden = true; $('#codeInfo').hidden = true; } });
   $('#priceChips').addEventListener('click', e => {
     const b = e.target.closest('[data-price]'); if (!b) return;
     state.price.has(b.dataset.price) ? state.price.delete(b.dataset.price) : state.price.add(b.dataset.price);
@@ -3411,14 +3836,19 @@ function initDetail(){
       INSTALL_EVT = null; $('#installDlg').hidden = true; renderInstallBar();
     }
   });
-  setTimeout(maybeAskInstall, 4000);
+  // 不要一打開就跳出來擋住：看完 2 個優惠（關掉詳細頁那一刻），或往下滑了三個畫面以上、來了 20 秒以後，才問
+  const t0 = Date.now();
+  addEventListener('scroll', function askOnScroll(){
+    if (scrollY > innerHeight * 3 && Date.now() - t0 > 20000) { removeEventListener('scroll', askOnScroll); setTimeout(maybeAskInstall, 800); }
+  }, {passive: true});
   $('#rails').addEventListener('click', e => {
-    const cp = e.target.closest('[data-copy]'); if (cp) return copyCode(cp.dataset.copy);
-    const cv = e.target.closest('[data-cvote]'); if (cv) return codeVote(cv.closest('[data-cid]').dataset.cid, cv.dataset.cvote);
+    if (codeClick(e)) return;
     if (e.target.closest('[data-code-new]')) return openCodeForm();
     const b = e.target.closest('[data-open]'); if (b) showDetail(b.dataset.open);
   });
   $('#codeCancel').addEventListener('click', () => { $('#codeDlg').hidden = true; });
+  $('#codeInfo').addEventListener('click', e => { if (e.target.id === 'codeInfo' || e.target.closest('#codeInfoClose')) { $('#codeInfo').hidden = true; return; } codeClick(e); });
+  $('#codeForm').addEventListener('change', e => { if (e.target.name === 'cKind') $('#cOwnerRow').hidden = e.target.value !== 'referral'; });
   $('#codeDlg').addEventListener('click', e => { if (e.target.id === 'codeDlg') $('#codeDlg').hidden = true; });
   $('#codeForm').addEventListener('submit', e => { e.preventDefault(); sendCode(); });
   $('#fbFoot').addEventListener('click', openFeedback);
@@ -3550,8 +3980,13 @@ function initChrome(){
   });
   $('#coffeeClose').addEventListener('click', () => { $('#coffeeDlg').hidden = true; });
   $('#coffeeDlg').addEventListener('click', e => { if (e.target.id === 'coffeeDlg') $('#coffeeDlg').hidden = true; });
-  $('#shareSite').addEventListener('click', () => shareLink({title: '好康地圖－全台優惠整理',
-    text: '全台超商、手搖飲、速食、餐廳今天有什麼優惠，一次看完', url: location.origin + '/'}));
+  $('#shareSite').addEventListener('click', () => {
+    // 寫今天的數字跟最划算的一個，比「全台優惠整理」更讓人想點
+    const t = todayTW(), act = OFFERS.filter(o => !phase(o, t).upcoming);
+    const bogo = act.filter(o => o.dealType === 'bogo').length;
+    shareLink({title: '好康地圖－全台優惠整理',
+      text: `今天有 ${act.length} 個好康${bogo ? `，光買一送一就 ${bogo} 個` : ''}，手搖、咖啡、餐廳一次看完`, url: location.origin + '/'});
+  });
   $('#soonBar').addEventListener('click', e => {
     if (e.target.closest('#soonGo')) { state.sort = 'ending'; $('#sort').value = 'ending'; setFavMode(true); renderSoonBar(); }
     if (e.target.closest('#soonNo')) { try { localStorage.setItem(SOON_KEY, todayTW()); } catch {} renderSoonBar(); }

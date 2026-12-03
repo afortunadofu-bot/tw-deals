@@ -34,8 +34,13 @@ th{color:var(--muted);font-weight:600;white-space:nowrap}
 footer{color:var(--muted);font-size:13px;padding:0 0 40px}
 .foot-nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}.foot-nav a{color:var(--muted)}
 .foot-nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}.foot-nav a{color:var(--muted)}
-.hd-r{display:flex;align-items:center;gap:12px}.theme-t{border:1px solid var(--line, #e6e2dc);background:transparent;color:inherit;font:inherit;font-size:13px;border-radius:999px;padding:4px 10px;cursor:pointer}
 .upd h2{font-size:1.02rem}.upd .d{color:var(--muted);font-size:13px;font-weight:600}
+.ufb{border:1px solid var(--line, #e6e2dc);border-radius:14px;padding:12px 14px;margin:14px 0 22px}.ufb h2{font-size:1.02rem;margin:0 0 4px}
+.ufb-sub{color:var(--muted);font-size:14px;margin:0 0 8px}.ufb-k{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-bottom:8px}
+.ufb textarea{box-sizing:border-box;width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line, #e6e2dc);border-radius:10px;background:transparent;color:inherit;resize:vertical}
+.ufb-row{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}
+.ufb button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 18px;background:#f0562f;color:#fff;cursor:pointer}.ufb button:disabled{opacity:.6}
+#ufbMsg.err{color:#d33}#ufbMsg.ok{color:#1a8a4a}
 .tbl{overflow-x:auto;margin:8px 0 14px}.guide-t{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
 .guide-t th,.guide-t td{border-bottom:1px solid var(--line, #e6e2dc);padding:8px 6px;text-align:left;vertical-align:top}
 .guide-t thead th{font-size:13px;color:var(--muted)}.guide-t small{color:var(--muted)}
@@ -51,11 +56,48 @@ footer{color:var(--muted);font-size:13px;padding:0 0 40px}
 <body>
 <header><div class="wrap">
   <a class="home" href="/"><img src="icon-180.png" alt="">好康地圖</a>
-  <span class="hd-r"><button class="theme-t" id="themeT" type="button" aria-label="切換淺色／深色">◐ 深淺色</button><a class="back" href="/">← 回首頁</a></span>
+  <a class="back" href="/">← 回首頁</a>
 </div></header>
 <main class="wrap">
 <h1>更新紀錄</h1>
 <p class="updated">好康地圖每次改了什麼，都記在這裡。由新到舊。</p>
+<section class="ufb" id="ufb"><h2>對這些改動有想法？</h2>
+<p class="ufb-sub">好用、不好用、想要什麼，直接寫在這裡。不用登入，每一則都會看。</p>
+<div class="ufb-k" role="radiogroup" aria-label="回饋種類">
+<label><input type="radio" name="ufbKind" value="idea" checked> 建議</label>
+<label><input type="radio" name="ufbKind" value="bug"> 有問題</label>
+<label><input type="radio" name="ufbKind" value="other"> 其他</label></div>
+<textarea id="ufbText" rows="3" maxlength="1000" placeholder="例如：新的回報按鈕很好按／希望可以…" aria-label="回饋內容"></textarea>
+<div class="ufb-row"><button type="button" id="ufbSend">送出</button><span id="ufbMsg" role="status"></span></div>
+</section>
+<script>(function(){
+var btn=document.getElementById('ufbSend'),txt=document.getElementById('ufbText'),msg=document.getElementById('ufbMsg');
+btn.addEventListener('click',function(){
+  var m=txt.value.trim(),k=(document.querySelector('input[name="ufbKind"]:checked')||{}).value||'idea';
+  msg.className='';
+  if(m.length<5){msg.textContent='多寫幾個字，我才看得懂';msg.className='err';return}
+  btn.disabled=true;msg.textContent='送出中…';
+  fetch('/api/feedback',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({kind:k,message:m,contact:'',page:'/updates',ua:''})})
+  .then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok)throw new Error(d.error||'伺服器暫時有問題，等一下再試');return d})})
+  .then(function(){txt.value='';msg.textContent='收到了，謝謝你！';msg.className='ok'})
+  .catch(function(e){var t=String(e&&e.message||'');msg.textContent='沒送出去：'+(/[\u4e00-\u9fff]/.test(t)?t:'網路好像斷了，等一下再試');msg.className='err'})
+  .then(function(){btn.disabled=false});
+});})();</script>
+<section class="upd"><div class="d">2026-12-02</div><h2>折扣碼點得進去、搜店名也找得到代碼</h2><ul><li>折扣碼卡片點店名，可以看完整說明、複製代碼、看代碼出處</li><li>肯德基的代碼卡片上直接有「肯德基官網・全部優惠代碼」，一按就到官網</li><li>搜「肯德基」這類店名，清單最上面會先列出這家的折扣碼</li><li>進到店家頁也看得到這家的折扣碼</li></ul></section>
+<section class="upd"><div class="d">2026-11-23</div><h2>回報問題、更新紀錄更好找</h2><ul><li>首頁上面那排多了「💬 回報問題」（也可以給建議），不用滑到最底下找</li><li>首頁上面多一行「🆕 最近更新」，點了看好康地圖最近改了什麼</li><li>更新紀錄最上面也可以直接寫回饋：選建議、有問題或其他，寫完按送出</li><li>不用登入，每一則都會看</li></ul></section>
+<section class="upd"><div class="d">2026-11-19</div><h2>多了「外送」「交通旅遊」</h2><ul><li>foodpanda、Uber Eats 的外送優惠有自己的分類</li><li>TPASS、Taiwan PASS、機票、叫車這類交通旅遊優惠也開始收</li><li>先放上 Taiwan PASS 台鐵版五折、TPASS 年底前註冊加碼 3%、Uber「930回家」優惠碼</li></ul></section>
+<section class="upd"><div class="d">2026-11-17</div><h2>分享出去的連結，預覽直接看到好康</h2><ul><li>分享好康地圖：預覽圖每天換成「今天幾個好康」和今天最划算的三個</li><li>分享單一優惠：預覽就是那個優惠的圖（品牌、買一送一／幾折、到幾號）</li><li>分享文字也寫出今天有幾個好康、光買一送一就幾個</li><li>每天自動整理一張「今天的好康」圖和貼文文字，方便分享到 Threads、IG</li></ul></section>
+<section class="upd"><div class="d">2026-11-13</div><h2>卡片變矮，一個畫面看得到更多優惠</h2><ul><li>卡片下面的回報按鈕縮成一排小按鈕：👍 還能用、👎 不能用、✏️ 有錯</li><li>按鈕跟地點、資料來源放在同一行，一張卡片矮了一截</li></ul></section>
+<section class="upd"><div class="d">2026-11-13</div><h2>使用體驗小修</h2><ul><li>「加到主畫面」不會一打開就跳出來，看完幾個優惠才問</li><li>按「地圖」會直接捲到地圖，一打開就是台灣本島</li><li>店名、資料來源這些小連結比較好點</li><li>篩選面板「預計花費」不會斷成兩行</li><li>首頁小卡的日期改短，不會擠成兩行</li><li>還沒人回報的優惠，會請你用過之後回報</li></ul></section>
+<section class="upd"><div class="d">2026-11-13</div><h2>投稿可以選特賣會、贈品、每週固定；特賣會接 Google 地圖</h2><ul><li>投稿最上面先選要投稿什麼：一般優惠、特賣會／展覽、免費贈品／小樣、每週固定、折扣碼／推薦碼</li><li>「哪裡」可以選好幾個縣市；寫了地址會自動幫你選好縣市</li><li>特賣會一定要寫地點，打完可以按「在 Google 地圖確認位置」</li><li>每週固定的可以直接選星期幾</li><li>類型、優惠種類都多了「其他」</li><li>特賣會這種只有一個地點的，卡片和詳細頁可以直接開 Google 地圖、導航，之後地圖上也看得到</li></ul></section>
+<section class="upd"><div class="d">2026-11-13</div><h2>新增百貨專櫃、美妝藥妝：滿額禮、買多少打折也收</h2><ul><li>多兩個分類：百貨專櫃（週年慶、專櫃滿額禮）、美妝藥妝（屈臣氏、康是美、寶雅買多少打折）</li><li>首頁多一列「專櫃滿額禮、美妝買多打折」</li><li>為你推薦改看「划算感」：買一送一、滿額送、2 件幾折、折很多的排前面，不再只看便宜</li><li>時段那一列改成「午餐划算吃」「晚餐吃好一點：聚餐、吃到飽優惠」</li></ul></section>
+<section class="upd"><div class="d">2026-11-13</div><h2>推薦碼不一定是自己的，可以寫是誰的</h2><ul><li>分享推薦碼時，網紅、KOL 分享的推薦碼也可以傳，不用是自己的</li><li>可以填「這是誰的推薦碼」，首頁會寫「〇〇的推薦碼」</li><li>同一家可以放好幾個推薦碼</li></ul></section>
+<section class="upd"><div class="d">2026-11-13</div><h2>手搖、咖啡、速食排前面；冷門特賣會不放首頁</h2><ul><li>分類按鈕改成手搖飲、咖啡、速食在前，超商、量販在後</li><li>為你推薦裡超商、量販不會一直連著出現</li><li>超商即期品那一列白天放到後面，傍晚 5 點以後才放到前面</li><li>近期特賣會只放比較多人有興趣的（美妝、服飾、3C、旅展、開倉…），太冷門的不放首頁</li><li>不是吃的（保健食品、衛生紙）排到後面</li></ul></section>
+<section class="upd"><div class="d">2026-11-13</div><h2>首頁改成「為你推薦」：照現在幾點、你常看的排</h2><ul><li>最上面第一列跟著時間換：早餐 80 元內、午餐 100 元內、下午茶買一送一揪同事、晚餐 200 元內、宵夜超商速食</li><li>清單預設「為你推薦」：現在用得到的、大家常看的、上次來之後才上架的、便宜的、買一送一排前面，每天都不太一樣</li><li>同一家不會連著出現；滑到中間會出現「你常看的」和「抽一個」</li><li>滑到底會告訴你接下來一週還有幾個要開始</li><li>想照以前排，排序選「快結束的先」就好</li></ul></section>
+<section class="upd"><div class="d">2026-11-12</div><h2>抽一個有骰子動畫；即期品卡片看得更清楚</h2><ul><li>按「抽一個」會先滾骰子、店名一個一個跳，停下來才打開抽到的</li><li>首頁即期品卡片改成跟其他卡片一樣：寫清楚「即期品打折中」、幾折、到幾點、還剩多久</li><li>首頁一列一列的卡片左邊留白，不會貼到螢幕邊</li><li>上面的動態會多出現「🔥 很多人在看」，大家最常點開的優惠</li><li>「＋ 投稿優惠」按鈕更明顯</li><li>「常見優惠」頁不用另外切深淺色，跟首頁「我的」裡選的一樣</li></ul></section>
+<section class="upd"><div class="d">2026-11-12</div><h2>修好：管理員切換畫面回來收藏變 0</h2><ul><li>管理員切到「看使用者／沒登入畫面」再回來，剛收藏的不會不見了</li></ul></section>
+<section class="upd"><div class="d">2026-11-12</div><h2>「其他優惠」「你可能也會喜歡」每一格一樣高</h2><ul><li>優惠詳細頁下面的推薦卡片排整齊了，同一排一樣高；名稱太長的只顯示兩行</li></ul></section>
 <section class="upd"><div class="d">2026-11-12</div><h2>回報問題不用留聯絡方式；登入的話看得到處理進度</h2><ul><li>回報問題、給建議不用再填 Email 或 IG；有登入的話會自動附上你的帳號</li><li>「我的 → 我的回報」看得到你送過的，處理好了會標出來</li><li>在「常見優惠」頁換了深淺色，回到首頁也會跟著換</li></ul></section>
 <section class="upd"><div class="d">2026-11-12</div><h2>「常見優惠」頁右上角可以切淺色／深色</h2><ul><li>即期品打折時段那一頁右上角多了「◐ 深淺色」，跟網站的設定同步</li></ul></section>
 <section class="upd"><div class="d">2026-11-12</div><h2>🎲 骰子可以先選想吃什麼、預算，也能從收藏抽</h2><ul><li>按下面中間的骰子，會先跳出「抽一個」：選從全部、我的收藏、我附近抽，再選想吃什麼跟預算，按一下就抽</li><li>從收藏抽也會照你選的條件，例如只抽收藏裡的咖啡</li></ul></section>
@@ -85,8 +127,7 @@ footer{color:var(--muted);font-size:13px;padding:0 0 40px}
 <section class="upd"><div class="d">2026-11-10</div><h2>好康地圖上線</h2><ul><li>全台超商、手搖飲、速食、咖啡、餐廳的限時優惠，每天從新聞整理，過期的自動拿掉</li><li>可以照吃什麼、幾點吃、哪一天、哪個縣市找；可以看地圖、找離你最近的分店</li><li>用 Google 登入可以收藏，換手機也還在；看到網站上沒有的優惠可以投稿</li></ul></section>
 </main>
 <script>function twTheme(){try{var t=localStorage.getItem('twdeals.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}catch(e){}}
-addEventListener('pageshow',twTheme);addEventListener('storage',function(e){if(e.key==='twdeals.theme')twTheme()});document.addEventListener('visibilitychange',function(){if(!document.hidden)twTheme()});
-document.getElementById('themeT').onclick=function(){var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('twdeals.theme',n)}catch(e){}};</script>
+addEventListener('pageshow',twTheme);addEventListener('storage',function(e){if(e.key==='twdeals.theme')twTheme()});document.addEventListener('visibilitychange',function(){if(!document.hidden)twTheme()});</script>
 <footer class="wrap"><nav class="foot-nav" aria-label="網站資訊"><a href="/guide">常見優惠</a><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>好康地圖・小數據所・分店位置資料 © OpenStreetMap contributors（ODbL）</footer>
 </body>
 </html>
