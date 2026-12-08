@@ -152,6 +152,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 - 2026-11-23：更新紀錄頁（/updates）加寫回饋的表單（build.py UPD_FEEDBACK，送 /api/feedback，page=/updates，沒登入照樣有每日上限）
 - 2026-11-23：回報問題、更新紀錄搬到首頁上面：常用那排加「💬 回報問題／建議」（data-qa=feedback）、加「🆕 最近更新」那行（build.py 換 __LATEST_UPDATE__ 成 site_updates.json 第一筆標題）；jstest t36
 - 2026-12-02：折扣碼卡片點店名打開詳細（#codeInfo：代碼、出處、官方代碼頁、看這家全部優惠）；OFFICIAL_CODE_PAGES 放查證過的官方代碼頁（肯德基 kfcclub.com.tw/coupon）；搜尋／店家頁清單最上面列出符合的折扣碼（codeHitsHtml）；jstest t37
+- 2026-12-08：折扣碼改成照店家分組（codeGroupsHtml／codeRow）：店名一次、每個代碼一行可直接複製、代碼多的店家排前面；首頁、搜尋、店家頁共用；拿掉 codeCard
 
 - 2026-11-09：真實分店位置：從 OpenStreetMap 抓全台 80 個連鎖品牌、21,209 家店（7-11 5,954、全家 3,629、萊爾富 1,723、全聯 1,073…），沒寫縣市的用附近的店補；品牌別名統一（7-Eleven／OKmart…）；地圖一家店一個點、點下去列出能用的優惠；線上模式分店要用才載；預覽版用真實分店；import_stores 匯入資料庫
 - 2026-11-09：付款方式篩選先拿掉（篩選列、投稿勾選、爬蟲、資料庫欄位都拿掉；卡片上的付款限制文字照舊）；schema_v6 改名 schema_v6_kinds.sql、只留分類

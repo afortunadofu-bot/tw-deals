@@ -7,6 +7,7 @@ module.exports = async function () {
   const offers = [row(1, '拿鐵第二杯半價'), row(2, '蛋塔買一送一', { brand_name: '肯德基', category: '速食' })];
   const codes = [
     { id: 5, brand: '肯德基', code: '16411', what: '10 顆雙色轉轉 QQ 球', channel: '', ends_at: '2099-01-31', source_url: 'https://news.example.com/kfc', up: 0, down: 0 },
+    { id: 9, brand: '肯德基', code: '50516', what: '蛋撻＋奶茶＋薯餅 99 元', channel: '', ends_at: '2099-12-31', source_url: '', up: 1, down: 0 },
     { id: 6, brand: 'foodpanda', code: '週二星享日', what: '星巴克滿 279 折 70', channel: '外送', ends_at: null, source_url: '', up: 0, down: 0 },
   ];
   const api = fakeApi({ offers, codes });
@@ -15,9 +16,13 @@ module.exports = async function () {
   const $ = s => A.doc.querySelector(s);
 
   const kfc = $('#rails .code-card[data-cid="5"]');
-  check('首頁肯德基代碼卡片上直接有「肯德基官網・全部優惠代碼」連結', kfc && kfc.querySelector('a[data-coff]') &&
-    kfc.querySelector('a[data-coff]').getAttribute('href') === 'https://www.kfcclub.com.tw/coupon');
-  check('沒有官方頁的店家不亂放連結', !$('#rails .code-card[data-cid="6"] a[data-coff]'));
+  const kb = kfc && kfc.closest('.cb');
+  check('首頁肯德基那一塊上面直接有「肯德基官網・全部優惠代碼」連結', kb && kb.querySelector('a[data-coff]') &&
+    kb.querySelector('a[data-coff]').getAttribute('href') === 'https://www.kfcclub.com.tw/coupon');
+  check('沒有官方頁的店家不亂放連結', !$('#rails .code-card[data-cid="6"]').closest('.cb').querySelector('a[data-coff]'));
+  check('同一家的代碼收在同一塊：肯德基 2 個、一塊裡看得到兩個代碼都能複製', kb && kb.querySelectorAll('[data-copy]').length === 2 && /2 個代碼/.test(kb.textContent) &&
+    $('#rails .code-card[data-cid="6"]').closest('.cb') !== kb);
+  check('代碼多的店家排前面', $('#rails .code-list .cb') === kb);
 
   click(A.win, kfc.querySelector('[data-copen]'));
   await sleep(10);

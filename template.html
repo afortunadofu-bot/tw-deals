@@ -640,6 +640,18 @@ html.reviewing .toast{bottom:24px}
 .cc-top{display:flex;align-items:center;gap:8px;min-width:0}
 .cc-top .bav{width:30px;height:30px;font-size:10px}
 .cc-ch{margin-left:auto;font-size:11.5px;color:var(--muted);background:var(--soft);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.code-list{display:flex;flex-direction:column;gap:10px}
+.cb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 4px}
+.cb-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.cb-head .bav{width:34px;height:34px;font-size:10.5px}
+.cb-head b{font-size:16px}.cb-head small{color:var(--muted);font-size:12.5px}.cb-head .cc-off{margin-left:auto}
+.cb-list{list-style:none;margin:0;padding:0}
+.cb .code-card.cb-row{width:auto;flex:initial;border:0;border-top:1px dashed var(--line);border-radius:0;padding:10px 0;background:none;
+  display:grid;grid-template-columns:minmax(112px,auto) 1fr;gap:6px 10px;align-items:center}
+.cb .cb-row .cc-code{width:auto;min-width:112px}.cb .cb-row .cc-foot{grid-column:1 / -1}
+.cb-what{border:0;background:none;padding:0;font:inherit;font-size:13.5px;line-height:1.4;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;position:relative;padding-right:14px}
+.cb-what .cc-more{position:absolute;right:0;top:0}
+.cc-new2{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px dashed var(--line);border-radius:16px;background:none;color:var(--muted);font:inherit;font-weight:700;padding:12px;cursor:pointer}
+.cc-new2 small{font-weight:400;font-size:12px}
 .cc-open{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;width:100%}
 .cc-more{margin-left:auto;color:var(--muted);font-size:18px;line-height:1}.cc-ch+.cc-more{margin-left:6px}
 .cc-off{font-size:12.5px;font-weight:700;color:var(--brand);text-decoration:none}
@@ -2438,8 +2450,7 @@ function codesHtml(){
   const today = todayTW();
   const live = CODES.filter(c => !c.ends_at || c.ends_at >= today);
   const list = live.filter(c => c.kind !== 'referral'), refs = live.filter(c => c.kind === 'referral');
-  const card = codeCard;
-  return codesSecHtml(list, refs, card);
+  return codesSecHtml(list, refs);
 }
 function codeLastHtml(c){
   const u = c.last_up || '', d = c.last_down || '';
@@ -2449,23 +2460,30 @@ function codeLastHtml(c){
 /* 官方「全部優惠代碼」頁（2026-12-02：肯德基代碼網站要好找）。只放查證過的官方網址 */
 const OFFICIAL_CODE_PAGES = {'肯德基': ['https://www.kfcclub.com.tw/coupon', '肯德基官網・全部優惠代碼']};
 const officialOf = b => OFFICIAL_CODE_PAGES[b] || OFFICIAL_CODE_PAGES[brandKey({brand: b})] || null;
-function codeCard(c){ const my = CODE_VOTED[c.id], off = officialOf(c.brand);
-    return `<div class="code-card" data-cid="${esc(c.id)}">
-      <button class="cc-top cc-open" type="button" data-copen="${esc(c.id)}" aria-label="看 ${esc(c.brand)} 這個代碼的詳細"><span class="bav" aria-hidden="true">${esc(brandIni({brand: c.brand}))}</span><b>${esc(c.brand)}</b>${c.kind === 'referral' ? '<span class="cc-ch ref">推薦碼</span>' : c.channel ? `<span class="cc-ch">${esc(c.channel)}</span>` : ''}<span class="cc-more" aria-hidden="true">›</span></button>
-      <div class="cc-what">${esc(c.what)}</div>${c.kind === 'referral' && c.owner ? `<small class="cc-own">${esc(c.owner)}的推薦碼</small>` : ''}
+/* 2026-12-08 celine：「優惠碼這樣放其實還不錯，可以直接複製跟一次看到多個」——
+   同一家的代碼收成一塊：店名一次、每個代碼一行（左邊一按就複製、右邊寫拿到什麼），代碼多的店家排前面 */
+function codeRow(c){ const my = CODE_VOTED[c.id];
+  return `<li class="code-card cb-row" data-cid="${esc(c.id)}">
       <button class="cc-code" type="button" data-copy="${esc(c.id)}" aria-label="複製代碼 ${esc(c.code)}"><span>${esc(c.code)}</span><span class="cc-cp">複製</span></button>
-      <div class="cc-foot"><small>${c.ends_at ? `${md(c.ends_at)} 到期` : '沒寫到期日'}</small>
+      <button class="cb-what" type="button" data-copen="${esc(c.id)}" aria-label="看 ${esc(c.code)} 的詳細">${esc(c.what)}${c.kind === 'referral' ? `<small class="cc-own">${c.owner ? esc(c.owner) + '的推薦碼' : '推薦碼'}</small>` : ''}<span class="cc-more" aria-hidden="true">›</span></button>
+      <div class="cc-foot"><small>${c.channel ? esc(c.channel) + '・' : ''}${c.ends_at ? `${md(c.ends_at)} 到期` : '沒寫到期日'}・${codeLastHtml(c).replace(/<\/?small[^>]*>/g, '')}</small>
         <button class="cf" type="button" data-cvote="up" aria-pressed="${my === 'up'}" title="用過了，還能用">👍${c.up ? ' ' + c.up : ''}</button>
         <button class="cf" type="button" data-cvote="down" aria-pressed="${my === 'down'}" title="不能用了">👎${c.down ? ' ' + c.down : ''}</button></div>
-      ${codeLastHtml(c)}
-      ${off ? `<a class="cc-off" href="${esc(off[0])}" target="_blank" rel="noopener" data-coff>🔗 ${esc(off[1])} ›</a>` : ''}
-    </div>`; }
-function codesSecHtml(list, refs, card){
+    </li>`; }
+function codeGroupsHtml(codes){
+  const by = new Map();
+  for (const c of codes) { const k = brandKey({brand: c.brand}); if (!by.has(k)) by.set(k, []); by.get(k).push(c); }
+  return [...by.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'zh-Hant')).map(([b, cs]) => { const off = officialOf(b);
+    return `<div class="cb">
+      <div class="cb-head"><span class="bav" aria-hidden="true">${esc(brandIni({brand: b}))}</span><b>${esc(b)}</b><small>${cs.length} 個代碼</small>
+        ${off ? `<a class="cc-off" href="${esc(off[0])}" target="_blank" rel="noopener" data-coff>🔗 ${esc(off[1])} ›</a>` : ''}</div>
+      <ul class="cb-list">${cs.map(codeRow).join('')}</ul></div>`; }).join('');
+}
+function codesSecHtml(list, refs){
   return `<div class="sec"><h2>${ICO.tag}大家分享的折扣碼</h2><button class="sec-n linkish2" type="button" data-code-new>＋ 分享代碼</button></div>
-    <div class="rail">${list.map(card).join('')}<button class="code-card cc-new" type="button" data-code-new><b>＋ 分享折扣碼</b>
-      <span>肯德基代碼、外送新戶碼、App 優惠碼…<br>看過才公開，大家都能用</span></button></div>` +
+    <div class="code-list">${codeGroupsHtml(list)}<button class="cc-new2" type="button" data-code-new>＋ 分享折扣碼<small>肯德基代碼、外送新戶碼、App 優惠碼…看過才公開</small></button></div>` +
     (refs.length ? `<div class="sec"><h2>${ICO.tag}推薦碼</h2><span class="sec-n">用了之後，推薦碼的主人也會拿到回饋</span></div>
-    <div class="rail">${refs.map(card).join('')}</div>` : '');
+    <div class="code-list refs">${codeGroupsHtml(refs)}</div>` : '');
 }
 /* 搜尋、店家頁也看得到折扣碼（2026-12-02：搜「肯德基」找不到代碼） */
 function codeHits(){
@@ -2483,7 +2501,7 @@ function codeHitsHtml(){
     : Object.keys(OFFICIAL_CODE_PAGES).includes(String(state.q).trim()) ? officialOf(String(state.q).trim()) : null;
   if (!hits.length && !off) return '';
   return `<div class="code-hits"><div class="sec"><h2>${ICO.tag}${hits.length ? `折扣碼 ${hits.length} 個` : '折扣碼'}</h2>${off ? `<a class="sec-n linkish2" href="${esc(off[0])}" target="_blank" rel="noopener" data-coff>🔗 ${esc(off[1])} ›</a>` : ''}</div>
-    ${hits.length ? `<div class="rail">${hits.map(codeCard).join('')}</div>` : ''}</div>`;
+    ${hits.length ? `<div class="code-list">${codeGroupsHtml(hits)}</div>` : ''}</div>`;
 }
 function openCodeInfo(id){
   const c = CODES.find(x => String(x.id) === String(id)); if (!c) return;

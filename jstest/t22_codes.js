@@ -20,7 +20,7 @@ module.exports = async function () {
   const cards = [...A.doc.querySelectorAll('#rails .code-card[data-cid]')].filter(c => c.dataset.cid !== '8');
   const ref = A.doc.querySelector('#rails .code-card[data-cid="8"]');
   check('推薦碼另外一列、標「推薦碼」、寫是誰的、寫最新回報', /推薦碼/.test($('#rails').textContent) && ref && /推薦碼/.test(ref.textContent) && /某 YouTuber的推薦碼/.test(ref.textContent) &&
-    /最近回報：還能用・3 小時前/.test(ref.textContent) && ref.closest('.rail') !== cards[0].closest('.rail'), ref && ref.textContent);
+    /最近回報：還能用・3 小時前/.test(ref.textContent) && ref.closest('.code-list') !== cards[0].closest('.code-list'), ref && ref.textContent);
   check('沒人回報過的寫「還沒有人回報」', /還沒有人回報/.test(A.doc.querySelector('#rails .code-card[data-cid="6"]').textContent));
   check('首頁「大家分享的折扣碼」：列出代碼、說明、在哪用、到期；過期的不列', /大家分享的折扣碼/.test($('#rails').textContent) && cards.length === 2 &&
     /26851/.test(cards[0].textContent) && /現場/.test(cards[0].textContent) && /10\/31 到期/.test(cards[0].textContent) && !/OLD/.test($('#rails').textContent));
