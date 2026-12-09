@@ -166,6 +166,41 @@ header .titles{flex:1;min-width:0}
 .modal h2{margin:0 0 6px;font-size:18px}
 .modal p{margin:0 0 16px;color:var(--muted);font-size:14px}
 .modal .btn{width:100%;height:44px;margin-top:8px}
+/* ---- loading 頁（2026-12-09 celine 參考老屋顏：logo＋一條跑動的線＋一句話）：一次開站只出現一次，最多 2.5 秒 ---- */
+#splash{display:none}
+html.splash-on #splash{display:flex;position:fixed;inset:0;z-index:200;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .35s}
+html.splash-on #splash.out{opacity:0;pointer-events:none}
+#splash .sp-logo{width:76px;height:76px;animation:spBob 1.4s ease-in-out infinite}
+#splash .sp-logo svg{width:100%;height:100%}
+#splash .sp-name{font-size:26px;font-weight:900;letter-spacing:.08em}
+#splash .sp-sub{font-size:11px;letter-spacing:.42em;color:var(--muted);margin-top:-10px;padding-left:.42em}
+#splash .sp-bar{width:180px;height:3px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
+#splash .sp-bar i{display:block;width:40%;height:100%;border-radius:3px;background:var(--brand);animation:spRun 1.1s ease-in-out infinite}
+#splash .sp-msg{font-size:14px;color:var(--muted);letter-spacing:.2em;min-height:1.4em}
+@keyframes spRun{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@keyframes spBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* ---- 小彩蛋（2026-12-09）：都在頁面裡、不擋操作、幾秒後自己消失；「我的」可以關；減少動態效果的人不放動畫 ---- */
+.egg-pop{position:fixed;left:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:120;max-width:min(330px,calc(100vw - 24px));display:flex;gap:10px;align-items:flex-start;
+  background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.16);animation:eggIn .35s ease-out}
+.egg-pop .egg-pin{flex:none;width:34px;height:34px;animation:eggPeek 1.2s ease-in-out 2}
+.egg-pop .egg-pin svg{width:100%;height:100%}
+.egg-pop .egg-t{font-size:14px;line-height:1.45;flex:1}
+.egg-pop .egg-acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.egg-pop .egg-x{flex:none;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+.egg-pop.out{opacity:0;transform:translateY(8px);transition:.3s}
+@keyframes eggIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes eggPeek{0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg)}60%{transform:rotate(10deg)}}
+.egg-fx{position:fixed;z-index:130;pointer-events:none;font-size:20px;line-height:1;will-change:transform,opacity}
+.egg-coin{animation:eggCoin .9s ease-out forwards}
+@keyframes eggCoin{0%{transform:translate(0,0) scale(.6);opacity:1}60%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--r));opacity:0}}
+.egg-conf{width:8px;height:12px;border-radius:2px;animation:eggConf 1.8s ease-in forwards}
+@keyframes eggConf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.egg-snow{animation:eggSnow linear forwards;color:#9cc6ff;font-size:14px}
+@keyframes eggSnow{from{transform:translateY(-20px)}to{transform:translateY(var(--dy)) translateX(var(--dx));opacity:0}}
+header .logo.egg-spin{animation:eggSpin .9s cubic-bezier(.3,1.4,.6,1)}
+@keyframes eggSpin{from{transform:rotate(0) scale(1)}50%{transform:rotate(200deg) scale(1.25)}to{transform:rotate(360deg) scale(1)}}
+.egg-deco{display:inline-block;margin-left:6px;font-size:.8em;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){#splash .sp-logo,#splash .sp-bar i,.egg-pop,.egg-pop .egg-pin,header .logo.egg-spin{animation:none}#splash .sp-bar i{width:100%}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--sel);color:var(--sel-ink);
   padding:10px 16px;border-radius:12px;font-size:14px;z-index:1001;max-width:calc(100% - 32px)}
 
@@ -768,6 +803,9 @@ html.reviewing .toast{bottom:24px}
 </style>
 </head>
 <body>
+<!-- loading 頁：沒開 JavaScript 的（搜尋引擎、預覽）看不到，直接看內容 -->
+<div id="splash" role="status" aria-label="好康地圖載入中"><div class="sp-logo"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M16 1.5C9 1.5 3.5 7 3.5 13.8 3.5 22.6 16 30.5 16 30.5s12.5-7.9 12.5-16.7C28.5 7 23 1.5 16 1.5z" fill="#ff5a36"/><circle cx="12" cy="10.2" r="2.4" fill="#fff"/><circle cx="20" cy="17.6" r="2.4" fill="#fff"/><path d="M20.6 8.6 11.4 19.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></div><div class="sp-name">好康地圖</div><div class="sp-sub">TW · DEALS</div><div class="sp-bar"><i></i></div><div class="sp-msg" id="spMsg">今天的好康整理中</div></div>
+<script>try{if(!sessionStorage.getItem('twdeals.splashed')&&!window.__NO_SPLASH)document.documentElement.classList.add('splash-on')}catch(e){}</script>
 <div class="wrap">
   <header>
     <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M16 1.5C9 1.5 3.5 7 3.5 13.8 3.5 22.6 16 30.5 16 30.5s12.5-7.9 12.5-16.7C28.5 7 23 1.5 16 1.5z" fill="#ff5a36"/><circle cx="12" cy="10.2" r="2.4" fill="#fff"/><circle cx="20" cy="17.6" r="2.4" fill="#fff"/><path d="M20.6 8.6 11.4 19.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></div>
@@ -1288,8 +1326,8 @@ async function toggleFav(id){
   bump(had ? -1 : 1);
   if (!had && o) bumpAff(o.category, 3);
   render(); renderSoonBar();
-  if (!LIVE) return saveFavs();
-  try { await api('favorites', {offer_id: Number(id), on: !had}); if (!had && FAVS.size >= 3) coffeeNudge('fav');
+  if (!LIVE) { if (!had) eggFav(); return saveFavs(); }
+  try { await api('favorites', {offer_id: Number(id), on: !had}); if (!had) eggFav(); if (!had && FAVS.size >= 3) coffeeNudge('fav');
     if (REAL_ME && REAL_ME.user) REAL_ME.favorites = [...FAVS]; }   // 記著的也跟著改，切換畫面回來才不會變回舊的
   catch (error) {         // 存不進去就改回來，不要讓畫面騙人
     had ? FAVS.add(id) : FAVS.delete(id);
@@ -2297,6 +2335,7 @@ async function pickOne(mode = PICK_MODE, except = null){
   const o = pool[Math.floor(Math.random() * pool.length)];
   PICK_ID = String(o.id);
   if (++PICKS === 3) setTimeout(() => coffeeNudge('pick'), 1500);
+  eggPick(PICKS);
   const n = mode === 'near' ? nearestOf(o) : null;
   PICK_NOTE = mode === 'near' && n ? `從你附近抽到這個（${fmtDist(n.km)}）！` : `${PICK_LABEL[mode]}${PICK_LABEL[mode] ? '抽' : '幫你抽'}到這個！`;
   const ms = window.__PICK_MS != null ? window.__PICK_MS : (matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1300);
@@ -2520,7 +2559,7 @@ function openCodeInfo(id){
   track('btn:code_open');
 }
 function codeClick(e){
-  const cp = e.target.closest('[data-copy]'); if (cp) { copyCode(cp.dataset.copy); return true; }
+  const cp = e.target.closest('[data-copy]'); if (cp) { copyCode(cp.dataset.copy); eggCopy(cp); return true; }
   const cv = e.target.closest('[data-cvote]'); if (cv) { codeVote(cv.closest('[data-cid]').dataset.cid, cv.dataset.cvote); return true; }
   const co = e.target.closest('[data-copen]'); if (co) { openCodeInfo(co.dataset.copen); return true; }
   if (e.target.closest('[data-coff]')) { track('btn:code_official'); return true; }
@@ -2715,6 +2754,8 @@ function renderMe(){
   const th = THEME || '';
   $('#meBody').innerHTML = head + `<div class="me-theme"><span>外觀</span><div class="seg" role="group" aria-label="外觀">
       ${[['', '跟手機一樣'], ['light', '淺色'], ['dark', '深色']].map(([v, l]) => `<button type="button" data-theme-set="${v}" aria-pressed="${th === v}">${l}</button>`).join('')}</div></div>
+    <div class="me-theme"><span>小彩蛋</span><div class="seg" role="group" aria-label="小彩蛋">
+      ${[['on', '開'], ['off', '關']].map(([v, l]) => `<button type="button" data-egg-set="${v}" aria-pressed="${eggsOn() === (v === 'on')}">${l}</button>`).join('')}</div></div>
     <ul class="me-list">
     ${IS_ADMIN && !AS_USER ? li('review', '審核', RV.counts.pending ? `${RV.counts.pending} 筆等你看` : '') : ''}
     <li><a href="/guide" data-guide><span>🕒 常見優惠<br><small>超商即期品幾點打折、優惠代碼去哪找</small></span><span aria-hidden="true">›</span></a></li>
@@ -3843,6 +3884,7 @@ function initDetail(){
   $('#meClose').addEventListener('click', closeSheets);
   $('#meBody').addEventListener('click', e => {
     const t = e.target.closest('[data-theme-set]'); if (t) { setTheme(t.dataset.themeSet); return renderMe(); }
+    const eg = e.target.closest('[data-egg-set]'); if (eg) { eggSet(eg.dataset.eggSet === 'on'); return renderMe(); }
     const b = e.target.closest('[data-me]'); if (b) meAction(b.dataset.me);
   });
   $('#installDlg').addEventListener('click', async e => {
@@ -4038,9 +4080,178 @@ $('#activeF').addEventListener('click', e => {
   if (b.dataset.af === 'all') return resetAll();
   const f = ACTIVE_F[Number(b.dataset.af)]; if (f) { f[1](); render(); }
 });
+
+/* ---- loading 頁：資料到了（或 2.5 秒到了）就淡出，一次開站只出現一次 ---- */
+function splashDone(){
+  const s = $('#splash');
+  if (!document.documentElement.classList.contains('splash-on') || !s || s.classList.contains('out')) return;
+  try { sessionStorage.setItem('twdeals.splashed', '1'); } catch {}
+  s.classList.add('out');
+  setTimeout(() => document.documentElement.classList.remove('splash-on'), 380);
+}
+(function splashStart(){
+  if (!document.documentElement.classList.contains('splash-on')) return;
+  const msgs = ['今天的好康整理中', '買一送一找起來', '幫你算哪裡最划算'];
+  let i = 0; const t = setInterval(() => { const m = $('#spMsg'); if (!m || !document.documentElement.classList.contains('splash-on')) return clearInterval(t); m.textContent = msgs[++i % msgs.length]; }, 900);
+  const t0 = Date.now();
+  window.__splashWait = (p) => Promise.resolve(p).finally(() => setTimeout(splashDone, Math.max(0, 600 - (Date.now() - t0))));
+  setTimeout(splashDone, 2500);
+})();
+
+/* ---- 小彩蛋（2026-12-09 celine 同意的 8 個）----
+   1 連續看 15 分鐘：吉祥物探頭＋「抽一個」（一天一次）   2 複製代碼：跳小硬幣
+   3 收藏第 10／30／100 個：撒彩帶＋稱號                 4 連點 logo 5 下：轉一圈灑硬幣
+   5 抽一個連抽 3 次（一次開站一次）                       6 深夜 23–5 點：小月亮＋宵夜優惠（一天一次）
+   7 節日：聖誕飄雪、過年燈籠                              8 週五 15 點後：犒賞一下自己（一週一次）
+   都在頁面裡、不跳系統通知、不擋操作；「我的」可以關；減少動態效果的人只有文字、沒有動畫 */
+const EGG_KEY = 'twdeals.eggs', EGG_SEEN = 'twdeals.eggSeen';
+const eggsOn = () => { try { return localStorage.getItem(EGG_KEY) !== 'off'; } catch { return true; } };
+const eggCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+const PIN_SVG = $('header .logo') ? $('header .logo').innerHTML : '';
+function eggWeek(day){ return Math.floor((Date.parse(day + 'T00:00:00Z') / 864e5 + 3) / 7); }
+/* 這個彩蛋在這段期間出現過沒（day：今天、week：這週、session：這次開站、ever：永遠一次）；沒出現過就記下來、回 true */
+const EGG_SESSION = new Set();
+function eggOnce(k, scope){
+  if (!eggsOn()) return false;
+  if (scope === 'session') { if (EGG_SESSION.has(k)) return false; EGG_SESSION.add(k); return true; }
+  const stamp = scope === 'day' ? todayTW() : scope === 'week' ? String(eggWeek(todayTW())) : '1';
+  let seen = {};
+  try { seen = JSON.parse(localStorage.getItem(EGG_SEEN) || '{}') || {}; } catch {}
+  if (seen[k] === stamp) return false;
+  seen[k] = stamp;
+  try { localStorage.setItem(EGG_SEEN, JSON.stringify(seen)); } catch {}
+  return true;
+}
+function eggPop(text, act, ms = 7000){
+  const old = document.querySelector('.egg-pop'); if (old) old.remove();
+  const d = document.createElement('div');
+  d.className = 'egg-pop'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
+  d.innerHTML = `<span class="egg-pin">${PIN_SVG}</span><div class="egg-t">${esc(text)}${act ? `<div class="egg-acts"><button type="button" class="chip" data-egg-act>${esc(act.label)}</button></div>` : ''}</div><button type="button" class="egg-x" aria-label="關掉">×</button>`;
+  const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 320); };
+  d.addEventListener('click', e => {
+    if (e.target.closest('.egg-x')) return close();
+    if (act && e.target.closest('[data-egg-act]')) { close(); act.go(); }
+  });
+  document.body.appendChild(d);
+  setTimeout(close, ms);
+  return d;
+}
+function eggFx(cls, x, y, n, set){
+  if (eggCalm()) return;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span');
+    s.className = 'egg-fx ' + cls;
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    set(s, i);
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 2600);
+  }
+}
+function eggCoins(el, n = 6){
+  if (!eggsOn() || !el) return;
+  const r = el.getBoundingClientRect();
+  eggFx('egg-coin', r.left + r.width / 2 - 10, r.top + r.height / 2 - 10, n, (s, i) => {
+    s.textContent = '🪙';
+    s.style.setProperty('--dx', Math.round((Math.random() - .5) * 120) + 'px');
+    s.style.setProperty('--dy', Math.round(-50 - Math.random() * 70) + 'px');
+    s.style.setProperty('--r', Math.round((Math.random() - .5) * 540) + 'deg');
+  });
+}
+function eggConfetti(){
+  const colors = ['#ff5a36', '#f2c94c', '#2bb673', '#4a90e2', '#e056a0'];
+  eggFx('egg-conf', innerWidth / 2, innerHeight * .35, 36, (s, i) => {
+    s.style.background = colors[i % colors.length];
+    s.style.setProperty('--dx', Math.round((Math.random() - .5) * innerWidth * .9) + 'px');
+    s.style.setProperty('--dy', Math.round(innerHeight * (.3 + Math.random() * .5)) + 'px');
+    s.style.setProperty('--r', Math.round(Math.random() * 720) + 'deg');
+  });
+}
+function eggSlot(key){
+  const b = document.querySelector(`#slotChips [data-slot="${key}"]`);
+  if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+  try { scrollTo({top: $('#count').getBoundingClientRect().top + scrollY - 80, behavior: 'smooth'}); } catch {}
+}
+// 2 複製代碼
+function eggCopy(el){ eggCoins(el, 6); }
+// 3 收藏里程碑
+const FAV_TITLES = {10: '省錢小達人', 30: '省錢高手', 100: '省錢大師'};
+function eggFav(){
+  const n = FAVS.size, title = FAV_TITLES[n];
+  if (!title || !eggOnce('fav' + n, 'ever')) return;
+  eggConfetti();
+  eggPop(`收藏第 ${n} 個了！🎉 獲得稱號「${title}」`);
+  track('btn:egg_fav' + n);
+}
+// 4 連點 logo
+let LOGO_TAPS = [];
+function eggLogoTap(){
+  const now = Date.now();
+  LOGO_TAPS = LOGO_TAPS.filter(t => now - t < 2500).concat(now);
+  if (LOGO_TAPS.length < 5 || !eggsOn()) return;
+  LOGO_TAPS = [];
+  const logo = $('header .logo');
+  logo.classList.remove('egg-spin'); void logo.offsetWidth; logo.classList.add('egg-spin');
+  eggCoins(logo, 12);
+  eggPop('被你發現了！今天也要撿到好康 ✨', null, 4000);
+  track('btn:egg_logo');
+}
+// 5 連抽 3 次
+function eggPick(n){
+  if (n === 3 && eggOnce('pick3', 'session')) setTimeout(() => eggPop('選擇困難嗎？這次就聽骰子的吧 🎲', null, 5000), 1800);
+}
+// 1 看太久
+let EGG_WATCH = 0;
+function eggWatchTick(sec){
+  if (document.hidden) return;
+  EGG_WATCH += sec;
+  const limit = window.__EGG_LONG_S || 900;
+  if (EGG_WATCH >= limit && eggOnce('long', 'day')) {
+    eggPop(`滑了 ${Math.round(limit / 60)} 分鐘了，還沒決定嗎？我幫你抽一個`, {label: '🎲 幫我抽', go: () => pickOne('list')}, 12000);
+    track('btn:egg_long');
+  }
+}
+// 6 深夜、7 節日、8 週五：開站的時候看一次
+const LUNAR_NEW_YEAR = {2027: ['2027-01-30', '2027-02-14'], 2028: ['2028-01-19', '2028-02-03'], 2029: ['2029-02-06', '2029-02-20']};
+function eggOnOpen(){
+  if (!eggsOn()) return;
+  const day = todayTW(), min = nowMinTW(), h = Math.floor(min / 60);
+  const md = day.slice(5), y = +day.slice(0, 4);
+  const title = $('header h1');
+  // 7 節日
+  const xmas = md >= '12-20' && md <= '12-26';
+  const lny = LUNAR_NEW_YEAR[y] && day >= LUNAR_NEW_YEAR[y][0] && day <= LUNAR_NEW_YEAR[y][1];
+  if ((xmas || lny) && title && !title.querySelector('.egg-deco')) {
+    title.insertAdjacentHTML('beforeend', `<span class="egg-deco" aria-hidden="true">${xmas ? '🎄' : '🏮'}</span>`);
+    if (xmas && eggOnce('snow', 'session')) eggFx('egg-snow', 0, 0, 24, s => {
+      s.textContent = '❄'; s.style.left = Math.round(Math.random() * innerWidth) + 'px'; s.style.top = '0px';
+      s.style.animationDuration = (3 + Math.random() * 3).toFixed(1) + 's';
+      s.style.setProperty('--dy', Math.round(innerHeight * (.5 + Math.random() * .5)) + 'px');
+      s.style.setProperty('--dx', Math.round((Math.random() - .5) * 60) + 'px');
+    });
+  }
+  // 6 深夜
+  if ((h >= 23 || h < 5) && eggOnce('night', 'day')) {
+    if (title && !title.querySelector('.egg-moon')) title.insertAdjacentHTML('beforeend', '<span class="egg-deco egg-moon" aria-hidden="true">🌙</span>');
+    return void setTimeout(() => eggPop('宵夜時間 🌙 超商、速食還開著的優惠在這', {label: '看宵夜優惠', go: () => eggSlot('late')}), 1200);
+  }
+  // 8 週五下午
+  const dow = new Date(day + 'T00:00:00Z').getUTCDay();
+  if (dow === 5 && h >= 15 && h < 23 && eggOnce('friday', 'week'))
+    setTimeout(() => eggPop('週五了，犒賞一下自己 🍰', {label: '看下午茶、晚餐優惠', go: () => eggSlot(h < 17 ? 'afternoon' : 'dinner')}), 1200);
+}
+function eggSet(on){
+  try { on ? localStorage.removeItem(EGG_KEY) : localStorage.setItem(EGG_KEY, 'off'); } catch {}
+  if (!on) { const p = document.querySelector('.egg-pop'); if (p) p.remove(); for (const d of document.querySelectorAll('.egg-deco')) d.remove(); }
+}
+
 OFFERS = SEED.offers; useSeedStores();   // 先用示範資料把畫面畫出來，線上資料到了再換掉
 render();
-window.__ready = loadOffers().then(() => { render(); renderNewBar(); openDeepLink(); }).then(initAuth)
+const FIRST_LOAD = loadOffers().then(() => { render(); renderNewBar(); openDeepLink(); });
+if (window.__splashWait) window.__splashWait(FIRST_LOAD);
+FIRST_LOAD.then(() => setTimeout(eggOnOpen, 800));
+setInterval(() => eggWatchTick(30), 30000);
+$('header .logo').addEventListener('click', eggLogoTap);
+window.__ready = FIRST_LOAD.then(initAuth)
   .then(() => { renderSoonBar(); renderInstallBar(); }).then(initLive);
 </script>
 </body>
