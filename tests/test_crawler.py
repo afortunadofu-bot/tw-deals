@@ -439,6 +439,10 @@ class D1StoreTest(unittest.TestCase):
         self.db.query("update codes set status = 'rejected' where code = '50541'")                    # 管理員拿掉的
         self.assertEqual(sync(self.db, items), {"added": 0, "back": 0, "updated": 0, "gone": 0})
         self.assertEqual(sync(self.db, [])["gone"], 0)                                                # 官網沒回東西：不動
+        self.db.query("insert into codes(brand, code, what, status, ends_at) values ('肯德基', '50521', '舊的', 'approved', '2000-01-01')")
+        self.assertEqual(sync(self.db, parse([{"CouponCode": "50521", "NewName": "50521-中可買一送一", "Intro": "百事可樂(中)x2 $38"}]))["back"], 1)
+        r = self.db.rows("select ends_at, submitted_by from codes where code = '50521'")[0]
+        self.assertEqual((r["ends_at"], r["submitted_by"]), (None, "kfc-official"))                   # 範例過期了但官網還有：改成官網的
 
     def test_seed_offers_travel(self):
         import tempfile

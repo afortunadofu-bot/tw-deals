@@ -8,7 +8,7 @@
   - 官網有、我們沒有的：直接上架（submitted_by = 'kfc-official'），來源寫官網優惠券頁
   - 官網拿掉的：我們也收起來（status = 'rejected'、submitted_by 改 'kfc-official-gone'）；之後官網又放回來就再上架
   - 管理員自己拿掉的（status rejected 但 submitted_by 還是 'kfc-official'）不會被放回去
-  - 網友或範例先放的同一個代碼：不動
+  - 網友或範例先放的同一個代碼：不動；只有範例寫的到期日已經過了、官網還列著的，改成官網這份
   - 官網問不到、或一個都沒回：什麼都不改（不會因為官網掛了就把代碼全收掉）
 """
 from __future__ import annotations
@@ -63,8 +63,9 @@ def sync(db, items: list[dict]) -> dict:
         return res
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     codes = {c["code"] for c in items}
+    today = datetime.now(TW).date().isoformat()
     for c in items:
-        rows = db.rows("select id, status, submitted_by, what, channel from codes where brand in ('肯德基', 'KFC') and lower(code) = lower(?)", [c["code"]])
+        rows = db.rows("select id, status, submitted_by, what, channel, ends_at from codes where brand in ('肯德基', 'KFC') and lower(code) = lower(?)", [c["code"]])
         if not rows:
             res["added"] += db.changes(
                 "insert into codes(brand, code, what, channel, ends_at, source_url, status, submitted_by, reviewed_at, kind) "
@@ -72,7 +73,11 @@ def sync(db, items: list[dict]) -> dict:
                 [c["brand"], c["code"], c["what"], c["channel"], c["source_url"], MARK, now])
             continue
         for r in rows:
-            if r["submitted_by"] == GONE:
+            if r["submitted_by"] not in (MARK, GONE) and r["status"] == "approved" and r["ends_at"] and r["ends_at"] < today:
+                # 新聞懶人包寫的到期日過了，但官網還列著：改成官網這份（不寫到期日，官網拿掉就收）
+                res["back"] += db.changes("update codes set submitted_by = ?, what = ?, channel = ?, ends_at = null, source_url = ?, reviewed_at = ? where id = ?",
+                                          [MARK, c["what"], c["channel"], c["source_url"], now, r["id"]])
+            elif r["submitted_by"] == GONE:
                 res["back"] += db.changes("update codes set status = 'approved', submitted_by = ?, what = ?, channel = ?, reviewed_at = ? where id = ?",
                                           [MARK, c["what"], c["channel"], now, r["id"]])
             elif r["submitted_by"] == MARK and r["status"] == "approved" and (r["what"] != c["what"] or r["channel"] != c["channel"]):
