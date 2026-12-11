@@ -146,6 +146,8 @@ def main(argv=None) -> int:
     seeded = seed_codes(db)
     if seeded:
         print(f"放上折扣碼範例 {seeded} 個（data/seed_codes.json）")
+    from .kfc_codes import run as kfc_codes   # 肯德基官網的優惠代碼，每次部署同步一次（2026-12-11）
+    print(kfc_codes(db))
     so = seed_offers(db)
     if so:
         print(f"放上管理員查證過的優惠 {so} 個（data/seed_offers.json）")

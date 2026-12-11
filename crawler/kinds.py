@@ -47,6 +47,9 @@ _KIND_RULES = [
     ("甜點麵包", r"甜點|蛋糕|麵包|烘焙|霜淇淋|冰淇淋|甜甜圈|Mister Donut|鬆餅"),
 ]
 
+# 前端搜尋找不到的時候猜是哪一類（build.py 塞進 template.html 的 /*__KIND_RULES__*/）；Python 跟 JavaScript 的正規式這幾條寫法一樣
+KIND_HINTS = [[k, p] for k, p in _KIND_RULES]
+
 
 def guess_kind(brand: str, title: str = "", detail: str = "", old: str = "") -> str:
     if re.search(SALE_RE, title or ""):      # 標題寫特賣會的，不管是哪個牌子都放特賣會

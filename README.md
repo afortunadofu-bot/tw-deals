@@ -154,6 +154,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 - 2026-12-02：折扣碼卡片點店名打開詳細（#codeInfo：代碼、出處、官方代碼頁、看這家全部優惠）；OFFICIAL_CODE_PAGES 放查證過的官方代碼頁（肯德基 kfcclub.com.tw/coupon）；搜尋／店家頁清單最上面列出符合的折扣碼（codeHitsHtml）；jstest t37
 - 2026-12-08：折扣碼改成照店家分組（codeGroupsHtml／codeRow）：店名一次、每個代碼一行可直接複製、代碼多的店家排前面；首頁、搜尋、店家頁共用；拿掉 codeCard
 - 2026-12-09：loading 頁（#splash，body 開頭 inline script 加 html.splash-on，資料到了或 2.5 秒淡出，sessionStorage 一次開站一次）；小彩蛋 8 個（eggOnce day/week/session/ever 記在 twdeals.eggSeen、twdeals.eggs=off 關掉、「我的」有開關、reduced-motion 不放動畫）；jstest t38
+- 2026-12-11：搜尋改寫（qMatch：空白分詞全部要中、BRAND_ALIASES＋SYN_GROUPS 同義字、fold 統一 臺/台 撻/塔、比對分類；找不到用 KIND_HINTS 猜類別給 #qKind 按鈕）；crawler/kfc_codes.py 每次 publish 同步肯德基官網 QueryCoupons（submitted_by kfc-official／kfc-official-gone）；jstest t39、test_kfc_official_codes_sync
 
 - 2026-11-09：真實分店位置：從 OpenStreetMap 抓全台 80 個連鎖品牌、21,209 家店（7-11 5,954、全家 3,629、萊爾富 1,723、全聯 1,073…），沒寫縣市的用附近的店補；品牌別名統一（7-Eleven／OKmart…）；地圖一家店一個點、點下去列出能用的優惠；線上模式分店要用才載；預覽版用真實分店；import_stores 匯入資料庫
 - 2026-11-09：付款方式篩選先拿掉（篩選列、投稿勾選、爬蟲、資料庫欄位都拿掉；卡片上的付款限制文字照舊）；schema_v6 改名 schema_v6_kinds.sql、只留分類

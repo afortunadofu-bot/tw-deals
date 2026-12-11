@@ -420,6 +420,26 @@ class D1StoreTest(unittest.TestCase):
         self.db.query("update codes set status = 'rejected'")
         self.assertEqual(seed_codes(self.db, f, "2026-11-12"), 0)                                   # 管理員拿掉的不會又放回去
 
+    def test_kfc_official_codes_sync(self):
+        from crawler.kfc_codes import parse, sync
+        data = [{"CouponCode": "50541", "NewName": "50541-原味蛋撻買6顆送6顆", "Intro": "原味蛋撻x12 $294(原價$588)", "Category": "嗑翻雙12"},
+                {"CouponCode": "50446", "NewName": "50446-APP限定", "Intro": "雞塊x8 $99", "Category": "APP專屬優惠"},
+                {"CouponCode": "50541", "NewName": "重複", "Intro": "", "Category": ""}, {"CouponCode": "", "NewName": "沒代碼"}]
+        items = parse(data)
+        self.assertEqual([c["code"] for c in items], ["50541", "50446"])
+        self.assertEqual(items[0]["what"], "原味蛋撻買6顆送6顆：原味蛋撻x12 $294(原價$588)")
+        self.assertEqual((items[0]["channel"], items[1]["channel"]), ("網路訂餐", "App"))
+        self.db.query("insert into codes(brand, code, what, status) values ('肯德基', '50446', '網友寫的', 'approved')")
+        self.assertEqual(sync(self.db, items)["added"], 1)                                            # 網友先放的不重複、不改
+        self.assertEqual(self.db.rows("select what from codes where code = '50446'")[0]["what"], "網友寫的")
+        self.assertEqual(sync(self.db, items)["added"], 0)
+        self.assertEqual(sync(self.db, items[1:])["gone"], 1)                                         # 官網拿掉：收起來
+        self.assertEqual(self.db.rows("select status from codes where code = '50541'")[0]["status"], "rejected")
+        self.assertEqual(sync(self.db, items)["back"], 1)                                             # 官網放回來：再上架
+        self.db.query("update codes set status = 'rejected' where code = '50541'")                    # 管理員拿掉的
+        self.assertEqual(sync(self.db, items), {"added": 0, "back": 0, "updated": 0, "gone": 0})
+        self.assertEqual(sync(self.db, [])["gone"], 0)                                                # 官網沒回東西：不動
+
     def test_seed_offers_travel(self):
         import tempfile
         from crawler.publish import seed_offers

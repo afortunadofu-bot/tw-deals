@@ -17,7 +17,7 @@ import shutil
 import sys
 import tomllib
 
-from crawler.kinds import BRAND_ALIASES, canon_brand
+from crawler.kinds import BRAND_ALIASES, KIND_HINTS, canon_brand
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -319,6 +319,7 @@ def main() -> None:
     html = html.replace("/*__OFFERS_DATA__*/",
                         json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     html = html.replace("/*__BRAND_ALIASES__*/", json.dumps(BRAND_ALIASES, ensure_ascii=False, separators=(",", ":")))
+    html = html.replace("/*__KIND_RULES__*/", json.dumps(KIND_HINTS, ensure_ascii=False, separators=(",", ":")))
     html = html.replace("/*__GUIDE__*/", json.dumps(GUIDE["expiring"], ensure_ascii=False, separators=(",", ":")))
     html = html.replace("/*__GOOGLE_CLIENT_ID__*/''", json.dumps(google_client_id()))
     v = site_vars()

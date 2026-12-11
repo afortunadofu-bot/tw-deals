@@ -2033,6 +2033,30 @@ const priceBucket = v => v <= 100 ? 'p1' : v <= 300 ? 'p2' : v <= 600 ? 'p3' : '
 const worksOk = o => (o.votesUp || 0) > 0 && !badSign(o);
 const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 
+/* ---- 搜尋（2026-12-11 celine：「搜尋很爛」）----
+   以前整串字原封不動比對：「肯德基 蛋塔」（中間有空白、官網寫蛋撻）、「KFC」、「小七」、「臺北」都找不到。
+   現在：空白、逗號分開的每個詞都要對到（順序不限）；品牌別名（KFC＝肯德基）、常見同義字（塔／撻、台／臺、披薩／比薩）算同一個；
+   也比對分類（打「速食」找得到速食）。找不到的時候猜是哪一類，給一個按鈕看那一類的優惠。 */
+const fold = s => norm(s).replace(/臺/g, '台').replace(/撻/g, '塔').replace(/[-‐‑–—_'’·・‧.]/g, '');
+const SYN_GROUPS = [['披薩', '比薩', 'pizza'], ['手搖', '飲料', '手搖飲'], ['薯條', '脆薯'], ['買一送一', '買1送1', '1+1'],
+  ['第二杯', '第2杯'], ['第二件', '第2件'], ['咖啡', 'coffee'], ['麥麥', '麥當勞'], ['星巴', '星巴克'], ['全家', '全家便利商店'],
+  ['早餐', '早午餐'], ['生日', '壽星'], ['宵夜', '消夜']];
+const SYN_INDEX = {};
+for (const [canon, names] of Object.entries(BRAND_ALIASES)) { const g = [canon, ...names].map(fold); for (const n of g) SYN_INDEX[n] = g; }
+for (const grp of SYN_GROUPS) { const g = grp.map(fold); for (const n of g) SYN_INDEX[n] = [...new Set([...(SYN_INDEX[n] || []), ...g])]; }
+const qTokens = q => String(q || '').split(/[\s,，、/]+/).map(fold).filter(Boolean).map(t => SYN_INDEX[t] || [t]);
+function qMatch(text, q){
+  const hay = fold(text), toks = qTokens(q);
+  return toks.every(vs => vs.some(v => hay.includes(v)));
+}
+const KIND_HINTS = /*__KIND_RULES__*/;
+function guessKind(q){
+  const t = String(q || '').trim(); if (!t) return '';
+  const canon = canonBrand(t);
+  for (const [kind, pat] of KIND_HINTS) { try { if (new RegExp(pat, 'i').test(canon) || new RegExp(pat, 'i').test(t)) return kind; } catch {} }
+  return '';
+}
+
 function matches(o, p){
   if (p.expired) return false;   // 示範資料 build 完放久了也會過期，前端再擋一次
   // 我的收藏：吃什麼、幾點吃、縣市、搜尋、還能用照樣篩；「哪一天」不管（還沒開始的收藏也要看得到），
@@ -2054,10 +2078,7 @@ function matches(o, p){
   if (!anyDay && state.when === 'week' && p.startIn > 6) return false;
   if (!anyDay && state.when === 'upcoming' && !p.upcoming) return false;
   if (state.county && !(o.regions.includes('全台') || o.regions.includes(state.county))) return false;
-  if (state.q){
-    const q = norm(state.q);
-    if (!norm([o.brand, o.title, o.detail, o.venueName, o.paymentReq, o.membership].join(' ')).includes(q)) return false;
-  }
+  if (state.q && !qMatch([o.brand, canonBrand(o.brand), o.category, o.title, o.detail, o.venueName, o.paymentReq, o.membership].join(' '), state.q)) return false;
   return true;
 }
 function sortKey(o, p, near){
@@ -2253,12 +2274,19 @@ function render(){
       ? (favAll ? `<div class="empty">收藏的 ${favAll} 個都不符合上面的條件。<br><button class="chip" id="resetKeepFav">清掉條件，看全部收藏</button></div>`
         : `<div class="empty">還沒有收藏。<br>看到喜歡的優惠，按卡片右上角的 ♡ 就會收進來。<br><button class="chip" id="favExit">看全部優惠</button></div>`)
       : codeTop ? `<div class="empty">上面是找到的折扣碼，沒有其他符合的優惠。<br><button class="chip" id="resetAll">清除全部條件</button></div>`
+      : state.q ? qEmptyHtml(today)
       : `<div class="empty">沒有符合的優惠。<br>少選幾個條件試試看。<br><button class="chip" id="resetAll">清除全部條件</button></div>`);
   $('#county').classList.toggle('on', !!state.county);
   renderActiveF();
   syncDateUI();
   renderHello(today); renderRails(today); updateTabbar(); filterBadge(); watchMore();
   if (state.view === 'map') drawMap();
+}
+/* 搜尋找不到：說清楚是找不到這家，猜是哪一類，給一個按鈕看那一類的優惠 */
+function qEmptyHtml(today){
+  const kind = guessKind(state.q);
+  const n = kind ? OFFERS.filter(o => o.category === kind && !phase(o, today).expired).length : 0;
+  return `<div class="empty">目前沒有「${esc(state.q.trim())}」的優惠。<br>${kind && n ? `先看看其他${esc(kind)}的？<br><button class="chip" id="qKind" data-qkind="${esc(kind)}">看${esc(kind)}優惠（${n} 個）</button> ` : '換個字找找看，例如店名、品項。<br>'}<button class="chip" id="resetAll">清除全部條件</button></div>`;
 }
 /* 🔥 熱門：收藏數×2＋說還能用的−說不能用的，前 3 名（至少 3 分）標出來 */
 let HOT = new Map();
@@ -2527,10 +2555,10 @@ function codesSecHtml(list, refs){
 /* 搜尋、店家頁也看得到折扣碼（2026-12-02：搜「肯德基」找不到代碼） */
 function codeHits(){
   if (!LIVE || !CODES.length || (!state.q && !state.brand)) return [];
-  const today = todayTW(), q = state.q ? norm(state.q) : '';
+  const today = todayTW();
   return CODES.filter(c => (!c.ends_at || c.ends_at >= today) &&
     (state.brand ? (c.brand === state.brand || brandKey({brand: c.brand}) === state.brand) : true) &&
-    (!q || norm([c.brand, brandKey({brand: c.brand}), c.what, c.code, c.owner || ''].join(' ')).includes(q)));
+    (!state.q || qMatch([c.brand, brandKey({brand: c.brand}), c.what, c.code, c.channel, c.owner || ''].join(' '), state.q)));
 }
 function codeHitsHtml(){
   if (!LIVE || (!state.q && !state.brand)) return '';
@@ -3174,6 +3202,8 @@ function initFilters(){
     if (vt) return vote(vt.dataset.id, vt.dataset.vote);
     // 其他地方（按鈕、連結以外）點下去：打開詳細頁
     if (e.target.closest('#resetAll')) return resetAll();
+    const qk = e.target.closest('#qKind');
+    if (qk) { resetAll(); state.cats.add(qk.dataset.qkind); syncMulti('#catChips', 'cats'); updateCatHint(); return render(); }
     if (e.target.closest('#resetKeepFav')) { resetAll(); return setFavMode(true); }
     if (e.target.closest('#favExit')) return setFavMode(false);
     if (e.target.closest('a, button, select, input')) return;
