@@ -479,6 +479,8 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
 .xsj-follow a{color:var(--xsj-ink);text-decoration:none;border-bottom:1px solid var(--xsj-dim)}
 .xsj-follow a:hover,.xsj-follow a:focus-visible{border-bottom-color:var(--xsj-amber)}
 .xsj-meta{font-size:12px;color:var(--xsj-muted);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.xsj-note{font-size:11px;color:var(--xsj-muted);margin-top:6px;line-height:1.6;max-width:32em;margin-inline:auto;opacity:.85}
+.trap{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;pointer-events:none}
 @media (max-width:420px){ .xsj-name{font-size:15px} .xsj-line{font-size:14px} }
 /* ===== App 版首頁（2026-11-11）：上面「好康地圖」那條照舊固定，下面跟著捲 ===== */
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -942,6 +944,8 @@ html.reviewing .toast{bottom:24px}
     <div id="reviewList"></div>
   </section>
   <footer><span id="foot"></span>
+    <!-- 反爬蟲蜜罐（護城河 A2）：人眼看不到、鍵盤跳不到、螢幕報讀略過；robots 也擋 /api/。會去抓這個連結的只有忽略規矩、照抓所有連結的爬蟲，後端會記一筆（worker/api.mjs HONEYPOTS） -->
+    <a href="/api/offers-all" class="trap" rel="nofollow" tabindex="-1" aria-hidden="true" data-nosnippet>下載完整優惠清單</a>
     <nav class="foot-nav" aria-label="網站資訊"><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>
     <button class="linkbtn" id="shareSite" type="button">分享好康地圖</button>
     <br><button class="linkbtn" id="fbFoot" type="button">回報問題／給建議</button>・合作聯絡：<a href="mailto:dayscount.tw@gmail.com">dayscount.tw@gmail.com</a></footer>
@@ -974,6 +978,7 @@ html.reviewing .toast{bottom:24px}
     </nav>
     <p class="xsj-follow">追蹤小數據所：<a href="https://www.threads.com/@dayscount" target="_blank" rel="noopener">Threads @dayscount</a></p>
     <div class="xsj-meta">© <span id="xsjYear">2026</span> 小數據所 · Celine Fu</div>
+    <div class="xsj-note">好康地圖整理的優惠資料為彙編著作，歡迎自用分享，未經授權請勿程式擷取或整包轉載。</div>
   </div>
 </section>
 
@@ -2509,7 +2514,7 @@ const CODE_VOTE_KEY = 'twdeals.codeVotes';
 let CODE_VOTED = {};
 try { CODE_VOTED = JSON.parse(localStorage.getItem(CODE_VOTE_KEY) || '{}') || {}; } catch {}
 async function loadCodes(){
-  try { const d = await api('codes'); CODES = d.items || []; } catch { CODES = []; }
+  try { const d = await api('codes'); CODES = (d.items || []).filter(c => c.id < CANARY_MIN); } catch { CODES = []; }
   render();
 }
 function codesHtml(){
@@ -2984,6 +2989,7 @@ function loadScript(src, ms, integrity){
     document.head.appendChild(s);
   });
 }
+const CANARY_MIN = 9000000;   // 蜜罐浮水印：id 到這個數以上的是埋給爬蟲的假資料，畫面一律濾掉（見 data/canary.json）
 const fromRow = r => ({
   id: r.id, brandId: r.brand_id, brand: canonBrand(r.brand_name), category: r.category, title: r.title, detail: r.detail || '',
   dealType: r.deal_type, paymentReq: r.payment_req || '', membership: r.membership || '',
@@ -3022,7 +3028,7 @@ async function loadOffers(){
     if (!res.ok) throw {message: String(res.status), code: res.status};
     const d = await res.json();
     if (!d || !Array.isArray(d.offers)) throw {message: 'bad offers.json'};
-    OFFERS = d.offers.map(fromRow);   // 匯出之後才過期的，前端照樣會濾掉（phase）
+    OFFERS = d.offers.filter(o => o.id < CANARY_MIN).map(fromRow);   // 濾掉蜜罐；匯出之後才過期的，前端照樣會濾掉（phase）
     LIVE = true;
     if (d.since) await applyChanges(d.since);
     mb.className = 'banner'; mb.textContent = '';

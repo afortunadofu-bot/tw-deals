@@ -273,7 +273,10 @@ for (const [b, why] of [[{ brand: '', code: 'AB', what: '好' + '康' }, '店名
   ok(`欄位不對（${why}）：400 中文`, r.status === 400 && r.data.error.includes(why), r.data);
 }
 r = await call('GET', 'codes');
-ok('還沒審的不公開', r.status === 200 && r.data.items.length === 0);
+const real = x => (x.data.items || []).filter(c => c.id < 9000000);          // 蜜罐浮水印 id >= 9000000，算數時排掉
+const canary = x => (x.data.items || []).filter(c => c.id >= 9000000);
+ok('還沒審的不公開', r.status === 200 && real(r).length === 0);
+ok('公開代碼一律帶兩個蜜罐浮水印（護城河 L4）', canary(r).length === 2 && canary(r).some(c => c.code === 'MUYE18'));
 r = await call('GET', 'codes-admin', { cookie: B2.cookie });
 ok('不是管理員看不到待審的代碼', r.status === 403);
 r = await call('GET', 'codes-admin', { cookie: A.cookie });
@@ -281,7 +284,7 @@ const codeId = r.data.items[0].id;
 ok('管理員看得到待審、誰分享的', r.data.pending === 1 && r.data.items[0].by === '分享王' && r.data.items[0].status === 'pending');
 r = await call('POST', 'code-review', { cookie: A.cookie, body: { id: codeId, status: 'approved' } });
 r = await call('GET', 'codes');
-ok('公開之後大家看得到（不露出分享人）', r.data.items.length === 1 && r.data.items[0].code === '26851' && !('submitted_by' in r.data.items[0]));
+ok('公開之後大家看得到（不露出分享人）', real(r).length === 1 && real(r)[0].code === '26851' && !('submitted_by' in real(r)[0]));
 r = await call('POST', 'code-vote', { body: { id: codeId, v: 'up' }, ip: '1.1.1.1' });
 await call('POST', 'code-vote', { body: { id: codeId, v: 'down' }, ip: '2.2.2.2' });
 await call('POST', 'code-vote', { body: { id: codeId, v: 'down', undo: true }, ip: '2.2.2.2' });
@@ -490,6 +493,40 @@ console.log('分享頁 /o/<編號>：預覽是這個優惠');
   ok('一般人打開跳到 /?o=7', h.includes(`location.replace("${ORIGIN}/?o=7")`));
   const g = await page('99');
   ok('已經下架的：用首頁的圖、跳回首頁', g.includes(`content="${ORIGIN}/og.png"`) && g.includes(`location.replace("${ORIGIN}/")`) && /已經結束/.test(g));
+}
+
+// ---- 反爬：蜜罐＋偵測記錄（護城河 A1+A2，2026-12-22）----
+{
+  const AD = await loginAs();                         // 前面 A 已經登出，這裡重新登入一個管理員
+  const NB = await loginAs({ sub: 'g-nb', email: 'nb@example.com', name: '路人' });
+  const before = q('select count(*) as n from bot_hits')[0].n;
+  r = await call('GET', 'offers-all', { ip: '9.9.9.9' });
+  ok('踩到蜜罐：回 404（裝成壞連結）', r.status === 404);
+  ok('踩到蜜罐：後端記一筆', q('select count(*) as n from bot_hits')[0].n === before + 1);
+  const row = q('select ip_hash, path, note from bot_hits order by id desc limit 1')[0];
+  ok('記的是蜜罐路徑、不是原始 IP', row.note === 'honeypot:offers-all' && row.path === '/api/offers-all' && row.ip_hash !== '9.9.9.9' && row.ip_hash.length === 16);
+  await call('GET', 'export', { ip: '9.9.9.9' });     // 同一個 IP 再踩一次
+  await call('GET', 'database', { ip: '8.8.8.8' });
+  await call('GET', 'codes');                         // 正常請求不該被記
+  ok('正常請求（/api/codes）不會被記成爬蟲', q('select count(*) as n from bot_hits')[0].n === before + 3);
+
+  r = await call('GET', 'bot-hits', { cookie: NB.cookie });
+  ok('反爬報表：一般人看不到', r.status === 403);
+  r = await call('GET', 'bot-hits', { cookie: AD.cookie });
+  ok('反爬報表：管理員看得到、同一個 IP 併一組', r.status === 200 && r.data.total >= 3
+    && r.data.byIp.some(x => x.n === 2) && r.data.recent[0].note.startsWith('honeypot:'));
+
+  // 有人爬就發通知（webhook，10 分鐘最多一則、不含個資）
+  const hookCalls = [];
+  const recFetch = async (url, opt) => { if (String(url).includes('hook.example')) { hookCalls.push(String(opt && opt.body || '')); return { ok: true, json: async () => ({}) }; } return fakeFetch(url); };
+  const HOOK_ENV = { ...ENV, BOT_ALERT_WEBHOOK: 'https://hook.example/abc' };
+  raw.prepare("delete from meta where key = 'bot_alert_at'").run();        // 清掉冷卻時間，從頭算
+  r = await handle(new Request(ORIGIN + '/api/offers-all', { headers: { 'CF-Connecting-IP': '7.7.7.7' } }), HOOK_ENV, { fetch: recFetch });
+  ok('有人爬：發一則 webhook 通知、只報數量不含 IP', r.status === 404 && hookCalls.length === 1 && /疑似爬蟲/.test(hookCalls[0]) && !/7\.7\.7\.7/.test(hookCalls[0]));
+  await handle(new Request(ORIGIN + '/api/export', { headers: { 'CF-Connecting-IP': '7.7.7.7' } }), HOOK_ENV, { fetch: recFetch });
+  ok('10 分鐘內不重複發通知（只記錄）', hookCalls.length === 1);
+  r = await handle(new Request(ORIGIN + '/api/database', { headers: { 'CF-Connecting-IP': '7.7.7.7' } }), ENV, { fetch: recFetch });
+  ok('沒設 webhook 就只記錄、不發', r.status === 404 && hookCalls.length === 1);
 }
 
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 過 / ${fail} 失敗（台灣今天 ${todayTW()}）`);

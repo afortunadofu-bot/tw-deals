@@ -192,3 +192,15 @@ create table if not exists stats (
   n   integer not null default 0,
   primary key (day, key)
 ) without rowid;
+
+-- 反爬偵測（護城河 A1，2026-12-22）：記錄誤觸蜜罐（A2 隱藏連結 /api/offers-all 等）的請求，拿來看誰在爬、當舉證基礎。
+-- 不存原始 IP（隱私）：ip_hash＝IP＋固定鹽的雜湊前 16 碼，同一個 IP 會對到同一個 hash、但反推不回來。只留 30 天（worker/api.mjs logBot 會清）。
+create table if not exists bot_hits (
+  id         integer primary key autoincrement,
+  ip_hash    text not null,
+  ua         text,                         -- User-Agent 前 200 字
+  path       text not null,
+  note       text not null default '',     -- honeypot:<名稱> 等
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+);
+create index if not exists bot_hits_time on bot_hits(created_at);

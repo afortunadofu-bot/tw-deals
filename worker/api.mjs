@@ -31,6 +31,12 @@ export function cleanCode(b, today) {
   return {brand, code, what, channel, ends_at: ends, source_url: src, kind, owner};
 }
 const CODE_COLS = 'id, brand, code, what, channel, ends_at, source_url, up, down, created_at, kind, last_up, last_down, owner';
+// 蜜罐浮水印（護城河 L4，2026-12-22）：捏造的假代碼，混進公開 /api/codes。真人看不到（網頁濾掉 id >= 9000000），
+// 爬蟲整包抄走就留記號。要跟 data/canary.json 的 codes 一致；店名是查無此店的生造詞，獨一無二好搜尋。
+const CANARY_CODES = [
+  {id: 9000001, brand: '沐野山丘咖啡', code: 'MUYE18', what: '鮮奶拿鐵第二杯 18 元', channel: '', ends_at: null, source_url: '', up: 0, down: 0, created_at: '2026-12-22T00:00:00Z', kind: 'public', last_up: null, last_down: null, owner: ''},
+  {id: 9000002, brand: '晚川炸雞', code: 'WANCHUAN1', what: '深夜雞盒買一送一', channel: '', ends_at: null, source_url: '', up: 0, down: 0, created_at: '2026-12-22T00:00:00Z', kind: 'public', last_up: null, last_down: null, owner: ''},
+];
 export const CODE_DAILY_CAP = 200;   // 不是限制人，是防程式灌：一般人一天分享不到這麼多
 const SESSION_DAYS = 30;
 const COOKIE = 'tw_session';
@@ -83,6 +89,40 @@ export async function verifyGoogleToken(token, clientId, {fetchImpl = fetch, now
 async function sha256(s) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// 反爬蟲蜜罐（護城河 A2，2026-12-22）：這些 /api/ 路徑在網頁上只有一個人眼看不到的隱藏連結指過去（template.html .trap），
+// 正常使用者不會碰；robots.txt 也擋了 /api/。所以任何打到這裡的，幾乎都是忽略 robots、照抓所有連結的爬蟲 → 記下來。
+const HONEYPOTS = new Set(['offers-all', 'offers-full', 'export', 'all', 'database', 'coupons-all']);
+// 記一筆可疑請求（A1）。不存原始 IP：固定鹽的雜湊，同 IP 會對到同一個 hash、但反推不回來。寫失敗不能影響回應。
+async function logBot(db, req, note, env, deps) {
+  try {
+    const ip = (req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || 'unknown').split(',')[0].trim();
+    const iph = (await sha256(ip + '|tw-deals-honeypot')).slice(0, 16);
+    const ua = (req.headers.get('User-Agent') || '').slice(0, 200);
+    await db.prepare('insert into bot_hits(ip_hash, ua, path, note) values (?, ?, ?, ?)').bind(iph, ua, new URL(req.url).pathname.slice(0, 120), note).run();
+    if (Math.random() < 0.05) await db.prepare("delete from bot_hits where created_at < ?").bind(new Date(Date.now() - 30 * 864e5).toISOString().replace(/\.\d+Z$/, 'Z')).run();
+    await maybeAlert(db, env || {}, deps || {});
+  } catch {}
+}
+// 有人爬就發通知（護城河 A1）：發到你在 Cloudflare 設的 BOT_ALERT_WEBHOOK（Discord／Slack／Telegram 都吃，見 防爬設定.md）。
+// 10 分鐘最多一則，避免被灌爆；只報數量、不含原始 IP 或任何個資。沒設 webhook 就只記錄、不發。
+const ALERT_GAP_MS = 10 * 60 * 1000;
+async function maybeAlert(db, env, deps) {
+  const hook = env.BOT_ALERT_WEBHOOK;
+  const now = Date.now();
+  const last = Number((await db.prepare("select value from meta where key = 'bot_alert_at'").first() || {}).value || 0);
+  if (now - last < ALERT_GAP_MS) return;                                   // 還在冷卻時間內：這次不發（但上面已經記下來了）
+  await db.prepare("insert into meta(key, value) values ('bot_alert_at', ?) on conflict(key) do update set value = excluded.value").bind(String(now)).run();
+  if (!hook) return;
+  const sinceIso = new Date(last || now - 864e5).toISOString().replace(/\.\d+Z$/, 'Z');
+  const a = await db.prepare('select count(*) as n, count(distinct ip_hash) as ips from bot_hits where created_at > ?').bind(sinceIso).first();
+  const mins = Math.max(1, Math.round((now - (last || now - 864e5)) / 60000));
+  const msg = `好康地圖｜偵測到疑似爬蟲：近 ${mins} 分鐘 ${a.n} 次、${a.ips} 個來源。到管理頁看 /api/bot-hits。`;
+  const fetchImpl = deps.fetch || fetch;
+  const send = fetchImpl(hook, {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({content: msg, text: msg})}).catch(() => {});       // content＝Discord、text＝Slack；Telegram 用 ?text= 的話見說明
+  if (deps.waitUntil) deps.waitUntil(send); else await send;
 }
 const cookieOf = req => {
   const m = (req.headers.get('Cookie') || '').match(new RegExp('(?:^|;\\s*)' + COOKIE + '=([A-Za-z0-9_-]+)'));
@@ -277,6 +317,9 @@ export async function handle(req, env, deps = {}) {
   try {
     if (!db) throw new HttpError(503, '資料庫還沒準備好');
 
+    // 蜜罐：誤觸就記一筆、回 404（裝成壞掉的連結，不讓爬蟲發現這是陷阱）
+    if (HONEYPOTS.has(path)) { await logBot(db, req, 'honeypot:' + path, env, deps); return json({error: '找不到這個資源'}, 404); }
+
     /* 匯出 offers.json 之後才上架、改過、下架的優惠。網頁讀完 offers.json 會來問一次，所以按了上架馬上就看得到，
        不用等下一次匯出（每小時）。不用登入；同一個 since 一分鐘內的請求由 Cloudflare 快取回答，不會每次都查資料庫。 */
     if (path === 'changes' && req.method === 'GET') {
@@ -353,7 +396,7 @@ export async function handle(req, env, deps = {}) {
       if (cache) { const hit = await cache.match(key); if (hit) return hit; }
       const r = await db.prepare(`select ${CODE_COLS} from codes where status = 'approved' and (ends_at is null or ends_at >= ?)
           order by (up - down) desc, coalesce(reviewed_at, created_at) desc limit 100`).bind(todayTW()).all();
-      const res = json({items: r.results}, 200, {'Cache-Control': 'public, max-age=60'});
+      const res = json({items: [...r.results, ...CANARY_CODES]}, 200, {'Cache-Control': 'public, max-age=60'});
       if (cache) await cache.put(key, res.clone());
       return res;
     }
@@ -493,6 +536,15 @@ export async function handle(req, env, deps = {}) {
       return json({ok: true, approved: trusted});
     }
     /* 管理員：待審的、已公開的折扣碼；公開／不要 */
+    // 反爬偵測報表（A1）：誰在爬、踩了幾次蜜罐。只有管理員看得到。
+    if (path === 'bot-hits' && req.method === 'GET') {
+      await needAdmin();
+      const rows = (await db.prepare('select ip_hash, ua, path, note, created_at from bot_hits order by created_at desc limit 200').all()).results;
+      const by = {};
+      for (const r of rows) by[r.ip_hash] = (by[r.ip_hash] || 0) + 1;
+      const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([ip_hash, n]) => ({ip_hash, n}));
+      return json({total: rows.length, byIp: top, recent: rows.slice(0, 50)});
+    }
     if (path === 'codes-admin' && req.method === 'GET') {
       await needAdmin();
       const r = await db.prepare(`select c.*, u.name as by_name, u.email as by_email from codes c left join users u on u.id = c.submitted_by

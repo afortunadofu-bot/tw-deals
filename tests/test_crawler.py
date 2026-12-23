@@ -229,6 +229,14 @@ class HashTest(unittest.TestCase):
 
 
 class FetcherTest(unittest.TestCase):
+    def test_canary_offers_registry(self):
+        from crawler.publish import load_canary_offers, prerender
+        cs = load_canary_offers()
+        self.assertTrue(cs and all(c["id"] >= 9000000 for c in cs))              # 蜜罐假優惠，id 都在 9000000 以上
+        self.assertIn("沐野山丘咖啡", {c["brand_name"] for c in cs})            # 生造的假店名＝浮水印
+        self.assertTrue(all("沐野" not in h for h in [prerender([{"id": 1, "brand_name": "星巴克", "category": "咖啡",
+            "title": "拿鐵第二杯半價", "ends_at": None}])]))                     # 真資料的預渲染裡不會有蜜罐（蜜罐不進 payload）
+
     def test_robots_blocks(self):
         f = fake_fetcher()
         with self.assertRaises(PermissionError):

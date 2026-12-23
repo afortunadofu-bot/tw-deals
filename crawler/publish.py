@@ -84,6 +84,15 @@ def inject(index_html: str, offers: list[dict]) -> str:
     return index_html.replace("<!--__PRERENDER__-->", prerender(offers), 1)
 
 
+def load_canary_offers() -> list[dict]:
+    """蜜罐浮水印（data/canary.json）：捏造的假優惠，混進公開 offers.json。真人看不到（前端濾掉 id >= 9000000），
+    爬蟲整包抄走就留下記號。這裡只回假優惠清單，不碰資料庫。"""
+    path = ROOT / "data" / "canary.json"
+    if not path.exists():
+        return []
+    return json.loads(path.read_text("utf-8")).get("offers", [])
+
+
 def last_published(db) -> str | None:
     rows = db.rows("select value from meta where key = 'published_hash'")
     return rows[0]["value"] if rows else None
@@ -168,7 +177,9 @@ def main(argv=None) -> int:
         print(f"拿掉重複的優惠 {dup} 筆（同品牌、同檔期、標題幾乎一樣，見 crawler/dedupe.py）")
     payload, digest, expired = export(db)
     OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    # 蜜罐浮水印：寫進 offers.json 的那份才加假優惠；payload 本身（預渲染、meta、分享圖、/api/changes）都用真資料
+    file_payload = {**payload, "offers": payload["offers"] + load_canary_offers()}
+    OUT.write_text(json.dumps(file_payload, ensure_ascii=False, separators=(",", ":")), "utf-8")
     index = OUT.parent / "index.html"
     today = datetime.now(TW).date().isoformat()
     try:                                       # 分享預覽每天跟著今天的好康換（crawler/share_cards.py）；畫不出來不要擋住匯出

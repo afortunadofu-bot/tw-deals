@@ -203,7 +203,9 @@ def google_client_id() -> str:
 def seo_files(site: Path, url: str, today: str) -> None:
     """robots.txt、sitemap.xml、manifest、404 頁。沒有 404.html 的話 Cloudflare 會把亂打的網址都回首頁，
     搜尋引擎會當成一堆重複頁面。"""
-    (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {url}sitemap.xml\n", "utf-8")
+    # 網頁開放索引，但整包資料檔（優惠、分店）不給任何機器人抓——那是彙整成果，搜尋引擎讀預渲染的 HTML 就夠了
+    (site / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /offers.json\nDisallow: /stores.json\n\nSitemap: {url}sitemap.xml\n", "utf-8")
     # 安全標頭（OWASP A05）：不准別的網站用 iframe 包（點擊劫持）、不載 Flash 之類的外掛、<base> 不能被改、
     # 表單只能送回自己；鏡頭、麥克風、付款都用不到，位置只給自己（「離我最近」）。
     # 網頁的程式是寫在 HTML 裡的，script-src 還是要允許 inline，所以這裡不限制 script 來源（擋 XSS 靠全部輸出都 esc()）

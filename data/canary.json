@@ -1,0 +1,31 @@
+{
+  "_說明": "蜜罐浮水印（honeytoken，2026-12-22 護城河 L4）。這些是我們憑空捏造、現實不存在的假店家與假優惠／假代碼，混進公開的 offers.json 與 /api/codes 裡。真人看不到：網頁與後端一律把 id >= 9000000 的濾掉（template.html loadOffers/loadCodes、crawler/publish.py 只寫進檔案不進畫面、worker/api.mjs CANARY_CODES）。用途：哪天別的網站／App 上出現下面這些假店名或假代碼，就是直接證據，證明它抄我們的。店名都是查無此店的生造詞，獨一無二、好搜尋。要換就改這裡＋worker/api.mjs 的 CANARY_CODES（兩邊 id 要一致）。不要拿掉 id 門檻、也不要在公開文件（條款、README 公開段）寫出這些店名。",
+  "id_floor": 9000000,
+  "offers": [
+    {
+      "id": 9000001, "brand_name": "沐野山丘咖啡", "category": "咖啡", "title": "鮮奶拿鐵第二杯 18 元",
+      "detail": "每日 14:00–17:00，第二杯同品項 18 元，限內用。", "deal_type": "bogo",
+      "payment_req": "", "membership": "", "starts_at": null, "ends_at": null,
+      "regions": ["全台"], "venue_name": null, "lat": null, "lng": null,
+      "source_url": "", "source_tier": 2, "meal_slots": ["afternoon"], "time_from": null, "time_to": null, "reviewed_at": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "id": 9000002, "brand_name": "初蔵手作壽司", "category": "日式", "title": "平日午間生魚丼第二碗 6 折",
+      "detail": "平日 11:00–14:00，第二碗指定生魚丼 6 折。", "deal_type": "discount",
+      "payment_req": "", "membership": "", "starts_at": null, "ends_at": null,
+      "regions": ["全台"], "venue_name": null, "lat": null, "lng": null,
+      "source_url": "", "source_tier": 2, "meal_slots": ["lunch"], "time_from": null, "time_to": null, "reviewed_at": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "id": 9000003, "brand_name": "晚川炸雞", "category": "速食", "title": "深夜雞盒買一送一",
+      "detail": "每日 22:00 後，指定雞盒買一送一。", "deal_type": "bogo",
+      "payment_req": "", "membership": "", "starts_at": null, "ends_at": null,
+      "regions": ["全台"], "venue_name": null, "lat": null, "lng": null,
+      "source_url": "", "source_tier": 2, "meal_slots": ["late"], "time_from": null, "time_to": null, "reviewed_at": "2026-12-22T00:00:00.000Z"
+    }
+  ],
+  "codes": [
+    { "id": 9000001, "brand": "沐野山丘咖啡", "code": "MUYE18", "what": "鮮奶拿鐵第二杯 18 元", "channel": "", "ends_at": null, "source_url": "", "up": 0, "down": 0, "created_at": "2026-12-22T00:00:00Z", "kind": "public", "last_up": null, "last_down": null, "owner": "" },
+    { "id": 9000002, "brand": "晚川炸雞", "code": "WANCHUAN1", "what": "深夜雞盒買一送一", "channel": "", "ends_at": null, "source_url": "", "up": 0, "down": 0, "created_at": "2026-12-22T00:00:00Z", "kind": "public", "last_up": null, "last_down": null, "owner": "" }
+  ]
+}
