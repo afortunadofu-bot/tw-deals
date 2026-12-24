@@ -161,6 +161,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 - 2026-12-23：護城河 B1 社群。每個優惠可以留現場情報（tips 表）：要登入才能留、信任名單直接公開、其他人管理員看過才公開（沿用 proposals/codes 的信任名單機制）。worker 端點 tip（投稿）、tips?offer_id=（公開清單，對外只給「網友」＋時間不露真名）、tip-vote（有幫助，vote_log key t:）、tips-admin／tip-review（管理員）；pulse 多帶 tips{id:n}、review counts 多帶 tips。前端：詳細頁 d-tips 區塊＋留言框（loadTips/submitTip/tipHelpful）、卡片「💬 N 則情報」、管理員「情報」分頁（renderTipsAdmin、data-tipreview）。測試：jstest t42、fake_api tips、worker 情報留言區塊
 - 2026-12-24：服務條款「彙編著作」補上線。12-22 改到 terms.html（build.py 的產物，每次 build 會蓋掉），線上其實一直沒有；改在源頭 pages/terms.html。about／terms 的內文只改 pages/，不要改根目錄那份。隱私權政策補上現場情報、好康通知、蜜罐紀錄
 - 2026-12-24：護城河 B3 好康通知（Web Push）。網頁「我的 → 好康通知」開關（initPush/setPush），worker push-sub／push-unsub（只收瀏覽器廠商的推播位址，不記帳號、不記 IP），D1 push_subs。crawler/push.py＋.github/workflows/push.yml 每天台灣 11 點發一則：24 小時內新上架 → 今天最後一天 → 都沒有就不發；meta push_day 擋重複；21 點後不發；404/410 從名單拿掉。金鑰：tools/setup_push.py（私鑰進 GitHub Secrets、公鑰進 wrangler.toml VAPID_PUBLIC_KEY）；公鑰空白時網站不顯示開關、排程直接跳過。開通時再寫 site_updates.json。jstest t43、worker 好康通知、PushTest
+- 2026-12-24：好康通知開通：VAPID 金鑰設好（公鑰在 wrangler.toml、私鑰在 GitHub Secrets），「我的」出現開關
 
 - 2026-11-09：真實分店位置：從 OpenStreetMap 抓全台 80 個連鎖品牌、21,209 家店（7-11 5,954、全家 3,629、萊爾富 1,723、全聯 1,073…），沒寫縣市的用附近的店補；品牌別名統一（7-Eleven／OKmart…）；地圖一家店一個點、點下去列出能用的優惠；線上模式分店要用才載；預覽版用真實分店；import_stores 匯入資料庫
 - 2026-11-09：付款方式篩選先拿掉（篩選列、投稿勾選、爬蟲、資料庫欄位都拿掉；卡片上的付款限制文字照舊）；schema_v6 改名 schema_v6_kinds.sql、只留分類
@@ -174,4 +175,3 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 - 2026-11-04：P2 爬蟲：三立新聞網、NOWnews 兩個來源（其他家 robots.txt 不允許 AI 使用）、標題初篩、Claude 整理成結構化優惠、去重、記錄看過的文章、GitHub Actions 每天跑、15 條測試
 - 2026-11-04：P1 骨架：精簡版前端（分類、有效時間、縣市、類型、付款方式、搜尋、排序）、schema_v1（品牌／分店／優惠分開、台灣時間過期、pg_cron 每天自動下架）、示範資料、38 條測試
 - 2026-11-04：開 repo，寫規劃；推上 GitHub（私人 repo）；第一批範圍定為餐飲＋超商
-- 2026-12-24：好康通知開通：VAPID 金鑰設好（公鑰在 wrangler.toml、私鑰在 GitHub Secrets），「我的」出現開關
