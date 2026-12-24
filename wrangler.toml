@@ -13,6 +13,9 @@ GOOGLE_SITE_VERIFICATION = ""
 # Google Cloud → 用戶端 ID（SETUP.md 步驟 4）。空白＝網站上的登入按鈕會說「登入還沒設定好」
 GOOGLE_CLIENT_ID = "116230782173-cnl3ho827n8v1ldhc9hpohj8mh44li3l.apps.googleusercontent.com"
 
+# 好康通知（Web Push）的公鑰，不是祕密。空白＝網站上不顯示通知開關。執行 tools/setup_push.py 會自動填
+VAPID_PUBLIC_KEY = ""
+
 [[d1_databases]]
 binding = "DB"
 database_name = "tw-deals"

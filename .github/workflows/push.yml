@@ -1,0 +1,36 @@
+# 每天一則好康通知（Web Push）。一天最多一則、沒有值得推的就不發，邏輯在 crawler/push.py。
+# 需要 Secret：VAPID_PRIVATE_KEY（tools/setup_push.py 會存進去）。還沒設好會直接跳過，不會失敗。
+name: push
+
+on:
+  schedule:
+    - cron: "0 3 * * *"     # UTC 03:00 = 台灣 11:00
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: push
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.VAPID_PRIVATE_KEY != ''
+      - uses: actions/setup-python@v5
+        if: env.VAPID_PRIVATE_KEY != ''
+        with:
+          python-version: "3.12"
+      - if: env.VAPID_PRIVATE_KEY != ''
+        run: pip install requests pywebpush==2.5.0
+      - name: 發今天的好康通知
+        if: env.VAPID_PRIVATE_KEY != ''
+        run: python -m crawler.push | tee -a "$GITHUB_STEP_SUMMARY"

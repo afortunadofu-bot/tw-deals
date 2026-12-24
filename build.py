@@ -325,6 +325,7 @@ def main() -> None:
     html = html.replace("/*__GUIDE__*/", json.dumps(GUIDE["expiring"], ensure_ascii=False, separators=(",", ":")))
     html = html.replace("/*__GOOGLE_CLIENT_ID__*/''", json.dumps(google_client_id()))
     v = site_vars()
+    html = html.replace("/*__VAPID_PUBLIC_KEY__*/''", json.dumps(v.get("VAPID_PUBLIC_KEY", "")))
     html = html.replace("__SITE_URL__", v.get("SITE_URL", "/"))
     # 首頁上面那行「🆕 最近更新：…」：放最新一筆更新紀錄的標題（2026-11-23：更新紀錄只在頁尾，找不到）
     from html import escape as _esc

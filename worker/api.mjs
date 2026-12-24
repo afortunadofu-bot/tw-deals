@@ -39,6 +39,14 @@ const CANARY_CODES = [
 ];
 export const CODE_DAILY_CAP = 200;   // 不是限制人，是防程式灌：一般人一天分享不到這麼多
 export const TIP_DAILY_CAP = 20;     // 一天最多留幾則情報（防灌）；信任名單不受限
+// 推播位址只收瀏覽器廠商的伺服器（跟 crawler/push.py 的 PUSH_HOSTS 同一份）：不然有人可以塞別的網址，叫我們去打
+const PUSH_HOSTS = ['fcm.googleapis.com', 'jmt17.google.com', '.push.services.mozilla.com', '.push.apple.com', '.notify.windows.com'];
+export function pushEndpoint(v) {
+  if (typeof v !== 'string' || v.length > 1000) return null;
+  let u; try { u = new URL(v); } catch { return null; }
+  if (u.protocol !== 'https:' || u.port || u.username || u.password) return null;
+  return PUSH_HOSTS.some(h => h[0] === '.' ? u.hostname.endsWith(h) : u.hostname === h) ? u.href : null;
+}
 const TIP_MAX = 300;                 // 一則情報最多幾個字
 const SESSION_DAYS = 30;
 const COOKIE = 'tw_session';
@@ -405,6 +413,23 @@ export async function handle(req, env, deps = {}) {
       if (cache) await cache.put(key, res.clone());
       return res;
     }
+    /* 好康通知：打開／關掉（不用登入）。只存瀏覽器給的推播位址，不記是誰。發送在 crawler/push.py */
+    if ((path === 'push-sub' || path === 'push-unsub') && req.method === 'POST') {
+      const b = (await readBody(req)) || {};
+      const endpoint = pushEndpoint(b.endpoint);
+      if (!endpoint) throw new HttpError(400, '這個瀏覽器的通知我們還不支援');
+      if (path === 'push-unsub') {
+        await db.prepare('delete from push_subs where endpoint = ?').bind(endpoint).run();
+        return json({ok: true});
+      }
+      const k = b.keys || {};
+      if (!/^[\w-]{87}=?$/.test(k.p256dh || '') || !/^[\w-]{22}={0,2}$/.test(k.auth || '')) throw new HttpError(400, '送來的資料格式不對');
+      if ((await voteLog(db, await whoOf(req), 'p:' + (await sha256(endpoint)).slice(0, 12), 'on', false)) === 'cap') throw new HttpError(429, '今天試太多次了，明天再來');
+      await db.prepare(`insert into push_subs(endpoint, p256dh, auth) values (?, ?, ?)
+          on conflict(endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth`).bind(endpoint, k.p256dh, k.auth).run();
+      return json({ok: true});
+    }
+
     /* 某個優惠的公開情報（社群 B1）：對外只給「網友」跟相對時間，不露真名。覺得有幫助的排前面 */
     if (path === 'tips' && req.method === 'GET') {
       const id = Number(url.searchParams.get('offer_id'));

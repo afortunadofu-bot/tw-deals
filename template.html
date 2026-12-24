@@ -1322,6 +1322,7 @@ function locate(){
    後端是 Cloudflare 上的 /api（worker/api.mjs），登入狀態放在 cookie，網頁本身不碰任何金鑰。 */
 let LIVE = false, USER = null, IS_ADMIN = false;
 const GOOGLE_CLIENT_ID = /*__GOOGLE_CLIENT_ID__*/'';
+const VAPID_PUBLIC_KEY = /*__VAPID_PUBLIC_KEY__*/'';   // 好康通知的公鑰；空白＝還沒設定，不顯示開關
 async function api(path, body){
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 15000);
@@ -2845,6 +2846,8 @@ function renderMe(){
       ${[['', '跟手機一樣'], ['light', '淺色'], ['dark', '深色']].map(([v, l]) => `<button type="button" data-theme-set="${v}" aria-pressed="${th === v}">${l}</button>`).join('')}</div></div>
     <div class="me-theme"><span>小彩蛋</span><div class="seg" role="group" aria-label="小彩蛋">
       ${[['on', '開'], ['off', '關']].map(([v, l]) => `<button type="button" data-egg-set="${v}" aria-pressed="${eggsOn() === (v === 'on')}">${l}</button>`).join('')}</div></div>
+    ${VAPID_PUBLIC_KEY && LIVE ? `<div class="me-theme"><span>🔔 好康通知<br><small class="rv-meta">一天最多一則，沒有好康就不吵你</small></span><div class="seg" role="group" aria-label="好康通知">
+      ${[['on', '開'], ['off', '關']].map(([v, l]) => `<button type="button" data-push-set="${v}" aria-pressed="${PUSH_ON === (v === 'on')}">${l}</button>`).join('')}</div></div>` : ''}
     <ul class="me-list">
     ${IS_ADMIN && !AS_USER ? li('review', '審核', RV.counts.pending ? `${RV.counts.pending} 筆等你看` : '') : ''}
     <li><a href="/guide" data-guide><span>🕒 常見優惠<br><small>超商即期品幾點打折、優惠代碼去哪找</small></span><span aria-hidden="true">›</span></a></li>
@@ -2859,6 +2862,49 @@ function renderMe(){
     <li><a href="https://afortunadofu-bot.github.io/celinefubrandpage/?utm_source=tw-deals&utm_medium=web&utm_campaign=me" target="_blank" rel="noopener" data-promo="brand"><span>小數據所的其他作品</span><span aria-hidden="true">↗</span></a></li>
   </ul>
   <nav class="me-links" aria-label="網站資訊"><a href="/guide">常見優惠</a><a href="/about">關於</a><a href="/updates">更新紀錄</a><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a></nav>`;
+}
+/* ---- 好康通知（Web Push，B3）：不用登入，記的是這個瀏覽器。iPhone 要先加到主畫面、從主畫面打開才能用 ---- */
+const PUSH_KEY = 'twdeals.pushEndpoint';
+let PUSH_ON = false, PUSH_BUSY = false;
+const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const pushReg = async () => (await navigator.serviceWorker.getRegistration()) || navigator.serviceWorker.register('/sw.js');
+const refreshPushRow = () => { if (document.documentElement.classList.contains('sheet-me')) renderMe(); };
+async function initPush(){
+  if (!VAPID_PUBLIC_KEY || !pushOk()) return;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+    PUSH_ON = !!sub && Notification.permission === 'granted';
+    // 瀏覽器有時候會自己換推播位址：跟上次存的不一樣就重新登記
+    if (PUSH_ON && localStorage.getItem(PUSH_KEY) !== sub.endpoint) { await api('push-sub', sub.toJSON()); localStorage.setItem(PUSH_KEY, sub.endpoint); }
+  } catch {}
+  refreshPushRow();
+}
+async function setPush(on){
+  if (PUSH_BUSY || on === PUSH_ON) return;
+  if (!pushOk()) {
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !isStandalone()) { closeSheets(); openInstall(); return toast('iPhone 要先加到主畫面，再從主畫面打開來開通知'); }
+    return toast('這個瀏覽器不支援通知，換 Chrome、Edge 或 Safari 試試');
+  }
+  PUSH_BUSY = true;
+  try {
+    if (on) {
+      if (await Notification.requestPermission() !== 'granted') return toast('瀏覽器沒有允許通知。想開的話，到瀏覽器設定把這個網站的通知打開');
+      const reg = await pushReg(); await navigator.serviceWorker.ready;
+      const raw = atob(VAPID_PUBLIC_KEY.replace(/-/g, '+').replace(/_/g, '/'));
+      const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0))});
+      try { await api('push-sub', sub.toJSON()); } catch (error) { await sub.unsubscribe().catch(() => {}); throw error; }   // 沒登記到就退掉，不要畫面寫開著卻收不到
+      PUSH_ON = true;
+      try { localStorage.setItem(PUSH_KEY, sub.endpoint); } catch {}
+      toast('通知打開了，有新好康會告訴你');
+    } else {
+      const reg = await pushReg(), sub = await reg.pushManager.getSubscription();
+      if (sub) { await sub.unsubscribe(); await api('push-unsub', {endpoint: sub.endpoint}).catch(() => {}); }   // 伺服器沒刪到也沒關係，下次發送發現失效會自己拿掉
+      PUSH_ON = false;
+      try { localStorage.removeItem(PUSH_KEY); } catch {}
+      toast('通知關掉了');
+    }
+  } catch (error) { toast('沒設定成功：' + zhErr(error)); }
+  finally { PUSH_BUSY = false; refreshPushRow(); }
 }
 function meAction(k){
   closeSheets();
@@ -4048,6 +4094,7 @@ function initDetail(){
   $('#meBody').addEventListener('click', e => {
     const t = e.target.closest('[data-theme-set]'); if (t) { setTheme(t.dataset.themeSet); return renderMe(); }
     const eg = e.target.closest('[data-egg-set]'); if (eg) { eggSet(eg.dataset.eggSet === 'on'); return renderMe(); }
+    const ps = e.target.closest('[data-push-set]'); if (ps) return setPush(ps.dataset.pushSet === 'on');
     const b = e.target.closest('[data-me]'); if (b) meAction(b.dataset.me);
   });
   $('#installDlg').addEventListener('click', async e => {
@@ -4223,6 +4270,7 @@ function initChrome(){
     if (e.target.closest('#installNo')) { try { localStorage.setItem(INSTALL_KEY, '1'); } catch {} $('#installBar').hidden = true; }
   });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+  initPush();
   $('#newBar').addEventListener('click', e => {
     const op = e.target.closest('[data-open]');
     if (op) return showDetail(op.dataset.open);

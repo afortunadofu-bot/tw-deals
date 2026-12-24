@@ -220,3 +220,12 @@ create table if not exists tips (
 );
 create index if not exists tips_offer on tips(offer_id, status);
 create index if not exists tips_status on tips(status, created_at);
+
+-- 好康通知（Web Push，B3，2026-12-24）：打開通知的瀏覽器。只存瀏覽器給的推播位址跟加密用的公鑰，不記是哪個帳號、不記 IP。
+-- 關掉通知就刪；發送時對方已經失效的也刪（crawler/push.py）
+create table if not exists push_subs (
+  endpoint   text primary key,
+  p256dh     text not null,
+  auth       text not null,
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+);

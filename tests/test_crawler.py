@@ -987,6 +987,79 @@ class GeocodeTest(unittest.TestCase):
         self.assertEqual(db.rows("select * from geocode_cache"), [])
 
 
+class PushTest(unittest.TestCase):
+    """每天一則好康通知（crawler/push.py，2026-12-24）"""
+    NOON = datetime(2026, 12, 24, 11, 0, tzinfo=timezone(timedelta(hours=8)))
+    FCM = "https://fcm.googleapis.com/fcm/send/"
+
+    def _db(self, subs=("a",)):
+        db = SqliteD1()
+        for s in subs:
+            db.query("insert into push_subs(endpoint, p256dh, auth) values (?, 'p', 'k')", [self.FCM + s])
+        return db
+
+    def _offer(self, db, i, title, reviewed="2026-12-24T01:00:00.000Z", ends=None, starts=None, deal="discount"):
+        db.query("insert into offers(id, brand_name, category, title, status, reviewed_at, ends_at, starts_at, deal_type) "
+                 "values (?, '全家', '超商', ?, 'approved', ?, ?, ?, ?)", [i, title, reviewed, ends, starts, deal])
+
+    def test_pick(self):
+        from crawler.push import pick
+        db, old = self._db(), "2026-12-01T00:00:00.000Z"
+        self.assertIsNone(pick(db, self.NOON))
+        self._offer(db, 1, "舊的", old)
+        self._offer(db, 2, "還沒開始", starts="2026-12-30")
+        self.assertIsNone(pick(db, self.NOON))                          # 舊的、還沒開始的都不推
+        self._offer(db, 3, "最後一天", old, ends="2026-12-24")
+        self.assertEqual(pick(db, self.NOON), {"title": "1 個好康今天最後一天", "body": "全家：最後一天", "url": "/?o=3"})
+        self._offer(db, 4, "新的")
+        self._offer(db, 5, "買一送一", deal="bogo")
+        self._offer(db, 6, "一堆人說不能用", deal="bogo")
+        db.query("insert into votes(offer_id, up, down) values (6, 0, 5)")
+        m = pick(db, self.NOON)                                         # 有新的先推新的，買一送一排第一
+        self.assertEqual((m["title"], m["url"]), ("今天新增 2 個好康", "/?o=5"))
+        self.assertIn("還有 1 個", m["body"])
+
+    def test_once_a_day_and_cleanup(self):
+        from crawler.push import run
+        db, sent = self._db(("ok", "gone", "boom", "busy")), []
+        db.query("insert into push_subs(endpoint, p256dh, auth) values ('https://evil.example/x', 'p', 'k')")
+        self._offer(db, 1, "新的")
+
+        def send(sub, data, key):
+            sent.append(sub["endpoint"])
+            if sub["endpoint"].endswith("boom"):
+                raise ValueError("金鑰壞掉")
+            return {"gone": 410, "busy": 503}.get(sub["endpoint"].rsplit("/", 1)[1], 201)
+        self.assertIn("發給 1 人", run(db, "k", self.NOON, send))
+        self.assertNotIn("https://evil.example/x", sent)                # 不是瀏覽器廠商的位址不打
+        left = {r["endpoint"].rsplit("/", 1)[1] for r in db.rows("select endpoint from push_subs")}
+        self.assertEqual(left, {"ok", "boom", "busy"})                  # 失效的拿掉，暫時送不到的留著
+        self.assertEqual(run(db, "k", self.NOON, send), "今天發過了")
+        self.assertEqual(len(sent), 4)
+        self._offer(db, 2, "隔天的", "2026-12-25T01:00:00.000Z")
+        self.assertIn("發給 1 人", run(db, "k", self.NOON + timedelta(days=1), send))
+
+    def test_quiet_hours(self):
+        from crawler.push import run
+        db = self._db()
+        self._offer(db, 1, "新的")
+        for h in (3, 9, 21, 23):
+            self.assertIn("不是發通知的時間", run(db, "k", self.NOON.replace(hour=h), lambda *a: self.fail("不該發")))
+
+    def test_endpoint_allowlist(self):
+        from crawler.push import allowed_endpoint as ok
+        for u in ("https://fcm.googleapis.com/x", "https://web.push.apple.com/x", "https://updates.push.services.mozilla.com/x", "https://wns2-sg2p.notify.windows.com/x"):
+            self.assertTrue(ok(u), u)
+        for u in ("http://fcm.googleapis.com/x", "https://fcm.googleapis.com.evil.com/x", "https://evilpush.apple.com/x", "https://a@fcm.googleapis.com/x",
+                  "https://fcm.googleapis.com:8080/x", "https://127.0.0.1/x", "https://fcm.googleapis.com:abc/", ""):
+            self.assertFalse(ok(u), u)
+
+    def test_setup_keys_format(self):
+        from tools.setup_push import make_keys
+        private, public = make_keys()
+        self.assertEqual((len(private), len(public), public[0]), (43, 87, "B"))
+
+
 class UpdatesFeedbackTest(unittest.TestCase):
     """更新紀錄頁有寫回饋的表單，送到 /api/feedback（2026-11-23）"""
     def test_form_on_updates_page(self):

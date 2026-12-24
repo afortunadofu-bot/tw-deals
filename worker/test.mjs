@@ -580,5 +580,26 @@ console.log('worker：情報留言');
   ok('審核總表：帶出待審情報數', r.data.counts.tips >= 1);
 }
 
+// ---- 好康通知（Web Push，B3，2026-12-24）----
+console.log('worker：好康通知');
+{
+  const sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'B' + 'a'.repeat(86), auth: 'c'.repeat(22) } };
+  const rows = () => q('select * from push_subs');
+  const ip = '5.5.5.5';
+  r = await call('POST', 'push-sub', { body: sub, ip });
+  ok('打開通知：不用登入、存起來', r.status === 200 && rows().length === 1 && rows()[0].endpoint === sub.endpoint);
+  ok('不記帳號、不記 IP', Object.keys(rows()[0]).sort().join() === 'auth,created_at,endpoint,p256dh');
+  await call('POST', 'push-sub', { body: { ...sub, keys: { ...sub.keys, auth: 'd'.repeat(22) } }, ip });
+  ok('同一個瀏覽器再登記：更新不重複', rows().length === 1 && rows()[0].auth === 'd'.repeat(22));
+  for (const e of ['https://evil.example/x', 'http://fcm.googleapis.com/x', 'https://fcm.googleapis.com.evil.com/x', 'https://127.0.0.1/', 'https://a@fcm.googleapis.com/x', 'https://fcm.googleapis.com:8080/x', null])
+    ok('不是瀏覽器廠商的推播位址擋掉：' + e, (await call('POST', 'push-sub', { body: { ...sub, endpoint: e }, ip })).status === 400);
+  ok('金鑰格式不對擋掉', (await call('POST', 'push-sub', { body: { ...sub, keys: { p256dh: 'x', auth: 'y' } }, ip })).status === 400);
+  ok('別的網站送來的擋掉', (await call('POST', 'push-sub', { body: sub, ip, origin: 'https://evil.example' })).status === 403);
+  for (let i = 0; i < 60; i++) r = await call('POST', 'push-sub', { body: { ...sub, endpoint: sub.endpoint + i }, ip });
+  ok('同一個人灌太多：擋掉', r.status === 429 && rows().length <= 60);
+  r = await call('POST', 'push-unsub', { body: { endpoint: sub.endpoint }, ip });
+  ok('關掉通知：刪掉那一筆', r.status === 200 && !rows().some(x => x.endpoint === sub.endpoint));
+}
+
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 過 / ${fail} 失敗（台灣今天 ${todayTW()}）`);
 process.exit(fail ? 1 : 0);
