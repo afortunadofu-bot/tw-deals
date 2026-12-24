@@ -174,3 +174,4 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 - 2026-11-04：P2 爬蟲：三立新聞網、NOWnews 兩個來源（其他家 robots.txt 不允許 AI 使用）、標題初篩、Claude 整理成結構化優惠、去重、記錄看過的文章、GitHub Actions 每天跑、15 條測試
 - 2026-11-04：P1 骨架：精簡版前端（分類、有效時間、縣市、類型、付款方式、搜尋、排序）、schema_v1（品牌／分店／優惠分開、台灣時間過期、pg_cron 每天自動下架）、示範資料、38 條測試
 - 2026-11-04：開 repo，寫規劃；推上 GitHub（私人 repo）；第一批範圍定為餐飲＋超商
+- 2026-12-24：好康通知開通：VAPID 金鑰設好（公鑰在 wrangler.toml、私鑰在 GitHub Secrets），「我的」出現開關

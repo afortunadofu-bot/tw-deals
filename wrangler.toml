@@ -14,7 +14,7 @@ GOOGLE_SITE_VERIFICATION = ""
 GOOGLE_CLIENT_ID = "116230782173-cnl3ho827n8v1ldhc9hpohj8mh44li3l.apps.googleusercontent.com"
 
 # 好康通知（Web Push）的公鑰，不是祕密。空白＝網站上不顯示通知開關。執行 tools/setup_push.py 會自動填
-VAPID_PUBLIC_KEY = ""
+VAPID_PUBLIC_KEY = "BCUgMUPsYevb_d27Xnbzu6yBBZuHLmIpFJKSdwelDVj1EXjNs2HFve5Cfecg5igLMpWr_6FeuvBQZAgoIXL2MTg"
 
 [[d1_databases]]
 binding = "DB"

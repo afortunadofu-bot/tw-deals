@@ -842,7 +842,7 @@ html.reviewing .toast{bottom:24px}
     <button type="button" data-qa="feedback" class="qa-fb" aria-label="回報問題、給建議">💬 回報問題</button>
     <button type="button" data-qa="coffee" class="qa-coffee">☕ 請我喝咖啡</button>
   </div>
-  <a class="upd-line" id="updLine" href="/updates"><span class="upd-new">🆕 最近更新</span><span class="upd-t">每個優惠可以留現場情報</span><span class="upd-go">更新紀錄 →</span></a>
+  <a class="upd-line" id="updLine" href="/updates"><span class="upd-new">🆕 最近更新</span><span class="upd-t">可以開好康通知了</span><span class="upd-go">更新紀錄 →</span></a>
   <div id="modeBanner" class="banner" role="status"></div>
   <div class="live" id="liveBar" hidden><span id="liveNow"></span><div class="feed" id="liveFeed" aria-live="off"></div></div>
   <div class="banner newbar" id="newBar" hidden></div>
@@ -1322,7 +1322,7 @@ function locate(){
    後端是 Cloudflare 上的 /api（worker/api.mjs），登入狀態放在 cookie，網頁本身不碰任何金鑰。 */
 let LIVE = false, USER = null, IS_ADMIN = false;
 const GOOGLE_CLIENT_ID = "116230782173-cnl3ho827n8v1ldhc9hpohj8mh44li3l.apps.googleusercontent.com";
-const VAPID_PUBLIC_KEY = "";   // 好康通知的公鑰；空白＝還沒設定，不顯示開關
+const VAPID_PUBLIC_KEY = "BCUgMUPsYevb_d27Xnbzu6yBBZuHLmIpFJKSdwelDVj1EXjNs2HFve5Cfecg5igLMpWr_6FeuvBQZAgoIXL2MTg";   // 好康通知的公鑰；空白＝還沒設定，不顯示開關
 async function api(path, body){
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 15000);
