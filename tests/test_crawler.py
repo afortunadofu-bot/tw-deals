@@ -272,6 +272,17 @@ class CrawlRunTest(unittest.TestCase):
         self.assertEqual(client.calls, [])                    # 試跑不呼叫 AI
         self.assertFalse((self.root / "crawl_out").exists())
 
+    def test_all_articles_failing_is_reported(self):
+        class BadKey(FakeClient):
+            def _create(self, **kw):
+                raise RuntimeError("401 invalid x-api-key")
+        rep = crawl_mod.run(args(), fetcher=fake_fetcher(), client=BadKey({}), store=LocalStore(self.root))
+        self.assertEqual((rep["tried"], rep["failed"]), (2, 2))
+        self.assertFalse(crawl_mod.all_failed(rep))                               # 才 2 篇，不算
+        self.assertTrue(crawl_mod.all_failed({"tried": 25, "failed": 25}))        # 金鑰失效那 20 天的樣子
+        self.assertFalse(crawl_mod.all_failed({"tried": 25, "failed": 24}))
+        self.assertEqual(LocalStore(self.root).is_seen(["https://www.nownews.com/news/1001"]), set())   # 失敗的不記成看過，下次會重試
+
     def test_full_run_saves_dedupes_and_remembers(self):
         client = FakeClient({
             "全家拿鐵25元": [offer(), offer(brand="7-11", title="美式買2送2", deal_type="bogo"),

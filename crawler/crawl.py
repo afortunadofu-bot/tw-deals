@@ -57,7 +57,7 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
                     "ManualStore": "本機檔案（指定文章模式）"}.get(type(store).__name__, type(store).__name__))
 
     rep = {"dry": dry, "listed": 0, "candidates": [], "skipped_seen": 0, "offers": [], "rejected": [],
-           "errors": [], "usage": [], "saved": 0, "source_ok": 0}
+           "errors": [], "usage": [], "saved": 0, "source_ok": 0, "tried": 0, "failed": 0}
     cutoff = datetime.now(timezone.utc) - timedelta(days=args.max_age_days)
     names = [args.source] if args.source else list(SOURCES)
 
@@ -94,6 +94,7 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
 
     if not dry:
         for src, a in todo:
+            rep["tried"] += 1
             try:
                 src.fetch_body(fetcher, a)
                 if not a.body:               # 來源自己判斷不用整理（例如活動已經結束）：記成看過，不花 AI 的錢
@@ -117,6 +118,7 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
                 rep["offers"].extend(good)
                 store.mark_seen(a.url, len(good))
             except Exception as e:
+                rep["failed"] += 1
                 rep["errors"].append(f"{a.title}：{type(e).__name__}: {e}")
                 if args.verbose:
                     traceback.print_exc()
@@ -187,6 +189,12 @@ def report_md(rep: dict) -> str:
     return "\n".join(L) + "\n"
 
 
+def all_failed(rep: dict) -> bool:
+    """每一篇都整理失敗（至少 3 篇，免得剛好只有一篇連不上就誤報）：多半是 AI 金鑰失效或沒額度。
+    2026-12-05 起金鑰失效 20 天，排程一直顯示成功，沒人發現，所以加這個。"""
+    return rep.get("tried", 0) >= 3 and rep["failed"] == rep["tried"]
+
+
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -209,7 +217,10 @@ def main(argv=None) -> int:
     md = report_md(rep)
     (ROOT / "crawl_report.md").write_text(md, "utf-8")
     print(md)
-    # 兩個來源都列不出文章才算失敗（GitHub Actions 會亮紅燈通知）；單篇失敗只記在報告裡
+    if all_failed(rep):
+        print(f"::error::{rep['tried']} 篇全部整理失敗，今天沒有新優惠。先檢查 GitHub Secret 的 ANTHROPIC_API_KEY 是不是失效、帳號有沒有額度")
+        return 1
+    # 來源都列不出文章、或每一篇都整理失敗才算失敗（GitHub Actions 會亮紅燈寄信通知）；單篇失敗只記在報告裡
     return 0 if rep["source_ok"] else 1
 
 
