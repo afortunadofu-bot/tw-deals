@@ -73,7 +73,9 @@ def run(db, key: str, now: datetime | None = None, send=send_one) -> str:
         return "今天沒有值得推的，不發"
     subs = db.rows("select endpoint, p256dh, auth from push_subs")
     if not subs:
-        return "還沒有人打開通知"
+        # 有登記過卻沒有名單，就是登記後又關掉（或被刪掉）；0 次是手機根本沒送到。查問題用，只有次數
+        n = db.rows("select count(distinct target) as n from vote_log where day = ? and target like 'p:%'", [today])[0]["n"]
+        return f"還沒有人打開通知（今天有 {n} 個瀏覽器登記過）"
     if not db.changes("insert into meta(key, value) values ('push_day', ?) on conflict(key) do update set value = excluded.value "
                       "where meta.value <> excluded.value", [today]):
         return "今天發過了"

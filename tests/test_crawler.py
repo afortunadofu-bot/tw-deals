@@ -1050,6 +1050,15 @@ class PushTest(unittest.TestCase):
         self._offer(db, 2, "隔天的", "2026-12-25T01:00:00.000Z")
         self.assertIn("發給 1 人", run(db, "k", self.NOON + timedelta(days=1), send))
 
+    def test_nobody_subscribed_keeps_today_open(self):
+        from crawler.push import run
+        db = self._db(())
+        self._offer(db, 1, "新的")
+        db.query("insert into vote_log(day, who, target, v) values ('2026-12-24', 'x', 'p:abc', 'on')")
+        self.assertIn("今天有 1 個瀏覽器登記過", run(db, "k", self.NOON, lambda *a: self.fail("不該發")))
+        db.query("insert into push_subs(endpoint, p256dh, auth) values (?, 'p', 'k')", [self.FCM + "late"])
+        self.assertIn("發給 1 人", run(db, "k", self.NOON, lambda *a: 201))     # 沒人時不算發過，後來有人打開還能發
+
     def test_quiet_hours(self):
         from crawler.push import run
         db = self._db()
