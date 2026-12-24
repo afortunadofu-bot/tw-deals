@@ -38,6 +38,8 @@ const CANARY_CODES = [
   {id: 9000002, brand: '晚川炸雞', code: 'WANCHUAN1', what: '深夜雞盒買一送一', channel: '', ends_at: null, source_url: '', up: 0, down: 0, created_at: '2026-12-22T00:00:00Z', kind: 'public', last_up: null, last_down: null, owner: ''},
 ];
 export const CODE_DAILY_CAP = 200;   // 不是限制人，是防程式灌：一般人一天分享不到這麼多
+export const TIP_DAILY_CAP = 20;     // 一天最多留幾則情報（防灌）；信任名單不受限
+const TIP_MAX = 300;                 // 一則情報最多幾個字
 const SESSION_DAYS = 30;
 const COOKIE = 'tw_session';
 const GOOGLE_ISS = ['accounts.google.com', 'https://accounts.google.com'];
@@ -344,7 +346,7 @@ export async function handle(req, env, deps = {}) {
       if (cache) { const hit = await cache.match(key); if (hit) return hit; }
       const b = Math.floor(Date.now() / 300e3);
       const since = new Date(Date.parse(todayTW()) - 6 * 864e5).toISOString().slice(0, 10);
-      const [pres, day, favs, rf, ra, vs, rv, tot, hot] = await db.batch([
+      const [pres, day, favs, rf, ra, vs, rv, tot, hot, tp] = await db.batch([
         db.prepare('select bucket, n from presence where bucket >= ?').bind(b - 1),
         db.prepare('select visits from daily_visits where day = ?').bind(todayTW()),
         db.prepare("select f.offer_id as id, count(*) as n from favorites f join offers o on o.id = f.offer_id where o.status = 'approved' group by f.offer_id"),
@@ -360,6 +362,8 @@ export async function handle(req, env, deps = {}) {
         db.prepare(`select o.id, o.title, o.brand_name, sum(s.n) as n from stats s join offers o on o.id = cast(substr(s.key, 3) as integer)
             where s.key like 'o:%' and s.day >= ? and o.status = 'approved' and (o.ends_at is null or o.ends_at >= ?)
             group by o.id order by n desc limit 5`).bind(since, todayTW()),
+        // 每個優惠有幾則公開情報（社群 B1）：卡片上顯示「💬 N」
+        db.prepare("select t.offer_id as id, count(*) as n from tips t join offers o on o.id = t.offer_id where t.status = 'approved' and o.status = 'approved' group by t.offer_id"),
       ]);
       const n = Object.fromEntries(pres.results.map(r => [r.bucket, r.n]));
       // 這一格才剛開始的話人數還沒到齊，跟上一格取大的
@@ -369,7 +373,8 @@ export async function handle(req, env, deps = {}) {
         .map(r => ({kind: r.kind, t: norm(r.t), id: r.id, title: r.title, brand: r.brand_name}))
         .sort((x, y) => (x.t < y.t ? 1 : -1)).slice(0, 8);
       const res = json({online, today: day.results[0] ? day.results[0].visits : 0,
-        favs: Object.fromEntries(favs.results.map(r => [r.id, r.n])), votes: Object.fromEntries(vs.results.map(r => [r.id, [r.up, r.down]])), recent,
+        favs: Object.fromEntries(favs.results.map(r => [r.id, r.n])), votes: Object.fromEntries(vs.results.map(r => [r.id, [r.up, r.down]])),
+        tips: Object.fromEntries(tp.results.map(r => [r.id, r.n])), recent,
         hot: hot.results.map(r => ({id: r.id, title: r.title, brand: r.brand_name, n: r.n})),
         totals: tot.results[0] || {}}, 200, {'Cache-Control': 'public, max-age=60'});
       if (cache) await cache.put(key, res.clone());
@@ -399,6 +404,30 @@ export async function handle(req, env, deps = {}) {
       const res = json({items: [...r.results, ...CANARY_CODES]}, 200, {'Cache-Control': 'public, max-age=60'});
       if (cache) await cache.put(key, res.clone());
       return res;
+    }
+    /* 某個優惠的公開情報（社群 B1）：對外只給「網友」跟相對時間，不露真名。覺得有幫助的排前面 */
+    if (path === 'tips' && req.method === 'GET') {
+      const id = Number(url.searchParams.get('offer_id'));
+      if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, '這個優惠不存在');
+      const r = await db.prepare(`select id, text, helpful, created_at from tips where offer_id = ? and status = 'approved'
+          order by helpful desc, created_at desc limit 30`).bind(id).all();
+      return json({items: r.results});
+    }
+    if (path === 'tip-vote' && req.method === 'POST') {
+      const b = await readBody(req);
+      const id = Number(b.id);
+      if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, '送來的資料格式不對');
+      const lg = await voteLog(db, await whoOf(req), 't:' + id, 'up', !!b.undo);
+      if (lg === 'cap') throw new HttpError(429, '今天按太多次了，明天再來');
+      if (lg !== 'new') {   // 今天按過了／收回不是今天按的：不重複算，回目前的數字
+        const x = await db.prepare("select helpful from tips where id = ? and status = 'approved'").bind(id).first();
+        if (!x) throw new HttpError(404, '這則情報已經不在了');
+        return json({ok: true, helpful: x.helpful});
+      }
+      const r = await db.prepare("update tips set helpful = max(0, helpful + ?) where id = ? and status = 'approved'").bind(b.undo ? -1 : 1, id).run();
+      if (!r.meta || !r.meta.changes) throw new HttpError(404, '這則情報已經不在了');
+      const x = await db.prepare('select helpful from tips where id = ?').bind(id).first();
+      return json({ok: true, helpful: x.helpful});
     }
     if (path === 'code-vote' && req.method === 'POST') {
       const b = await readBody(req);
@@ -535,6 +564,24 @@ export async function handle(req, env, deps = {}) {
         .bind(c.brand, c.code, c.what, c.channel, c.ends_at, c.source_url, trusted ? 'approved' : 'pending', user.id, trusted ? new Date().toISOString() : null, c.kind, c.owner).run();
       return json({ok: true, approved: trusted});
     }
+
+    /* 在某個優惠下面留現場情報（社群 B1）：要登入，一天最多 TIP_DAILY_CAP 則（信任名單不受限）。管理員、信任名單的人直接公開 */
+    if (path === 'tip' && req.method === 'POST') {
+      needUser();
+      const b = await readBody(req);
+      const offerId = Number(b.offer_id);
+      if (!Number.isInteger(offerId) || offerId <= 0) throw new HttpError(400, '這個優惠不存在');
+      const text = str(b.text, TIP_MAX);
+      if (text.length < 2) throw new HttpError(400, '情報內容要再多寫一點');
+      const offer = await db.prepare("select id from offers where id = ? and status = 'approved'").bind(offerId).first();
+      if (!offer) throw new HttpError(404, '這個優惠已經下架或不存在');
+      const trusted = (await isAdmin(db, user)) || (await isTrusted(db, user));
+      const n = await db.prepare('select count(*) as n from tips where user_id = ? and created_at >= ?').bind(user.id, twMidnightUTC()).first();
+      if (!trusted && n.n >= TIP_DAILY_CAP) throw new HttpError(429, '今天留言太多次了，明天再來');
+      await db.prepare(`insert into tips(offer_id, user_id, text, status, auto, reviewed_at) values (?, ?, ?, ?, ?, ?)`)
+        .bind(offerId, user.id, text, trusted ? 'approved' : 'pending', trusted ? 1 : 0, trusted ? nowIso() : null).run();
+      return json({ok: true, approved: trusted});
+    }
     /* 管理員：待審的、已公開的折扣碼；公開／不要 */
     // 反爬偵測報表（A1）：誰在爬、踩了幾次蜜罐。只有管理員看得到。
     if (path === 'bot-hits' && req.method === 'GET') {
@@ -559,6 +606,24 @@ export async function handle(req, env, deps = {}) {
       if (!['approved', 'rejected'].includes(b && b.status)) throw new HttpError(400, '只能公開或不要');
       const r = await db.prepare('update codes set status = ?, reviewed_at = ? where id = ?').bind(b.status, new Date().toISOString(), Number(b.id)).run();
       if (!r.meta || !r.meta.changes) throw new HttpError(404, '這個代碼不存在');
+      return json({ok: true});
+    }
+    /* 管理員：網友留的情報（待審的排前面），公開／不要 */
+    if (path === 'tips-admin' && req.method === 'GET') {
+      await needAdmin();
+      const r = await db.prepare(`select t.id, t.offer_id, t.text, t.status, t.helpful, t.created_at, o.title, u.name as by_name, u.email as by_email
+          from tips t left join offers o on o.id = t.offer_id left join users u on u.id = t.user_id
+          order by case t.status when 'pending' then 0 when 'approved' then 1 else 2 end, t.created_at desc limit 300`).all();
+      const p = await db.prepare("select count(*) as n from tips where status = 'pending'").first();
+      return json({items: r.results.map(x => ({id: x.id, offer_id: x.offer_id, text: x.text, status: x.status, helpful: x.helpful,
+        created_at: x.created_at, title: x.title || '(已下架)', by: x.by_name || x.by_email || ''})), pending: p.n});
+    }
+    if (path === 'tip-review' && req.method === 'POST') {
+      await needAdmin();
+      const b = await readBody(req);
+      if (!['approved', 'rejected'].includes(b && b.status)) throw new HttpError(400, '只能公開或不要');
+      const r = await db.prepare('update tips set status = ?, reviewed_at = ? where id = ?').bind(b.status, new Date().toISOString(), Number(b.id)).run();
+      if (!r.meta || !r.meta.changes) throw new HttpError(404, '這則情報不存在');
       return json({ok: true});
     }
 
@@ -617,11 +682,12 @@ export async function handle(req, env, deps = {}) {
           sum(status = 'approved' and (ends_at is null or ends_at >= ?)) as approved,
           sum(status = 'rejected') as rejected from offers`).bind(todayTW()).first();
       const pc = await db.prepare("select count(*) as n from proposals where status = 'pending'").first();
+      const tc = await db.prepare("select count(*) as n from tips where status = 'pending'").first();
       const vr = await db.prepare('select offer_id, up, down from votes').all();
       const vmap = Object.fromEntries(vr.results.map(v => [v.offer_id, v]));
       const items = r.results.map(x => ({...rowOut(x), votes_up: (vmap[x.id] || {}).up || 0, votes_down: (vmap[x.id] || {}).down || 0,
         auto_crawl: x.auto_crawl ? 1 : 0}));
-      return json({items, counts: {pending: c.pending || 0, approved: c.approved || 0, rejected: c.rejected || 0, proposals: pc.n || 0},
+      return json({items, counts: {pending: c.pending || 0, approved: c.approved || 0, rejected: c.rejected || 0, proposals: pc.n || 0, tips: tc.n || 0},
         crawl_auto: await crawlAuto(db)});
     }
 

@@ -7,7 +7,7 @@ const row = (id, title, extra = {}) => ({
 });
 
 function fakeApi({ offers = [], user = null, admin = false, favorites = [], pending = [], approved = [], rejected = [], mine = [],
-  stores = null, fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z', since = null, changes = [], submitApproved = false, pulse = null, proposals = [], trust = null, proposeApplied = false, crawlAuto = false, stats = null, codes = [], codesAdmin = [], myFeedback = [] } = {}) {
+  stores = null, fail = {}, offersStatus = 200, builtAt = '2026-11-10T06:00:00Z', since = null, changes = [], submitApproved = false, pulse = null, proposals = [], trust = null, proposeApplied = false, crawlAuto = false, stats = null, codes = [], codesAdmin = [], myFeedback = [], tips = {}, tipsAdmin = [], tipApproved = false } = {}) {
   const lists = {
     pending: pending.map(o => ({ status: 'pending', ...o })),
     approved: approved.map(o => ({ status: 'approved', ...o })),
@@ -40,6 +40,8 @@ function fakeApi({ offers = [], user = null, admin = false, favorites = [], pend
     if (path === 'feedback' && body) { log.feedback = (log.feedback || []).concat([body]); return res(200, { ok: true }); }
     if (path === 'codes') return res(200, { items: codes });
     if (path === 'code-vote') { log.codeVotes = (log.codeVotes || []).concat([body]); return res(200, { ok: true }); }
+    if (path === 'tips') return res(200, { items: tips[params.get('offer_id')] || [] });
+    if (path === 'tip-vote') { log.tipVotes = (log.tipVotes || []).concat([body]); return res(200, { ok: true, helpful: 1 }); }
     if (path === 'track') { log.tracks = (log.tracks || []).concat([body]); return res(200, { ok: true }); }
     if (path === 'pulse') return pulse ? res(200, pulse) : res(404, { error: '找不到這個功能' });
     if (fail[path]) return res(fail[path][0], { error: fail[path][1] });
@@ -66,6 +68,12 @@ function fakeApi({ offers = [], user = null, admin = false, favorites = [], pend
       log.proposalActs = (log.proposalActs || []).concat([body]);
       const pr = proposals.find(p => p.id === body.id);
       return res(200, { ok: true, offer: pr && pr.offer ? { ...pr.offer, ...(body.action === 'approve' && pr.payload ? pr.payload : {}), status: 'approved' } : null });
+    }
+    if (path === 'tip') { log.tips = (log.tips || []).concat([body]); return res(200, { ok: true, approved: tipApproved }); }
+    if (path === 'tips-admin' || path === 'tip-review') {
+      if (!state.admin) return res(403, { error: '只有管理員可以審核' });
+      if (path === 'tips-admin') return res(200, { items: tipsAdmin, pending: tipsAdmin.filter(t => t.status === 'pending').length });
+      log.tipReviews = (log.tipReviews || []).concat([body]); return res(200, { ok: true });
     }
     if (path === 'submit') { log.submits.push(body); return res(200, { ok: true, approved: submitApproved }); }
     if (path === 'my-submissions') return res(200, { items: state.mine });

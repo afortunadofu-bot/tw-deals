@@ -204,3 +204,19 @@ create table if not exists bot_hits (
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
 );
 create index if not exists bot_hits_time on bot_hits(created_at);
+
+-- 網友在每個優惠下面留的現場情報（社群 B1，2026-12-23）：要登入才能留，管理員／信任名單看過才公開（信任名單的人直接公開）。
+-- 對外只顯示「網友」跟相對時間，不露出真名（跟折扣碼一樣）。helpful＝覺得有幫助的人數（不登入也能按，同一台裝置由 vote_log 擋）。
+create table if not exists tips (
+  id          integer primary key autoincrement,
+  offer_id    integer not null,
+  user_id     text not null,
+  text        text not null,
+  status      text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  auto        integer not null default 0,   -- 1＝信任名單自動公開
+  helpful     integer not null default 0,
+  created_at  text not null default (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  reviewed_at text
+);
+create index if not exists tips_offer on tips(offer_id, status);
+create index if not exists tips_status on tips(status, created_at);

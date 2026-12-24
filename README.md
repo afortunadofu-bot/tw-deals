@@ -158,6 +158,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 - 2026-12-22：護城河 L0+L1+L4。robots 擋 offers.json/stores.json；terms 06 補彙編著作；頁尾轉載提醒。蜜罐浮水印 data/canary.json：假優惠進 offers.json（publish.py load_canary_offers，只進檔案不進預渲染/meta）、假代碼進 /api/codes（worker CANARY_CODES），前端 id>=9000000（CANARY_MIN）一律濾掉。Cloudflare 後台清單見 防爬設定.md。jstest t40、test_canary_offers_registry
 - 2026-12-22：護城河 A1+A2。A2 蜜罐：首頁藏一個人眼看不到的連結 a.trap→/api/offers-all（.trap 移出畫面、tabindex -1、aria-hidden、nofollow；robots 已擋 /api/），worker HONEYPOTS 誤觸就記一筆回 404。A1 偵測：schema bot_hits（ip_hash 鹽過雜湊不存原始 IP、留 30 天），worker logBot，管理員看 /api/bot-hits（總數、同 IP 併組、最近 50 筆）。只記蜜罐、不記一般請求。jstest t41、worker 蜜罐＋報表測試
 - 2026-12-22：有人爬就通知。worker maybeAlert：踩蜜罐時發 env.BOT_ALERT_WEBHOOK（Discord content／Slack text 都吃），meta bot_alert_at 節流 10 分鐘、只報數量不含 IP；functions onRequest 傳 waitUntil 不擋回應。設定見 防爬設定.md
+- 2026-12-23：護城河 B1 社群。每個優惠可以留現場情報（tips 表）：要登入才能留、信任名單直接公開、其他人管理員看過才公開（沿用 proposals/codes 的信任名單機制）。worker 端點 tip（投稿）、tips?offer_id=（公開清單，對外只給「網友」＋時間不露真名）、tip-vote（有幫助，vote_log key t:）、tips-admin／tip-review（管理員）；pulse 多帶 tips{id:n}、review counts 多帶 tips。前端：詳細頁 d-tips 區塊＋留言框（loadTips/submitTip/tipHelpful）、卡片「💬 N 則情報」、管理員「情報」分頁（renderTipsAdmin、data-tipreview）。測試：jstest t42、fake_api tips、worker 情報留言區塊
 
 - 2026-11-09：真實分店位置：從 OpenStreetMap 抓全台 80 個連鎖品牌、21,209 家店（7-11 5,954、全家 3,629、萊爾富 1,723、全聯 1,073…），沒寫縣市的用附近的店補；品牌別名統一（7-Eleven／OKmart…）；地圖一家店一個點、點下去列出能用的優惠；線上模式分店要用才載；預覽版用真實分店；import_stores 匯入資料庫
 - 2026-11-09：付款方式篩選先拿掉（篩選列、投稿勾選、爬蟲、資料庫欄位都拿掉；卡片上的付款限制文字照舊）；schema_v6 改名 schema_v6_kinds.sql、只留分類

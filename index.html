@@ -338,6 +338,23 @@ header .logo.egg-spin{animation:eggSpin .9s cubic-bezier(.3,1.4,.6,1)}
 .modal{position:relative}
 html.modal-open{overflow:hidden}
 .detail-modal .d-sub{font-size:14px;color:var(--muted);margin:14px 0 6px}
+/* 現場情報（社群 B1）：每個優惠下面網友留的一句話 */
+.d-tips{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+.d-tips .d-sub{margin-top:0;color:var(--ink);font-weight:700;font-size:15px}
+.d-tipn{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;font-size:12px;font-weight:700;color:#fff;background:var(--brand);border-radius:999px;text-align:center}
+.d-tiphint{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.tips-ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.tip-item{background:var(--soft);border-radius:12px;padding:9px 11px}
+.tip-text{margin:0 0 5px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.tip-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tip-by{font-size:12px;color:var(--muted)}
+.tip-help{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;min-height:30px}
+.tip-help.on{border-color:var(--brand);color:var(--brand);background:var(--brand-soft,rgba(255,90,54,.08))}
+.tips-note{font-size:13px;color:var(--muted);margin:0 0 10px}
+.tip-form textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 11px;font:inherit;font-size:14px;resize:vertical;min-height:44px}
+.tip-form-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.tip-form-foot .cf{height:38px;margin:0;flex:none;padding:0 16px}
+.tip-left{font-size:12px;color:var(--muted)}
 .detail-modal .d-rel{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .detail-modal .rel{width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 10px;
   font:inherit;color:var(--ink);cursor:pointer;display:grid;gap:2px}
@@ -352,6 +369,7 @@ html.modal-open{overflow:hidden}
 .card-acts{display:flex;align-items:center;gap:2px}
 .share{border:0;background:transparent;cursor:pointer;font-size:16px;line-height:1;padding:4px;color:var(--muted)}
 .favn{color:var(--heart)}
+.tipn{color:var(--brand)}
 .card.flash{animation:flash 2.4s ease-out}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--brand)}100%{box-shadow:var(--shadow)}}
 .favmode{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -824,7 +842,7 @@ html.reviewing .toast{bottom:24px}
     <button type="button" data-qa="feedback" class="qa-fb" aria-label="回報問題、給建議">💬 回報問題</button>
     <button type="button" data-qa="coffee" class="qa-coffee">☕ 請我喝咖啡</button>
   </div>
-  <a class="upd-line" id="updLine" href="/updates"><span class="upd-new">🆕 最近更新</span><span class="upd-t">資料保護</span><span class="upd-go">更新紀錄 →</span></a>
+  <a class="upd-line" id="updLine" href="/updates"><span class="upd-new">🆕 最近更新</span><span class="upd-t">每個優惠可以留現場情報</span><span class="upd-go">更新紀錄 →</span></a>
   <div id="modeBanner" class="banner" role="status"></div>
   <div class="live" id="liveBar" hidden><span id="liveNow"></span><div class="feed" id="liveFeed" aria-live="off"></div></div>
   <div class="banner newbar" id="newBar" hidden></div>
@@ -929,6 +947,7 @@ html.reviewing .toast{bottom:24px}
       <button type="button" role="tab" data-tab="proposals" aria-selected="false">網友提議<b id="cnt-proposals"></b></button>
       <button type="button" role="tab" data-tab="trust" aria-selected="false">信任名單</button>
       <button type="button" role="tab" data-tab="codes" aria-selected="false">折扣碼<b id="cnt-codes"></b></button>
+      <button type="button" role="tab" data-tab="tips" aria-selected="false">情報<b id="cnt-tips"></b></button>
       <button type="button" role="tab" data-tab="feedback" aria-selected="false">意見回饋<b id="cnt-feedback"></b></button>
       <button type="button" role="tab" data-tab="stats" aria-selected="false">點閱人數</button>
     </div>
@@ -1167,7 +1186,7 @@ html.reviewing .toast{bottom:24px}
 <script>
 'use strict';
 /* 示範／離線資料，build.py 會把 offers.json 換算好日期塞進來 */
-const SEED = {"meta":{"demo":true,"note":"示範資料：品牌和優惠都是虛構的，只用來展示畫面跟篩選。日期寫成「距離 build 那天幾天」（startOffset / endOffset），build.py 換算成真的日期，示範資料才不會放一陣子就全部過期。null 表示沒有開始日／結束日。 mealSlots 空陣列＝不限時段。 stores 是虛構店名放在真實地點附近，只用來展示地圖和離我最近。","builtOn":"2026-12-23","preview":false},"offers":[{"id":"seed-1","brand":"示範咖啡","category":"咖啡","title":"大杯拿鐵第二杯半價","detail":"限門市現點，外送平台不適用。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-20","endsAt":"2026-12-23","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-2","brand":"示範咖啡","category":"咖啡","title":"週三美式咖啡買一送一","detail":"每週三全天。","dealType":"bogo","paymentReq":"","membership":"品牌 APP 會員","startsAt":"2026-12-13","endsAt":"2027-01-17","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-3","brand":"示範便利商店","category":"超商","title":"指定飲料任選 2 件 59 元","detail":"冷藏櫃貼有活動標示的品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-18","endsAt":"2026-12-26","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-4","brand":"示範便利商店","category":"超商","title":"行動支付滿 100 回饋 10 點","detail":"每人每天限回饋一次。","dealType":"points","paymentReq":"限示範 Pay","membership":"","startsAt":"2026-12-22","endsAt":"2026-12-29","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-5","brand":"示範超商","category":"超商","title":"御飯糰第二件 6 折","detail":"鮮食櫃全品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-28","endsAt":"2027-01-10","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-6","brand":"示範超商","category":"超商","title":"刷示範銀行信用卡滿 300 回饋 5%","detail":"回饋上限 100 元，次月入帳。","dealType":"card_cashback","paymentReq":"限示範銀行信用卡","membership":"","startsAt":"2026-12-03","endsAt":"2027-02-01","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-7","brand":"示範炸雞","category":"速食","title":"兩塊雞套餐 99 元","detail":"早上 10 點到下午 2 點。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-21","endsAt":"2027-01-04","regions":["台北市","新北市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast","lunch"],"timeFrom":"10:00","timeTo":"14:00"},{"id":"seed-8","brand":"示範手搖飲","category":"手搖飲","title":"滿 150 送珍珠鮮奶茶一杯","detail":"自備杯另折 5 元。","dealType":"spend_gift","paymentReq":"","membership":"LINE 官方帳號好友","startsAt":"2026-12-16","endsAt":"2026-12-24","regions":["台中市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":4,"mealSlots":["lunch","afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-9","brand":"示範拉麵","category":"日式","title":"加麵免費","detail":"常態優惠，店家沒有公布結束日。","dealType":"gift","paymentReq":"","membership":"","startsAt":null,"endsAt":null,"regions":["高雄市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-10","brand":"示範早午餐","category":"早餐早午餐","title":"平日早上 9 點前套餐 85 折","detail":"內用限定。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-23","endsAt":"2027-02-21","regions":["台南市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast"],"timeFrom":"07:00","timeTo":"09:00"},{"id":"seed-11","brand":"示範火鍋","category":"火鍋燒肉","title":"四人同行一人免費","detail":"需事先訂位，假日不適用。","dealType":"bogo","paymentReq":"","membership":"品牌會員","startsAt":"2026-12-25","endsAt":"2027-01-22","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-12","brand":"示範市集","category":"其他餐廳","title":"週末市集攤位消費滿 200 抽獎","detail":"單點活動，不是連鎖店。","dealType":"spend_gift","paymentReq":"","membership":"","startsAt":"2026-12-22","endsAt":"2026-12-27","regions":["台北市"],"venueName":"示範廣場","lat":25.0478,"lng":121.517,"sourceUrl":null,"sourceTier":2,"mealSlots":["afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-13","brand":"示範披薩","category":"速食","title":"外帶大披薩買一送一","detail":"這筆已經結束，畫面上不應該出現。","dealType":"bogo","paymentReq":"","membership":"","startsAt":"2026-12-03","endsAt":"2026-12-22","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-14","brand":"示範量販","category":"量販超市","title":"家庭號鮮乳第二件 6 折","detail":"限門市，數量有限。","dealType":"discount","paymentReq":"限 LINE Pay、街口支付","membership":"","startsAt":"2026-12-21","endsAt":"2027-01-01","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null}],"stores":[{"brand":"示範咖啡","name":"示範咖啡 台北車站店","county":"台北市","lat":25.0478,"lng":121.517},{"brand":"示範咖啡","name":"示範咖啡 信義店","county":"台北市","lat":25.033,"lng":121.5654},{"brand":"示範咖啡","name":"示範咖啡 台中車站店","county":"台中市","lat":24.137,"lng":120.686},{"brand":"示範咖啡","name":"示範咖啡 高雄車站店","county":"高雄市","lat":22.639,"lng":120.302},{"brand":"示範便利商店","name":"示範便利商店 忠孝店","county":"台北市","lat":25.0418,"lng":121.544},{"brand":"示範便利商店","name":"示範便利商店 板橋店","county":"新北市","lat":25.0143,"lng":121.4637},{"brand":"示範便利商店","name":"示範便利商店 台中公園店","county":"台中市","lat":24.144,"lng":120.683},{"brand":"示範便利商店","name":"示範便利商店 台南火車站店","county":"台南市","lat":22.997,"lng":120.212},{"brand":"示範超商","name":"示範超商 西門店","county":"台北市","lat":25.0421,"lng":121.5081},{"brand":"示範超商","name":"示範超商 中壢店","county":"桃園市","lat":24.9536,"lng":121.2256},{"brand":"示範超商","name":"示範超商 高雄夢時代店","county":"高雄市","lat":22.595,"lng":120.307},{"brand":"示範炸雞","name":"示範炸雞 公館店","county":"台北市","lat":25.0143,"lng":121.5338},{"brand":"示範炸雞","name":"示範炸雞 永和店","county":"新北市","lat":25.009,"lng":121.516},{"brand":"示範手搖飲","name":"示範手搖飲 一中店","county":"台中市","lat":24.15,"lng":120.685},{"brand":"示範手搖飲","name":"示範手搖飲 逢甲店","county":"台中市","lat":24.1789,"lng":120.6467},{"brand":"示範拉麵","name":"示範拉麵 新堀江店","county":"高雄市","lat":22.623,"lng":120.301},{"brand":"示範早午餐","name":"示範早午餐 赤崁店","county":"台南市","lat":22.9973,"lng":120.2027},{"brand":"示範火鍋","name":"示範火鍋 東區店","county":"台北市","lat":25.0418,"lng":121.5513},{"brand":"示範火鍋","name":"示範火鍋 台中七期店","county":"台中市","lat":24.161,"lng":120.639},{"brand":"示範披薩","name":"示範披薩 南京店","county":"台北市","lat":25.052,"lng":121.544},{"brand":"示範量販","name":"示範量販 內湖店","county":"台北市","lat":25.0806,"lng":121.575},{"brand":"示範量販","name":"示範量販 台中文心店","county":"台中市","lat":24.152,"lng":120.664}]};
+const SEED = {"meta":{"demo":true,"note":"示範資料：品牌和優惠都是虛構的，只用來展示畫面跟篩選。日期寫成「距離 build 那天幾天」（startOffset / endOffset），build.py 換算成真的日期，示範資料才不會放一陣子就全部過期。null 表示沒有開始日／結束日。 mealSlots 空陣列＝不限時段。 stores 是虛構店名放在真實地點附近，只用來展示地圖和離我最近。","builtOn":"2026-12-24","preview":false},"offers":[{"id":"seed-1","brand":"示範咖啡","category":"咖啡","title":"大杯拿鐵第二杯半價","detail":"限門市現點，外送平台不適用。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-21","endsAt":"2026-12-24","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-2","brand":"示範咖啡","category":"咖啡","title":"週三美式咖啡買一送一","detail":"每週三全天。","dealType":"bogo","paymentReq":"","membership":"品牌 APP 會員","startsAt":"2026-12-14","endsAt":"2027-01-18","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-3","brand":"示範便利商店","category":"超商","title":"指定飲料任選 2 件 59 元","detail":"冷藏櫃貼有活動標示的品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-19","endsAt":"2026-12-27","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-4","brand":"示範便利商店","category":"超商","title":"行動支付滿 100 回饋 10 點","detail":"每人每天限回饋一次。","dealType":"points","paymentReq":"限示範 Pay","membership":"","startsAt":"2026-12-23","endsAt":"2026-12-30","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-5","brand":"示範超商","category":"超商","title":"御飯糰第二件 6 折","detail":"鮮食櫃全品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-29","endsAt":"2027-01-11","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-6","brand":"示範超商","category":"超商","title":"刷示範銀行信用卡滿 300 回饋 5%","detail":"回饋上限 100 元，次月入帳。","dealType":"card_cashback","paymentReq":"限示範銀行信用卡","membership":"","startsAt":"2026-12-04","endsAt":"2027-02-02","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-7","brand":"示範炸雞","category":"速食","title":"兩塊雞套餐 99 元","detail":"早上 10 點到下午 2 點。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-22","endsAt":"2027-01-05","regions":["台北市","新北市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast","lunch"],"timeFrom":"10:00","timeTo":"14:00"},{"id":"seed-8","brand":"示範手搖飲","category":"手搖飲","title":"滿 150 送珍珠鮮奶茶一杯","detail":"自備杯另折 5 元。","dealType":"spend_gift","paymentReq":"","membership":"LINE 官方帳號好友","startsAt":"2026-12-17","endsAt":"2026-12-25","regions":["台中市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":4,"mealSlots":["lunch","afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-9","brand":"示範拉麵","category":"日式","title":"加麵免費","detail":"常態優惠，店家沒有公布結束日。","dealType":"gift","paymentReq":"","membership":"","startsAt":null,"endsAt":null,"regions":["高雄市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-10","brand":"示範早午餐","category":"早餐早午餐","title":"平日早上 9 點前套餐 85 折","detail":"內用限定。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-24","endsAt":"2027-02-22","regions":["台南市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast"],"timeFrom":"07:00","timeTo":"09:00"},{"id":"seed-11","brand":"示範火鍋","category":"火鍋燒肉","title":"四人同行一人免費","detail":"需事先訂位，假日不適用。","dealType":"bogo","paymentReq":"","membership":"品牌會員","startsAt":"2026-12-26","endsAt":"2027-01-23","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-12","brand":"示範市集","category":"其他餐廳","title":"週末市集攤位消費滿 200 抽獎","detail":"單點活動，不是連鎖店。","dealType":"spend_gift","paymentReq":"","membership":"","startsAt":"2026-12-23","endsAt":"2026-12-28","regions":["台北市"],"venueName":"示範廣場","lat":25.0478,"lng":121.517,"sourceUrl":null,"sourceTier":2,"mealSlots":["afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-13","brand":"示範披薩","category":"速食","title":"外帶大披薩買一送一","detail":"這筆已經結束，畫面上不應該出現。","dealType":"bogo","paymentReq":"","membership":"","startsAt":"2026-12-04","endsAt":"2026-12-23","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-14","brand":"示範量販","category":"量販超市","title":"家庭號鮮乳第二件 6 折","detail":"限門市，數量有限。","dealType":"discount","paymentReq":"限 LINE Pay、街口支付","membership":"","startsAt":"2026-12-22","endsAt":"2027-01-02","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null}],"stores":[{"brand":"示範咖啡","name":"示範咖啡 台北車站店","county":"台北市","lat":25.0478,"lng":121.517},{"brand":"示範咖啡","name":"示範咖啡 信義店","county":"台北市","lat":25.033,"lng":121.5654},{"brand":"示範咖啡","name":"示範咖啡 台中車站店","county":"台中市","lat":24.137,"lng":120.686},{"brand":"示範咖啡","name":"示範咖啡 高雄車站店","county":"高雄市","lat":22.639,"lng":120.302},{"brand":"示範便利商店","name":"示範便利商店 忠孝店","county":"台北市","lat":25.0418,"lng":121.544},{"brand":"示範便利商店","name":"示範便利商店 板橋店","county":"新北市","lat":25.0143,"lng":121.4637},{"brand":"示範便利商店","name":"示範便利商店 台中公園店","county":"台中市","lat":24.144,"lng":120.683},{"brand":"示範便利商店","name":"示範便利商店 台南火車站店","county":"台南市","lat":22.997,"lng":120.212},{"brand":"示範超商","name":"示範超商 西門店","county":"台北市","lat":25.0421,"lng":121.5081},{"brand":"示範超商","name":"示範超商 中壢店","county":"桃園市","lat":24.9536,"lng":121.2256},{"brand":"示範超商","name":"示範超商 高雄夢時代店","county":"高雄市","lat":22.595,"lng":120.307},{"brand":"示範炸雞","name":"示範炸雞 公館店","county":"台北市","lat":25.0143,"lng":121.5338},{"brand":"示範炸雞","name":"示範炸雞 永和店","county":"新北市","lat":25.009,"lng":121.516},{"brand":"示範手搖飲","name":"示範手搖飲 一中店","county":"台中市","lat":24.15,"lng":120.685},{"brand":"示範手搖飲","name":"示範手搖飲 逢甲店","county":"台中市","lat":24.1789,"lng":120.6467},{"brand":"示範拉麵","name":"示範拉麵 新堀江店","county":"高雄市","lat":22.623,"lng":120.301},{"brand":"示範早午餐","name":"示範早午餐 赤崁店","county":"台南市","lat":22.9973,"lng":120.2027},{"brand":"示範火鍋","name":"示範火鍋 東區店","county":"台北市","lat":25.0418,"lng":121.5513},{"brand":"示範火鍋","name":"示範火鍋 台中七期店","county":"台中市","lat":24.161,"lng":120.639},{"brand":"示範披薩","name":"示範披薩 南京店","county":"台北市","lat":25.052,"lng":121.544},{"brand":"示範量販","name":"示範量販 內湖店","county":"台北市","lat":25.0806,"lng":121.575},{"brand":"示範量販","name":"示範量販 台中文心店","county":"台中市","lat":24.152,"lng":120.664}]};
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1482,7 +1501,7 @@ const RV_TABS = {
   rejected: {note: '按過「不要」或下架的，最近 200 筆。按錯了可以改回上架。', acts: [['approved', '改回上架', 'primary'], ['edit', '編輯']],
              bulk: [['approved', '改回上架', 'primary']], empty: '沒有不要的優惠'},
 };
-const RV = {tab: 'pending', items: [], counts: {pending: 0, approved: 0, rejected: 0, proposals: 0}, sel: new Set(), q: '', kind: '', props: [], trust: null,
+const RV = {tab: 'pending', items: [], counts: {pending: 0, approved: 0, rejected: 0, proposals: 0, tips: 0}, sel: new Set(), q: '', kind: '', props: [], trust: null, tips: [],
   crawlAuto: null, stats: null, statsDays: 7};
 let PENDING = [];   // 待審核的（重複提醒用）
 async function loadReview(tab = RV.tab){
@@ -1498,6 +1517,10 @@ async function loadReview(tab = RV.tab){
   }
   if (tab === 'codes') {
     try { const d = await api('codes-admin'); RV.codes = d.items; RV.counts.codes = d.pending; } catch (error) { RV.codes = []; toast('讀不到折扣碼：' + zhErr(error)); }
+    return;
+  }
+  if (tab === 'tips') {
+    try { const d = await api('tips-admin'); RV.tips = d.items; RV.counts.tips = d.pending; } catch (error) { RV.tips = []; toast('讀不到情報：' + zhErr(error)); }
     return;
   }
   if (tab === 'feedback') {
@@ -1539,7 +1562,7 @@ function rvShown(){
 function renderReview(){
   for (const b of document.querySelectorAll('.rv-tabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === RV.tab));
   for (const k of Object.keys(RV.counts)) if ($('#cnt-' + k)) $('#cnt-' + k).textContent = RV.counts[k] ? ' ' + RV.counts[k] : '';
-  const special = RV.tab === 'proposals' || RV.tab === 'trust' || RV.tab === 'stats' || RV.tab === 'feedback' || RV.tab === 'codes';
+  const special = RV.tab === 'proposals' || RV.tab === 'trust' || RV.tab === 'stats' || RV.tab === 'feedback' || RV.tab === 'codes' || RV.tab === 'tips';
   $('.rv-tools').hidden = special; $('.rv-bulk').hidden = special;
   renderCrawlAuto();
   if (RV.tab === 'proposals') return renderProposals();
@@ -1547,6 +1570,7 @@ function renderReview(){
   if (RV.tab === 'stats') return renderStats();
   if (RV.tab === 'feedback') return renderFeedbackAdmin();
   if (RV.tab === 'codes') return renderCodesAdmin();
+  if (RV.tab === 'tips') return renderTipsAdmin();
   const t = RV_TABS[RV.tab];
   $('#rvNote').textContent = t.note;
   const shown = rvShown();
@@ -1637,6 +1661,19 @@ function renderCodesAdmin(){
     </article>`).join('') : '<div class="empty">還沒有人分享折扣碼</div>';
 }
 
+/* ---- 網友留的現場情報（管理員）：待審的排前面，看一下沒問題按「公開」 ---- */
+function renderTipsAdmin(){
+  $('#rvNote').textContent = '網友在每個優惠下面留的現場情報。看一下沒問題按「公開」，就會出現在那個優惠的詳細頁（對外只顯示「網友」，不露真名）。';
+  const items = RV.tips || [];
+  $('#reviewList').innerHTML = items.length ? items.map(t => `<article class="fbi${t.status === 'rejected' ? ' done' : ''}" data-tipid="${esc(t.id)}">
+      <div class="rv-meta"><span class="tag ${t.status === 'pending' ? 'soon' : t.status === 'rejected' ? 'past' : 'auto'}">${t.status === 'pending' ? '待審' : t.status === 'rejected' ? '已拿掉' : '已公開'}</span> ${esc(t.title)}・${esc(ago(t.created_at))}${t.by ? '・' + esc(t.by) : ''}${t.status === 'approved' && t.helpful ? '・👍 ' + t.helpful : ''}</div>
+      <p>${esc(t.text)}</p>
+      <div class="rv-act">${t.status === 'rejected' ? '<button class="btn primary" data-tipreview="approved">救回來</button>'
+        : `${t.status === 'pending' ? '<button class="btn primary" data-tipreview="approved">公開</button>' : ''}
+        <button class="btn" data-tipreview="rejected">${t.status === 'pending' ? '不要' : '拿掉'}</button>`}</div>
+    </article>`).join('') : '<div class="empty">還沒有人留情報</div>';
+}
+
 /* ---- 意見回饋（管理員）：新的排前面，看完按「處理好了」 ---- */
 const FB_KIND = {bug: '網站有問題', idea: '建議', other: '其他'};
 function renderFeedbackAdmin(){
@@ -1654,7 +1691,7 @@ function renderFeedbackAdmin(){
 /* ---- 爬蟲來的自動上架：一個開關。打開之後爬蟲整理出的直接上架，「已上架」會標出來，有錯再下架 ---- */
 function renderCrawlAuto(){
   const box = $('#crawlAuto');
-  box.hidden = RV.crawlAuto === null || RV.tab === 'stats' || RV.tab === 'feedback' || RV.tab === 'codes';
+  box.hidden = RV.crawlAuto === null || RV.tab === 'stats' || RV.tab === 'feedback' || RV.tab === 'codes' || RV.tab === 'tips';
   if (box.hidden) return;
   box.innerHTML = `<button class="sw-row" id="crawlAutoBtn" role="switch" aria-checked="${RV.crawlAuto}">
       <span class="sw" aria-hidden="true"><span class="knob"></span></span>
@@ -1834,6 +1871,25 @@ function initPropose(){
       try {
         const msg = await setCode(status, status === 'approved' ? (prev === 'rejected' ? '救回來了，首頁又看得到了' : '公開了') : '拿掉了');
         if (status === 'rejected') toastUndo(msg, async () => { try { toast(await setCode(prev, '復原了')); } catch (error) { toast('沒復原成功：' + zhErr(error)); } });
+        else toast(msg);
+      } catch (error) { toast('沒改成功：' + zhErr(error)); }
+      return;
+    }
+    const tr = e.target.closest('[data-tipreview]');
+    if (tr) {
+      const id = Number(tr.closest('[data-tipid]').dataset.tipid), status = tr.dataset.tipreview;
+      const t0 = RV.tips.find(t => t.id === id), prev = t0 && t0.status;
+      if (status === 'rejected' && !(await confirmBox(`確定要${prev === 'pending' ? '不要' : '拿掉'}這則情報？`,
+        `拿掉之後那個優惠的詳細頁就看不到了。按錯了可以在這一頁最下面「已拿掉」救回來。`, '確定拿掉'))) return;
+      const setTip = async (st, msg) => {
+        await api('tip-review', {id, status: st});
+        RV.tips = RV.tips.map(t => t.id === id ? {...t, status: st} : t);
+        RV.counts.tips = RV.tips.filter(t => t.status === 'pending').length;
+        renderReview(); return msg;
+      };
+      try {
+        const msg = await setTip(status, status === 'approved' ? (prev === 'rejected' ? '救回來了' : '公開了') : '拿掉了');
+        if (status === 'rejected') toastUndo(msg, async () => { try { toast(await setTip(prev, '復原了')); } catch (error) { toast('沒復原成功：' + zhErr(error)); } });
         else toast(msg);
       } catch (error) { toast('沒改成功：' + zhErr(error)); }
       return;
@@ -2887,7 +2943,7 @@ function card(o, p, near){
     ${o.detail ? `<p class="detail">${esc(o.detail)}</p>` : ''}
     <div class="tags">${tags}</div>
     ${warnHtml(o)}
-    <div class="card-bot"><div class="meta">${where}<span>${srcHtml}</span>${o.favCount ? `<span class="favn">♥ ${o.favCount} 人收藏</span>` : ''}</div>
+    <div class="card-bot"><div class="meta">${where}<span>${srcHtml}</span>${o.favCount ? `<span class="favn">♥ ${o.favCount} 人收藏</span>` : ''}${o.tipCount ? `<span class="tipn">💬 ${o.tipCount} 則情報</span>` : ''}</div>
     ${footHtml(o)}</div>
   </article>`;
 }
@@ -3625,6 +3681,7 @@ async function loadPulse(){
     o.favCount = (d.favs || {})[o.id] || 0;
     const v = (d.votes || {})[o.id] || [0, 0];
     o.votesUp = v[0]; o.votesDown = v[1];
+    o.tipCount = (d.tips || {})[o.id] || 0;
   }
   const online = Math.max(PULSE.online || 0, 1);   // 自己也在看
   $('#liveNow').innerHTML = `<span class="dot"></span>目前約 <b>${online}</b> 人在看${PULSE.today ? `・今天 <b>${PULSE.today}</b> 人來過` : ''}`;
@@ -3801,6 +3858,15 @@ function openDetail(id){
       <button class="cf fix" data-dedit>✏️ 內容有錯，提議修改</button>
       <button class="cf fix" data-dreport>🚩 活動結束了，回報下架</button>
     </div>
+    <section class="d-tips" id="dTipsSec">
+      <h3 class="d-sub">💬 現場情報${o.tipCount ? ` <span class="d-tipn">${o.tipCount}</span>` : ''}</h3>
+      <p class="d-tiphint">去過的人留一句：現場怎麼用、要帶什麼、其實到幾號。管理員看過才公開。</p>
+      <div id="dTips" class="tips-list"><p class="tips-note">載入中…</p></div>
+      <form id="dTipForm" class="tip-form" autocomplete="off">
+        <textarea id="dTipText" maxlength="300" rows="2" placeholder="例：現場要先出示 App 會員頁才算" aria-label="留現場情報"></textarea>
+        <div class="tip-form-foot"><small id="dTipLeft" class="tip-left"></small><button class="cf" type="submit" data-dtip>送出情報</button></div>
+      </form>
+    </section>
     ${brandCount(brandKey(o)) > 1 ? `<button class="cf d-brandall" type="button" data-dbrand="${esc(brandKey(o))}">🏪 看${esc(brandKey(o))}的全部 ${brandCount(brandKey(o))} 個優惠 ›</button>` : ''}
     ${relatedHtml(o)}
     <div class="d-coffee">好康地圖一個人做、沒有廣告。覺得有用 → <button class="linkish" data-coffee>請我喝杯咖啡 ☕</button>
@@ -3810,6 +3876,64 @@ function openDetail(id){
   $('#detailBox').scrollTop = 0;
   $('#detailDlg').hidden = false;
   document.documentElement.classList.add('modal-open');   // 後面的清單不要跟著捲
+  loadTips(o.id);
+}
+
+/* ---- 現場情報（社群 B1）：每個優惠下面網友留的一句話。要登入才能留、管理員看過才公開 ---- */
+const TIP_HELP_KEY = 'twdeals.tipHelped';
+let TIPS = {};               // offer_id → 已載入的情報清單
+let TIP_HELPED = {};
+try { TIP_HELPED = JSON.parse(localStorage.getItem(TIP_HELP_KEY) || '{}') || {}; } catch {}
+function tipItemHtml(t){
+  const helped = !!TIP_HELPED[t.id];
+  return `<li class="tip-item" data-tipid="${esc(t.id)}">
+    <p class="tip-text">${esc(t.text)}</p>
+    <div class="tip-meta"><span class="tip-by">網友${t.created_at ? `・${esc(ago(t.created_at))}` : ''}</span>
+      <button class="tip-help${helped ? ' on' : ''}" type="button" data-tiphelp="${esc(t.id)}" aria-pressed="${helped}" title="這則有幫助">👍 有幫助${t.helpful ? ` <b>${t.helpful}</b>` : ''}</button></div>
+  </li>`;
+}
+function renderTips(id){
+  const box = $('#dTips'); if (!box) return;
+  const list = TIPS[id];
+  if (!LIVE) { box.innerHTML = `<p class="tips-note">示範模式看不到情報。網站上線後，去過的人留的現場情報會出現在這裡。</p>`; return; }
+  if (!Array.isArray(list)) { box.innerHTML = `<p class="tips-note">載入中…</p>`; return; }
+  box.innerHTML = list.length ? `<ul class="tips-ul">${list.map(tipItemHtml).join('')}</ul>`
+    : `<p class="tips-note">還沒有人留情報。你去過的話，留一句幫其他人 🙌</p>`;
+}
+async function loadTips(id){
+  renderTips(id);
+  if (!LIVE) return;
+  try { const d = await api('tips?offer_id=' + encodeURIComponent(id)); TIPS[id] = (d && d.items) || []; }
+  catch { TIPS[id] = TIPS[id] || []; }
+  if ($('#detailBox').dataset.id === String(id) && !$('#detailDlg').hidden) renderTips(id);
+}
+async function submitTip(id){
+  const o = OFFERS.find(x => String(x.id) === String(id)); if (!o) return;
+  const ta = $('#dTipText'); if (!ta) return;
+  const text = ta.value.trim();
+  if (text.length < 2) return toast('情報內容要再多寫一點');
+  if (!LIVE) return toast('示範模式不會真的送出。網站上線之後就可以了');
+  if (!USER) { closeDetail(); return needLoginThen(o, () => { showDetail(o.id); setTimeout(() => { const t = $('#dTipText'); if (t) { t.value = text; t.focus(); } }, 200); }); }
+  const btn = $('[data-dtip]'); if (btn) btn.disabled = true;
+  try {
+    const r = await api('tip', {offer_id: Number(id), text});
+    ta.value = '';
+    if (r.approved) { TIPS[id] = [{id: 'new' + Date.now(), text, helpful: 0, created_at: new Date().toISOString()}, ...(TIPS[id] || [])]; o.tipCount = (o.tipCount || 0) + 1; renderTips(id); toast('情報已送出，謝謝你 🙌'); }
+    else toast('情報送出了，管理員看過就會公開，謝謝你 🙌');
+  } catch (error) { toast('沒送出：' + zhErr(error)); }
+  finally { if (btn) btn.disabled = false; }
+}
+async function tipHelpful(tipId){
+  if (!LIVE) return;
+  const id = $('#detailBox').dataset.id, list = TIPS[id]; if (!Array.isArray(list)) return;
+  const t = list.find(x => String(x.id) === String(tipId)); if (!t) return;
+  const was = !!TIP_HELPED[tipId];
+  TIP_HELPED[tipId] = !was; if (!TIP_HELPED[tipId]) delete TIP_HELPED[tipId];
+  t.helpful = Math.max(0, (t.helpful || 0) + (was ? -1 : 1));
+  try { localStorage.setItem(TIP_HELP_KEY, JSON.stringify(TIP_HELPED)); } catch {}
+  renderTips(id);
+  try { await api('tip-vote', {id: Number(tipId), undo: was}); }
+  catch (error) { toast('沒記到：' + zhErr(error)); }
 }
 
 /* 同一家的其他優惠優先，不夠再補同類型的；過期的不放 */
@@ -3874,6 +3998,8 @@ function initDetail(){
     const id = $('#detailBox').dataset.id;
     const o = OFFERS.find(x => String(x.id) === String(id));
     if (!o) return;
+    const th = e.target.closest('[data-tiphelp]');
+    if (th) return tipHelpful(th.dataset.tiphelp);
     const vt = e.target.closest('[data-vote]');
     if (vt) return vote(id, vt.dataset.vote);
     if (e.target.closest('[data-repick]')) return pickOne(PICK_MODE, id);
@@ -3891,6 +4017,7 @@ function initDetail(){
       await ensureStores(); openDetail(id); render();
     }
   });
+  $('#detailDlg').addEventListener('submit', e => { if (e.target.id === 'dTipForm') { e.preventDefault(); submitTip($('#detailBox').dataset.id); } });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#detailDlg').hidden) closeDetail(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheets(); $('#fbDlg').hidden = true; $('#codeInfo').hidden = true; } });
   $('#priceChips').addEventListener('click', e => {

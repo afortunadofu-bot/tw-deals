@@ -529,5 +529,56 @@ console.log('分享頁 /o/<編號>：預覽是這個優惠');
   ok('沒設 webhook 就只記錄、不發', r.status === 404 && hookCalls.length === 1);
 }
 
+// ---- 社群：網友留現場情報（B1，2026-12-23）----
+console.log('worker：情報留言');
+{
+  raw.exec("insert into offers(id, brand_name, category, title, status) values (50, '路易莎', '咖啡', '買一送一', 'approved'), (51, '星巴克', '咖啡', '買一送一', 'approved')");
+  const AD = await loginAs();                                         // me@example.com＝管理員
+  const U = await loginAs({ sub: 'g-tip', email: 'tipper@example.com', name: '情報王' });
+  await call('POST', 'trust', { body: { auto: false }, cookie: AD.cookie });   // 關掉自動信任，確保一般人要審
+
+  r = await call('POST', 'tip', { body: { offer_id: 50, text: '現場要出示 App 會員頁才算' }, cookie: U.cookie });
+  ok('留情報：要登入才行', (await call('POST', 'tip', { body: { offer_id: 50, text: '沒登入' } })).status === 401);
+  ok('一般人留的情報：先待審、還不公開', r.status === 200 && r.data.approved === false);
+  ok('太短的情報擋掉', (await call('POST', 'tip', { body: { offer_id: 50, text: '好' }, cookie: U.cookie })).status === 400);
+  ok('優惠不存在：擋掉', (await call('POST', 'tip', { body: { offer_id: 999, text: '找不到的優惠' }, cookie: U.cookie })).status === 404);
+
+  r = await call('GET', 'tips?offer_id=50');
+  ok('待審的情報：一般人看不到', r.status === 200 && r.data.items.length === 0);
+
+  const tid = q("select id from tips where offer_id = 50 order by id desc limit 1")[0].id;
+  ok('情報報表：一般人看不到', (await call('GET', 'tips-admin', { cookie: U.cookie })).status === 403);
+  r = await call('GET', 'tips-admin', { cookie: AD.cookie });
+  ok('情報報表：管理員看得到、待審排前面', r.status === 200 && r.data.pending >= 1 && r.data.items[0].text.includes('App'));
+  await call('POST', 'tip-review', { body: { id: tid, status: 'approved' }, cookie: AD.cookie });
+
+  r = await call('GET', 'tips?offer_id=50');
+  ok('公開後：大家看得到、只給網友＋時間不露真名', r.status === 200 && r.data.items.length === 1
+    && r.data.items[0].text.includes('App') && r.data.items[0].by === undefined && r.data.items[0].user_id === undefined);
+
+  // 覺得有幫助
+  r = await call('POST', 'tip-vote', { body: { id: tid }, ip: '1.2.3.4' });
+  ok('按有幫助：+1', r.status === 200 && r.data.helpful === 1);
+  r = await call('POST', 'tip-vote', { body: { id: tid }, ip: '1.2.3.4' });
+  ok('同一台同一天不重複加', r.data.helpful === 1);
+  r = await call('POST', 'tip-vote', { body: { id: tid, undo: true }, ip: '1.2.3.4' });
+  ok('收回有幫助：-1', r.data.helpful === 0);
+
+  // 信任名單的人直接公開
+  await call('POST', 'trust', { body: { user_id: 'g-tip', mode: 'always' }, cookie: AD.cookie });
+  r = await call('POST', 'tip', { body: { offer_id: 51, text: '這家其實加碼到月底，問店員就知道' }, cookie: U.cookie });
+  ok('信任名單的人：留了馬上公開', r.data.approved === true && (await call('GET', 'tips?offer_id=51')).data.items.length === 1);
+
+  // pulse 帶出每個優惠的情報則數（給卡片用）
+  const pz = await call('GET', 'pulse');
+  ok('pulse 帶出情報則數', pz.data.tips && pz.data.tips['50'] === 1 && pz.data.tips['51'] === 1);
+
+  // 管理員審核總表有「待審情報」數字
+  const X = await loginAs({ sub: 'g-x2', email: 'x2@example.com' });
+  await call('POST', 'tip', { body: { offer_id: 50, text: '另一則待審的情報內容' }, cookie: X.cookie });
+  r = await call('GET', 'review?status=pending', { cookie: AD.cookie });
+  ok('審核總表：帶出待審情報數', r.data.counts.tips >= 1);
+}
+
 console.log(`\n${fail ? '✗' : '✓'} ${pass} 過 / ${fail} 失敗（台灣今天 ${todayTW()}）`);
 process.exit(fail ? 1 : 0);
