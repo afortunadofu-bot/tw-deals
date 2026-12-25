@@ -1,0 +1,337 @@
+[
+ {
+  "brand_name": "Gap",
+  "category": "特賣會",
+  "title": "Gap 南港店出清 57元起",
+  "detail": "12/25 南港LaLaport店出清，男女裝出清優惠價57元、77元、97元，數量有限賣完為止；現場橘標減價商品兩件8折、三件7折。各門市出清庫存不同。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-25",
+  "ends_at": "2026-12-25",
+  "regions": [
+   "台北市"
+  ],
+  "venue_name": "Gap 南港LaLaport店",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6903440",
+  "source_tier": 2,
+  "content_hash": "c9de0b8286c0b1ca57b23ceae9445147adf15821"
+ },
+ {
+  "brand_name": "好市多",
+  "category": "贈品小樣",
+  "title": "免費領羊年限定紅包袋",
+  "detail": "至好市多服務台登記會員卡號，並完成官方粉絲專頁按讚，即可免費領取羊年限定紅包袋。",
+  "deal_type": "gift",
+  "payment_req": "",
+  "membership": "限好市多會員，需按讚官方粉絲專頁",
+  "starts_at": "2026-12-24",
+  "ends_at": null,
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6903404",
+  "source_tier": 2,
+  "content_hash": "ffb7e5c32c9141e000598d5863e02f8ffee4d4c4"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "贈品小樣",
+  "title": "免費領法鼓山2027春聯",
+  "detail": "12/25起全台全聯及大全聯門市限量提供法鼓山2027年「福慧滿人間」春聯，可就近洽詢門市索取；法鼓山各分寺院道場12/23起亦開放索取。",
+  "deal_type": "gift",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-25",
+  "ends_at": null,
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6903404",
+  "source_tier": 2,
+  "content_hash": "2917abb13b954a08f44d460532ddd40a55702125"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "量販超市",
+  "title": "聖誕生鮮特價 洋蔥櫛瓜29元",
+  "detail": "全聯生鮮爆殺優惠：國產去骨腿肉二連包199元、火山烏骨雞切塊129元、帶皮豬五花肉條每100g 40元、台灣鯛背肉99元、特選海灣干貝169元、豬肚四神湯99元、生豆包49元、日本北海道洋蔥29元、櫛瓜29元、韓國麝香葡萄219元、青森蜜富士蘋果59元、蘋果麵包23元、生乳半月燒59元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-25",
+  "ends_at": "2026-12-28",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1961437",
+  "source_tier": 2,
+  "content_hash": "1349f0f5c64db722e41b0573b593dc1dc650e608"
+ },
+ {
+  "brand_name": "大全聯",
+  "category": "量販超市",
+  "title": "連假限定生鮮特價 美國洋蔥39元",
+  "detail": "白蝦30/40每kg 399元、冷藏豬梅花火鍋片每台斤258元、台灣桂丁土雞切塊209元、美國安格斯無骨牛小排每100g 132元、青花椒味噌燒肉每條129元、台灣木耳65元、台灣蘿美心59元、美國洋蔥39元、台灣柳丁袋65元、巧克力小可頌89元、丹麥燒餅89元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-25",
+  "ends_at": "2026-12-28",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "dinner"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1961437",
+  "source_tier": 2,
+  "content_hash": "aeb7ac25be02522475dfd88774393f5664987f3f"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "姓名有不可思議字免費喝中杯冠軍美式",
+  "detail": "!+? CAFE RESERVE不可思議咖啡館8週年慶，出示身分證且姓名中有「不、可、思、議」其中一字，免費兌換中杯冠軍美式一杯，每店限量50杯，贈完為止",
+  "deal_type": "gift",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-25",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1961390",
+  "source_tier": 2,
+  "content_hash": "1aae0b1e791d8e141201fe029ecfadb5bfaa7e7b"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "大杯冠軍美式/拿鐵買2送2",
+  "detail": "!+? CAFE RESERVE不可思議咖啡館，12月25日一日限定",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-25",
+  "ends_at": "2026-12-25",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1961390",
+  "source_tier": 2,
+  "content_hash": "60404509cc2ef1d3f9713c06b242e4b1e0de6f23"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "CITY CAFE大杯濃萃美式/拿鐵任12杯480元",
+  "detail": "OPENPOINT行動隨時取；另有西西里風檸檬咖啡系列任12杯670元、黃金榛果太妃/香草焦糖任12杯600元、CITY TEA香鑽水果杯12杯560元、珍珠奶茶12杯480元、琥珀小葉奶茶/梔子花奶青任12杯480元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "限OPENPOINT APP行動隨時取",
+  "starts_at": "2026-12-25",
+  "ends_at": "2026-12-31",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1961390",
+  "source_tier": 2,
+  "content_hash": "71622908235266c2fa70c1d3886c5c6a5472ffe1"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "阿里山綜合美式/拿鐵第2杯10元",
+  "detail": "Let's Café阿里山優遊吧斯綜合美式/綜合拿鐵同品項第2杯10元；另有Let's Tea仙女醇奶茶任選2杯65元、Fami!ce霜淇淋(不限口味)2支55元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-25",
+  "ends_at": "2026-12-29",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1961390",
+  "source_tier": 2,
+  "content_hash": "53d412a6271f05a95c5bb118b8be0a2d90783541"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "Hi café大杯美式/拿鐵第二杯5元",
+  "detail": "大杯特濃美式/拿鐵同品項第二杯5元；特大杯美式/拿鐵同品項第二杯10元；大杯卡布奇諾買1送1；焦糖瑪奇朵特價59元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-25",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1961390",
+  "source_tier": 2,
+  "content_hash": "7a21a5ef4ff641a5f1548d56085b2e7bbe90948f"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "來送禮大杯美式買30送30",
+  "detail": "萊爾富來送禮功能：大杯美式買30送30特價1350元；大杯拿鐵買30送25特價1650元",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "限萊爾富來送禮功能",
+  "starts_at": "2026-12-25",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1961390",
+  "source_tier": 2,
+  "content_hash": "ca34a9b83e535259d3001bcd9c5da663e73c2552"
+ },
+ {
+  "brand_name": "OK超商",
+  "category": "超商",
+  "title": "大杯莊園美式+2顆茶葉蛋49元",
+  "detail": "聖誕限定；大杯莊園拿鐵+2顆茶葉蛋59元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-25",
+  "ends_at": "2026-12-27",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1961390",
+  "source_tier": 2,
+  "content_hash": "360c604b11a6dc499c0b48531e9928361740f0ff"
+ },
+ {
+  "brand_name": "台北捷運",
+  "category": "交通旅遊",
+  "title": "跨年南京三民、小巨蛋站進站免費搭",
+  "detail": "跨年綠線優惠：1/1 凌晨 0 時至上午 6 時，自南京三民站、台北小巨蛋站進站搭乘，當趟車資免費。跨年當天捷運 42 小時不打烊。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-01",
+  "regions": [
+   "台北市"
+  ],
+  "venue_name": "台北捷運南京三民站、台北小巨蛋站",
+  "meal_slots": [
+   "breakfast",
+   "late"
+  ],
+  "time_from": "00:00",
+  "time_to": "06:00",
+  "source_url": "https://www.setn.com/news/1961257",
+  "source_tier": 2,
+  "content_hash": "5c9115543df61efe0c25a47f3f953f9641bfb7fe"
+ },
+ {
+  "brand_name": "好市多",
+  "category": "贈品小樣",
+  "title": "服務台免費領羊年紅包袋",
+  "detail": "結帳後到服務台詢問，登記會員卡號並按讚好市多粉專即可領取羊年紅包袋。數量、活動期限及是否全台門市皆可領取未公布，建議先向服務台詢問。",
+  "deal_type": "gift",
+  "payment_req": "",
+  "membership": "限好市多會員，需登記卡號並按讚粉專",
+  "starts_at": "2026-12-24",
+  "ends_at": null,
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1961031",
+  "source_tier": 2,
+  "content_hash": "28e8e03699ae1615de2d8fab0de56f5094594e1d"
+ }
+]
