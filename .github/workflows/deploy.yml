@@ -117,3 +117,17 @@ jobs:
         run: |
           python -m crawler.publish --mark "$DIGEST"
           echo "部署完成：$(python -c 'import json; print(len(json.load(open("site/offers.json", encoding="utf-8"))["offers"]))') 筆優惠上架中。" >> "$GITHUB_STEP_SUMMARY"
+
+      # 每天一則好康通知：爬蟲跑完的那次部署（約 11 點）發；那次沒發到，中午 12 點後的部署補發。
+      # 一天最多一則由 crawler/push.py 擋。發送失敗不要讓整個部署變紅燈，留警告就好
+      - name: 發今天的好康通知
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          H=$(TZ=Asia/Taipei date +%-H)
+          if [ -z "$VAPID_PRIVATE_KEY" ] || [ "$H" -lt 10 ] || [ "$H" -ge 21 ]; then exit 0; fi
+          if [ "$EVENT" != "workflow_run" ] && [ "$H" -lt 12 ]; then exit 0; fi
+          pip install -q pywebpush==2.5.0 && python -m crawler.push > push.txt || echo "::warning::今天的好康通知沒發成功，看這一步的紀錄"
+          cat push.txt | tee -a "$GITHUB_STEP_SUMMARY"

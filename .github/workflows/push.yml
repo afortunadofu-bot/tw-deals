@@ -3,9 +3,12 @@
 name: push
 
 on:
-  schedule:
-    - cron: "0 3 * * *"     # UTC 03:00 = 台灣 11:00
-  workflow_dispatch:
+  workflow_dispatch:           # 平常由 deploy.yml 部署完順便發（定時排程會晚 6 小時），這裡只留手動補發
+    inputs:
+      test:
+        description: "發測試通知（不算今天那一則，名單 5 個以內才發）"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,4 +36,6 @@ jobs:
         run: pip install requests pywebpush==2.5.0
       - name: 發今天的好康通知
         if: env.VAPID_PRIVATE_KEY != ''
-        run: python -m crawler.push | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          TEST: ${{ inputs.test }}
+        run: python -m crawler.push $([ "$TEST" = true ] && echo --test) | tee -a "$GITHUB_STEP_SUMMARY"

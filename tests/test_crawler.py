@@ -1143,9 +1143,19 @@ class PushTest(unittest.TestCase):
         db = self._db(())
         self._offer(db, 1, "新的")
         db.query("insert into vote_log(day, who, target, v) values ('2026-12-24', 'x', 'p:abc', 'on')")
+        db.query("insert into stats(day, key, n) values ('2026-12-24', 'btn:push_tap', 2), ('2026-12-24', 'btn:push_slow', 1)")
+        self.assertIn("按開 2 次、連推播伺服器超過 20 秒 1 次", run(db, "k", self.NOON, lambda *a: self.fail("不該發")))
         self.assertIn("今天有 1 個瀏覽器登記過", run(db, "k", self.NOON, lambda *a: self.fail("不該發")))
         db.query("insert into push_subs(endpoint, p256dh, auth) values (?, 'p', 'k')", [self.FCM + "late"])
         self.assertIn("發給 1 人", run(db, "k", self.NOON, lambda *a: 201))     # 沒人時不算發過，後來有人打開還能發
+
+    def test_test_mode_does_not_use_up_today(self):
+        from crawler.push import run, run_test
+        db = self._db()
+        self._offer(db, 1, "新的")
+        self.assertIn("201", run_test(db, "k", lambda *a: 201))
+        self.assertIn("發給 1 人", run(db, "k", self.NOON, lambda *a: 201))
+        self.assertIn("不發測試", run_test(self._db("abcdef"), "k", lambda *a: self.fail("不該發")))
 
     def test_quiet_hours(self):
         from crawler.push import run

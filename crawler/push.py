@@ -1,6 +1,7 @@
 """每天一則好康通知（Web Push，護城河 B3，2026-12-24）。用法：python -m crawler.push [--dry-run]
 
-.github/workflows/push.yml 每天台灣 11 點左右跑。訂閱名單在 D1 的 push_subs（網頁「我的 → 好康通知」打開的人）。
+deploy.yml 每次部署完跑一次，中午前後那次（爬蟲剛跑完）會發，之後的看到「今天發過了」就跳過。
+GitHub 的定時排程會晚 6 小時（2026-12-25～27 都是 17 點多），所以不另外排；push.yml 留著手動補發。訂閱名單在 D1 的 push_subs（網頁「我的 → 好康通知」打開的人）。
 挑法：最近 24 小時新上架的 → 沒有的話挑今天最後一天的 → 都沒有就不發，不硬推。
 一天最多一則：先記下「今天發過了」再發，中途斷掉寧可少發，也不要同一個人收到兩次。
 私鑰只從環境變數 VAPID_PRIVATE_KEY 讀（GitHub Secret，tools/setup_push.py 產生），不寫進任何檔案、不印出來。
@@ -62,6 +63,17 @@ def send_one(sub: dict, data: str, key: str) -> int:
         return e.response.status_code if e.response is not None else 0
 
 
+FUNNEL = {"push_tap": "按開", "push_ok": "成功", "push_denied": "不允許通知", "push_unsup": "瀏覽器不支援", "push_inapp": "在 App 裡面開",
+          "push_slow": "連推播伺服器超過 20 秒", "push_err_abort": "推播服務沒回應", "push_err_perm": "手機擋通知",
+          "push_err_state": "金鑰對不上", "push_err_api": "網站沒登記到", "push_err_other": "其他錯誤"}
+
+
+def funnel(db, today: str) -> str:
+    """今天有人按「開」的話，卡在哪一步（只有次數）。"""
+    got = {r["key"][4:]: r["n"] for r in db.rows("select key, n from stats where day = ? and key like 'btn:push%'", [today])}
+    return "；今天：" + "、".join(f"{zh} {got[k]} 次" for k, zh in FUNNEL.items() if got.get(k)) if got else ""
+
+
 def run(db, key: str, now: datetime | None = None, send=send_one) -> str:
     now = now or datetime.now(TW)
     local = now.astimezone(TW)
@@ -75,7 +87,7 @@ def run(db, key: str, now: datetime | None = None, send=send_one) -> str:
     if not subs:
         # 有登記過卻沒有名單，就是登記後又關掉（或被刪掉）；0 次是手機根本沒送到。查問題用，只有次數
         n = db.rows("select count(distinct target) as n from vote_log where day = ? and target like 'p:%'", [today])[0]["n"]
-        return f"還沒有人打開通知（今天有 {n} 個瀏覽器登記過）"
+        return f"還沒有人打開通知（今天有 {n} 個瀏覽器登記過）{funnel(db, today)}"
     if not db.changes("insert into meta(key, value) values ('push_day', ?) on conflict(key) do update set value = excluded.value "
                       "where meta.value <> excluded.value", [today]):
         return "今天發過了"
@@ -95,11 +107,21 @@ def run(db, key: str, now: datetime | None = None, send=send_one) -> str:
     return f"「{msg['title']}」發給 {ok} 人；拿掉失效的 {gone} 個；沒送到 {bad} 個"
 
 
+def run_test(db, key: str, send=send_one) -> str:
+    """測試用：發一則「測試通知」，不算今天那一則。名單超過 5 個就不發，免得吵到真的使用者。"""
+    subs = db.rows("select endpoint, p256dh, auth from push_subs")
+    if not subs or len(subs) > 5:
+        return f"名單有 {len(subs)} 個，不發測試（要 1～5 個才發）"
+    data = json.dumps({"title": "好康地圖測試通知", "body": "看得到這則，之後每天的好康就收得到", "url": "/"}, ensure_ascii=False)
+    return "測試通知，推播伺服器回：" + "、".join(str(send(s, data, key)) if allowed_endpoint(s["endpoint"]) else "位址不對" for s in subs)
+
+
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description="每天一則好康通知")
     p.add_argument("--dry-run", action="store_true", help="只看今天會推什麼，不真的發")
+    p.add_argument("--test", action="store_true", help="發一則測試通知，不算今天那一則（名單 5 個以內才發）")
     args = p.parse_args(argv)
     key = os.environ.get("VAPID_PRIVATE_KEY", "")
     if not args.dry_run and not key:
@@ -107,7 +129,7 @@ def main(argv=None) -> int:
         return 0
     db = d1.D1.from_env()
     d1.ensure_schema(db)
-    print(pick(db, datetime.now(TW)) if args.dry_run else run(db, key))
+    print(pick(db, datetime.now(TW)) if args.dry_run else run_test(db, key) if args.test else run(db, key))
     return 0
 
 

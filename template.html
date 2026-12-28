@@ -1716,7 +1716,7 @@ const BTN_LABEL = {detail: '打開詳細頁', fav: '收藏', share: '分享優�
   fix: '✏️ 有錯／結束了', propose: '提議修改', report: '回報下架', submit: '投稿優惠', login: '登入', map: '看地圖', near: '找最近的分店',
   nav: '導航', source: '看原文／資料來源', coffee: '請我喝咖啡', install: '加到主畫面', filter_cat: '篩「吃什麼」', filter_slot: '篩「幾點吃」',
   filter_when: '篩「哪一天」', county: '選縣市', fav_only: '我的收藏', sort: '換排序', search: '搜尋', related: '點「其他優惠」',
-  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', qa_submit: '首頁上方「＋ 投稿優惠」', brand_open: '🏪 打開店家頁（看這家全部優惠）', map_list: '🗺 地圖下面的清單', map_locate: '🗺 地圖「用我的位置排」', brand_share: '🏪 分享店家頁', qa_code: '首頁上方「分享折扣碼」', qa_coffee: '首頁上方「☕ 請我喝咖啡」', coffee_card_seen: '☕ 看到清單裡的咖啡卡', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', support_x: '☕ 把清單裡的咖啡卡按掉', more: '按「再看 N 個」', guide: '我的 → 常見優惠', rail_now: '點「現在超商打折中」', rail_week: '點「每週固定」', rail_sale: '點「近期特賣會」', rail_gift: '點「免費領贈品、小樣」', rail_kids: '點「親子優惠」', code_copy: '🏷 複製折扣碼', code_submit: '🏷 打開分享折扣碼', code_open: '🏷 看折扣碼', feedback: '送出回報／建議', tab_home: '底部：優惠', tab_map: '底部：地圖', tab_pick: '底部：🎲 抽一個', tab_fav: '底部：收藏', tab_me: '底部：我的', filter_sheet: '打開篩選面板', rail_last: '點「今天最後一天」', rail_hot: '點「大家都在收藏」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
+  soon: '收藏快結束提醒', newbar: '新上架提醒', totop: '回到最上面', clear_filters: '拿掉篩選條件', works_only: '篩「有人說還能用」', feed: '點新上架／最近動態看詳細', qa_submit: '首頁上方「＋ 投稿優惠」', brand_open: '🏪 打開店家頁（看這家全部優惠）', map_list: '🗺 地圖下面的清單', map_locate: '🗺 地圖「用我的位置排」', brand_share: '🏪 分享店家頁', qa_code: '首頁上方「分享折扣碼」', qa_coffee: '首頁上方「☕ 請我喝咖啡」', coffee_card_seen: '☕ 看到清單裡的咖啡卡', coffee_go: '☕ 真的點去 Buy Me a Coffee', coffee_seen: '☕ 看到「請喝咖啡」提示', coffee_nudge: '☕ 從提示／詳細頁打開咖啡', promo_bday: '🎂 點去壽星日', promo_brand: '點去小數據所／其他作品', promo_seen: '看到清單裡的壽星日介紹', support_x: '☕ 把清單裡的咖啡卡按掉', more: '按「再看 N 個」', guide: '我的 → 常見優惠', rail_now: '點「現在超商打折中」', rail_week: '點「每週固定」', rail_sale: '點「近期特賣會」', rail_gift: '點「免費領贈品、小樣」', rail_kids: '點「親子優惠」', push_tap: '🔔 按「開」好康通知', push_ok: '🔔 通知開成功', push_denied: '🔔 沒開成：不允許通知', push_unsup: '🔔 沒開成：瀏覽器不支援', push_inapp: '🔔 沒開成：在 LINE／FB 裡面開', push_slow: '🔔 連推播伺服器超過 20 秒', push_err_abort: '🔔 沒開成：推播服務沒回應', push_err_perm: '🔔 沒開成：手機擋通知', push_err_state: '🔔 沒開成：金鑰對不上', push_err_api: '🔔 沒開成：網站沒登記到', push_err_other: '🔔 沒開成：其他原因', code_copy: '🏷 複製折扣碼', code_submit: '🏷 打開分享折扣碼', code_open: '🏷 看折扣碼', feedback: '送出回報／建議', tab_home: '底部：優惠', tab_map: '底部：地圖', tab_pick: '底部：🎲 抽一個', tab_fav: '底部：收藏', tab_me: '底部：我的', filter_sheet: '打開篩選面板', rail_last: '點「今天最後一天」', rail_hot: '點「大家都在收藏」', pick: '🎲 抽一個（清單）', pick_fav: '🎲 從收藏抽', pick_near: '🎲 從附近抽'};
 const pct = (a, b) => b ? `${Math.round(a / b * 1000) / 10}%` : '—';
 function statBars(rows, label, total){
   const max = Math.max(1, ...rows.map(r => r.n));
@@ -2877,36 +2877,51 @@ const pushSay = m => { PUSH_MSG = m; toast(m); };
 const inAppBrowser = () => /; wv\)|\bLine\/|FBAN|FBAV|Instagram|Barcelona/i.test(navigator.userAgent);   // LINE、FB、IG、Threads 裡面開的網頁，收不到通知
 const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const pushReg = async () => (await navigator.serviceWorker.getRegistration()) || navigator.serviceWorker.register('/sw.js');
+/* 開通知卡在哪一步：只記次數。管理員也算、同一天也重複算（track() 不會），不然自己測的時候查不到 */
+const pushLog = k => { try { fetch('/api/track', {method: 'POST', keepalive: true, credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({t: ['btn:push_' + k]})}).catch(() => {}); } catch {} };
+const pushFail = e => {
+  const n = e && e.name;
+  pushLog(e && e.code && typeof e.message === 'string' && !n ? 'err_api' : n === 'AbortError' ? 'err_abort' : n === 'NotAllowedError' ? 'err_perm' : n === 'InvalidStateError' ? 'err_state' : 'err_other');
+  pushSay(n === 'AbortError' ? '沒設定成功：手機的推播服務沒有回應。把 Chrome 跟 Google Play 服務更新到最新，重開 Chrome 再按一次「開」'
+    : n === 'NotAllowedError' ? '還沒打開：手機沒有允許通知。到手機「設定 → 應用程式 → Chrome → 通知」打開，再按一次「開」' : '沒設定成功：' + zhErr(e));
+};
+const pushKeep = ep => { try { localStorage.setItem(PUSH_KEY, ep + ' ' + todayTW()); } catch {} };
 const refreshPushRow = () => { if (document.documentElement.classList.contains('sheet-me')) renderMe(); };
 async function initPush(){
   if (!VAPID_PUBLIC_KEY || !pushOk()) return;
   try {
     const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
-    PUSH_ON = !!sub && Notification.permission === 'granted';
-    // 瀏覽器有時候會自己換推播位址：跟上次存的不一樣就重新登記
-    if (PUSH_ON && localStorage.getItem(PUSH_KEY) !== sub.endpoint) { await api('push-sub', sub.toJSON()); localStorage.setItem(PUSH_KEY, sub.endpoint); }
+    if (sub && Notification.permission === 'granted') {
+      // 瀏覽器會自己換推播位址、伺服器那筆也可能不見：每天第一次打開重新登記一次。沒登記到就不要顯示開著
+      if (localStorage.getItem(PUSH_KEY) !== sub.endpoint + ' ' + todayTW()) {
+        try { await api('push-sub', sub.toJSON()); pushKeep(sub.endpoint); PUSH_ON = true; }
+        catch { PUSH_MSG = '通知還沒登記好，再按一次「開」'; }
+      } else PUSH_ON = true;
+    }
   } catch {}
   refreshPushRow();
 }
 async function pushDone(reg, sub){
   try { await api('push-sub', sub.toJSON()); } catch (error) { await sub.unsubscribe().catch(() => {}); throw error; }   // 沒登記到就退掉，不要畫面寫開著卻收不到
   PUSH_ON = true;
-  try { localStorage.setItem(PUSH_KEY, sub.endpoint); } catch {}
+  pushKeep(sub.endpoint); pushLog('ok');
   pushSay('通知打開了，有新好康會告訴你');
   // 馬上跳一則，讓人確認這支手機真的看得到（手機系統把瀏覽器的通知關掉時，網頁不會知道）
   reg.showNotification('好康通知打開了', {body: '看得到這則就設定好了，之後一天最多一則', icon: '/icon-192.png', tag: 'daily', lang: 'zh-Hant-TW', data: {url: '/'}}).catch(() => {});
 }
 async function setPush(on){
   if (PUSH_BUSY || on === PUSH_ON) return;
+  if (on) pushLog('tap');
   if (!pushOk()) {
     if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !isStandalone()) { closeSheets(); openInstall(); return toast('iPhone 要先加到主畫面，再從主畫面打開來開通知'); }
+    pushLog(inAppBrowser() ? 'inapp' : 'unsup');
     pushSay(inAppBrowser() ? '你現在是在 App 裡面看網頁，這裡開不了通知。點右上角選單，選「用瀏覽器開啟」再試一次' : '這個瀏覽器不支援通知，換 Chrome、Edge 或 Safari 試試');
     return refreshPushRow();
   }
   PUSH_BUSY = true;
   try {
     if (on) {
-      if (await Notification.requestPermission() !== 'granted') return pushSay('還沒打開：瀏覽器沒有允許通知。點網址列左邊的圖示 → 權限 → 通知，改成允許，再按一次「開」');
+      if (await Notification.requestPermission() !== 'granted') return pushLog('denied'), pushSay('還沒打開：瀏覽器沒有允許通知。點網址列左邊的圖示 → 權限 → 通知，改成允許，再按一次「開」');
       const reg = await pushReg(); await navigator.serviceWorker.ready;
       const raw = atob(VAPID_PUBLIC_KEY.replace(/-/g, '+').replace(/_/g, '/'));
       PUSH_MSG = '設定中，等一下…'; refreshPushRow();
@@ -2914,7 +2929,8 @@ async function setPush(on){
       // 瀏覽器連不上推播伺服器時，subscribe 會一直等、不會報錯（2026-12-28 實測）：等太久就先說清楚，之後連上了再自動補登記
       const sub = await Promise.race([wait, new Promise(r => setTimeout(r, window.__PUSH_WAIT || 20000))]);
       if (!sub) {
-        wait.then(s => pushDone(reg, s)).catch(e => pushSay('沒設定成功：' + zhErr(e))).finally(refreshPushRow);
+        wait.then(s => pushDone(reg, s)).catch(pushFail).finally(refreshPushRow);
+        pushLog('slow');
         return pushSay('還沒好：瀏覽器連不上推播伺服器。先別關網頁，連上會自動完成。一直沒好的話，關掉 VPN 或擋廣告的 App 再按一次「開」');
       }
       await pushDone(reg, sub);
@@ -2925,7 +2941,7 @@ async function setPush(on){
       try { localStorage.removeItem(PUSH_KEY); } catch {}
       pushSay('通知關掉了');
     }
-  } catch (error) { pushSay('沒設定成功：' + zhErr(error)); }
+  } catch (error) { pushFail(error); }
   finally { PUSH_BUSY = false; refreshPushRow(); }
 }
 function meAction(k){
