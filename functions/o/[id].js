@@ -5,14 +5,22 @@
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const md = d => d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '';
 
+import { isScript, tooFast, deny } from '../../worker/gate.mjs';
+import { whoOf } from '../../worker/api.mjs';
+
 export async function onRequest({request, env, params}) {
+  // 編號是連號，擋掉用程式一個一個抓的；LINE、FB 這些抓預覽的不受影響
+  try {
+    if (request.headers.get('User-Agent') && isScript(request)) return deny(403, '這頁給人看的，不給程式抓');
+    if (tooFast('o' + await whoOf(request), 40)) return deny(429, '開得太快了，等一分鐘再試');
+  } catch {}
   const url = new URL(request.url);
   const site = url.origin + '/';
   const id = String(params.id || '').replace(/\D/g, '');
   let o = null, img = `${site}og.png`;
   try {
     const r = await env.ASSETS.fetch(new URL('/offers.json', url));
-    o = ((await r.json()).offers || []).find(x => String(x.id) === id) || null;
+    o = ((await r.json()).offers || []).find(x => String(x.id) === id && x.id < 9000000) || null;
     if (o && (await env.ASSETS.fetch(new URL(`/og/${id}.png`, url))).ok) img = `${site}og/${id}.png`;
   } catch {}
   const go = o ? `${site}?o=${id}` : site;

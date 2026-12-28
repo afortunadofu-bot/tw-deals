@@ -8,7 +8,7 @@ const SITE = 'https://tw-deals.pages.dev', PORT = 9333, T = Date.now();
 const log = (...a) => console.log(`[${((Date.now() - T) / 1000).toFixed(0)}s]`, ...a);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const chrome = spawn(process.env.CHROME || 'google-chrome', ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${mkdtempSync(tmpdir() + '/push-')}`,
-  '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
+  '--no-first-run', '--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
 const get = u => fetch(`http://127.0.0.1:${PORT}${u}`).then(r => r.json());
 let tabs; for (let i = 0; i < 60 && !tabs; i++) { await sleep(300); tabs = await get('/json').catch(() => null); }
 async function open(t) {

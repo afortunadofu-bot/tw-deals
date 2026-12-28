@@ -4,7 +4,7 @@ const { boot, click, check, sleep } = require('./harness');
 const { fakeApi, row } = require('./fake_api');
 
 const KEY = 'B' + 'A'.repeat(86), EP = 'https://fcm.googleapis.com/fcm/send/abc';
-const setKey = k => html => html.replace(/const VAPID_PUBLIC_KEY = "[^"]*";/, `const VAPID_PUBLIC_KEY = ${JSON.stringify(k)};`);
+const setKey = k => html => html.replace(/\bVAPID_PUBLIC_KEY ?= ?"[^"]*"/, `VAPID_PUBLIC_KEY=${JSON.stringify(k)}`);
 
 /* 假的瀏覽器推播：permission＝使用者按允許或封鎖 */
 function fakePush(win, permission) {

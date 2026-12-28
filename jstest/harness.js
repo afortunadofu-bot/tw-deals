@@ -12,14 +12,14 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 
-const INDEX = path.join(__dirname, '..', 'index.html');
+const INDEX = path.join(__dirname, '..', process.env.JSTEST_HTML || 'index.html');   // JSTEST_HTML=site/index.html 測上線那份（壓縮過的）
 
 async function boot({ today, fetchImpl, nowMin, pickMs, geo, google, clientId, patchHtml, url = 'http://localhost/', storage } = {}) {
   let html = fs.readFileSync(INDEX, 'utf8');
   if (patchHtml) html = patchHtml(html);   // 模擬部署時對 index.html 做的處理（例如 publish.py 塞進去的清單）
   // index.html 裡的 Google 用戶端 ID 是 wrangler.toml 的真實值；測試時可以換成假的，或傳 '' 模擬還沒設定
-  if (clientId !== undefined) html = html.replace(/const GOOGLE_CLIENT_ID = "[^"]*";/, `const GOOGLE_CLIENT_ID = ${JSON.stringify(clientId)};`);
-  const builtOn = (html.match(/"builtOn":"(\d{4}-\d{2}-\d{2})"/) || [])[1];
+  if (clientId !== undefined) html = html.replace(/\bGOOGLE_CLIENT_ID ?= ?"[^"]*"/, `GOOGLE_CLIENT_ID=${JSON.stringify(clientId)}`);
+  const builtOn = (html.match(/"?builtOn"?:"(\d{4}-\d{2}-\d{2})"/) || [])[1];
   const dom = new JSDOM(html, {
     url,
     runScripts: 'dangerously',

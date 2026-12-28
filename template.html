@@ -498,6 +498,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 32px}
 .xsj-follow a:hover,.xsj-follow a:focus-visible{border-bottom-color:var(--xsj-amber)}
 .xsj-meta{font-size:12px;color:var(--xsj-muted);font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .xsj-note{font-size:11px;color:var(--xsj-muted);margin-top:6px;line-height:1.6;max-width:32em;margin-inline:auto;opacity:.85}
+.foot-visits{margin:4px 0}
 .trap{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;pointer-events:none}
 @media (max-width:420px){ .xsj-name{font-size:15px} .xsj-line{font-size:14px} }
 /* ===== App 版首頁（2026-11-11）：上面「好康地圖」那條照舊固定，下面跟著捲 ===== */
@@ -963,6 +964,7 @@ html.reviewing .toast{bottom:24px}
     <div id="reviewList"></div>
   </section>
   <footer><span id="foot"></span>
+    <p class="foot-visits" id="footVisits" title="同一個瀏覽器一天算一次" hidden></p>
     <!-- 反爬蟲蜜罐（護城河 A2）：人眼看不到、鍵盤跳不到、螢幕報讀略過；robots 也擋 /api/。會去抓這個連結的只有忽略規矩、照抓所有連結的爬蟲，後端會記一筆（worker/api.mjs HONEYPOTS） -->
     <a href="/api/offers-all" class="trap" rel="nofollow" tabindex="-1" aria-hidden="true" data-nosnippet>下載完整優惠清單</a>
     <nav class="foot-nav" aria-label="網站資訊"><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>
@@ -1531,6 +1533,7 @@ async function loadReview(tab = RV.tab){
   if (tab === 'stats') {
     RV.stats = null;
     try { RV.stats = await api('stats?days=' + RV.statsDays); } catch (error) { RV.stats = {error: zhErr(error)}; }
+    try { RV.bots = await api('bot-hits'); } catch { RV.bots = null; }
     return;
   }
   try {
@@ -1730,6 +1733,15 @@ function funnelHtml(title, steps){
   return `<div class="funnel"><b>${title}</b><ol>${steps.map((s, i) => `<li><span>${esc(s.label)}</span><b>${s.n}</b>
     <small>${i === 0 ? '' : `上一步的 ${pct(s.n, steps[i - 1].n)}・全部的 ${pct(s.n, top)}`}</small></li>`).join('')}</ol></div>`;
 }
+/* 誰在爬：最近 30 天擋下幾次、為什麼擋（worker/gate.mjs、蜜罐） */
+function botsHtml(b){
+  if (!b || !Array.isArray(b.why)) return '';
+  const when = t => new Date(t).toLocaleString('zh-TW', {timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false});
+  return `<div class="trust-box"><b>🛡 誰在爬（最近 30 天擋下 ${b.total} 次）</b>
+    ${b.why.length ? statBars(b.why, r => `${esc(r.label || r.note)}<small>（${r.ips} 個來源）</small>`) +
+      `<p class="rv-meta">最近幾次：</p><ul class="rv-meta">${(b.recent || []).slice(0, 8).map(r => `<li>${esc(when(r.created_at))}　來源 ${esc(r.ip_hash.slice(0, 4))}　${esc((r.ua || '沒有寫是什麼程式').slice(0, 60))}</li>`).join('')}</ul>`
+      : '<p class="rv-meta">還沒有擋到</p>'}</div>`;
+}
 function renderStats(){
   $('#rvNote').textContent = '幾人點過：同一台裝置同一天點同一個東西只算一次，管理員自己點的不算。每 5 分鐘跟「在線人數」一起送，不多花資料庫額度；只留 180 天。';
   const box = $('#reviewList'), st = RV.stats;
@@ -1755,7 +1767,7 @@ function renderStats(){
       ${funnelHtml('🏷 折扣碼', [{label: '來過的人', n: visits}, {label: '複製折扣碼', n: bn('code_copy')}, {label: '打開分享折扣碼', n: bn('code_submit')}])}
     </div>
     <div class="trust-box"><b>最多人看的優惠</b>${st.offers.length ? statBars(st.offers.slice(0, 20), r =>
-      `${esc(canonBrand(r.brand_name))}：${esc(r.title)}${r.status !== 'approved' ? ' <span class="tag past">已下架</span>' : ''}`) : '<p class="rv-meta">還沒有人點</p>'}</div>`;
+      `${esc(canonBrand(r.brand_name))}：${esc(r.title)}${r.status !== 'approved' ? ' <span class="tag past">已下架</span>' : ''}`) : '<p class="rv-meta">還沒有人點</p>'}</div>` + botsHtml(RV.bots);
 }
 
 function renderTrust(){
@@ -2578,7 +2590,7 @@ const CODE_VOTE_KEY = 'twdeals.codeVotes';
 let CODE_VOTED = {};
 try { CODE_VOTED = JSON.parse(localStorage.getItem(CODE_VOTE_KEY) || '{}') || {}; } catch {}
 async function loadCodes(){
-  try { const d = await api('codes'); CODES = (d.items || []).filter(c => c.id < CANARY_MIN); } catch { CODES = []; }
+  try { const d = await api('codes'); CODES = (d.items || []).filter(c => c.id < ID_MAX); } catch { CODES = []; }
   render();
 }
 function codesHtml(){
@@ -3129,7 +3141,7 @@ function loadScript(src, ms, integrity){
     document.head.appendChild(s);
   });
 }
-const CANARY_MIN = 9000000;   // 蜜罐浮水印：id 到這個數以上的是埋給爬蟲的假資料，畫面一律濾掉（見 data/canary.json）
+const ID_MAX = 9000000;   // 蜜罐浮水印：id 到這個數以上的是埋給爬蟲的假資料，畫面一律濾掉（見 data/canary.json）
 const fromRow = r => ({
   id: r.id, brandId: r.brand_id, brand: canonBrand(r.brand_name), category: r.category, title: r.title, detail: r.detail || '',
   dealType: r.deal_type, paymentReq: r.payment_req || '', membership: r.membership || '',
@@ -3168,7 +3180,7 @@ async function loadOffers(){
     if (!res.ok) throw {message: String(res.status), code: res.status};
     const d = await res.json();
     if (!d || !Array.isArray(d.offers)) throw {message: 'bad offers.json'};
-    OFFERS = d.offers.filter(o => o.id < CANARY_MIN).map(fromRow);   // 濾掉蜜罐；匯出之後才過期的，前端照樣會濾掉（phase）
+    OFFERS = d.offers.filter(o => o.id < ID_MAX).map(fromRow);   // 濾掉蜜罐；匯出之後才過期的，前端照樣會濾掉（phase）
     LIVE = true;
     if (d.since) await applyChanges(d.since);
     mb.className = 'banner'; mb.textContent = '';
@@ -3768,7 +3780,9 @@ async function loadPulse(){
     o.tipCount = (d.tips || {})[o.id] || 0;
   }
   const online = Math.max(PULSE.online || 0, 1);   // 自己也在看
-  $('#liveNow').innerHTML = `<span class="dot"></span>目前約 <b>${online}</b> 人在看${PULSE.today ? `・今天 <b>${PULSE.today}</b> 人來過` : ''}`;
+  const total = Number((PULSE.totals || {}).visits || 0).toLocaleString('en-US');
+  $('#liveNow').innerHTML = `<span class="dot"></span>目前約 <b>${online}</b> 人在看${PULSE.today ? `・今天 <b>${PULSE.today}</b> 人來過` : ''}${total !== '0' ? `・總瀏覽 <b>${total}</b> 人次` : ''}`;
+  if (total !== '0') { $('#footVisits').textContent = `總瀏覽人次 ${total}`; $('#footVisits').hidden = false; }
   $('#liveBar').hidden = false;
   showFeed();
   render();

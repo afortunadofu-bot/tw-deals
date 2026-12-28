@@ -60,8 +60,9 @@ const fakeFetch = async url => { jwksCalls++; return { ok: true, json: async () 
 
 const ENV = { DB, GOOGLE_CLIENT_ID: CLIENT };
 const ORIGIN = 'https://tw-deals.pages.dev';
+const UA = 'Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile Safari/537.36';
 async function call(method, p, { body, cookie, origin = ORIGIN, env = ENV, ip } = {}) {
-  const headers = { 'Content-Type': 'application/json' };
+  const headers = { 'Content-Type': 'application/json', 'User-Agent': UA };
   if (ip) headers['CF-Connecting-IP'] = ip;
   if (cookie) headers.Cookie = cookie;
   if (origin && method === 'POST') headers.Origin = origin;
@@ -321,7 +322,7 @@ r = await call('GET', 'changes?since=yesterday');
 ok('時間格式不對：400', r.status === 400);
 const store = new Map();
 const fakeCache = { match: async k => store.get(k.url), put: async (k, v) => { store.set(k.url, v); } };
-const viaCache = async () => handle(new Request(ORIGIN + '/api/changes?since=' + since), ENV, { fetch: fakeFetch, cache: fakeCache });
+const viaCache = async () => handle(new Request(ORIGIN + '/api/changes?since=' + since, { headers: { 'User-Agent': UA } }), ENV, { fetch: fakeFetch, cache: fakeCache });
 const first = await viaCache();
 raw.exec(`update offers set reviewed_at = '${new Date().toISOString()}', title = '快取之後才改' where id = ${idA}`);
 const second = await (await viaCache()).json();
@@ -515,6 +516,38 @@ console.log('分享頁 /o/<編號>：預覽是這個優惠');
   r = await call('GET', 'bot-hits', { cookie: AD.cookie });
   ok('反爬報表：管理員看得到、同一個 IP 併一組', r.status === 200 && r.data.total >= 3
     && r.data.byIp.some(x => x.n === 2) && r.data.recent[0].note.startsWith('honeypot:'));
+
+  // 資料檔的門口（護城河 L2，worker/gate.mjs）
+  const { dataFile, stamp, PER_DAY } = await import('./gate.mjs');
+  const body = '{"offers":[{"id":1,"detail":"真的"},{"id":9000001,"detail":"假的"},{"id":9000002,"detail":"假二"}]}';
+  const ASSETS = { fetch: async () => new Response(body, { headers: { ETag: '"x"', 'Content-Length': '999' } }) };
+  const get = (h, ip, file = 'offers.json') => dataFile({ request: new Request(`${ORIGIN}/${file}`, { headers: { 'CF-Connecting-IP': ip, ...h } }), env: { ...ENV, ASSETS } });
+  const web = { 'User-Agent': UA, 'Sec-Fetch-Site': 'same-origin' };
+  let g = await get(web, '1.0.0.1'), d = await g.json();
+  ok('門口：網頁自己讀的放行，內容對、不給共用快取', g.status === 200 && d.offers.length === 3 && d.offers[0].detail === '真的' && g.headers.get('Cache-Control') === 'private, no-cache' && !g.headers.get('Content-Length'));
+  ok('門口：假優惠帶「月日＋代號」的券號，只有第一筆假的有', new RegExp('^券號 ' + todayTW().slice(5).replace('-', '') + '[0-9A-F]{6}。假的$').test(d.offers[1].detail) && d.offers[2].detail === '假二', d.offers);
+  ok('門口：沒有假優惠時原樣', stamp('{"offers":[{"id":1,"detail":"a"}]}', 'X') === '{"offers":[{"id":1,"detail":"a"}]}');
+  const st = async (h, ip, f) => (await get(h, ip, f)).status;
+  ok('門口：舊瀏覽器沒有 Sec-Fetch-Site，看 Referer', await st({ 'User-Agent': UA, Referer: ORIGIN + '/' }, '1.0.0.2') === 200 && await st({ 'User-Agent': UA, Referer: 'https://copy.example/' }, '1.0.0.2') === 403);
+  const n0 = q('select count(*) as n from bot_hits')[0].n;
+  ok('門口：程式、AI 訓練爬蟲、沒寫是誰的都擋', (await Promise.all(['python-requests/2.31', 'Scrapy/2.11', 'curl/8', 'GPTBot/1.0', 'HeadlessChrome/140'].map((u, i) =>
+    st({ 'User-Agent': u, 'Sec-Fetch-Site': 'same-origin' }, '2.0.0.' + i)))).every(x => x === 403) && await st({}, '2.0.0.9') === 403);
+  ok('門口：別的網站來讀、直接開網址也擋，分店檔一樣', await st({ 'User-Agent': UA, 'Sec-Fetch-Site': 'cross-site' }, '2.0.1.1') === 403 && await st({ 'User-Agent': UA, 'Sec-Fetch-Site': 'none' }, '2.0.1.2') === 403 && await st({ 'User-Agent': UA }, '2.0.1.3', 'stores.json') === 403);
+  ok('門口：擋下的都記了', q('select count(*) as n from bot_hits')[0].n === n0 + 9, q('select count(*) as n from bot_hits')[0].n - n0);
+  for (let i = 0; i < 10; i++) await st({ 'User-Agent': 'curl/8' }, '2.0.2.1');
+  ok('門口：同一個來源一直打，一分鐘最多記 3 筆', q('select count(*) as n from bot_hits')[0].n <= n0 + 9 + 6);
+  let codes = []; for (let i = 0; i < 25; i++) codes.push(await st(web, '3.0.0.1'));
+  ok('門口：一分鐘讀 20 次以上先擋', codes.slice(0, 18).every(x => x === 200) && codes.at(-1) === 429, codes);
+  raw.prepare('update data_reads set n = ?').run(PER_DAY);
+  ok('門口：一天讀太多次先擋', await st(web, '1.0.0.1') === 429);
+  ok('門口：資料庫壞了照樣看得到優惠', (await dataFile({ request: new Request(ORIGIN + '/offers.json', { headers: web }), env: { ASSETS } })).status === 200);
+  r = await handle(new Request(ORIGIN + '/api/codes', { headers: { 'User-Agent': 'python-requests/2.31', 'CF-Connecting-IP': '4.0.0.1' } }), ENV, { fetch: fakeFetch });
+  ok('程式直接打公開的清單：擋掉', r.status === 403);
+  raw.exec(`update offers set reviewed_at = '2026-01-01T00:00:00.000Z' where id = ${idB}`);
+  r = await call('GET', 'changes?since=2000-01-01T00:00:00.000Z');
+  ok('填很久以前的時間，也只給最近 3 天改過的', r.status === 200 && !r.data.items.some(x => x.id === idB));
+  r = await call('GET', 'bot-hits', { cookie: AD.cookie });
+  ok('反爬報表：分原因、說明是中文', r.data.why.some(x => x.label === '用程式抓' && x.n >= 5) && r.data.why.some(x => x.label === '踩到陷阱連結'));
 
   // 有人爬就發通知（webhook，10 分鐘最多一則、不含個資）
   const hookCalls = [];

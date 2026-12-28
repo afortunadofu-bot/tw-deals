@@ -163,6 +163,8 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 - 2026-12-24：護城河 B3 好康通知（Web Push）。網頁「我的 → 好康通知」開關（initPush/setPush），worker push-sub／push-unsub（只收瀏覽器廠商的推播位址，不記帳號、不記 IP），D1 push_subs。crawler/push.py＋.github/workflows/push.yml 每天台灣 11 點發一則：24 小時內新上架 → 今天最後一天 → 都沒有就不發；meta push_day 擋重複；21 點後不發；404/410 從名單拿掉。金鑰：tools/setup_push.py（私鑰進 GitHub Secrets、公鑰進 wrangler.toml VAPID_PUBLIC_KEY）；公鑰空白時網站不顯示開關、排程直接跳過。開通時再寫 site_updates.json。jstest t43、worker 好康通知、PushTest
 - 2026-12-24：好康通知開通：VAPID 金鑰設好（公鑰在 wrangler.toml、私鑰在 GitHub Secrets），「我的」出現開關
 - 2026-12-24：push.py 沒有名單時印出「今天有幾個瀏覽器登記過」（vote_log 的 p: 紀錄），分辨手機沒送到還是登記後被刪
+- 2026-12-28：護城河 L2（worker/gate.mjs）。offers.json、stores.json 改先過 functions/*.json.js：程式 UA、不是從本站網頁讀的 403，每分鐘 20 次／每天 300 次 429（data_reads），放行那份的假優惠帶券號「月日＋代號」；/api/changes 最多回頭 3 天（原本填 2000 年能拉走整個資料庫）；/o/<編號> 擋程式、不再露出假優惠；上線的首頁用 esbuild 拿掉註解（原本註解寫了蜜罐在哪），測上線那份：`JSTEST_HTML=site/index.html`；robots 擋 AI 訓練爬蟲、不擋 AI 搜尋；管理員「點閱人數」最下面看誰在爬。之前寫的 Cloudflare Bot Fight Mode／限速要有自己的網域才有，pages.dev 用不了
+- 2026-12-28：總瀏覽人次：#liveNow、頁尾 #footVisits（pulse totals.visits，daily_visits 加總）
 - 2026-12-28：太舊的自動下架（crawler/stale.py，每次匯出時跑）：沒寫結束日的新聞優惠 30 天、週週檔期／出清 7 天；固定日子、最近 14 天有人說還能用、網友投稿、官方頁不動。部署紀錄會列出每一筆
 - 2026-12-28：重複優惠合併放寬（crawler/dedupe.py _same_story）：不同網址、標題有同一個優惠、說明重疊 55% 以上就算同一件；沒寫結束日的留最新的，新一篇來時更新原本那筆、不算新增。線上 305 筆試跑合併 35 筆，部署紀錄會列出每一筆
 - 2026-12-28：push-e2e.yml：手動按一次就用真的 Chrome 把「打開通知→收到→關掉」走一遍（tools/push_e2e.mjs）；push.py --test 發測試通知不佔今天那一則

@@ -205,6 +205,14 @@ create table if not exists bot_hits (
 );
 create index if not exists bot_hits_time on bot_hits(created_at);
 
+-- 一天讀了幾次優惠清單（護城河 L2，worker/gate.mjs）：讀太多次的先擋。who＝「IP＋日期」雜湊的前 6 碼，隔天就換、反推不回某個人；留 30 天
+create table if not exists data_reads (
+  day text not null,
+  who text not null,
+  n   integer not null default 0,
+  primary key (day, who)
+);
+
 -- 網友在每個優惠下面留的現場情報（社群 B1，2026-12-23）：要登入才能留，管理員／信任名單看過才公開（信任名單的人直接公開）。
 -- 對外只顯示「網友」跟相對時間，不露出真名（跟折扣碼一樣）。helpful＝覺得有幫助的人數（不登入也能按，同一台裝置由 vote_log 擋）。
 create table if not exists tips (

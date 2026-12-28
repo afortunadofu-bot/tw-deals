@@ -16,7 +16,7 @@ module.exports = async function () {
   check('結構化資料（WebSite）格式正確', ld['@type'] === 'WebSite' && ld.name === '好康地圖－全台優惠整理');
   const priv = doc.querySelector('footer a[href="/privacy"]');
   check('頁尾有隱私權政策連結（Google 登入發布要用）', !!priv && priv.textContent === '隱私權政策');
-  check('Google 登入的用戶端 ID 有塞進網頁', /const GOOGLE_CLIENT_ID = "[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com";/.test(doc.documentElement.outerHTML));
+  check('Google 登入的用戶端 ID 有塞進網頁', /\bGOOGLE_CLIENT_ID ?= ?"[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com"/.test(doc.documentElement.outerHTML));
   const xsj = doc.querySelector('.xsj-footer');
   check('最下面有小數據所的品牌頁尾，好康地圖標成目前這個', !!xsj && /小數據所/.test(xsj.textContent) &&
     xsj.querySelector('[aria-current="page"]').textContent === '好康地圖' && xsj.querySelectorAll('.xsj-mark i').length === 16);

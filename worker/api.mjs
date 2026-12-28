@@ -1,6 +1,6 @@
 /* tw-deals 的後端：Cloudflare Pages Functions（functions/api/[[path]].js 轉進來）＋ D1。
 
-   只有登入、收藏、投稿、審核走這裡。優惠清單是每小時匯出的靜態檔 offers.json，不經過這裡，
+   登入、收藏、投稿、審核走這裡。優惠清單是每小時匯出的靜態檔 offers.json，不查這裡的資料庫（只過門口檢查 gate.mjs），
    所以就算這裡一天 10 萬次的免費額度用完，大家還是看得到優惠。
 
    權限全部在這裡檢查（D1 沒有 Supabase 的 RLS）：
@@ -11,6 +11,7 @@
 
    錯誤一律回 {error: '中文訊息'}，前端直接顯示。 */
 
+import { isScript, tooFast } from './gate.mjs';
 export const KINDS = ['超商', '量販超市', '手搖飲', '咖啡', '速食', '早餐早午餐', '火鍋燒肉', '日式', '吃到飽', '甜點麵包', '其他餐廳', '特賣會', '贈品小樣', '百貨專櫃', '美妝藥妝', '親子', '外送', '交通旅遊', '其他'];
 export const DEAL_TYPES = ['discount', 'spend_gift', 'bogo', 'gift', 'card_cashback', 'points', 'other'];
 export const MEAL_SLOTS = ['breakfast', 'lunch', 'afternoon', 'dinner', 'late'];   // 跟 crawler/extract.py 的 MEAL_SLOTS 同一份
@@ -101,11 +102,14 @@ async function sha256(s) {
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+const CHANGES_DAYS = 3;
+// 說明放後端：網頁原始碼誰都看得到，不要讓人知道有陷阱連結
+const BOT_WHY = {script: '用程式抓', offsite: '從別的網站讀', direct: '直接開資料檔', honeypot: '踩到陷阱連結', 'too-fast': '讀太快', 'too-many': '一天讀太多次'};
 // 反爬蟲蜜罐（護城河 A2，2026-12-22）：這些 /api/ 路徑在網頁上只有一個人眼看不到的隱藏連結指過去（template.html .trap），
 // 正常使用者不會碰；robots.txt 也擋了 /api/。所以任何打到這裡的，幾乎都是忽略 robots、照抓所有連結的爬蟲 → 記下來。
 const HONEYPOTS = new Set(['offers-all', 'offers-full', 'export', 'all', 'database', 'coupons-all']);
 // 記一筆可疑請求（A1）。不存原始 IP：固定鹽的雜湊，同 IP 會對到同一個 hash、但反推不回來。寫失敗不能影響回應。
-async function logBot(db, req, note, env, deps) {
+export async function logBot(db, req, note, env, deps) {
   try {
     const ip = (req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || 'unknown').split(',')[0].trim();
     const iph = (await sha256(ip + '|tw-deals-honeypot')).slice(0, 16);
@@ -128,7 +132,7 @@ async function maybeAlert(db, env, deps) {
   const sinceIso = new Date(last || now - 864e5).toISOString().replace(/\.\d+Z$/, 'Z');
   const a = await db.prepare('select count(*) as n, count(distinct ip_hash) as ips from bot_hits where created_at > ?').bind(sinceIso).first();
   const mins = Math.max(1, Math.round((now - (last || now - 864e5)) / 60000));
-  const msg = `好康地圖｜偵測到疑似爬蟲：近 ${mins} 分鐘 ${a.n} 次、${a.ips} 個來源。到管理頁看 /api/bot-hits。`;
+  const msg = `好康地圖｜偵測到疑似爬蟲：近 ${mins} 分鐘 ${a.n} 次、${a.ips} 個來源。到「管理優惠 → 點閱人數」最下面看。`;
   const fetchImpl = deps.fetch || fetch;
   const send = fetchImpl(hook, {method: 'POST', headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({content: msg, text: msg})}).catch(() => {});       // content＝Discord、text＝Slack；Telegram 用 ?text= 的話見說明
@@ -290,7 +294,7 @@ function proposalOut(pr, offer, who) {
    - 意見回饋（沒登入）：一天最多 FEEDBACK_ANON_CAP 則
    - ping／track：同一個 Worker 裡每分鐘最多 PING_PER_MIN 次（盡力而為，不多花資料庫寫入） */
 export const VOTE_DAILY_CAP = 60, FEEDBACK_ANON_CAP = 5, PING_PER_MIN = 10;
-async function whoOf(req) {
+export async function whoOf(req) {
   const ip = req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || 'unknown';
   return (await sha256(ip.split(',')[0].trim() + '|' + todayTW() + '|tw-deals')).slice(0, 6);
 }
@@ -331,11 +335,20 @@ export async function handle(req, env, deps = {}) {
     // 蜜罐：誤觸就記一筆、回 404（裝成壞掉的連結，不讓爬蟲發現這是陷阱）
     if (HONEYPOTS.has(path)) { await logBot(db, req, 'honeypot:' + path, env, deps); return json({error: '找不到這個資源'}, 404); }
 
+    // 程式直接打公開的清單（折扣碼、改過的優惠、情報、熱度）：擋掉並記一筆（worker/gate.mjs）
+    if (req.method === 'GET' && ['changes', 'codes', 'tips', 'pulse'].includes(path) && isScript(req)) {
+      if (!tooFast('log' + await whoOf(req), 3)) await logBot(db, req, 'script', env, deps);
+      return json({error: '這份資料只給好康地圖的網頁用'}, 403);
+    }
+
     /* 匯出 offers.json 之後才上架、改過、下架的優惠。網頁讀完 offers.json 會來問一次，所以按了上架馬上就看得到，
        不用等下一次匯出（每小時）。不用登入；同一個 since 一分鐘內的請求由 Cloudflare 快取回答，不會每次都查資料庫。 */
     if (path === 'changes' && req.method === 'GET') {
-      const since = url.searchParams.get('since') || '';
+      let since = url.searchParams.get('since') || '';
       if (!ISO_MS.test(since)) throw new HttpError(400, '時間格式不對');
+      // 最多回頭看 3 天（offers.json 至少每天匯出一次）。不限的話填 2000 年就能把整個資料庫一批批拉走
+      const floor = new Date(Date.now() - CHANGES_DAYS * 864e5).toISOString();
+      if (since < floor) since = floor;
       const cache = deps.cache !== undefined ? deps.cache : (globalThis.caches && caches.default);
       const key = new Request(url.toString(), {method: 'GET'});
       if (cache) { const hit = await cache.match(key); if (hit) return hit; }
@@ -613,10 +626,11 @@ export async function handle(req, env, deps = {}) {
     if (path === 'bot-hits' && req.method === 'GET') {
       await needAdmin();
       const rows = (await db.prepare('select ip_hash, ua, path, note, created_at from bot_hits order by created_at desc limit 200').all()).results;
+      const why = (await db.prepare("select case when note like 'honeypot:%' then 'honeypot' else note end as note, count(*) as n, count(distinct ip_hash) as ips from bot_hits group by 1 order by n desc").all()).results.map(r => ({...r, label: BOT_WHY[r.note] || r.note}));
       const by = {};
       for (const r of rows) by[r.ip_hash] = (by[r.ip_hash] || 0) + 1;
       const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([ip_hash, n]) => ({ip_hash, n}));
-      return json({total: rows.length, byIp: top, recent: rows.slice(0, 50)});
+      return json({total: why.reduce((a, r) => a + r.n, 0), why, byIp: top, recent: rows.slice(0, 50)});
     }
     if (path === 'codes-admin' && req.method === 'GET') {
       await needAdmin();

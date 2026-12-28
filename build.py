@@ -46,6 +46,7 @@ def crawled_offers(today) -> list[dict]:
 
 SITE_FILES = ["index.html", "privacy.html", "about.html", "terms.html", "updates.html", "guide.html", "logo.svg", "og.png", "icon-180.png",
               "icon-192.png", "icon-512.png", "icon-maskable-512.png", "sw.js"]
+AI_TRAIN_BOTS = ("GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider", "Amazonbot", "meta-externalagent")
 INFO_PAGES = {   # 檔名：（標題, 說明）。內文在 pages/，更新紀錄從 site_updates.json 產生
     "about": ("關於好康地圖", "好康地圖的優惠從哪裡來、怎麼審核、怎麼養著。"),
     "terms": ("服務條款", "使用好康地圖要知道的事：優惠以品牌公告為準、投稿跟回報的規則。"),
@@ -205,7 +206,9 @@ def seo_files(site: Path, url: str, today: str) -> None:
     搜尋引擎會當成一堆重複頁面。"""
     # 網頁開放索引，但整包資料檔（優惠、分店）不給任何機器人抓——那是彙整成果，搜尋引擎讀預渲染的 HTML 就夠了
     (site / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /offers.json\nDisallow: /stores.json\n\nSitemap: {url}sitemap.xml\n", "utf-8")
+        f"User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /offers.json\nDisallow: /stores.json\n\n"
+        # 拿內容去訓練 AI 的不給抓；AI 搜尋（OAI-SearchBot、PerplexityBot）會帶人來，不擋
+        + "".join(f"User-agent: {b}\n" for b in AI_TRAIN_BOTS) + f"Disallow: /\n\nSitemap: {url}sitemap.xml\n", "utf-8")
     # 安全標頭（OWASP A05）：不准別的網站用 iframe 包（點擊劫持）、不載 Flash 之類的外掛、<base> 不能被改、
     # 表單只能送回自己；鏡頭、麥克風、付款都用不到，位置只給自己（「離我最近」）。
     # 網頁的程式是寫在 HTML 裡的，script-src 還是要允許 inline，所以這裡不限制 script 來源（擋 XSS 靠全部輸出都 esc()）
@@ -246,6 +249,35 @@ def compact_stores(osm: list[dict]) -> dict:
             "s": [[bi[s["brand"]], s.get("name") or "", ci.get(s.get("county")), s["lat"], s["lng"]] for s in osm]}
 
 
+ESBUILD = "esbuild@0.28.2"
+
+
+def slim(html: str) -> str:
+    """上線的首頁拿掉所有註解、把程式壓縮。註解裡寫了蜜罐在哪、哪些是假資料，公開出去等於教人避開；順便讓檔案變小、不好抄。
+    <!--__XXX__--> 是 publish.py 要塞東西的位置，要留著。函式、變數最外層的名字不變（esbuild 對一般 script 不會改）。"""
+    import re
+    import subprocess
+
+    def mini(code: str, loader: str) -> str:
+        r = subprocess.run(["npx", "--yes", ESBUILD, "--minify", "--charset=utf8", f"--loader={loader}"], input=code.encode("utf-8"),
+                           capture_output=True, shell=sys.platform == "win32", timeout=120)
+        if r.returncode or not r.stdout.strip():
+            raise RuntimeError(r.stderr.decode("utf-8", "replace")[-500:])
+        return r.stdout.decode("utf-8").strip()
+
+    out = []
+    for part in re.split(r"(<style>.*?</style>|<script>.*?</script>)", html, flags=re.S):
+        if part.startswith("<style>"):
+            out.append("<style>" + mini(part[7:-8], "css") + "</style>")
+        elif part.startswith("<script>") and len(part) > 2000:
+            out.append("<script>" + mini(part[8:-9], "js") + "</script>")
+        elif part.startswith("<script>"):
+            out.append(part)
+        else:
+            out.append(re.sub(r"<!--(?!__).*?-->\s*", "", part, flags=re.S))
+    return "".join(out)
+
+
 def build_site() -> None:
     """--site：把要部署到 Cloudflare Pages 的靜態檔放進 site/。
     只放公開的東西：網頁、logo、分店位置。優惠清單 offers.json 由 crawler/publish.py 從資料庫匯出後放進來。
@@ -256,6 +288,13 @@ def build_site() -> None:
     site.mkdir()
     for f in SITE_FILES:
         shutil.copy2(HERE / f, site / f)
+    page = (site / "index.html").read_text(encoding="utf-8")
+    try:
+        small = slim(page)
+        (site / "index.html").write_text(small, encoding="utf-8")
+        print(f"首頁拿掉註解、壓縮：{len(page) // 1000}K → {len(small) // 1000}K 字")
+    except Exception as e:                      # 壓縮失敗還是要能上線
+        print(f"::warning::首頁沒壓縮成功，註解會留在上線的網頁裡：{e}")
     osm = json.loads((HERE / "data" / "stores_osm.json").read_text(encoding="utf-8"))
     (site / "stores.json").write_text(json.dumps(compact_stores(osm), ensure_ascii=False, separators=(",", ":")),
                                       encoding="utf-8")
