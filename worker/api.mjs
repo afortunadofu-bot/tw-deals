@@ -11,7 +11,7 @@
 
    錯誤一律回 {error: '中文訊息'}，前端直接顯示。 */
 
-import { isScript, tooFast } from './gate.mjs';
+import { whyBlocked, tooFast } from './gate.mjs';
 export const KINDS = ['超商', '量販超市', '手搖飲', '咖啡', '速食', '早餐早午餐', '火鍋燒肉', '日式', '吃到飽', '甜點麵包', '其他餐廳', '特賣會', '贈品小樣', '百貨專櫃', '美妝藥妝', '親子', '外送', '交通旅遊', '其他'];
 export const DEAL_TYPES = ['discount', 'spend_gift', 'bogo', 'gift', 'card_cashback', 'points', 'other'];
 export const MEAL_SLOTS = ['breakfast', 'lunch', 'afternoon', 'dinner', 'late'];   // 跟 crawler/extract.py 的 MEAL_SLOTS 同一份
@@ -335,9 +335,10 @@ export async function handle(req, env, deps = {}) {
     // 蜜罐：誤觸就記一筆、回 404（裝成壞掉的連結，不讓爬蟲發現這是陷阱）
     if (HONEYPOTS.has(path)) { await logBot(db, req, 'honeypot:' + path, env, deps); return json({error: '找不到這個資源'}, 404); }
 
-    // 程式直接打公開的清單（折扣碼、改過的優惠、情報、熱度）：擋掉並記一筆（worker/gate.mjs）
-    if (req.method === 'GET' && ['changes', 'codes', 'tips', 'pulse'].includes(path) && isScript(req)) {
-      if (!tooFast('log' + await whoOf(req), 3)) await logBot(db, req, 'script', env, deps);
+    // 不是從好康地圖網頁裡讀的公開清單（折扣碼、改過的優惠、情報、熱度）：擋掉並記一筆（worker/gate.mjs）
+    const why = req.method === 'GET' && ['changes', 'codes', 'tips', 'pulse'].includes(path) ? whyBlocked(req) : '';
+    if (why) {
+      if (!tooFast('log' + await whoOf(req), 3)) await logBot(db, req, why, env, deps);
       return json({error: '這份資料只給好康地圖的網頁用'}, 403);
     }
 
