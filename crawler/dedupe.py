@@ -56,7 +56,7 @@ def _words(o: dict) -> set[str]:
     return {g for g in _bigrams(_norm(f"{o.get('title') or ''} {o.get('detail') or ''}")) if not re.search(r"[\d元]", g)}
 
 
-def _same_story(a: dict, b: dict, ta: str, tb: str) -> bool:
+def _same_story(a: dict, b: dict, ta: str, tb: str, need: float = 0.55) -> bool:
     """標題寫法不同，但說明講的是同一件事。品牌、檔期由 same_offer 先比過。"""
     if not a.get("source_url") or not b.get("source_url") or a["source_url"] == b["source_url"]:
         return False
@@ -67,21 +67,38 @@ def _same_story(a: dict, b: dict, ta: str, tb: str) -> bool:
     share = len(wa & wb) / small
     da, db = _deals(ta), _deals(tb)
     if da or db:
-        return bool(da & db) and share >= 0.55
+        return bool(da & db) and share >= need
     if re.search(r"\d", f"{a.get('title')}{b.get('title')}"):     # 看原本的標題：_norm 會把「南京三民站」的三變成 3
         return False
     ga, gb = _bigrams(ta), _bigrams(tb)
-    return share >= 0.8 or (share >= 0.45 and len(ga & gb) / len(ga | gb) >= 0.45)
+    return share >= 0.8 or (need < 0.65 and share >= 0.45 and len(ga & gb) / len(ga | gb) >= 0.45)
+
+
+def _same_list(a: dict, b: dict) -> bool:
+    """同一份特價清單，兩篇各挑不同的當標題（大全聯「美國洋蔥39元」「柳丁65元」）：檔期完全一樣、說明九成一樣、說明夠長。"""
+    if not a.get("ends_at") or a.get("starts_at") != b.get("starts_at") or not a.get("source_url") or not b.get("source_url") \
+            or a["source_url"] == b["source_url"]:
+        return False
+    wa, wb = _words(a), _words(b)
+    small = min(len(wa), len(wb))
+    return small >= 30 and len(wa & wb) / small >= 0.9
 
 
 def same_offer(a: dict, b: dict) -> bool:
     if canon_brand(a.get("brand_name")) != canon_brand(b.get("brand_name")):
         return False
-    if (a.get("ends_at") or None) != (b.get("ends_at") or None):
-        return False
     ta, tb = _norm(a.get("title")), _norm(b.get("title"))
     close = _close_start(a.get("starts_at"), b.get("starts_at"))
-    if (close or not a.get("ends_at")) and _same_story(a, b, ta, tb):
+    if (a.get("ends_at") or None) != (b.get("ends_at") or None):
+        # 一篇有寫結束日、一篇沒寫：同一件事就算。有寫的那篇只有一天的不算（LINE禮物長期有，另外加碼一天）
+        if a.get("ends_at") and b.get("ends_at"):
+            return False
+        d = a if a.get("ends_at") else b
+        return close and d.get("starts_at") != d["ends_at"] and _same_story(a, b, ta, tb)
+    if _same_list(a, b):
+        return True
+    # 結束日一樣、優惠一樣、說明大半一樣（65%）：開始日差很多也是同一檔（一篇是活動中途才報的）
+    if (close or not a.get("ends_at")) and _same_story(a, b, ta, tb) or _same_story(a, b, ta, tb, 0.65):
         return True
     if not close:
         return False
@@ -100,7 +117,8 @@ def same_offer(a: dict, b: dict) -> bool:
 def _rank(o: dict) -> tuple:
     """同一組裡留哪一筆：已上架的優先；沒寫結束日的留最新的（舊的那篇可能早就過了）；再來說明寫比較多的，再來比較早的。"""
     newest = -date.fromisoformat(o["starts_at"]).toordinal() if o.get("starts_at") and not o.get("ends_at") else 0
-    return (0 if o.get("status") == "approved" else 1, newest, -len(o.get("detail") or ""), o.get("id") or 0)
+    # 有寫結束日的比沒寫的好；開始日差很多時留早的（活動中途才報的那篇，開始日寫的是報導那天）
+    return (0 if o.get("status") == "approved" else 1, 0 if o.get("ends_at") else 1, newest, -len(o.get("detail") or ""), o.get("id") or 0)
 
 
 def groups(rows: list[dict]) -> list[list[dict]]:

@@ -84,6 +84,7 @@ btn.addEventListener('click',function(){
   .catch(function(e){var t=String(e&&e.message||'');msg.textContent='沒送出去：'+(/[\u4e00-\u9fff]/.test(t)?t:'網路好像斷了，等一下再試');msg.className='err'})
   .then(function(){btn.disabled=false});
 });})();</script>
+<section class="upd"><div class="d">2026-12-28</div><h2>網路慢的時候也看得到真的優惠</h2><ul><li>網路慢或暫時連不上時，會先顯示稍早的優惠清單，不會再跑出示範用的假資料</li><li>折扣碼、總瀏覽人次更快出現</li><li>合併更多重複的優惠；活動說明裡的民國年統一改成西元</li></ul></section>
 <section class="upd"><div class="d">2026-12-28</div><h2>看得到總瀏覽人次、網站開得更快</h2><ul><li>最上面跟頁尾多了總瀏覽人次，同一個瀏覽器一天算一次</li><li>網頁檔案變小，手機開起來快一點</li></ul></section>
 <section class="upd"><div class="d">2026-12-28</div><h2>太舊的優惠自動下架</h2><ul><li>沒寫結束日的優惠，超過 30 天沒有新消息就自動下架；每週換一檔的 7 天就下架</li><li>固定日子的（像每週三會員日）和最近有人說「還能用」的會留著</li></ul></section>
 <section class="upd"><div class="d">2026-12-28</div><h2>重複的優惠合併成一張</h2><ul><li>同一個活動被好幾篇新聞寫過，標題寫法不一樣也會合併，不會再看到好幾張很像的卡片</li><li>每週都有的活動（像 LINE 禮物咖啡買1送1）只留最新的那張</li></ul></section>

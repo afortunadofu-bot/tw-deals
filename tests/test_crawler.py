@@ -711,6 +711,40 @@ class DedupeTest(unittest.TestCase):
         new = self.o("LINE禮物大杯熱咖啡買1送1", brand="7-11", s="2026-12-26", e=None, detail=cups, source_url="https://b/6", id=2)
         self.assertEqual([[o["id"] for o in g] for g in groups([old, new])], [[2, 1]])
 
+    def test_same_story_end_dates(self):
+        from crawler.dedupe import groups, same_offer
+        d = "門市出示會員頁面；中杯美式第2杯28元、中杯拿鐵第2杯38元，咖啡飲品適用"
+        a = self.o("上午11點前咖啡第2杯5折", brand="路易莎", s="2026-11-29", e=None, detail=d, source_url="https://a/1", id=1)
+        b = self.o("早上11點前咖啡第2杯5折", brand="路易莎", s="2026-12-01", e="2026-12-31", detail=d, source_url="https://b/2", id=2)
+        self.assertEqual([[o["id"] for o in g] for g in groups([a, b])], [[2, 1]])             # 留有寫結束日的
+        self.assertFalse(same_offer(a, {**b, "starts_at": "2026-12-01", "ends_at": "2026-12-01"}))   # 只有一天的加碼不算
+        self.assertFalse(same_offer(a, {**b, "starts_at": "2026-12-20"}))                      # 沒寫結束日的，開始日差太多不算
+        c = {**b, "id": 3, "starts_at": "2026-12-20", "source_url": "https://c/3"}
+        self.assertEqual([[o["id"] for o in g] for g in groups([c, b])], [[2, 3]])             # 結束日一樣、中途才報的：留早的
+        lst = "白蝦30/40每公斤399元、冷藏豬梅花火鍋片、台灣桂丁土雞切塊、美國洋蔥39元、柳丁1.2公斤65元、台灣木耳、蘿美心、韓國麝香葡萄"
+        x = self.o("美國洋蔥39元", brand="大全聯", detail=lst, source_url="https://a/4")
+        y = self.o("台灣柳丁特價65元", brand="大全聯", detail=lst, source_url="https://b/5")
+        self.assertTrue(same_offer(x, y))
+        self.assertFalse(same_offer(x, {**y, "source_url": "https://a/4"}))                    # 同一頁列的是不同商品
+
+    def test_store_fills_end_date(self):
+        from crawler.store import D1Store
+        db = SqliteD1()
+        d = "門市出示會員頁面；中杯美式第2杯28元、中杯拿鐵第2杯38元，咖啡飲品適用"
+        with tempfile.TemporaryDirectory() as tmp:
+            st = D1Store(db, Path(tmp))
+            a = saved_offer(brand="路易莎", title="上午11點前咖啡第2杯5折", detail=d, starts_at="2026-11-29", ends_at=None)
+            b = saved_offer(brand="路易莎", title="早上11點前咖啡第2杯5折", detail=d, starts_at="2026-12-01", ends_at="2099-12-31")
+            b["source_url"] = "https://b/6"
+            self.assertEqual([st.save_offers([a]), st.save_offers([b])], [1, 0])
+        self.assertEqual(db.rows("select ends_at from offers"), [{"ends_at": "2099-12-31"}])
+
+    def test_west_year(self):
+        from crawler.publish import west_year
+        self.assertEqual(west_year("116/1/1 至 116.01.03 全民699元"), "2027/1/1 至 2027/1/3 全民699元")
+        for same in ("2026/12/31", "電話 115/12", "115元", "1115/12/31", None, ""):
+            self.assertEqual(west_year(same), same)
+
     def test_expire_stale(self):
         from datetime import date
         from crawler.stale import expire_stale
@@ -999,6 +1033,17 @@ class OfficialTest(unittest.TestCase):
             self.assertEqual(fix_offers(db, p), 0)
         self.assertEqual([(r["title"], r["category"], r["status"]) for r in db.rows("select * from offers order by id")],
                          [("VACANZA 滿 3000 折 300", "百貨專櫃", "approved"), ("GU", "百貨專櫃", "approved")])
+
+    def test_fix_offers_detail(self):
+        from crawler.publish import fix_offers
+        db = SqliteD1()
+        db.query("insert into offers(id, brand_name, category, title, detail, status) values (1, '京站', '百貨專櫃', 'ZARA 6 折起', '童裝 6 折。文章未指明哪一店。', 'approved')")
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "f.json"
+            p.write_text(json.dumps({"fixes": [{"id": 1, "title": "ZARA 6 折起", "detail": {"文章未指明哪一店。": "先問一下。"}},
+                                               {"id": 1, "title": "別的標題", "detail": {"童裝": "錯"}}]}), "utf-8")
+            self.assertEqual([fix_offers(db, p), fix_offers(db, p)], [1, 0])
+        self.assertEqual(db.rows("select detail from offers"), [{"detail": "童裝 6 折。先問一下。"}])
 
     def test_cap_keeps_news_budget(self):
         news, off = SimpleNamespace(name="n", max_per_run=None), SimpleNamespace(name="o", max_per_run=2)

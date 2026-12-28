@@ -96,11 +96,13 @@ class D1Store(LocalStore):
         for o in offers:
             # 同一檔活動被別篇新聞寫過（標題差一兩個字）就不再寫一筆，見 crawler/dedupe.py
             near = self.db.rows("select id, brand_name, title, detail, starts_at, ends_at, source_url from offers "
-                                "where ends_at is ? and status in ('approved', 'pending')", [o.get("ends_at")])
+                                "where (ends_at is ? or ends_at is null or ? is null) and status in ('approved', 'pending')", [o.get("ends_at")] * 2)
             same = next((r for r in near if same_offer(o, r)), None)
             if same:
                 # 沒寫結束日、過一陣子又有新聞寫到：還在辦，換成新的那篇（不算新增，通知不會重複說）
-                if not o.get("ends_at") and (o.get("starts_at") or "") > (same["starts_at"] or ""):
+                if o.get("ends_at") and not same["ends_at"]:      # 新的這篇有寫結束日：補上去，到期會自己下架
+                    self.db.query("update offers set ends_at = ? where id = ? and submitted_by is null", [o["ends_at"], same["id"]])
+                elif not o.get("ends_at") and not same["ends_at"] and (o.get("starts_at") or "") > (same["starts_at"] or ""):
                     self.db.query("update offers set starts_at = ?, detail = ?, source_url = ? where id = ? "
                                   "and submitted_by is null and coalesce(source_tier, 0) <> 1",
                                   [o["starts_at"], o.get("detail") or same["detail"], o.get("source_url") or same["source_url"], same["id"]])

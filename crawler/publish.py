@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import html
 import json
+import re
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -42,6 +43,12 @@ def _arr(s) -> list:
     return v if isinstance(v, list) else []
 
 
+def west_year(s: str | None) -> str | None:
+    """官方頁常寫民國年（115/12/31），跟其他優惠的寫法不一樣：換成西元（2026/12/31）。只認 114～119，後面要是合理的月/日。"""
+    return s and re.sub(r"(?<![\d/.])(11[4-9])([/.])(0?[1-9]|1[0-2])\2(0?[1-9]|[12]\d|3[01])(?![\d/])",
+                        lambda m: f"{int(m[1]) + 1911}/{int(m[3])}/{int(m[4])}", s)
+
+
 def export(db, now: datetime | None = None) -> tuple[dict, str, int]:
     """回傳（offers.json 內容, 內容雜湊, 這次改成過期的筆數）。雜湊不含匯出時間，內容沒變就一樣。"""
     now = now or datetime.now(TW)
@@ -54,6 +61,7 @@ def export(db, now: datetime | None = None) -> tuple[dict, str, int]:
         o["brand_name"] = canon_brand(o["brand_name"])   # OKmart、OK超商 顯示成同一家
         o["regions"] = _arr(r.get("regions")) or ["全台"]
         o["meal_slots"] = _arr(r.get("meal_slots"))
+        o["title"], o["detail"] = west_year(o["title"]), west_year(o["detail"])
         offers.append(o)
     digest = hashlib.sha256(json.dumps(offers, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
     # since：這份清單是什麼時候從資料庫拿的（UTC，到毫秒，跟 reviewed_at 同格式）。網頁會拿它去問 /api/changes
@@ -152,7 +160,13 @@ def fix_offers(db, path: Path | None = None) -> int:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     n = 0
     for x in json.loads(path.read_text("utf-8")).get("fixes", []):
-        new = {k: v for k, v in x["set"].items() if k in ("title", "category", "status")}
+        for old, text in x.get("detail", {}).items():      # 說明裡的一段換掉；那段不在了就不動
+            n += db.changes("update offers set detail = replace(detail, ?, ?), reviewed_at = ? "
+                            "where id = ? and title = ? and status = 'approved' and instr(detail, ?) > 0",
+                            [old, text, now, x["id"], x["title"], old])
+        new = {k: v for k, v in x.get("set", {}).items() if k in ("title", "category", "status")}
+        if not new:
+            continue
         same = " and ".join(f"{k} = ?" for k in new)
         n += db.changes(f"update offers set {', '.join(f'{k} = ?' for k in new)}, reviewed_at = ? "
                         f"where id = ? and title = ? and status = 'approved' and not ({same})",

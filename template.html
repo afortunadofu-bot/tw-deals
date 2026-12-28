@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem('twdeals.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>if(location.protocol!=='file:'){window.__early=fetch('offers.json',{cache:'no-cache'});window.__early.catch(function(){})}</script>
 <title>好康地圖－全台優惠整理｜超商、手搖飲、速食、餐廳今天的優惠</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M16%201.5C9%201.5%203.5%207%203.5%2013.8%203.5%2022.6%2016%2030.5%2016%2030.5s12.5-7.9%2012.5-16.7C28.5%207%2023%201.5%2016%201.5z%22%20fill%3D%22%23ff5a36%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210.2%22%20r%3D%222.4%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2217.6%22%20r%3D%222.4%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M20.6%208.6%2011.4%2019.2%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
 <meta name="theme-color" content="#ff5a36">
@@ -2315,7 +2316,9 @@ function watchMore(){
   MORE_OBS.disconnect(); MORE_OBS.observe(row);
 }
 let SHOWN = [];
+let WAITING = false;   // 還沒讀到最新優惠：畫面先留著預先放好的真優惠（部署時塞進 #list 的），不要畫
 function render(){
+  if (WAITING) return;
   const today = todayTW();
   const rows = [];
   for (const o of OFFERS){
@@ -3160,6 +3163,11 @@ function useSeedStores(){
 async function loadOffers(){
   const mb = $('#modeBanner');
   const useSeed = why => {
+    if (WAITING) {   // 上線的網站讀不到最新的：留著預先放好的那份，絕對不要換成示範的假優惠
+      mb.className = 'banner alert';
+      mb.textContent = (why || '讀不到最新優惠').replace('先給你看示範資料', '先給你看稍早的清單，等一下再重新整理');
+      return;
+    }
     OFFERS = SEED.offers;
     useSeedStores();
     mb.className = why ? 'banner alert' : 'banner';
@@ -3172,7 +3180,12 @@ async function loadOffers(){
   let res;
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 10000);
-  try { res = await fetch('offers.json', {cache: 'no-cache', signal: ctl.signal}); }
+  // 網頁最上面就先開始抓了（window.__early），不用等整支程式讀完
+  const early = window.__early; window.__early = null;
+  try {
+    res = await (early ? Promise.race([early, new Promise((_, no) => ctl.signal.addEventListener('abort', () => no(ctl.signal.reason || {message: 'aborted'})))])
+      : fetch('offers.json', {cache: 'no-cache', signal: ctl.signal}));
+  }
   catch (e) { clearTimeout(t); return useSeed(`讀不到優惠（${zhErr(e)}），先給你看示範資料。`); }
   clearTimeout(t);
   if (res.status === 404) return useSeed('');   // 本機開發、還沒發布過：示範模式
@@ -3181,7 +3194,7 @@ async function loadOffers(){
     const d = await res.json();
     if (!d || !Array.isArray(d.offers)) throw {message: 'bad offers.json'};
     OFFERS = d.offers.filter(o => o.id < ID_MAX).map(fromRow);   // 濾掉蜜罐；匯出之後才過期的，前端照樣會濾掉（phase）
-    LIVE = true;
+    LIVE = true; WAITING = false;
     if (d.since) await applyChanges(d.since);
     mb.className = 'banner'; mb.textContent = '';
     $('#foot').textContent = '優惠每小時更新' + (d.builtAt ? `（最後更新 ${md(d.builtAt.slice(0, 10))} ${d.builtAt.slice(11, 16)}）。` : '。');
@@ -4507,15 +4520,18 @@ function eggSet(on){
   if (!on) { const p = document.querySelector('.egg-pop'); if (p) p.remove(); for (const d of document.querySelectorAll('.egg-deco')) d.remove(); }
 }
 
-OFFERS = SEED.offers; useSeedStores();   // 先用示範資料把畫面畫出來，線上資料到了再換掉
+// 上線的網站：清單裡已經放好真優惠，等最新的讀到再畫。本機開發、直接開檔案：沒有預先放的，用示範資料
+WAITING = location.protocol !== 'file:' && !!$('#list').children.length;
+if (!WAITING) { OFFERS = SEED.offers; useSeedStores(); }
 render();
 const FIRST_LOAD = loadOffers().then(() => { render(); renderNewBar(); openDeepLink(); });
 if (window.__splashWait) window.__splashWait(FIRST_LOAD);
 FIRST_LOAD.then(() => setTimeout(eggOnOpen, 800));
 setInterval(() => eggWatchTick(30), 30000);
 $('header .logo').addEventListener('click', eggLogoTap);
-window.__ready = FIRST_LOAD.then(initAuth)
-  .then(() => { renderSoonBar(); renderInstallBar(); }).then(initLive);
+// 熱度、折扣碼不用等登入狀態回來，一起載
+FIRST_LOAD.then(initLive);
+window.__ready = FIRST_LOAD.then(initAuth).then(() => { renderSoonBar(); renderInstallBar(); });
 </script>
 </body>
 </html>
