@@ -163,6 +163,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 - 2026-12-24：護城河 B3 好康通知（Web Push）。網頁「我的 → 好康通知」開關（initPush/setPush），worker push-sub／push-unsub（只收瀏覽器廠商的推播位址，不記帳號、不記 IP），D1 push_subs。crawler/push.py＋.github/workflows/push.yml 每天台灣 11 點發一則：24 小時內新上架 → 今天最後一天 → 都沒有就不發；meta push_day 擋重複；21 點後不發；404/410 從名單拿掉。金鑰：tools/setup_push.py（私鑰進 GitHub Secrets、公鑰進 wrangler.toml VAPID_PUBLIC_KEY）；公鑰空白時網站不顯示開關、排程直接跳過。開通時再寫 site_updates.json。jstest t43、worker 好康通知、PushTest
 - 2026-12-24：好康通知開通：VAPID 金鑰設好（公鑰在 wrangler.toml、私鑰在 GitHub Secrets），「我的」出現開關
 - 2026-12-24：push.py 沒有名單時印出「今天有幾個瀏覽器登記過」（vote_log 的 p: 紀錄），分辨手機沒送到還是登記後被刪
+- 2026-12-28：重複優惠合併放寬（crawler/dedupe.py _same_story）：不同網址、標題有同一個優惠、說明重疊 55% 以上就算同一件；沒寫結束日的留最新的，新一篇來時更新原本那筆、不算新增。線上 305 筆試跑合併 35 筆，部署紀錄會列出每一筆
 - 2026-12-28：push-e2e.yml：手動按一次就用真的 Chrome 把「打開通知→收到→關掉」走一遍（tools/push_e2e.mjs）；push.py --test 發測試通知不佔今天那一則
 - 2026-12-28：好康通知：改由 deploy.yml 部署完順便發（GitHub 定時排程晚 6 小時）；開通知每一步記次數（btn:push_*，管理員也算，push.py 沒名單時會印出來）；initPush 登記失敗不再顯示開著、每天重新登記一次
 - 2026-12-28：data/offer_fixes.json：對照原文後要修的優惠，部署時由 publish.py fix_offers 套用（編號＋原標題都對上才改）

@@ -692,6 +692,37 @@ class DedupeTest(unittest.TestCase):
         self.assertFalse(same_offer(self.o("門市濃萃美式、精品咖啡買2送2", brand="7-11"),
                                     self.o("門市現煮咖啡飲品買2送2", brand="7-11")))  # 不確定的留給人判斷
 
+    def test_same_story_different_wording(self):
+        from crawler.dedupe import groups, same_offer
+        tea = "門市；周五熱白烏龍茶／熱鮮露紅茶、周六熱五窨茉莉綠茶、周日熱金焙蕎麥茶29元"
+        a = self.o("熱茶飲單杯29元", brand="全家", detail=tea, source_url="https://a/1")
+        b = self.o("熱白烏龍茶等熱茶29元", brand="全家", detail=tea, source_url="https://b/2")
+        self.assertTrue(same_offer(a, b))
+        self.assertFalse(same_offer(a, {**b, "source_url": "https://a/1"}))          # 同一頁列的是不同商品
+        self.assertFalse(same_offer(a, {**b, "title": "熱白烏龍茶等熱茶25元"}))        # 價錢不同
+        self.assertFalse(same_offer(a, {**b, "ends_at": "2026-11-18"}))              # 檔期不同
+        self.assertFalse(same_offer(a, {**b, "detail": "指定麵包、三明治、飯糰與熱狗任選一件"}))   # 講的不是同一件事
+        free = "1/1 凌晨 0 時至 6 時，從南京三民站、台北小巨蛋站進站，當趟車資免費"
+        self.assertTrue(same_offer(self.o("跨年夜南京三民、小巨蛋站進站免費", brand="台北捷運", detail=free, source_url="https://a/3"),
+                                   self.o("跨年南京三民、小巨蛋站進站免費搭", brand="台北捷運", detail=free, source_url="https://b/4")))
+        # LINE禮物每週一篇、沒寫結束日：同一檔，留最新的
+        cups = "7-11電子票券：特大杯熱厚乳拿鐵、大杯熱琥珀小葉奶茶、大杯熱精品美式買1送1"
+        old = self.o("LINE禮物咖啡茶飲買一送一", brand="7-11", s="2026-11-11", e=None, detail=cups + "，注意兌換期限", source_url="https://a/5", id=1)
+        new = self.o("LINE禮物大杯熱咖啡買1送1", brand="7-11", s="2026-12-26", e=None, detail=cups, source_url="https://b/6", id=2)
+        self.assertEqual([[o["id"] for o in g] for g in groups([old, new])], [[2, 1]])
+
+    def test_store_refreshes_undated_offer(self):
+        from crawler.store import D1Store
+        db = SqliteD1()
+        cups = "電子票券：特大杯熱厚乳拿鐵、大杯熱琥珀小葉奶茶、大杯熱精品美式買1送1"
+        with tempfile.TemporaryDirectory() as tmp:
+            st = D1Store(db, Path(tmp))
+            a = saved_offer(brand="7-11", title="LINE禮物咖啡茶飲買一送一", detail=cups, starts_at="2026-11-11", ends_at=None)
+            b = saved_offer(brand="7-11", title="LINE禮物大杯熱咖啡買1送1", detail=cups, starts_at="2026-12-26", ends_at=None)
+            b["source_url"] = "https://b/6"
+            self.assertEqual([st.save_offers([a]), st.save_offers([b])], [1, 0])         # 不算新增
+        self.assertEqual(db.rows("select starts_at, source_url from offers"), [{"starts_at": "2026-12-26", "source_url": "https://b/6"}])
+
     def test_dedupe_db_keeps_approved_and_longest(self):
         from crawler.dedupe import dedupe_db
         db = SqliteD1()

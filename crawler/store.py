@@ -95,9 +95,15 @@ class D1Store(LocalStore):
         now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.") + f"{datetime.now(timezone.utc).microsecond // 1000:03d}Z"
         for o in offers:
             # 同一檔活動被別篇新聞寫過（標題差一兩個字）就不再寫一筆，見 crawler/dedupe.py
-            near = self.db.rows("select id, brand_name, title, starts_at, ends_at from offers "
+            near = self.db.rows("select id, brand_name, title, detail, starts_at, ends_at, source_url from offers "
                                 "where ends_at is ? and status in ('approved', 'pending')", [o.get("ends_at")])
-            if any(same_offer(o, r) for r in near):
+            same = next((r for r in near if same_offer(o, r)), None)
+            if same:
+                # 沒寫結束日、過一陣子又有新聞寫到：還在辦，換成新的那篇（不算新增，通知不會重複說）
+                if not o.get("ends_at") and (o.get("starts_at") or "") > (same["starts_at"] or ""):
+                    self.db.query("update offers set starts_at = ?, detail = ?, source_url = ? where id = ? "
+                                  "and submitted_by is null and coalesce(source_tier, 0) <> 1",
+                                  [o["starts_at"], o.get("detail") or same["detail"], o.get("source_url") or same["source_url"], same["id"]])
                 continue
             vals = [json.dumps(o.get(c) or (["全台"] if c == "regions" else []), ensure_ascii=False)
                     if c in ("regions", "meal_slots") else o.get(c) for c in self.COLUMNS]
