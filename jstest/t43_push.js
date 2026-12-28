@@ -8,8 +8,8 @@ const setKey = k => html => html.replace(/const VAPID_PUBLIC_KEY = "[^"]*";/, `c
 
 /* 假的瀏覽器推播：permission＝使用者按允許或封鎖 */
 function fakePush(win, permission) {
-  const st = { sub: null, opts: null };
-  const reg = { pushManager: {
+  const st = { sub: null, opts: null, shown: [] };
+  const reg = { showNotification: async t => { st.shown.push(t); }, pushManager: {
     getSubscription: async () => st.sub,
     subscribe: async o => { st.opts = o; return (st.sub = { endpoint: EP, toJSON: () => ({ endpoint: EP, keys: { p256dh: 'p', auth: 'a' } }), unsubscribe: async () => { st.sub = null; return true; } }); },
   } };
@@ -22,11 +22,12 @@ function fakePush(win, permission) {
 module.exports = async function () {
   console.log('t43 好康通知');
   const offers = [row(1, '拿鐵第二杯半價')];
-  const start = async ({ key = KEY, permission = 'granted', fail = {} } = {}) => {
+  const start = async ({ key = KEY, permission = 'granted', fail = {}, ua = '' } = {}) => {
     const api = fakeApi({ offers, fail }), sent = [];
     const fetchImpl = async (u, o = {}) => { if (/push-(un)?sub$/.test(u)) { sent.push([u, JSON.parse(o.body)]); if (!Object.keys(fail).length) return { ok: true, status: 200, json: async () => ({ ok: true }) }; } return api.fetch(u, o); };
     const A = await boot({ fetchImpl, patchHtml: setKey(key) });
-    const st = fakePush(A.win, permission);
+    const st = ua ? null : fakePush(A.win, permission);
+    if (ua) Object.defineProperty(A.win.navigator, 'userAgent', { configurable: true, value: ua });
     const $ = s => A.doc.querySelector(s);
     click(A.win, $('#tabbar [data-go="me"]'));
     const on = () => $('[data-push-set="on"]').getAttribute('aria-pressed') === 'true';
@@ -43,19 +44,25 @@ module.exports = async function () {
   await A.tap('on');
   check('打開：登記到後端、開關變開', A.on() && A.sent.length === 1 && A.sent[0][0] === '/api/push-sub' && A.sent[0][1].endpoint === EP);
   check('用設定好的公鑰、保證會顯示通知', A.st.opts.userVisibleOnly === true && A.st.opts.applicationServerKey.length === 65 && A.st.opts.applicationServerKey[0] === 4);
+  check('成功：馬上跳一則確認通知，開關下面寫打開了', A.st.shown.join() === '好康通知打開了' && /通知打開了/.test(A.$('#pushMsg').textContent));
   await A.tap('off');
   check('關掉：瀏覽器退訂、後端刪掉', !A.on() && !A.st.sub && A.sent[1][0] === '/api/push-unsub' && A.sent[1][1].endpoint === EP);
   A.win.close();
 
   const D = await start({ permission: 'denied' });
   await D.tap('on');
-  check('不允許通知：還是關著，說去哪裡開', !D.on() && !D.sent.length && /沒有允許通知/.test(D.$('#toast').textContent));
+  check('不允許通知：還是關著，說去哪裡開', !D.on() && !D.sent.length && /沒有允許通知/.test(D.$('#toast').textContent) && /沒有允許通知/.test(D.$('#pushMsg').textContent) && !D.st.shown.length);
   D.win.close();
 
   const F = await start({ fail: { 'push-sub': [500, '伺服器暫時有問題'] } });
   await F.tap('on');
   check('後端沒登記到：退掉訂閱、不假裝開著', !F.on() && !F.st.sub && /沒設定成功/.test(F.$('#toast').textContent));
   F.win.close();
+
+  const W = await start({ ua: 'Mozilla/5.0 (Linux; Android 15; Pixel 8; wv) Chrome/140 Mobile Safari/537.36 Line/15.0' });
+  await W.tap('on');
+  check('在 LINE 裡面開：說明要用瀏覽器開，留在開關下面', !W.on() && !W.sent.length && /用瀏覽器開啟/.test(W.$('#pushMsg').textContent));
+  W.win.close();
 
   // service worker：收到通知、點開
   const on = {}, shown = [], opened = [];

@@ -163,6 +163,7 @@ python -m crawler.crawl --dry-run                # 試跑：只列出會送去�
 - 2026-12-24：護城河 B3 好康通知（Web Push）。網頁「我的 → 好康通知」開關（initPush/setPush），worker push-sub／push-unsub（只收瀏覽器廠商的推播位址，不記帳號、不記 IP），D1 push_subs。crawler/push.py＋.github/workflows/push.yml 每天台灣 11 點發一則：24 小時內新上架 → 今天最後一天 → 都沒有就不發；meta push_day 擋重複；21 點後不發；404/410 從名單拿掉。金鑰：tools/setup_push.py（私鑰進 GitHub Secrets、公鑰進 wrangler.toml VAPID_PUBLIC_KEY）；公鑰空白時網站不顯示開關、排程直接跳過。開通時再寫 site_updates.json。jstest t43、worker 好康通知、PushTest
 - 2026-12-24：好康通知開通：VAPID 金鑰設好（公鑰在 wrangler.toml、私鑰在 GitHub Secrets），「我的」出現開關
 - 2026-12-24：push.py 沒有名單時印出「今天有幾個瀏覽器登記過」（vote_log 的 p: 紀錄），分辨手機沒送到還是登記後被刪
+- 2026-12-28：好康通知的開關把結果留在下面（#pushMsg，不只跳小提示），LINE／FB／IG／Threads 內建瀏覽器會說要用瀏覽器開；打開成功時用 showNotification 跳一則確認。她的 Android 一直沒登記到（vote_log 0 次），真 Chrome 對線上實測登記正常
 - 2026-12-24：發現 12/5 起 ANTHROPIC_API_KEY 失效（401），每篇都整理失敗、20 天沒有新優惠，但排程顯示成功。crawl.py 加 all_failed：3 篇以上全部失敗就回 1，GitHub 會亮紅燈寄信。金鑰要換 Secret 才會恢復
 
 - 2026-11-09：真實分店位置：從 OpenStreetMap 抓全台 80 個連鎖品牌、21,209 家店（7-11 5,954、全家 3,629、萊爾富 1,723、全聯 1,073…），沒寫縣市的用附近的店補；品牌別名統一（7-Eleven／OKmart…）；地圖一家店一個點、點下去列出能用的優惠；線上模式分店要用才載；預覽版用真實分店；import_stores 匯入資料庫

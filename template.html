@@ -2847,7 +2847,7 @@ function renderMe(){
     <div class="me-theme"><span>小彩蛋</span><div class="seg" role="group" aria-label="小彩蛋">
       ${[['on', '開'], ['off', '關']].map(([v, l]) => `<button type="button" data-egg-set="${v}" aria-pressed="${eggsOn() === (v === 'on')}">${l}</button>`).join('')}</div></div>
     ${VAPID_PUBLIC_KEY && LIVE ? `<div class="me-theme"><span>🔔 好康通知<br><small class="rv-meta">一天最多一則，沒有好康就不吵你</small></span><div class="seg" role="group" aria-label="好康通知">
-      ${[['on', '開'], ['off', '關']].map(([v, l]) => `<button type="button" data-push-set="${v}" aria-pressed="${PUSH_ON === (v === 'on')}">${l}</button>`).join('')}</div></div>` : ''}
+      ${[['on', '開'], ['off', '關']].map(([v, l]) => `<button type="button" data-push-set="${v}" aria-pressed="${PUSH_ON === (v === 'on')}">${l}</button>`).join('')}</div></div>${PUSH_MSG ? `<p class="rv-meta" id="pushMsg" role="status">${esc(PUSH_MSG)}</p>` : ''}` : ''}
     <ul class="me-list">
     ${IS_ADMIN && !AS_USER ? li('review', '審核', RV.counts.pending ? `${RV.counts.pending} 筆等你看` : '') : ''}
     <li><a href="/guide" data-guide><span>🕒 常見優惠<br><small>超商即期品幾點打折、優惠代碼去哪找</small></span><span aria-hidden="true">›</span></a></li>
@@ -2865,7 +2865,9 @@ function renderMe(){
 }
 /* ---- 好康通知（Web Push，B3）：不用登入，記的是這個瀏覽器。iPhone 要先加到主畫面、從主畫面打開才能用 ---- */
 const PUSH_KEY = 'twdeals.pushEndpoint';
-let PUSH_ON = false, PUSH_BUSY = false;
+let PUSH_ON = false, PUSH_BUSY = false, PUSH_MSG = '';   // PUSH_MSG 留在開關下面：小提示幾秒就不見，沒成功的人看不到原因
+const pushSay = m => { PUSH_MSG = m; toast(m); };
+const inAppBrowser = () => /; wv\)|\bLine\/|FBAN|FBAV|Instagram|Barcelona/i.test(navigator.userAgent);   // LINE、FB、IG、Threads 裡面開的網頁，收不到通知
 const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const pushReg = async () => (await navigator.serviceWorker.getRegistration()) || navigator.serviceWorker.register('/sw.js');
 const refreshPushRow = () => { if (document.documentElement.classList.contains('sheet-me')) renderMe(); };
@@ -2883,27 +2885,30 @@ async function setPush(on){
   if (PUSH_BUSY || on === PUSH_ON) return;
   if (!pushOk()) {
     if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !isStandalone()) { closeSheets(); openInstall(); return toast('iPhone 要先加到主畫面，再從主畫面打開來開通知'); }
-    return toast('這個瀏覽器不支援通知，換 Chrome、Edge 或 Safari 試試');
+    pushSay(inAppBrowser() ? '你現在是在 App 裡面看網頁，這裡開不了通知。點右上角選單，選「用瀏覽器開啟」再試一次' : '這個瀏覽器不支援通知，換 Chrome、Edge 或 Safari 試試');
+    return refreshPushRow();
   }
   PUSH_BUSY = true;
   try {
     if (on) {
-      if (await Notification.requestPermission() !== 'granted') return toast('瀏覽器沒有允許通知。想開的話，到瀏覽器設定把這個網站的通知打開');
+      if (await Notification.requestPermission() !== 'granted') return pushSay('還沒打開：瀏覽器沒有允許通知。點網址列左邊的圖示 → 權限 → 通知，改成允許，再按一次「開」');
       const reg = await pushReg(); await navigator.serviceWorker.ready;
       const raw = atob(VAPID_PUBLIC_KEY.replace(/-/g, '+').replace(/_/g, '/'));
       const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0))});
       try { await api('push-sub', sub.toJSON()); } catch (error) { await sub.unsubscribe().catch(() => {}); throw error; }   // 沒登記到就退掉，不要畫面寫開著卻收不到
       PUSH_ON = true;
       try { localStorage.setItem(PUSH_KEY, sub.endpoint); } catch {}
-      toast('通知打開了，有新好康會告訴你');
+      pushSay('通知打開了，有新好康會告訴你');
+      // 馬上跳一則，讓人確認這支手機真的看得到（手機系統把瀏覽器的通知關掉時，網頁不會知道）
+      reg.showNotification('好康通知打開了', {body: '看得到這則就設定好了，之後一天最多一則', icon: '/icon-192.png', tag: 'daily', lang: 'zh-Hant-TW', data: {url: '/'}}).catch(() => {});
     } else {
       const reg = await pushReg(), sub = await reg.pushManager.getSubscription();
       if (sub) { await sub.unsubscribe(); await api('push-unsub', {endpoint: sub.endpoint}).catch(() => {}); }   // 伺服器沒刪到也沒關係，下次發送發現失效會自己拿掉
       PUSH_ON = false;
       try { localStorage.removeItem(PUSH_KEY); } catch {}
-      toast('通知關掉了');
+      pushSay('通知關掉了');
     }
-  } catch (error) { toast('沒設定成功：' + zhErr(error)); }
+  } catch (error) { pushSay('沒設定成功：' + zhErr(error)); }
   finally { PUSH_BUSY = false; refreshPushRow(); }
 }
 function meAction(k){
