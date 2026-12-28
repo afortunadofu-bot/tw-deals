@@ -143,6 +143,23 @@ def seed_offers(db, path: Path | None = None, today: str | None = None) -> int:
     return n
 
 
+def fix_offers(db, path: Path | None = None) -> int:
+    """data/offer_fixes.json：對照原文後要改的優惠（標題補品牌、換分類、不要的）。編號跟原本的標題都對上才改，
+    改過就對不上了，所以每次部署都跑也不會蓋掉後來在審核頁改的。不要的改成 rejected，審核頁按得回來。"""
+    path = path or (ROOT / "data" / "offer_fixes.json")
+    if not path.exists():
+        return 0
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    n = 0
+    for x in json.loads(path.read_text("utf-8")).get("fixes", []):
+        new = {k: v for k, v in x["set"].items() if k in ("title", "category", "status")}
+        same = " and ".join(f"{k} = ?" for k in new)
+        n += db.changes(f"update offers set {', '.join(f'{k} = ?' for k in new)}, reviewed_at = ? "
+                        f"where id = ? and title = ? and status = 'approved' and not ({same})",
+                        [*new.values(), now, x["id"], x["title"], *new.values()])
+    return n
+
+
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -160,6 +177,9 @@ def main(argv=None) -> int:
     so = seed_offers(db)
     if so:
         print(f"放上管理員查證過的優惠 {so} 個（data/seed_offers.json）")
+    fx = fix_offers(db)
+    if fx:
+        print(f"照原文修正了 {fx} 個優惠（data/offer_fixes.json）")
     if args.mark:
         mark_published(db, args.mark)
         print("記下了這次部署的內容")

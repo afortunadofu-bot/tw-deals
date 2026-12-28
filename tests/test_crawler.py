@@ -295,7 +295,7 @@ class CrawlRunTest(unittest.TestCase):
         self.assertEqual(len(client.calls), 2)
         self.assertEqual(sorted(o["title"] for o in rep["offers"]), ["拿鐵第二杯25元", "美式買2送2", "茉香凍奶綠買1送1"])
         self.assertEqual(len(rep["rejected"]), 1)
-        self.assertEqual([e for e in rep["errors"] if "woodpecker" not in e], [])      # 假網站沒有啄木鳥的清單
+        self.assertEqual([e for e in rep["errors"] if "找不到活動清單" not in e], [])      # 假網站沒有這幾家的首頁
         saved = json.loads(next((self.root / "crawl_out").glob("*.json")).read_text("utf-8"))
         self.assertEqual(len(saved), 3)
         cocoa = next(o for o in saved if o["brand_name"] == "CoCo都可")
@@ -899,25 +899,13 @@ class OfficialTest(unittest.TestCase):
     def fetcher(self, pages):
         return SimpleNamespace(get=lambda url: pages[url])
 
-    def test_feds_list_skips_ended_far_and_same_title(self):
-        from crawler.official import Feds, today_tw
-        d = lambda n: (today_tw() + timedelta(days=n)).isoformat()
-        card = lambda i, t, a, b: (f'<a href="/tw/Event/Detail/{i}?Source=Web"><h3 class="act-title">{t}</h3>'
-                                   f'<time datetime="{a}"></time><time datetime="{b}"></time><p class="desc">說明</p></a>')
-        html = card(1, "【板橋】滿3000送300", d(-1), d(5)) + card(2, "【板橋】滿3000送300", d(-1), d(5)) + \
-            card(3, "【信義】全面8折", d(-9), d(-1)) + card(4, "【信義】年菜早鳥優惠", d(20), d(30)) + card(5, "【嘉義】抽獎得獎名單", d(-1), d(5))
-        s = Feds()
-        arts = s.list_articles(self.fetcher({s.list_url: html}))
-        self.assertEqual([a.url[-1] for a in arts], ["1", "5"])
-        self.assertEqual([s.wants(a.title) for a in arts], [True, False])
-
     def test_body_needs_a_deal_and_drops_menu(self):
-        from crawler.official import Poya, Qsquare
+        from crawler.official import EdaPark, Qsquare
         from crawler.sources import Article
-        p = Poya()
-        page = '<title>口腔商品</title><nav>選單 買一送一</nav><div class="textEditor">{}</div><div>相關活動 5折</div>'
+        p = EdaPark()
+        page = '<title>口腔商品</title><nav>選單 買一送一</nav><div class="news-content">{}</div><div>相關活動 5折</div>'
         f = self.fetcher({"u1": page.format("滿$299，贈送濕巾"), "u2": page.format("歡迎光臨")})
-        a, b = p.fetch_body(f, Article("poya", "u1", "口腔商品")), p.fetch_body(f, Article("poya", "u2", "新店開幕"))
+        a, b = p.fetch_body(f, Article("edapark", "u1", "口腔商品")), p.fetch_body(f, Article("edapark", "u2", "新店開幕"))
         self.assertIn("滿$299", a.body)
         self.assertNotIn("5折", a.body)
         self.assertEqual(b.body, "")                       # 沒寫優惠：不送 AI
@@ -937,6 +925,27 @@ class OfficialTest(unittest.TestCase):
         self.assertNotIn("科研", body)
         self.assertIsNotNone(crawl_mod.parse_iso(arts[0].published).tzinfo)     # 跟 cutoff 比日期要有時區
 
+    def test_counter_deal_is_not_a_sale_event(self):
+        from crawler.official import Hanshin
+        h = Hanshin()
+        self.assertEqual(h.tidy({"category": "特賣會", "title": "GU 190 元起"}, "年終折扣")["category"], "百貨專櫃")
+        self.assertEqual(h.tidy({"category": "特賣會", "title": "5 折起"}, "犒賞首選聯合特賣會")["category"], "特賣會")
+
+    def test_fix_offers_only_once(self):
+        from crawler.publish import fix_offers
+        db = SqliteD1()
+        db.query("insert into offers(id, brand_name, category, title, status) values (1, '京站', '百貨專櫃', '滿 3000 折 300', 'approved')")
+        db.query("insert into offers(id, brand_name, category, title, status) values (2, '漢神', '特賣會', 'GU', 'approved')")
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "f.json"
+            p.write_text(json.dumps({"fixes": [{"id": 1, "title": "滿 3000 折 300", "set": {"title": "VACANZA 滿 3000 折 300"}},
+                                               {"id": 2, "title": "GU", "set": {"category": "百貨專櫃"}},
+                                               {"id": 2, "title": "別的標題", "set": {"status": "rejected"}}]}), "utf-8")
+            self.assertEqual(fix_offers(db, p), 2)
+            self.assertEqual(fix_offers(db, p), 0)
+        self.assertEqual([(r["title"], r["category"], r["status"]) for r in db.rows("select * from offers order by id")],
+                         [("VACANZA 滿 3000 折 300", "百貨專櫃", "approved"), ("GU", "百貨專櫃", "approved")])
+
     def test_cap_keeps_news_budget(self):
         news, off = SimpleNamespace(name="n", max_per_run=None), SimpleNamespace(name="o", max_per_run=2)
         got = crawl_mod.cap([(off, i) for i in range(5)] + [(news, i) for i in range(5)], 3)
@@ -952,16 +961,16 @@ class OfficialTest(unittest.TestCase):
         self.assertNotEqual(guess_kind("吉野家", "親子丼 99 元"), "親子")
 
     def test_expire_missing(self):
-        from crawler.official import Poya
+        from crawler.official import EdaPark
         from crawler.store import D1Store
         db = SqliteD1()
         add = lambda i, url, end, by=None: db.query("insert into offers(id, brand_name, category, title, status, source_tier, source_url, ends_at, submitted_by) "
                                                     "values (?, '寶雅', '美妝藥妝', 't', 'approved', 1, ?, ?, ?)", [i, url, end, by])
-        base = "https://www.poya.com.tw/events-detail/"
+        base = "https://www.edathemepark.com.tw/News/"
         add(1, base + "1", None); add(2, base + "2", None); add(3, base + "3", "2099-01-01")
-        add(4, "https://www.poya.com.tw/news-detail/9", None); add(5, base + "5", None, "user")
+        add(4, "https://www.edathemepark.com.tw/EDM/", None); add(5, base + "5", None, "user")
         with tempfile.TemporaryDirectory() as t:
-            self.assertEqual(D1Store(db, Path(t)).expire_missing(Poya(), [base + "1"]), 1)
+            self.assertEqual(D1Store(db, Path(t)).expire_missing(EdaPark(), [base + "1"]), 1)
         self.assertEqual([r["id"] for r in db.rows("select id from offers where status = 'expired'")], [2])
 
 

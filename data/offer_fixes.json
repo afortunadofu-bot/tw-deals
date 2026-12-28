@@ -1,0 +1,187 @@
+{
+ "說明": "對照原文後的修正，crawler/publish.py 的 fix_offers 會套用；編號跟原標題都對上才改",
+ "fixes": [
+  {
+   "id": 753,
+   "title": "Thom Browne 全面 8 折 任選 2 件 6 折",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 754,
+   "title": "H&M 季末折扣 5 折起",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 756,
+   "title": "SWEAR 指定內衣一套特價 1440 元",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 757,
+   "title": "Lucy's 3 件以上 82 折",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 759,
+   "title": "Armani Exchange 全面 7 折 2 件 6 折",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 760,
+   "title": "NAUTICA 全面 6 折起 滿萬現抵 800",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 761,
+   "title": "GU 精選熱賣商品 190 元起",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 762,
+   "title": "JUN 棉T與POLO衫下殺 5 折",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 763,
+   "title": "GIORDANO SNOOPY 系列全面 66 折",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 764,
+   "title": "旅行者 任選 2 件 75 折起",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 765,
+   "title": "New Balance 新品 9 折起 會員 85 折",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 766,
+   "title": "東妮 精梳棉涼被 2 件 2980 元",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 767,
+   "title": "YVONNE COLLECTION 聖誕季特賣 3.8 折起",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 768,
+   "title": "象印 指定商品均一價 4990 元加贈保溫壺",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 755,
+   "title": "ZARA 男女童裝精選 6 折起",
+   "set": {
+    "category": "百貨專櫃"
+   }
+  },
+  {
+   "id": 781,
+   "title": "聖誕組合包 特價 580 元起",
+   "set": {
+    "title": "Change tone 聖誕組合包特價 580 元"
+   }
+  },
+  {
+   "id": 782,
+   "title": "一般商品 4 件 85 折 滿額三重送",
+   "set": {
+    "title": "MIESTILO 1 件 92 折、4 件 85 折"
+   }
+  },
+  {
+   "id": 783,
+   "title": "聖誕限量禮盒 任選 6 盒 3300 元",
+   "set": {
+    "title": "OLENS 聖誕限量禮盒 任選 6 盒 3300 元"
+   }
+  },
+  {
+   "id": 784,
+   "title": "水晶商品特價 998 元起",
+   "set": {
+    "title": "Spanconny 精選水晶商品特價 998 元"
+   }
+  },
+  {
+   "id": 785,
+   "title": "滿 3000 折 300",
+   "set": {
+    "title": "VACANZA 滿 3000 折 300、滿 2200 折 200"
+   }
+  },
+  {
+   "id": 799,
+   "title": "毛孩寵愛月 毛孩免費入園",
+   "set": {
+    "category": "交通旅遊"
+   }
+  },
+  {
+   "id": 800,
+   "title": "飼主穿全套動物裝免費入園",
+   "set": {
+    "category": "交通旅遊"
+   }
+  },
+  {
+   "id": 780,
+   "title": "單筆儲值滿額送派對鐘型帳六人住宿券",
+   "set": {
+    "status": "rejected"
+   }
+  },
+  {
+   "id": 803,
+   "title": "憑明信片 12 歲以下兒童免費入園",
+   "set": {
+    "status": "rejected"
+   }
+  },
+  {
+   "id": 807,
+   "title": "單筆消費滿 100 送明信片一張",
+   "set": {
+    "status": "rejected"
+   }
+  },
+  {
+   "id": 808,
+   "title": "Google 星星好評 商店消費 9 折",
+   "set": {
+    "status": "rejected"
+   }
+  }
+ ]
+}

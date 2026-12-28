@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import sys
 import traceback
@@ -123,8 +124,12 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
                     if src.official and v["ends_at"] and v["ends_at"] < today_tw().isoformat():
                         rep["rejected"].append((a.title, v["brand_name"], v["title"], f"已經在 {v['ends_at']} 結束"))
                         continue
+                    if src.official:
+                        v = src.tidy(v, a.title)
                     v.update(source_url=a.url, source_tier=src.tier)
                     v["content_hash"] = content_hash(v)
+                    if src.official and not v["ends_at"]:      # 沒寫截止日的下架後，同一檔又出現（換一頁）要能再上架
+                        v["content_hash"] = hashlib.sha1(f'{v["content_hash"]}|{a.url}'.encode()).hexdigest()
                     good.append(v)
                 rep["offers"].extend(good)
                 store.mark_seen(a.url, len(good))
