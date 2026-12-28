@@ -931,6 +931,12 @@ class OfficialTest(unittest.TestCase):
         self.assertEqual(h.tidy({"category": "特賣會", "title": "GU 190 元起"}, "年終折扣")["category"], "百貨專櫃")
         self.assertEqual(h.tidy({"category": "特賣會", "title": "5 折起"}, "犒賞首選聯合特賣會")["category"], "特賣會")
 
+    def test_conditions_nobody_meets_are_skipped(self):
+        from crawler.official import Hanshin, Qsquare
+        self.assertFalse(Hanshin().wants("漢神巨蛋, 全館活動 票根狂享Encore好康"))
+        self.assertFalse(Qsquare().wants("2026京里程回饋禮 全館"))
+        self.assertTrue(Hanshin().wants("漢神巨蛋, 全館活動 年終折扣"))
+
     def test_fix_offers_only_once(self):
         from crawler.publish import fix_offers
         db = SqliteD1()
