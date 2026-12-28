@@ -61,7 +61,8 @@ class FakeResp:
     def __init__(self, url):
         self.url = url
         # 特賣會來源（台北世貿、Accupass）：測試裡當作今天沒有新東西，回空頁，不算來源壞掉
-        empty = any(h in url for h in ("www.twtc.com.tw/exhibition?", "www.accupass.com/search"))
+        empty = any(h in url for h in ("www.twtc.com.tw/exhibition?", "www.accupass.com/search")) or (
+            not url.endswith("/robots.txt") and any(url.startswith(s.list_url) for s in crawl_mod.OFFICIAL))
         self.ok = url in PAGES or empty
         self.status_code = 200 if self.ok else 404
         self.text = PAGES.get(url, "")
@@ -294,7 +295,7 @@ class CrawlRunTest(unittest.TestCase):
         self.assertEqual(len(client.calls), 2)
         self.assertEqual(sorted(o["title"] for o in rep["offers"]), ["拿鐵第二杯25元", "美式買2送2", "茉香凍奶綠買1送1"])
         self.assertEqual(len(rep["rejected"]), 1)
-        self.assertEqual(rep["errors"], [])
+        self.assertEqual([e for e in rep["errors"] if "woodpecker" not in e], [])      # 假網站沒有啄木鳥的清單
         saved = json.loads(next((self.root / "crawl_out").glob("*.json")).read_text("utf-8"))
         self.assertEqual(len(saved), 3)
         cocoa = next(o for o in saved if o["brand_name"] == "CoCo都可")
@@ -890,6 +891,78 @@ class ShareCardsTest(unittest.TestCase):
         cats = [o["category"] for o in top_picks(many, self.T, 3)]
         self.assertEqual(cats.count("速食"), 2)                       # 同一類最多兩個，留位子給別的
         self.assertEqual(len(top_picks(many, self.T, 6)), 6)          # 不夠的話放寬補滿
+
+
+class OfficialTest(unittest.TestCase):
+    """官方活動頁（crawler/official.py）：用迷你 HTML 模擬版型。"""
+
+    def fetcher(self, pages):
+        return SimpleNamespace(get=lambda url: pages[url])
+
+    def test_feds_list_skips_ended_far_and_same_title(self):
+        from crawler.official import Feds, today_tw
+        d = lambda n: (today_tw() + timedelta(days=n)).isoformat()
+        card = lambda i, t, a, b: (f'<a href="/tw/Event/Detail/{i}?Source=Web"><h3 class="act-title">{t}</h3>'
+                                   f'<time datetime="{a}"></time><time datetime="{b}"></time><p class="desc">說明</p></a>')
+        html = card(1, "【板橋】滿3000送300", d(-1), d(5)) + card(2, "【板橋】滿3000送300", d(-1), d(5)) + \
+            card(3, "【信義】全面8折", d(-9), d(-1)) + card(4, "【信義】年菜早鳥優惠", d(20), d(30)) + card(5, "【嘉義】抽獎得獎名單", d(-1), d(5))
+        s = Feds()
+        arts = s.list_articles(self.fetcher({s.list_url: html}))
+        self.assertEqual([a.url[-1] for a in arts], ["1", "5"])
+        self.assertEqual([s.wants(a.title) for a in arts], [True, False])
+
+    def test_body_needs_a_deal_and_drops_menu(self):
+        from crawler.official import Poya, Qsquare
+        from crawler.sources import Article
+        p = Poya()
+        page = '<title>口腔商品</title><nav>選單 買一送一</nav><div class="textEditor">{}</div><div>相關活動 5折</div>'
+        f = self.fetcher({"u1": page.format("滿$299，贈送濕巾"), "u2": page.format("歡迎光臨")})
+        a, b = p.fetch_body(f, Article("poya", "u1", "口腔商品")), p.fetch_body(f, Article("poya", "u2", "新店開幕"))
+        self.assertIn("滿$299", a.body)
+        self.assertNotIn("5折", a.body)
+        self.assertEqual(b.body, "")                       # 沒寫優惠：不送 AI
+        q = Qsquare()
+        a = q.fetch_body(self.fetcher({"u": "<p>選單 週年慶滿額</p><h3>聖誕</h3>分享活動 全館滿4800送500 更多活動情報推薦 別的 9折"}), Article("qsquare", "u", "聖誕"))
+        self.assertTrue(a.body.endswith("全館滿4800送500 "[:-1]) or a.body.rstrip().endswith("全館滿4800送500"))
+        self.assertNotIn("週年慶", a.body)
+
+    def test_woodpecker_one_article_babies_only(self):
+        from crawler.official import Woodpecker
+        w = Woodpecker()
+        f = self.fetcher({w.list_url: '<a href="/activity_specify/1/1">滿意寶寶任買2包折60</a><a href="/activity_specify/2/1">科研成人尿布折20</a>'})
+        arts = w.list_articles(f)
+        self.assertEqual(len(arts), 1)
+        body = w.fetch_body(f, arts[0]).body
+        self.assertIn("滿意寶寶任買2包折60", body)
+        self.assertNotIn("科研", body)
+        self.assertIsNotNone(crawl_mod.parse_iso(arts[0].published).tzinfo)     # 跟 cutoff 比日期要有時區
+
+    def test_cap_keeps_news_budget(self):
+        news, off = SimpleNamespace(name="n", max_per_run=None), SimpleNamespace(name="o", max_per_run=2)
+        got = crawl_mod.cap([(off, i) for i in range(5)] + [(news, i) for i in range(5)], 3)
+        self.assertEqual([s.name for s, _ in got], ["o", "o", "n", "n", "n"])
+
+    def test_kinds_same_everywhere(self):
+        from crawler.kinds import KINDS, guess_kind
+        import re
+        for path in ("worker/api.mjs", "template.html"):
+            m = re.search(r"const KINDS = \[(.*?)\]", (ROOT / path).read_text("utf-8"))
+            self.assertEqual(re.findall(r"'(.*?)'", m.group(1)), list(KINDS), path)
+        self.assertEqual(guess_kind("啄木鳥藥局", "滿意寶寶尿布2包折100"), "親子")
+        self.assertNotEqual(guess_kind("吉野家", "親子丼 99 元"), "親子")
+
+    def test_expire_missing(self):
+        from crawler.official import Poya
+        from crawler.store import D1Store
+        db = SqliteD1()
+        add = lambda i, url, end, by=None: db.query("insert into offers(id, brand_name, category, title, status, source_tier, source_url, ends_at, submitted_by) "
+                                                    "values (?, '寶雅', '美妝藥妝', 't', 'approved', 1, ?, ?, ?)", [i, url, end, by])
+        base = "https://www.poya.com.tw/events-detail/"
+        add(1, base + "1", None); add(2, base + "2", None); add(3, base + "3", "2099-01-01")
+        add(4, "https://www.poya.com.tw/news-detail/9", None); add(5, base + "5", None, "user")
+        with tempfile.TemporaryDirectory() as t:
+            self.assertEqual(D1Store(db, Path(t)).expire_missing(Poya(), [base + "1"]), 1)
+        self.assertEqual([r["id"] for r in db.rows("select id from offers where status = 'expired'")], [2])
 
 
 if __name__ == "__main__":

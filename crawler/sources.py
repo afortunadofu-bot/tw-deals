@@ -11,6 +11,7 @@
 - Accupass 活動通：robots.txt 允許；服務條款沒禁止爬蟲，但不得重製內容 → 只取活動名稱、日期、地點這些事實，
   每筆連回原頁，一天看一次，不存原文
 - 不收：新光三越（隱私權政策第十條明文禁止爬蟲、AI 擷取）、PTT／Dcard／Facebook（擋 AI 或要登入）
+2026-12-28 加了百貨、美妝、親子的官方活動頁，見 crawler/official.py。
 之後要加來源，先看它的 robots.txt 跟使用條款，再寫在這裡。
 
 抓取禮節（照壽星日 scraper.py 的做法）：每次請求前用 robots.txt 檢查、
@@ -93,6 +94,9 @@ def _meta(soup: BeautifulSoup, prop: str) -> str | None:
 class Source:
     name = ""
     tier = 2            # 1 官方 2 新聞媒體 3 部落格 4 社群
+    official = False    # 店家自己的活動頁（crawler/official.py）
+    model = None        # 這個來源固定用哪個模型；None＝照預設
+    max_per_run = None  # 每次最多整理幾篇；None＝跟大家共用 --limit
     need_store_word = True   # prefilter 要不要求標題有店家／吃的字眼（見 prefilter.looks_like_deal）
     body_selector = ""
 

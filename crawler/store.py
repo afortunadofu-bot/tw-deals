@@ -48,6 +48,9 @@ class LocalStore:
         path.write_text(json.dumps(old + new, ensure_ascii=False, indent=1), "utf-8")
         return len(new)
 
+    def expire_missing(self, src, urls: list[str]) -> int:
+        return 0
+
     def close(self) -> None:
         self.state.parent.mkdir(exist_ok=True)
         self.state.write_text(json.dumps(self.seen, ensure_ascii=False, indent=0), "utf-8")
@@ -106,6 +109,21 @@ class D1Store(LocalStore):
                               [now, o["content_hash"]])
             saved += n
         return saved
+
+    def expire_missing(self, src, urls: list[str]) -> int:
+        """官方活動頁：沒寫截止日的優惠，官網清單上已經沒有那一頁了就下架，不然會永遠掛著。
+        只動爬蟲從這張清單抓的（submitted_by 是空的、網址是這個來源的內頁）；有寫截止日的照日期走。"""
+        import re
+        from .official import same_page
+        live = {same_page(u) for u in urls}
+        n = 0
+        for r in self.db.rows("select id, source_url from offers where status in ('approved', 'pending') and ends_at is null "
+                              "and submitted_by is null and source_tier = 1 and source_url like ?", [src.host + "%"]):
+            if src.link and not re.search(src.link, r["source_url"]):
+                continue                       # 同一個網站的另一張清單（寶雅有兩張）
+            if same_page(r["source_url"]) not in live:
+                n += self.db.changes("update offers set status = 'expired', reviewed_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') where id = ?", [r["id"]])
+        return n
 
     def close(self) -> None:
         pass

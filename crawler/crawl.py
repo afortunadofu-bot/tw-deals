@@ -26,10 +26,12 @@ from .extract import extract, validate
 from .prefilter import looks_like_deal
 from urllib.parse import urlparse
 
+from .official import OFFICIAL, today_tw
 from .sources import SOURCES, Article, Fetcher, parse_iso
 from . import d1
 from .store import D1Store, LocalStore, ManualStore, content_hash
 
+SOURCES.update({s.name: s for s in OFFICIAL})
 ROOT = Path(__file__).resolve().parent.parent
 TW = timezone(timedelta(hours=8))
 
@@ -57,7 +59,7 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
                     "ManualStore": "本機檔案（指定文章模式）"}.get(type(store).__name__, type(store).__name__))
 
     rep = {"dry": dry, "listed": 0, "candidates": [], "skipped_seen": 0, "offers": [], "rejected": [],
-           "errors": [], "usage": [], "saved": 0, "source_ok": 0, "tried": 0, "failed": 0}
+           "errors": [], "usage": [], "saved": 0, "source_ok": 0, "tried": 0, "failed": 0, "expired": 0}
     cutoff = datetime.now(timezone.utc) - timedelta(days=args.max_age_days)
     names = [args.source] if args.source else list(SOURCES)
 
@@ -80,6 +82,11 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
             rep["errors"].append(f"{name} 列文章失敗：{e}")
             continue
         rep["listed"] += len(arts)
+        if src.official and arts and not dry:
+            try:
+                rep["expired"] += store.expire_missing(src, [a.url for a in arts])
+            except Exception as e:
+                rep["errors"].append(f"{name} 下架不見的活動失敗：{e}")
         for a in arts:
             pub = parse_iso(a.published)
             if pub and pub < cutoff:
@@ -89,7 +96,7 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
 
     seen = store.is_seen([a.url for _, a in todo]) if todo else set()
     rep["skipped_seen"] = sum(1 for _, a in todo if a.url in seen)
-    todo = [(s, a) for s, a in todo if a.url not in seen][: args.limit]
+    todo = cap([(s, a) for s, a in todo if a.url not in seen], args.limit)
     rep["candidates"] = [(s.name, a.title or a.url, a.url) for s, a in todo]
 
     if not dry:
@@ -100,7 +107,8 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
                 if not a.body:               # 來源自己判斷不用整理（例如活動已經結束）：記成看過，不花 AI 的錢
                     store.mark_seen(a.url, 0)
                     continue
-                raw, usage = extract(client, a.title, a.published, a.body)
+                # 官方活動頁固定用便宜的模型；手動指定 --model 時照指定的
+                raw, usage = extract(client, a.title, a.published, a.body, model=None if getattr(args, "model", None) else src.model)
                 rep["usage"].append(usage)
                 if usage["stop_reason"] in ("refusal", "max_tokens"):
                     rep["errors"].append(f"AI 沒有整理完（{usage['stop_reason']}）：{a.title}")
@@ -111,6 +119,9 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
                         v = validate(o)
                     except ValueError as e:
                         rep["rejected"].append((a.title, o.get("brand"), o.get("title"), str(e)))
+                        continue
+                    if src.official and v["ends_at"] and v["ends_at"] < today_tw().isoformat():
+                        rep["rejected"].append((a.title, v["brand_name"], v["title"], f"已經在 {v['ends_at']} 結束"))
                         continue
                     v.update(source_url=a.url, source_tier=src.tier)
                     v["content_hash"] = content_hash(v)
@@ -132,6 +143,17 @@ def run(args, fetcher=None, client=None, store=None) -> dict:
         rep["saved"] = store.save_offers(rep["offers"])
     store.close()
     return rep
+
+
+def cap(todo: list, limit: int) -> list:
+    """新聞共用 limit；有自己上限的來源（官方活動頁）各算各的，不會把新聞擠掉。"""
+    n, out = {}, []
+    for s, a in todo:
+        key, top = (s.name, s.max_per_run) if s.max_per_run else ("", limit)
+        if n.get(key, 0) < min(top, limit):
+            n[key] = n.get(key, 0) + 1
+            out.append((s, a))
+    return out
 
 
 def maybe_dupes(offers: list[dict]) -> list[list[dict]]:
@@ -162,15 +184,15 @@ def report_md(rep: dict) -> str:
     L += [f"- 列出文章：{rep['listed']} 篇",
           f"- 標題像優惠、還沒整理過：{len(rep['candidates'])} 篇（已經整理過而略過 {rep['skipped_seen']} 篇）"]
     if not rep["dry"]:
-        tin = sum(u["input_tokens"] for u in rep["usage"])
-        tout = sum(u["output_tokens"] for u in rep["usage"])
-        model = rep["usage"][0]["model"] if rep["usage"] else "-"
-        effort = rep["usage"][0].get("effort", "") if rep["usage"] else ""
-        price = PRICES.get(model)
-        cost = f"，約 US${(tin * price[0] + tout * price[1]) / 1e6:.3f}" if price else ""
         L += [f"- 整理出優惠：{len(rep['offers'])} 筆，新寫入 {rep['saved']} 筆（其他是重複的）",
               f"- 被擋掉：{len(rep['rejected'])} 筆；可能重複：{len(rep.get('maybe_dupes', []))} 組",
-              f"- AI 用量：{model}（effort {effort}），輸入 {tin:,} token、輸出 {tout:,} token{cost}"]
+              f"- 官網已經拿掉、跟著下架：{rep.get('expired', 0)} 筆"]
+        for model in dict.fromkeys(u["model"] for u in rep["usage"]):      # 新聞跟官方活動頁用的模型不同，分開算
+            us = [u for u in rep["usage"] if u["model"] == model]
+            tin, tout = sum(u["input_tokens"] for u in us), sum(u["output_tokens"] for u in us)
+            price = PRICES.get(model)
+            cost = f"，約 US${(tin * price[0] + tout * price[1]) / 1e6:.3f}" if price else ""
+            L.append(f"- AI 用量：{model}（effort {us[0].get('effort', '')}）{len(us)} 篇，輸入 {tin:,} token、輸出 {tout:,} token{cost}")
     L += ["", "## 文章", ""] + [f"- [{s}] [{t}]({u})" for s, t, u in rep["candidates"]]
     if rep["offers"]:
         L += ["", "## 整理出的優惠（待審核）", "", "| 品牌 | 分類 | 優惠 | 檔期 | 地區 |", "|---|---|---|---|---|"]

@@ -92,4 +92,10 @@ module.exports = async function () {
   check('優惠大字：2 件 75 折、滿 3000 送', cr.some(x => /2 件 75 折/.test(x)) && cr.some(x => /滿 3000 送/.test(x)), cr);
   const kc = [...R.doc.querySelectorAll('#catChips .chip')].map(c => c.dataset.v);
   check('分類按鈕：百貨專櫃、美妝藥妝排在手搖、咖啡、速食後面', kc.indexOf('百貨專櫃') === 4 && kc.indexOf('美妝藥妝') === 5, kc);
+  // 親子：自己一個分類、自己一列，尿布不會被當成「不是吃的」扣分
+  const K = await boot({ fetchImpl: fakeApi({ offers: [row(90, '滿意寶寶尿布任 2 包折 100 元', { brand_name: '啄木鳥藥局', category: '親子', ends_at: plus(3) })] }).fetch, nowMin: 16 * 60 });
+  await sleep(30);
+  check('首頁有「親子優惠」那一列', /親子優惠/.test(K.doc.querySelector('#rails').textContent) && K.doc.querySelectorAll('[data-rail="kids"]').length === 1);
+  check('親子的尿布不扣分', K.win.eval('isNonFood({category: "親子", title: "尿布折 100"})') === false && K.win.eval('KINDS.length === KINDS_SHOW.length'));
+  K.win.close();
 };
