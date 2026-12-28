@@ -2881,6 +2881,14 @@ async function initPush(){
   } catch {}
   refreshPushRow();
 }
+async function pushDone(reg, sub){
+  try { await api('push-sub', sub.toJSON()); } catch (error) { await sub.unsubscribe().catch(() => {}); throw error; }   // 沒登記到就退掉，不要畫面寫開著卻收不到
+  PUSH_ON = true;
+  try { localStorage.setItem(PUSH_KEY, sub.endpoint); } catch {}
+  pushSay('通知打開了，有新好康會告訴你');
+  // 馬上跳一則，讓人確認這支手機真的看得到（手機系統把瀏覽器的通知關掉時，網頁不會知道）
+  reg.showNotification('好康通知打開了', {body: '看得到這則就設定好了，之後一天最多一則', icon: '/icon-192.png', tag: 'daily', lang: 'zh-Hant-TW', data: {url: '/'}}).catch(() => {});
+}
 async function setPush(on){
   if (PUSH_BUSY || on === PUSH_ON) return;
   if (!pushOk()) {
@@ -2894,13 +2902,15 @@ async function setPush(on){
       if (await Notification.requestPermission() !== 'granted') return pushSay('還沒打開：瀏覽器沒有允許通知。點網址列左邊的圖示 → 權限 → 通知，改成允許，再按一次「開」');
       const reg = await pushReg(); await navigator.serviceWorker.ready;
       const raw = atob(VAPID_PUBLIC_KEY.replace(/-/g, '+').replace(/_/g, '/'));
-      const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0))});
-      try { await api('push-sub', sub.toJSON()); } catch (error) { await sub.unsubscribe().catch(() => {}); throw error; }   // 沒登記到就退掉，不要畫面寫開著卻收不到
-      PUSH_ON = true;
-      try { localStorage.setItem(PUSH_KEY, sub.endpoint); } catch {}
-      pushSay('通知打開了，有新好康會告訴你');
-      // 馬上跳一則，讓人確認這支手機真的看得到（手機系統把瀏覽器的通知關掉時，網頁不會知道）
-      reg.showNotification('好康通知打開了', {body: '看得到這則就設定好了，之後一天最多一則', icon: '/icon-192.png', tag: 'daily', lang: 'zh-Hant-TW', data: {url: '/'}}).catch(() => {});
+      PUSH_MSG = '設定中，等一下…'; refreshPushRow();
+      const wait = reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0))});
+      // 瀏覽器連不上推播伺服器時，subscribe 會一直等、不會報錯（2026-12-28 實測）：等太久就先說清楚，之後連上了再自動補登記
+      const sub = await Promise.race([wait, new Promise(r => setTimeout(r, window.__PUSH_WAIT || 20000))]);
+      if (!sub) {
+        wait.then(s => pushDone(reg, s)).catch(e => pushSay('沒設定成功：' + zhErr(e))).finally(refreshPushRow);
+        return pushSay('還沒好：瀏覽器連不上推播伺服器。先別關網頁，連上會自動完成。一直沒好的話，關掉 VPN 或擋廣告的 App 再按一次「開」');
+      }
+      await pushDone(reg, sub);
     } else {
       const reg = await pushReg(), sub = await reg.pushManager.getSubscription();
       if (sub) { await sub.unsubscribe(); await api('push-unsub', {endpoint: sub.endpoint}).catch(() => {}); }   // 伺服器沒刪到也沒關係，下次發送發現失效會自己拿掉

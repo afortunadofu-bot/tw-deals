@@ -11,7 +11,7 @@ function fakePush(win, permission) {
   const st = { sub: null, opts: null, shown: [] };
   const reg = { showNotification: async t => { st.shown.push(t); }, pushManager: {
     getSubscription: async () => st.sub,
-    subscribe: async o => { st.opts = o; return (st.sub = { endpoint: EP, toJSON: () => ({ endpoint: EP, keys: { p256dh: 'p', auth: 'a' } }), unsubscribe: async () => { st.sub = null; return true; } }); },
+    subscribe: async o => { st.opts = o; if (st.hold) await st.hold; return (st.sub = { endpoint: EP, toJSON: () => ({ endpoint: EP, keys: { p256dh: 'p', auth: 'a' } }), unsubscribe: async () => { st.sub = null; return true; } }); },
   } };
   Object.defineProperty(win.navigator, 'serviceWorker', { configurable: true, value: { getRegistration: async () => reg, register: async () => reg, ready: Promise.resolve(reg) } });
   win.PushManager = function () {};
@@ -63,6 +63,16 @@ module.exports = async function () {
   await W.tap('on');
   check('在 LINE 裡面開：說明要用瀏覽器開，留在開關下面', !W.on() && !W.sent.length && /用瀏覽器開啟/.test(W.$('#pushMsg').textContent));
   W.win.close();
+
+  const S = await start();
+  let go; S.st.hold = new Promise(r => { go = r; }); S.win.__PUSH_WAIT = 80;
+  await S.tap('on');
+  check('等推播伺服器：先寫設定中', /設定中/.test(S.$('#pushMsg').textContent) && !S.on());
+  await sleep(120);
+  check('等太久：說連不上，不會一直沒反應', /連不上推播伺服器/.test(S.$('#pushMsg').textContent) && !S.on() && !S.sent.length);
+  go(); await sleep(50);
+  check('後來連上：自動補登記、開關變開', S.on() && S.sent.length === 1 && /通知打開了/.test(S.$('#pushMsg').textContent));
+  S.win.close();
 
   // service worker：收到通知、點開
   const on = {}, shown = [], opened = [];
