@@ -195,6 +195,12 @@ def main(argv=None) -> int:
     dup = dedupe_db(db)
     if dup:
         print(f"拿掉重複的優惠 {dup} 筆（同品牌、同檔期、標題幾乎一樣，見 crawler/dedupe.py）")
+    from .stale import expire_stale
+    old = expire_stale(db, datetime.now(TW).date())
+    for o in old:
+        print(f"  太久：#{o['id']} {o['brand_name']} {o['title']}（{o['starts_at'] or o['created_at'][:10]} 開始）")
+    if old:
+        print(f"下架沒寫結束日、太久沒有新報導的優惠 {len(old)} 筆（見 crawler/stale.py）")
     payload, digest, expired = export(db)
     OUT.parent.mkdir(exist_ok=True)
     # 蜜罐浮水印：寫進 offers.json 的那份才加假優惠；payload 本身（預渲染、meta、分享圖、/api/changes）都用真資料

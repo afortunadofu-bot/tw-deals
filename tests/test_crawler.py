@@ -711,6 +711,23 @@ class DedupeTest(unittest.TestCase):
         new = self.o("LINE禮物大杯熱咖啡買1送1", brand="7-11", s="2026-12-26", e=None, detail=cups, source_url="https://b/6", id=2)
         self.assertEqual([[o["id"] for o in g] for g in groups([old, new])], [[2, 1]])
 
+    def test_expire_stale(self):
+        from datetime import date
+        from crawler.stale import expire_stale
+        db = SqliteD1()
+        def add(i, title, start, detail="", end=None, by=None, tier=2):
+            db.query("insert into offers(id, brand_name, category, title, detail, status, source_tier, starts_at, ends_at, submitted_by, created_at) "
+                     "values (?, '美廉社', '量販超市', ?, ?, 'approved', ?, ?, ?, ?, '2026-11-01T00:00:00Z')", [i, title, detail, tier, start, end, by])
+        add(1, "布丁第2件15元", "2026-11-27"); add(2, "布丁第2件10元", "2026-11-28")           # 31 天、30 天
+        add(3, "週週超瘋價 炊粉19元", "2026-12-20"); add(4, "週週超瘋價 蘋果汁15元", "2026-12-21")   # 8 天、7 天
+        add(5, "每週三會員日咖啡買1送1", "2026-11-01"); add(6, "平日午餐9折", "2026-11-01", "開幕優惠")  # 固定日子留；開幕是短期
+        add(7, "老優惠", "2026-11-01", end="2099-01-01"); add(8, "投稿的", "2026-11-01", by="u"); add(9, "官方的", "2026-11-01", tier=1)
+        add(10, "剛有人說還能用", "2026-11-01"); add(11, "很久以前說能用", "2026-11-01"); add(12, "沒寫開始日", None)
+        db.query("insert into votes(offer_id, up, down, last_up) values (10, 2, 0, '2026-12-20T00:00:00Z'), (11, 2, 0, '2026-11-20T00:00:00Z')", [])
+        self.assertEqual([o["id"] for o in expire_stale(db, date(2026, 12, 28))], [1, 3, 6, 11, 12])
+        self.assertEqual(expire_stale(db, date(2026, 12, 28)), [])
+        self.assertTrue(all(r["reviewed_at"] for r in db.rows("select reviewed_at from offers where status = 'expired'")))
+
     def test_store_refreshes_undated_offer(self):
         from crawler.store import D1Store
         db = SqliteD1()
