@@ -1202,6 +1202,8 @@ class PushTest(unittest.TestCase):
         db = self._db()
         self._offer(db, 1, "新的")
         self.assertIn("201", run_test(db, "k", lambda *a: 201))
+        ends = [r["endpoint"] for r in self._db("abcdef").rows("select endpoint from push_subs")]
+        self.assertEqual(run_test(self._db("abcdef"), "k", lambda *a: 201, only=ends[0]).count("201"), 1)    # 實測只發給自己
         self.assertIn("發給 1 人", run(db, "k", self.NOON, lambda *a: 201))
         self.assertIn("不發測試", run_test(self._db("abcdef"), "k", lambda *a: self.fail("不該發")))
 

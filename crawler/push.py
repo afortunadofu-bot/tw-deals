@@ -107,9 +107,12 @@ def run(db, key: str, now: datetime | None = None, send=send_one) -> str:
     return f"「{msg['title']}」發給 {ok} 人；拿掉失效的 {gone} 個；沒送到 {bad} 個"
 
 
-def run_test(db, key: str, send=send_one) -> str:
-    """測試用：發一則「測試通知」，不算今天那一則。名單超過 5 個就不發，免得吵到真的使用者。"""
+def run_test(db, key: str, send=send_one, only: str = "") -> str:
+    """only：只發給這個推播位址（push_e2e.mjs 用，不吵到別人）。沒給就發給全部。
+    測試用：發一則「測試通知」，不算今天那一則。名單超過 5 個就不發，免得吵到真的使用者。"""
     subs = db.rows("select endpoint, p256dh, auth from push_subs")
+    if only:
+        subs = [s for s in subs if s["endpoint"] == only]
     if not subs or len(subs) > 5:
         return f"名單有 {len(subs)} 個，不發測試（要 1～5 個才發）"
     data = json.dumps({"title": "好康地圖測試通知", "body": "看得到這則，之後每天的好康就收得到", "url": "/"}, ensure_ascii=False)
@@ -129,7 +132,7 @@ def main(argv=None) -> int:
         return 0
     db = d1.D1.from_env()
     d1.ensure_schema(db)
-    print(pick(db, datetime.now(TW)) if args.dry_run else run_test(db, key) if args.test else run(db, key))
+    print(pick(db, datetime.now(TW)) if args.dry_run else run_test(db, key, only=os.environ.get("PUSH_ONLY", "")) if args.test else run(db, key))
     return 0
 
 

@@ -36,7 +36,9 @@ try {
   log('打開通知：', on ? '成功' : '沒成功', '|', await msg(), '| 確認通知：', await notes());
   if (!on) { await G.ev("document.querySelector('#refresh')?.click()"); await sleep(500); log('Chrome 推播診斷：\n' + String(await G.ev('document.body.innerText')).slice(0, 4000)); }
   else {
-    log(execSync('python -m crawler.push --test', { encoding: 'utf8' }).trim());
+    const only = await A.ev('navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(s => s.endpoint)');
+    if (!/^https:/.test(only)) throw new Error('拿不到這個瀏覽器的推播位址，不發（怕發到別人那裡）');
+    log(execSync('python -m crawler.push --test', { encoding: 'utf8', env: { ...process.env, PUSH_ONLY: only } }).trim());
     let got = ''; for (let i = 0; i < 60 && !/測試/.test(got); i++) { await sleep(1000); got = await notes(); }
     log('瀏覽器收到：', got || '沒有');
     rc = /測試/.test(got) ? 0 : 1;
