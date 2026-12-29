@@ -93,7 +93,12 @@ def _list(rows: list[dict], today: str) -> str:
 CSS = """<style>.dl{list-style:none;padding:0;margin:10px 0 22px}.dl li{border:1px solid var(--line,#e6e2dc);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .dl a{color:inherit;text-decoration:none;display:block}.dl .big{display:block;color:#d9441f;font-size:1.25rem}.dl .t{font-weight:700}.dl p{margin:4px 0;font-size:14px}.dl small{color:var(--muted)}
 .go{display:inline-block;background:#d9441f;color:#fff!important;text-decoration:none;font-weight:700;border-radius:999px;padding:10px 20px;margin:4px 0 14px}
-.lk{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}.lk a{display:inline-block;border:1px solid var(--line,#e6e2dc);border-radius:999px;padding:8px 14px;text-decoration:none;color:inherit;font-size:14px}</style>"""
+.lk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;padding:0;margin:10px 0 28px;list-style:none}.lk li{margin:0}
+.lk a{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-content:start;height:100%;background:var(--card);border:1px solid var(--line,#e6e2dc);border-radius:12px;padding:12px 14px;text-decoration:none;color:inherit;line-height:1.45}
+.lk b{font-size:15px}.lk i{font-style:normal;font-size:13px;color:var(--muted);white-space:nowrap}.lk span{grid-column:1/-1;font-size:13px;font-weight:700;color:#d9441f}
+@media (hover:hover){.lk a:hover{border-color:#d9441f}}@media (max-width:480px){.lk{grid-template-columns:1fr 1fr;gap:8px}.lk a{padding:11px 12px}}
+main.wrap{padding-top:24px}h1{line-height:1.4}:root[data-theme="dark"] .lk span,:root[data-theme="dark"] .dl .big{color:#ff7a59}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lk span,:root:not([data-theme="light"]) .dl .big{color:#ff7a59}}</style>"""
 # 頁面是上次更新時做好的，過了午夜結束的先藏起來
 HIDE = """<script>(function(){var t=new Date(Date.now()+288e5).toISOString().slice(0,10);document.querySelectorAll('.dl li[data-end]').forEach(function(x){if(x.dataset.end&&x.dataset.end<t)x.hidden=true})})()</script>"""
 
@@ -109,8 +114,8 @@ def _page(site: str, path: str, title: str, desc: str, body: str, index: bool = 
     return p.replace("</head>", head + "</head>", 1)
 
 
-def _links(items: list[tuple[str, str, int]]) -> str:
-    return '<ul class="lk">' + "".join(f'<li><a href="/deals/{s}">{e(n)}優惠（{c}）</a></li>' for s, n, c in items) + "</ul>"
+def _links(items: list[tuple[str, str, int, str]]) -> str:
+    return '<ul class="lk">' + "".join(f'<li><a href="/deals/{s}"><b>{e(n)}</b><i>{c} 個</i><span>{e(best)}</span></a></li>' for s, n, c, best in items) + "</ul>"
 
 
 def pages(offers: list[dict], today: str, site: str, expiring: list[dict] | None = None) -> tuple[dict[str, str], list[str]]:
@@ -125,7 +130,10 @@ def pages(offers: list[dict], today: str, site: str, expiring: list[dict] | None
         specs.append(("brand", slug, name, rows, f"/?b={quote(rows[0]['brand_name'])}" if len({o['brand_name'] for o in rows}) == 1 else f"/?q={quote(re.split('[、]', name)[0][:2] if slug == 'hanshin' else name)}"))
     for slug, name, pick, q in TOPICS:
         specs.append(("topic", slug, name, [o for o in offers if pick(o)], f"/?q={quote(q)}"))
-    ok = {k: [(s, n, len(r)) for kind, s, n, r, _ in specs if kind == k and len(r) >= MIN] for k in ("topic", "brand")}
+    def top(rows, kind):                            # 主題的帶店名：不然整排都是「買 1 送 1」
+        o = min(rows, key=lambda o: ((o.get("starts_at") or "") > today, *order(o)))
+        return (o["brand_name"] + " " if kind == "topic" else "") + headline(o)
+    ok = {k: [(s, n, len(r), top(r, k)) for kind, s, n, r, _ in specs if kind == k and len(r) >= MIN] for k in ("topic", "brand")}
     mon, out, urls = months(today), {}, []
     for kind, slug, name, rows, go in specs:
         rows = sorted(rows, key=order)

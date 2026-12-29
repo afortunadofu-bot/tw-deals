@@ -1298,6 +1298,8 @@ class LandingTest(unittest.TestCase):
         self.assertIn("noindex", files["deals/familymart.html"]); self.assertNotIn("deals/familymart", urls)    # 只有一個：先不給收
         self.assertIn("目前沒有收到麥當勞的優惠", files["deals/mcdonalds.html"])
         self.assertNotIn("/deals/mcdonalds", files["deals/index.html"])
+        self.assertIn('<b>7-11</b><i>3 個</i><span>買 1 送 1</span>', files["deals/index.html"])
+        self.assertIn('<b>咖啡</b><i>2 個</i><span>7-11 買 1 送 1</span>', files["deals/index.html"])
 
     def test_sitemap(self):
         from crawler.landing import write
