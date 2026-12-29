@@ -844,7 +844,7 @@ html.reviewing .toast{bottom:24px}
     <button type="button" data-qa="feedback" class="qa-fb" aria-label="回報問題、給建議">💬 回報問題</button>
     <button type="button" data-qa="coffee" class="qa-coffee">☕ 請我喝咖啡</button>
   </div>
-  <a class="upd-line" id="updLine" href="/updates"><span class="upd-new">🆕 最近更新</span><span class="upd-t">網路慢的時候也看得到真的優惠</span><span class="upd-go">更新紀錄 →</span></a>
+  <a class="upd-line" id="updLine" href="/updates"><span class="upd-new">🆕 最近更新</span><span class="upd-t">優惠大字更準、搜尋找得到更多</span><span class="upd-go">更新紀錄 →</span></a>
   <div id="modeBanner" class="banner" role="status"></div>
   <div class="live" id="liveBar" hidden><span id="liveNow"></span><div class="feed" id="liveFeed" aria-live="off"></div></div>
   <div class="banner newbar" id="newBar" hidden></div>
@@ -1189,7 +1189,7 @@ html.reviewing .toast{bottom:24px}
 <script>
 'use strict';
 /* 示範／離線資料，build.py 會把 offers.json 換算好日期塞進來 */
-const SEED = {"meta":{"demo":true,"note":"示範資料：品牌和優惠都是虛構的，只用來展示畫面跟篩選。日期寫成「距離 build 那天幾天」（startOffset / endOffset），build.py 換算成真的日期，示範資料才不會放一陣子就全部過期。null 表示沒有開始日／結束日。 mealSlots 空陣列＝不限時段。 stores 是虛構店名放在真實地點附近，只用來展示地圖和離我最近。","builtOn":"2026-12-28","preview":false},"offers":[{"id":"seed-1","brand":"示範咖啡","category":"咖啡","title":"大杯拿鐵第二杯半價","detail":"限門市現點，外送平台不適用。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-25","endsAt":"2026-12-28","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-2","brand":"示範咖啡","category":"咖啡","title":"週三美式咖啡買一送一","detail":"每週三全天。","dealType":"bogo","paymentReq":"","membership":"品牌 APP 會員","startsAt":"2026-12-18","endsAt":"2027-01-22","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-3","brand":"示範便利商店","category":"超商","title":"指定飲料任選 2 件 59 元","detail":"冷藏櫃貼有活動標示的品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-23","endsAt":"2026-12-31","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-4","brand":"示範便利商店","category":"超商","title":"行動支付滿 100 回饋 10 點","detail":"每人每天限回饋一次。","dealType":"points","paymentReq":"限示範 Pay","membership":"","startsAt":"2026-12-27","endsAt":"2027-01-03","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-5","brand":"示範超商","category":"超商","title":"御飯糰第二件 6 折","detail":"鮮食櫃全品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2027-01-02","endsAt":"2027-01-15","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-6","brand":"示範超商","category":"超商","title":"刷示範銀行信用卡滿 300 回饋 5%","detail":"回饋上限 100 元，次月入帳。","dealType":"card_cashback","paymentReq":"限示範銀行信用卡","membership":"","startsAt":"2026-12-08","endsAt":"2027-02-06","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-7","brand":"示範炸雞","category":"速食","title":"兩塊雞套餐 99 元","detail":"早上 10 點到下午 2 點。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-26","endsAt":"2027-01-09","regions":["台北市","新北市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast","lunch"],"timeFrom":"10:00","timeTo":"14:00"},{"id":"seed-8","brand":"示範手搖飲","category":"手搖飲","title":"滿 150 送珍珠鮮奶茶一杯","detail":"自備杯另折 5 元。","dealType":"spend_gift","paymentReq":"","membership":"LINE 官方帳號好友","startsAt":"2026-12-21","endsAt":"2026-12-29","regions":["台中市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":4,"mealSlots":["lunch","afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-9","brand":"示範拉麵","category":"日式","title":"加麵免費","detail":"常態優惠，店家沒有公布結束日。","dealType":"gift","paymentReq":"","membership":"","startsAt":null,"endsAt":null,"regions":["高雄市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-10","brand":"示範早午餐","category":"早餐早午餐","title":"平日早上 9 點前套餐 85 折","detail":"內用限定。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-28","endsAt":"2027-02-26","regions":["台南市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast"],"timeFrom":"07:00","timeTo":"09:00"},{"id":"seed-11","brand":"示範火鍋","category":"火鍋燒肉","title":"四人同行一人免費","detail":"需事先訂位，假日不適用。","dealType":"bogo","paymentReq":"","membership":"品牌會員","startsAt":"2026-12-30","endsAt":"2027-01-27","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-12","brand":"示範市集","category":"其他餐廳","title":"週末市集攤位消費滿 200 抽獎","detail":"單點活動，不是連鎖店。","dealType":"spend_gift","paymentReq":"","membership":"","startsAt":"2026-12-27","endsAt":"2027-01-01","regions":["台北市"],"venueName":"示範廣場","lat":25.0478,"lng":121.517,"sourceUrl":null,"sourceTier":2,"mealSlots":["afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-13","brand":"示範披薩","category":"速食","title":"外帶大披薩買一送一","detail":"這筆已經結束，畫面上不應該出現。","dealType":"bogo","paymentReq":"","membership":"","startsAt":"2026-12-08","endsAt":"2026-12-27","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-14","brand":"示範量販","category":"量販超市","title":"家庭號鮮乳第二件 6 折","detail":"限門市，數量有限。","dealType":"discount","paymentReq":"限 LINE Pay、街口支付","membership":"","startsAt":"2026-12-26","endsAt":"2027-01-06","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null}],"stores":[{"brand":"示範咖啡","name":"示範咖啡 台北車站店","county":"台北市","lat":25.0478,"lng":121.517},{"brand":"示範咖啡","name":"示範咖啡 信義店","county":"台北市","lat":25.033,"lng":121.5654},{"brand":"示範咖啡","name":"示範咖啡 台中車站店","county":"台中市","lat":24.137,"lng":120.686},{"brand":"示範咖啡","name":"示範咖啡 高雄車站店","county":"高雄市","lat":22.639,"lng":120.302},{"brand":"示範便利商店","name":"示範便利商店 忠孝店","county":"台北市","lat":25.0418,"lng":121.544},{"brand":"示範便利商店","name":"示範便利商店 板橋店","county":"新北市","lat":25.0143,"lng":121.4637},{"brand":"示範便利商店","name":"示範便利商店 台中公園店","county":"台中市","lat":24.144,"lng":120.683},{"brand":"示範便利商店","name":"示範便利商店 台南火車站店","county":"台南市","lat":22.997,"lng":120.212},{"brand":"示範超商","name":"示範超商 西門店","county":"台北市","lat":25.0421,"lng":121.5081},{"brand":"示範超商","name":"示範超商 中壢店","county":"桃園市","lat":24.9536,"lng":121.2256},{"brand":"示範超商","name":"示範超商 高雄夢時代店","county":"高雄市","lat":22.595,"lng":120.307},{"brand":"示範炸雞","name":"示範炸雞 公館店","county":"台北市","lat":25.0143,"lng":121.5338},{"brand":"示範炸雞","name":"示範炸雞 永和店","county":"新北市","lat":25.009,"lng":121.516},{"brand":"示範手搖飲","name":"示範手搖飲 一中店","county":"台中市","lat":24.15,"lng":120.685},{"brand":"示範手搖飲","name":"示範手搖飲 逢甲店","county":"台中市","lat":24.1789,"lng":120.6467},{"brand":"示範拉麵","name":"示範拉麵 新堀江店","county":"高雄市","lat":22.623,"lng":120.301},{"brand":"示範早午餐","name":"示範早午餐 赤崁店","county":"台南市","lat":22.9973,"lng":120.2027},{"brand":"示範火鍋","name":"示範火鍋 東區店","county":"台北市","lat":25.0418,"lng":121.5513},{"brand":"示範火鍋","name":"示範火鍋 台中七期店","county":"台中市","lat":24.161,"lng":120.639},{"brand":"示範披薩","name":"示範披薩 南京店","county":"台北市","lat":25.052,"lng":121.544},{"brand":"示範量販","name":"示範量販 內湖店","county":"台北市","lat":25.0806,"lng":121.575},{"brand":"示範量販","name":"示範量販 台中文心店","county":"台中市","lat":24.152,"lng":120.664}]};
+const SEED = {"meta":{"demo":true,"note":"示範資料：品牌和優惠都是虛構的，只用來展示畫面跟篩選。日期寫成「距離 build 那天幾天」（startOffset / endOffset），build.py 換算成真的日期，示範資料才不會放一陣子就全部過期。null 表示沒有開始日／結束日。 mealSlots 空陣列＝不限時段。 stores 是虛構店名放在真實地點附近，只用來展示地圖和離我最近。","builtOn":"2026-12-29","preview":false},"offers":[{"id":"seed-1","brand":"示範咖啡","category":"咖啡","title":"大杯拿鐵第二杯半價","detail":"限門市現點，外送平台不適用。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-26","endsAt":"2026-12-29","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-2","brand":"示範咖啡","category":"咖啡","title":"週三美式咖啡買一送一","detail":"每週三全天。","dealType":"bogo","paymentReq":"","membership":"品牌 APP 會員","startsAt":"2026-12-19","endsAt":"2027-01-23","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["breakfast","lunch","afternoon"],"timeFrom":null,"timeTo":null},{"id":"seed-3","brand":"示範便利商店","category":"超商","title":"指定飲料任選 2 件 59 元","detail":"冷藏櫃貼有活動標示的品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-24","endsAt":"2027-01-01","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-4","brand":"示範便利商店","category":"超商","title":"行動支付滿 100 回饋 10 點","detail":"每人每天限回饋一次。","dealType":"points","paymentReq":"限示範 Pay","membership":"","startsAt":"2026-12-28","endsAt":"2027-01-04","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-5","brand":"示範超商","category":"超商","title":"御飯糰第二件 6 折","detail":"鮮食櫃全品項。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2027-01-03","endsAt":"2027-01-16","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-6","brand":"示範超商","category":"超商","title":"刷示範銀行信用卡滿 300 回饋 5%","detail":"回饋上限 100 元，次月入帳。","dealType":"card_cashback","paymentReq":"限示範銀行信用卡","membership":"","startsAt":"2026-12-09","endsAt":"2027-02-07","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null},{"id":"seed-7","brand":"示範炸雞","category":"速食","title":"兩塊雞套餐 99 元","detail":"早上 10 點到下午 2 點。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-12-27","endsAt":"2027-01-10","regions":["台北市","新北市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast","lunch"],"timeFrom":"10:00","timeTo":"14:00"},{"id":"seed-8","brand":"示範手搖飲","category":"手搖飲","title":"滿 150 送珍珠鮮奶茶一杯","detail":"自備杯另折 5 元。","dealType":"spend_gift","paymentReq":"","membership":"LINE 官方帳號好友","startsAt":"2026-12-22","endsAt":"2026-12-30","regions":["台中市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":4,"mealSlots":["lunch","afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-9","brand":"示範拉麵","category":"日式","title":"加麵免費","detail":"常態優惠，店家沒有公布結束日。","dealType":"gift","paymentReq":"","membership":"","startsAt":null,"endsAt":null,"regions":["高雄市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-10","brand":"示範早午餐","category":"早餐早午餐","title":"平日早上 9 點前套餐 85 折","detail":"內用限定。","dealType":"discount","paymentReq":"","membership":"","startsAt":"2026-11-29","endsAt":"2027-02-27","regions":["台南市"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":3,"mealSlots":["breakfast"],"timeFrom":"07:00","timeTo":"09:00"},{"id":"seed-11","brand":"示範火鍋","category":"火鍋燒肉","title":"四人同行一人免費","detail":"需事先訂位，假日不適用。","dealType":"bogo","paymentReq":"","membership":"品牌會員","startsAt":"2026-12-31","endsAt":"2027-01-28","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner","late"],"timeFrom":null,"timeTo":null},{"id":"seed-12","brand":"示範市集","category":"其他餐廳","title":"週末市集攤位消費滿 200 抽獎","detail":"單點活動，不是連鎖店。","dealType":"spend_gift","paymentReq":"","membership":"","startsAt":"2026-12-28","endsAt":"2027-01-02","regions":["台北市"],"venueName":"示範廣場","lat":25.0478,"lng":121.517,"sourceUrl":null,"sourceTier":2,"mealSlots":["afternoon","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-13","brand":"示範披薩","category":"速食","title":"外帶大披薩買一送一","detail":"這筆已經結束，畫面上不應該出現。","dealType":"bogo","paymentReq":"","membership":"","startsAt":"2026-12-09","endsAt":"2026-12-28","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":1,"mealSlots":["lunch","dinner"],"timeFrom":null,"timeTo":null},{"id":"seed-14","brand":"示範量販","category":"量販超市","title":"家庭號鮮乳第二件 6 折","detail":"限門市，數量有限。","dealType":"discount","paymentReq":"限 LINE Pay、街口支付","membership":"","startsAt":"2026-12-27","endsAt":"2027-01-07","regions":["全台"],"venueName":null,"lat":null,"lng":null,"sourceUrl":null,"sourceTier":2,"mealSlots":[],"timeFrom":null,"timeTo":null}],"stores":[{"brand":"示範咖啡","name":"示範咖啡 台北車站店","county":"台北市","lat":25.0478,"lng":121.517},{"brand":"示範咖啡","name":"示範咖啡 信義店","county":"台北市","lat":25.033,"lng":121.5654},{"brand":"示範咖啡","name":"示範咖啡 台中車站店","county":"台中市","lat":24.137,"lng":120.686},{"brand":"示範咖啡","name":"示範咖啡 高雄車站店","county":"高雄市","lat":22.639,"lng":120.302},{"brand":"示範便利商店","name":"示範便利商店 忠孝店","county":"台北市","lat":25.0418,"lng":121.544},{"brand":"示範便利商店","name":"示範便利商店 板橋店","county":"新北市","lat":25.0143,"lng":121.4637},{"brand":"示範便利商店","name":"示範便利商店 台中公園店","county":"台中市","lat":24.144,"lng":120.683},{"brand":"示範便利商店","name":"示範便利商店 台南火車站店","county":"台南市","lat":22.997,"lng":120.212},{"brand":"示範超商","name":"示範超商 西門店","county":"台北市","lat":25.0421,"lng":121.5081},{"brand":"示範超商","name":"示範超商 中壢店","county":"桃園市","lat":24.9536,"lng":121.2256},{"brand":"示範超商","name":"示範超商 高雄夢時代店","county":"高雄市","lat":22.595,"lng":120.307},{"brand":"示範炸雞","name":"示範炸雞 公館店","county":"台北市","lat":25.0143,"lng":121.5338},{"brand":"示範炸雞","name":"示範炸雞 永和店","county":"新北市","lat":25.009,"lng":121.516},{"brand":"示範手搖飲","name":"示範手搖飲 一中店","county":"台中市","lat":24.15,"lng":120.685},{"brand":"示範手搖飲","name":"示範手搖飲 逢甲店","county":"台中市","lat":24.1789,"lng":120.6467},{"brand":"示範拉麵","name":"示範拉麵 新堀江店","county":"高雄市","lat":22.623,"lng":120.301},{"brand":"示範早午餐","name":"示範早午餐 赤崁店","county":"台南市","lat":22.9973,"lng":120.2027},{"brand":"示範火鍋","name":"示範火鍋 東區店","county":"台北市","lat":25.0418,"lng":121.5513},{"brand":"示範火鍋","name":"示範火鍋 台中七期店","county":"台中市","lat":24.161,"lng":120.639},{"brand":"示範披薩","name":"示範披薩 南京店","county":"台北市","lat":25.052,"lng":121.544},{"brand":"示範量販","name":"示範量販 內湖店","county":"台北市","lat":25.0806,"lng":121.575},{"brand":"示範量販","name":"示範量販 台中文心店","county":"台中市","lat":24.152,"lng":120.664}]};
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1602,7 +1602,7 @@ function renderReview(){
       <div class="rv-meta">${tags} ${esc(o.brand)}・${esc(o.category)}・${esc(DEAL_TYPES[o.dealType] || '優惠')}・${esc(when(o))}・${esc(o.regions.join('、'))}</div>
       <h3>${esc(o.title)}</h3>
       ${o.detail ? `<p class="detail">${esc(o.detail)}</p>` : ''}
-      <div class="rv-meta">${o.timeFrom ? `⏰ ${esc(o.timeFrom)}–${esc(o.timeTo)}・` : ''}${o.paymentReq ? esc(o.paymentReq) + '・' : ''}${o.membership ? '限' + esc(o.membership) + '・' : ''}${o.sourceUrl && /^https?:\/\//i.test(o.sourceUrl) ? `<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener">看原文</a>` : '沒有原文連結'}</div>
+      <div class="rv-meta">${o.timeFrom ? `⏰ ${esc(o.timeFrom)}–${esc(o.timeTo)}・` : ''}${o.paymentReq ? esc(limitT(o.paymentReq)) + '・' : ''}${o.membership ? esc(limitT(o.membership)) + '・' : ''}${o.sourceUrl && /^https?:\/\//i.test(o.sourceUrl) ? `<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener">看原文</a>` : '沒有原文連結'}</div>
       ${RV.tab === 'approved' ? '' : dupHint(o)}
       <div class="rv-act">${t.acts.map(([v, label, cls]) => `<button class="btn ${cls || ''}" data-review="${v}">${label}</button>`).join('')}</div>
     </div>
@@ -2089,16 +2089,23 @@ async function saveEdit(status){
 const state = {cats:new Set(), slots:new Set(), price:new Set(), brand:'', when:'today', date:'', county:'', favOnly:false, onlyNew:false, works:false, q:'', sort:'foryou', view:'list'};
 /* 預計花費：從標題（沒有再看說明）抓這個優惠大概要花多少。
    滿 N 元 → N；N 杯 M 元 → M（整組的錢）；M 元 → M。「加 5 元」「折 50 元」「送 100 元」不算價錢。抓不到 → null */
+/* 6,999 元 → 6999 元（以前逗號沒拿掉，會被看成 999 元） */
+const plainT = s => String(s || '').replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1').normalize('NFKC');
+/* 不是要付的錢：原價、價值多少、點多少以上才有 */
+const notPrice = t => t.replace(/原價\s*\d+(?:\.\d+)?\s*元?/g, ' ').replace(/總?價值(?:超過)?\s*\d+\s*元(?:以上)?/g, ' ').replace(/(?:[點含]|點購)\s*\d+\s*元以上/g, ' ');
+/* 會員、付款限制：原文有的已經寫「限」「需」，不要變成「限需路易莎會員」 */
+const limitT = s => /^(限|需|僅|須|要|免)/.test(s) ? s : /^(下載|加入|綁定|使用|登記|註冊)/.test(s) ? '需' + s : '限' + s;
 const PRICE_LABEL = {p1: '$ 100 元內', p2: '$$ 100–300', p3: '$$$ 300–600', p4: '$$$$ 600 以上'};
 function priceOf(o){
   if (o._price !== undefined) return o._price;
   let v = null;
   for (const raw of [o.title, o.detail]) {
-    const t = String(raw || '').normalize('NFKC');
+    const t = plainT(raw);
     let m;
-    if ((m = t.match(/滿\s*(\d+)\s*元/))) { v = +m[1]; break; }
-    if ((m = t.match(/(\d+)\s*(?:杯|組|入|個|份|件|顆|瓶|片|支|盒)\s*(\d+)\s*元/))) { v = +m[2]; break; }
-    if ((m = t.match(/(?:^|[^加折減抵送回饋\d])(\d+)\s*元/))) { v = +m[1]; break; }
+    if ((m = t.match(/滿\s*(\d+)\s*(?:元|現折|折|減|送|贈|享)/)) || (m = t.match(/點購?\s*(\d+)\s*元以上/))) { v = +m[1]; break; }
+    const p = notPrice(t).replace(/第\s*[\d一二兩三]\s*[杯件份個支瓶盒片]\s*\d+\s*元/g, ' ').replace(/\d+\s*元(?:電子)?(?:折價|抵用|現金|優惠|商品)券/g, ' ');
+    if ((m = p.match(/(\d+)\s*大?(?:杯|組|入|個|份|件|顆|瓶|片|支|盒|包|雙|套)\s*(\d+)\s*元/))) { v = +m[2]; break; }
+    if ((m = p.match(/(?:^|[^加折減抵送贈領取回饋\d.\s])\s*(\d+)\s*元/))) { v = +m[1]; break; }
   }
   o._price = v;
   return v;
@@ -2116,9 +2123,15 @@ const fold = s => norm(s).replace(/臺/g, '台').replace(/撻/g, '塔').replace(
 const SYN_GROUPS = [['披薩', '比薩', 'pizza'], ['手搖', '飲料', '手搖飲'], ['薯條', '脆薯'], ['買一送一', '買1送1', '1+1'],
   ['第二杯', '第2杯'], ['第二件', '第2件'], ['咖啡', 'coffee'], ['麥麥', '麥當勞'], ['星巴', '星巴克'], ['全家', '全家便利商店'],
   ['早餐', '早午餐'], ['生日', '壽星'], ['宵夜', '消夜']];
+/* 打左邊的，右邊的也算（反過來不算：打「暴風雪」不會跑出所有冰淇淋） */
+const SYN_ONEWAY = {尿布: ['紙尿褲', '尿褲', '黏貼系列', '輕巧褲', '晚安褲', '玩水褲', '超薄褲', '好奇小森林', '滿意寶寶', '幫寶適'], 紙尿褲: ['尿布', '尿褲', '好奇小森林', '滿意寶寶', '幫寶適'],
+  珍奶: ['珍珠奶茶', '珍珠鮮奶'], 珍珠奶茶: ['珍奶', '珍珠鮮奶'], 冰淇淋: ['霜淇淋', '雪糕', '甜筒', '暴風雪', '冰棒'], 冰: ['霜淇淋', '雪糕', '甜筒', '暴風雪'],
+  飯店: ['住房', '訂房', '旅館', '客房'], 住宿: ['住房', '訂房', '旅館', '客房', '飯店'], 旅館: ['住房', '訂房', '飯店', '客房'],
+  樂園: ['遊樂世界', '海洋公園', '六福村'], 遊樂園: ['樂園', '遊樂世界', '海洋公園', '六福村'], 童裝: ['kids', '男女童'], 便當: ['丼', '餐盒'], 漢堡: ['雞堡', '牛堡', '蝦堡', '魚堡']};
 const SYN_INDEX = {};
 for (const [canon, names] of Object.entries(BRAND_ALIASES)) { const g = [canon, ...names].map(fold); for (const n of g) SYN_INDEX[n] = g; }
 for (const grp of SYN_GROUPS) { const g = grp.map(fold); for (const n of g) SYN_INDEX[n] = [...new Set([...(SYN_INDEX[n] || []), ...g])]; }
+for (const [k, v] of Object.entries(SYN_ONEWAY)) { const f = fold(k); SYN_INDEX[f] = [...new Set([f, ...(SYN_INDEX[f] || []), ...v.map(fold)])]; }
 const qTokens = q => String(q || '').split(/[\s,，、/]+/).map(fold).filter(Boolean).map(t => SYN_INDEX[t] || [t]);
 function qMatch(text, q){
   const hay = fold(text), toks = qTokens(q);
@@ -2184,7 +2197,7 @@ function dayJitter(id){ let h = 7; for (const c of todayTW() + ':' + id) h = (h 
 const isBogo = o => /買\s*[\d一二兩三四五六七八九十]+\s*送|買大送大|第\s*[2二]\s*(杯|件|份|個|支|瓶)?\s*(\d|半|[一二三四五六七八九]折|免費)/.test(String(o.title || '').normalize('NFKC'));
 /* 划算感：台灣人最有感的是「多拿」跟「折很多」。0～2.5 分 */
 function dealFeel(o){
-  const t = String(o.title || '').normalize('NFKC');
+  const t = plainT(o.title);
   let s = 0;
   if (isBogo(o)) s += 1.2;
   if (/滿\s*\d+\s*元?\s*(送|贈|折|現折|折抵|減)|滿額(禮|贈|送)|滿千送百|滿萬送千/.test(t)) s += 1;
@@ -2471,25 +2484,47 @@ function rollDice(pool, o, ms){
 /* 優惠大字：從標題抓出最吸引人的那幾個字（買 10 送 10、第 2 杯 5 折、39 元…），抓不到就用優惠種類 */
 const CN_NUM = {一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10};
 const toNum = x => /^\d/.test(x) ? x : (CN_NUM[x] || x);
+const cnZhe = t => t.replace(/(^|[^一二三四五六七八九十])([一二三四五六七八九])\s*折(?![抵價扣])/g, (_, a, n) => a + CN_NUM[n] + '折');
+/* 跟 crawler/share_cards.py 的 headline 同一套規則、同一份考題（tests/headline_cases.json），改一邊要改另一邊 */
 function dealHeadline(o){
-  const t = String(o.title || '').normalize('NFKC');
+  const t = cnZhe(plainT(o.title));
   let m;
+  const up = (s = t) => /^\s*起/.test(s.slice(m.index + m[0].length)) ? '起' : '';   // 「6 折起」不要只寫「6 折」
   if ((m = t.match(/買\s*(\d+|[一二兩三四五六七八九十])\s*送\s*(\d+|[一二兩三四五六七八九十])/))) return `買 ${toNum(m[1])} 送 ${toNum(m[2])}`;
   if (/買大送大/.test(t)) return '買大送大';
-  if ((m = t.match(/(?:買|任選)?\s*(\d+)\s*件\s*(\d+(?:\.\d+)?)\s*折/))) return `${m[1]} 件 ${m[2]} 折`;
+  if ((m = t.match(/第\s*(\d+|[一二兩三])\s*(杯|件|份|個|支|瓶|盒|片)?\s*(?:(半價)|(\d+(?:\.\d+)?)\s*(折|元))/)))
+    return `第 ${toNum(m[1])} ${m[2] || '件'}${m[3] || ` ${m[4]} ${m[5]}`}`;
+  const many = [...t.matchAll(/(\d+)\s*(件|組|盒|包|瓶|入)(?:以上)?\s*(\d{1,2}(?:\.\d+)?)\s*折(?![\d抵價扣])/g)];
+  if (many.length) {   // 「1 件 92 折、4 件 85 折」：寫最划算的
+    const off = x => +x[3] >= 10 ? +x[3] / 10 : +x[3];
+    m = many.reduce((x, y) => off(y) < off(x) ? y : x);
+    return `${m[1]} ${m[2]} ${m[3]} 折${up()}`;
+  }
   if (/滿千送百/.test(t)) return '滿千送百';
   if (/滿額(禮|贈)/.test(t)) return '滿額禮';
-  if ((m = t.match(/滿\s*(\d+)\s*元?\s*(?:現折|折抵|折|減)\s*(\d+)/))) return `滿 ${m[1]} 折 ${m[2]}`;
-  if ((m = t.match(/滿\s*(\d+)\s*元?\s*(?:就)?送/))) return `滿 ${m[1]} 送`;
-  if ((m = t.match(/第\s*(\d+|[一二兩三])\s*(杯|件|份|個|支|瓶|盒|片)?\s*(\d+(?:\.\d+)?)\s*折/))) return `第 ${toNum(m[1])} ${m[2] || '件'} ${m[3]} 折`;
-  if ((m = t.match(/第\s*(\d+|[一二兩三])\s*(杯|件|份|個|支|瓶|盒|片)?\s*半價/))) return `第 ${toNum(m[1])} ${m[2] || '件'}半價`;
-  if ((m = t.match(/(\d+(?:\.\d+)?)\s*折/))) return `${m[1]} 折`;
+  if ((m = t.match(/(\d+)\s*(件|組|盒|包|瓶|入)\s*現?折\s*(\d+)/))) return `${m[1]} ${m[2]}折 ${m[3]} 元`;
+  if ((m = t.match(/滿\s*(\d+)\s*元?\s*(?:現折|折抵|現抵|折|減)\s*(\d+)/))) return `滿 ${m[1]} 折 ${m[2]}`;
+  if ((m = t.match(/滿\s*(\d+)\s*元?\s*[享打]\s*(\d{1,2}(?:\.\d+)?)\s*折/))) return `滿 ${m[1]} 打 ${m[2]} 折`;
+  if ((m = t.match(/滿\s*(\d+)\s*(?:元[^滿折]{0,8}?)?\s*(?:加贈|贈送|就送|送|贈)\s*(?:(\d+)\s*(?:元|(?:電子)?(?:商品|折價|抵用|現金|禮)券|$|(?=[、,;)])))?/)))
+    return `滿 ${m[1]} 送${m[2] ? ' ' + m[2] : o.dealType === 'points' ? '點數' : '禮'}`;
+  if ((m = t.match(/(?:^|[^\d.])(\d{1,2}(?:\.\d+)?)\s*折(?![\d抵價扣])/))) return `${m[1]} 折${up()}`;
   if (/半價/.test(t)) return '半價';
-  if ((m = t.match(/加\s*(\d+)\s*元/))) return /升級/.test(t) ? `加 ${m[1]} 元升級` : `加 ${m[1]} 元`;
-  if ((m = t.match(/(?:現折|折抵|折價|現抵|減)\s*(\d+)\s*元/))) return `折 ${m[1]} 元`;
-  if ((m = t.match(/(\d+)\s*(杯|組|入|個|份|件|顆|瓶|片|支|盒)\s*(\d+)\s*元/))) return `${m[1]} ${m[2]} ${m[3]} 元`;
-  if ((m = t.match(/(?:^|[^加折減抵送回饋\d])(\d+)\s*元/))) return `${m[1]} 元`;
-  if (/免費|送/.test(t) && o.dealType === 'gift') return '免費送';
+  if ((m = t.match(/加\s*(\d+)\s*元\s*多\s*(\d+)\s*件/))) return `加 ${m[1]} 元多 ${m[2]} 件`;
+  if ((m = t.match(/加\s*(\d+)\s*元([^,、]{0,4}升級)?/))) return `加 ${m[1]} 元${m[2] ? '升級' : ''}`;
+  if ((m = t.match(/(?:現折|折抵|折價|現抵|折|減)\s*(\d+)\s*(萬?)\s*元/))) return `折 ${m[1]} ${m[2]}元`;
+  if ((m = t.match(/(?:^|[^送贈領\d\s])\s*(\d+)\s*元(?:電子)?(?:折價|抵用|現金|優惠)券/))) return `折 ${m[1]} 元`;
+  const p = notPrice(t);
+  if ((m = p.match(/(\d+)\s*大?(杯|組|入|個|份|件|顆|瓶|片|支|盒|包|雙|套)\s*(\d+(?:\.\d+)?)\s*元/))) return `${m[1]} ${m[2]} ${m[3]} 元${up(p)}`;
+  if ((m = p.match(/(?:^|[^滿加折減抵送贈領回饋\d.\s])\s*(\d+(?:\.\d+)?)\s*元/))) return `${m[1]} 元${up(p)}`;
+  if ((m = p.match(/(最高)?\s*[送贈領]\s*(\d+)\s*元/))) return `${m[1] || ''}送 ${m[2]} 元`;
+  if (/回饋/.test(t) && (m = t.match(/(\d+(?:\.\d+)?)\s*%/))) return `回饋 ${m[1]}%`;
+  if ((m = t.match(/[送贈領]\s*(\d+)\s*點/))) return `送 ${m[1]} 點`;
+  if ((m = t.match(/(\d+)\s*點\s*兌?換/))) return `${m[1]} 點換`;
+  if ((m = t.match(/(兒童|孩童|小孩|毛孩)[^,、\s]{0,2}免費/))) return `${m[1]}免費`;
+  if (/免費升級/.test(t)) return '免費升級';
+  if (/免費/.test(t)) return '免費';
+  if (/不限時/.test(t)) return '不限時';
+  if (o.dealType === 'gift') return '送好禮';
   return (o.dealType !== 'other' && DEAL_TYPES[o.dealType]) || '優惠';
 }
 /* 品牌圓形縮寫：英數字的（7-11、OK）整個放，中文取前兩個字 */
@@ -3018,8 +3053,8 @@ function card(o, p, near){
     `<span class="tag">${esc(o.category)}</span>`,
     `<span class="tag">${esc(DEAL_TYPES[o.dealType] || '優惠')}</span>`,
     o.timeFrom && o.timeTo ? `<span class="tag time">⏰ ${esc(o.timeFrom)}–${esc(o.timeTo)}</span>` : '',
-    o.paymentReq ? `<span class="tag pay">${esc(o.paymentReq)}</span>` : '',
-    o.membership ? `<span class="tag">限${esc(o.membership)}</span>` : '',
+    o.paymentReq ? `<span class="tag pay">${esc(limitT(o.paymentReq))}</span>` : '',
+    o.membership ? `<span class="tag">${esc(limitT(o.membership))}</span>` : '',
     weekdaysOf(o) ? `<span class="tag time">📅 ${esc(wdLabel(weekdaysOf(o)))}才有</span>` : '',
   ].join('');
   const isN = isNew(o);
@@ -3930,8 +3965,8 @@ function openDetail(id){
     o.timeFrom && o.timeTo ? ['幾點能用', `${o.timeFrom}–${o.timeTo}`] : null,
     ['哪裡', o.venueName ? `${o.venueName}・${regions}` : regions],
     ['類型', `${o.category}・${DEAL_TYPES[o.dealType] || '優惠'}`],
-    o.paymentReq ? ['付款', o.paymentReq] : null,
-    o.membership ? ['會員', `限${o.membership}`] : null,
+    o.paymentReq ? ['付款', limitT(o.paymentReq)] : null,
+    o.membership ? ['會員', limitT(o.membership)] : null,
     ['資料來源', TIERS[o.sourceTier] || '不明'],
   ].filter(Boolean);
   let stores = '';

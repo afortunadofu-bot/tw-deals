@@ -494,11 +494,11 @@ class D1StoreTest(unittest.TestCase):
         from datetime import datetime
         y = datetime.now().year
         from datetime import timedelta
-        nxt = datetime.now().date().replace(day=28)
+        nxt = datetime.now().date() + timedelta(days=3)      # 不要寫死 28 日：每月 29 日之後就壞
         old = datetime.now().date() - timedelta(days=20)
-        mm = nxt.month
-        twtc_list = f"""<table><tr><td>{mm:02d}/20 ~ {mm:02d}/28</td><td><a href="http://x">第十七屆台北國際冬季旅展</a><br><a href="exhibition_more.aspx?p=home&id=1">more</a></td><td>觀光協會</td><td>02</td><td>世貿一館</td></tr>
-          <tr><td>{mm:02d}/20 ~ {mm:02d}/28</td><td><a href="http://x">台灣電路板產業國際展覽會</a><br><a href="exhibition_more.aspx?p=home&id=2">more</a></td><td>協會</td><td>02</td><td>南港展覽館1館</td></tr>
+        when = f"{nxt.month:02d}/{nxt.day:02d}"
+        twtc_list = f"""<table><tr><td>{when} ~ {when}</td><td><a href="http://x">第十七屆台北國際冬季旅展</a><br><a href="exhibition_more.aspx?p=home&id=1">more</a></td><td>觀光協會</td><td>02</td><td>世貿一館</td></tr>
+          <tr><td>{when} ~ {when}</td><td><a href="http://x">台灣電路板產業國際展覽會</a><br><a href="exhibition_more.aspx?p=home&id=2">more</a></td><td>協會</td><td>02</td><td>南港展覽館1館</td></tr>
           <tr><td>{old.month:02d}/{old.day:02d} ~ {old.month:02d}/{old.day:02d}</td><td><a href="http://x">早就結束的家具展</a><br><a href="exhibition_more.aspx?p=home&id=3">more</a></td><td>某</td><td>02</td><td>世貿一館</td></tr></table>"""
         detail = "<div>展覽館別：</div><div>世貿一館</div><div>主辦單位：</div><div>台灣觀光協會</div><div>展出日期：</div><div>2026/12/25 ~ 2026/12/28</div><div>展出時間：</div><div>10:00 ~ 18:00</div>"
         search = '<a href="/event/111?utm=x"><img alt="event-banner-AJ2 限時開倉特賣會"></a><a href="/event/222"><img alt="event-banner-銷售溝通講座"></a>'
@@ -916,6 +916,11 @@ class ShareCardsTest(unittest.TestCase):
                 o(3, "路易莎", "拿鐵第二杯半價"), o(4, "星巴克", "星冰樂買一送一", dt="bogo"),
                 o(5, "麥當勞", "大薯買一送一", "速食", "bogo", ends_at="2026-11-17"),
                 o(6, "還沒開始", "下週買一送一", dt="bogo", starts_at="2026-11-25", ends_at="2026-11-30")]
+
+    def test_headline_same_as_web(self):
+        from crawler.share_cards import headline
+        for title, kind, want in json.loads((ROOT / "tests" / "headline_cases.json").read_text("utf-8")):
+            self.assertEqual(headline({"title": title, "deal_type": kind}), want, title)
 
     def test_headline(self):
         from crawler.share_cards import headline

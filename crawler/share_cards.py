@@ -27,31 +27,79 @@ def _num(s: str) -> str:
 
 
 def headline(o: dict) -> str:
-    """跟網頁的 dealHeadline 同一套（簡化）：「買 1 送 1」「第 2 杯半價」「6 折」。"""
+    """跟網頁的 dealHeadline 同一套規則、同一份考題（tests/headline_cases.json），改一邊要改另一邊。"""
     import unicodedata
-    t = unicodedata.normalize("NFKC", str(o.get("title") or ""))
+    # 6,999 元 → 6999 元（以前逗號沒拿掉，會被看成 999 元）
+    t = unicodedata.normalize("NFKC", re.sub(r"(\d)[,，](?=\d{3}(?!\d))", r"\1", str(o.get("title") or "")))
+    t = re.sub(r"(^|[^一二三四五六七八九十])([一二三四五六七八九])\s*折(?![抵價扣])", lambda m: f"{m[1]}{CN[m[2]]}折", t)
+    kind = o.get("deal_type")
+
+    def up(m, s=t):
+        return "起" if re.match(r"\s*起", s[m.end():]) else ""
+
     n = r"(\d+|[一二兩三四五六七八九十])"
     if m := re.search(rf"買\s*{n}\s*送\s*{n}", t):
         return f"買 {_num(m[1])} 送 {_num(m[2])}"
     if "買大送大" in t:
         return "買大送大"
-    if m := re.search(r"(\d+)\s*件\s*(\d+(?:\.\d+)?)\s*折", t):
-        return f"{m[1]} 件 {m[2]} 折"
+    if m := re.search(r"第\s*(\d+|[一二兩三])\s*(杯|件|份|個|支|瓶|盒|片)?\s*(?:(半價)|(\d+(?:\.\d+)?)\s*(折|元))", t):
+        return f"第 {_num(m[1])} {m[2] or '件'}" + (m[3] or f" {m[4]} {m[5]}")
+    many = list(re.finditer(r"(\d+)\s*(件|組|盒|包|瓶|入)(?:以上)?\s*(\d{1,2}(?:\.\d+)?)\s*折(?![\d抵價扣])", t))
+    if many:
+        m = min(many, key=lambda x: float(x[3]) / 10 if float(x[3]) >= 10 else float(x[3]))
+        return f"{m[1]} {m[2]} {m[3]} 折{up(m)}"
+    if "滿千送百" in t:
+        return "滿千送百"
     if re.search(r"滿額(禮|贈)", t):
         return "滿額禮"
-    if m := re.search(r"滿\s*(\d+)\s*元?\s*(?:現折|折抵|折|減)\s*(\d+)", t):
+    if m := re.search(r"(\d+)\s*(件|組|盒|包|瓶|入)\s*現?折\s*(\d+)", t):
+        return f"{m[1]} {m[2]}折 {m[3]} 元"
+    if m := re.search(r"滿\s*(\d+)\s*元?\s*(?:現折|折抵|現抵|折|減)\s*(\d+)", t):
         return f"滿 {m[1]} 折 {m[2]}"
-    if m := re.search(r"第\s*(\d+|[一二兩三])\s*(杯|件|份|個|支|瓶|盒|片)?\s*半價", t):
-        return f"第 {_num(m[1])} {m[2] or '件'}半價"
-    if m := re.search(r"(\d+(?:\.\d+)?)\s*折", t):
-        return f"{m[1]} 折"
+    if m := re.search(r"滿\s*(\d+)\s*元?\s*[享打]\s*(\d{1,2}(?:\.\d+)?)\s*折", t):
+        return f"滿 {m[1]} 打 {m[2]} 折"
+    if m := re.search(r"滿\s*(\d+)\s*(?:元[^滿折]{0,8}?)?\s*(?:加贈|贈送|就送|送|贈)\s*"
+                      r"(?:(\d+)\s*(?:元|(?:電子)?(?:商品|折價|抵用|現金|禮)券|$|(?=[、,;)])))?", t):
+        return f"滿 {m[1]} 送" + (f" {m[2]}" if m[2] else "點數" if kind == "points" else "禮")
+    if m := re.search(r"(?:^|[^\d.])(\d{1,2}(?:\.\d+)?)\s*折(?![\d抵價扣])", t):
+        return f"{m[1]} 折{up(m)}"
     if "半價" in t:
         return "半價"
-    if m := re.search(r"(?:現折|折抵|折價|現抵|減)\s*(\d+)\s*元", t):
+    if m := re.search(r"加\s*(\d+)\s*元\s*多\s*(\d+)\s*件", t):
+        return f"加 {m[1]} 元多 {m[2]} 件"
+    if m := re.search(r"加\s*(\d+)\s*元([^,、]{0,4}升級)?", t):
+        return f"加 {m[1]} 元{'升級' if m[2] else ''}"
+    if m := re.search(r"(?:現折|折抵|折價|現抵|折|減)\s*(\d+)\s*(萬?)\s*元", t):
+        return f"折 {m[1]} {m[2]}元"
+    if m := re.search(r"(?:^|[^送贈領\d\s])\s*(\d+)\s*元(?:電子)?(?:折價|抵用|現金|優惠)券", t):
         return f"折 {m[1]} 元"
-    if o.get("deal_type") == "gift" and re.search(r"免費|送", t):
-        return "免費送"
-    return KIND_LABEL.get(o.get("deal_type"), "優惠")
+    # 不是要付的錢：原價、價值多少、點多少以上才有
+    p = re.sub(r"原價\s*\d+(?:\.\d+)?\s*元?", " ", t)
+    p = re.sub(r"總?價值(?:超過)?\s*\d+\s*元(?:以上)?", " ", p)
+    p = re.sub(r"(?:[點含]|點購)\s*\d+\s*元以上", " ", p)
+    if m := re.search(r"(\d+)\s*大?(杯|組|入|個|份|件|顆|瓶|片|支|盒|包|雙|套)\s*(\d+(?:\.\d+)?)\s*元", p):
+        return f"{m[1]} {m[2]} {m[3]} 元{up(m, p)}"
+    if m := re.search(r"(?:^|[^滿加折減抵送贈領回饋\d.\s])\s*(\d+(?:\.\d+)?)\s*元", p):
+        return f"{m[1]} 元{up(m, p)}"
+    if m := re.search(r"(最高)?\s*[送贈領]\s*(\d+)\s*元", p):
+        return f"{m[1] or ''}送 {m[2]} 元"
+    if "回饋" in t and (m := re.search(r"(\d+(?:\.\d+)?)\s*%", t)):
+        return f"回饋 {m[1]}%"
+    if m := re.search(r"[送贈領]\s*(\d+)\s*點", t):
+        return f"送 {m[1]} 點"
+    if m := re.search(r"(\d+)\s*點\s*兌?換", t):
+        return f"{m[1]} 點換"
+    if m := re.search(r"(兒童|孩童|小孩|毛孩)[^,、\s]{0,2}免費", t):
+        return f"{m[1]}免費"
+    if "免費升級" in t:
+        return "免費升級"
+    if "免費" in t:
+        return "免費"
+    if "不限時" in t:
+        return "不限時"
+    if kind == "gift":
+        return "送好禮"
+    return KIND_LABEL.get(kind, "優惠")
 
 
 def _md(d: str | None) -> str:
