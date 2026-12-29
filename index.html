@@ -390,6 +390,9 @@ input.chip[type=date]{padding:0 10px;font:inherit;font-size:14px}
 .trust-box select{height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px}
 .more{border:0;background:transparent;cursor:pointer;font-size:16px;line-height:1;padding:4px;color:var(--muted)}
 .report-opts label{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:15px}
+.deal-links{margin:28px 0 8px;padding-top:16px;border-top:1px solid var(--line)}.deal-links h2{font-size:1.05rem;margin:0 0 6px}
+.deal-links ul{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:0 14px}
+.deal-links a{display:block;padding:9px 0;color:inherit;text-decoration:none;font-size:15px}.deal-links a:hover{text-decoration:underline;text-underline-offset:3px}
 .foot-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
 .foot-nav a{color:var(--muted);text-decoration:none;font-weight:600}
 .foot-nav a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -964,6 +967,7 @@ html.reviewing .toast{bottom:24px}
     </div>
     <div id="reviewList"></div>
   </section>
+  <!--__DEAL_LINKS__-->
   <footer><span id="foot"></span>
     <p class="foot-visits" id="footVisits" title="同一個瀏覽器一天算一次" hidden></p>
     <!-- 反爬蟲蜜罐（護城河 A2）：人眼看不到、鍵盤跳不到、螢幕報讀略過；robots 也擋 /api/。會去抓這個連結的只有忽略規矩、照抓所有連結的爬蟲，後端會記一筆（worker/api.mjs HONEYPOTS） -->

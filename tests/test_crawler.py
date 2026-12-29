@@ -1304,11 +1304,25 @@ class LandingTest(unittest.TestCase):
     def test_sitemap(self):
         from crawler.landing import write
         with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "index.html").write_text("<main></main><!--__DEAL_LINKS__--><footer>", "utf-8")
             (Path(t) / "sitemap.xml").write_text("<urlset>\n</urlset>\n", "utf-8")
             write([self.o(1, "7-11", "拿鐵買1送1"), self.o(2, "7-11", "飯糰39元")], "2026-12-29", Path(t))
             sm = (Path(t) / "sitemap.xml").read_text("utf-8")
             self.assertIn("deals/7-eleven</loc><lastmod>2026-12-29", sm); self.assertTrue(sm.rstrip().endswith("</urlset>"))
             self.assertTrue((Path(t) / "deals" / "index.html").exists())
+            home = (Path(t) / "index.html").read_text("utf-8")
+            self.assertIn('<a href="/deals/7-eleven">7-11優惠</a>', home); self.assertNotIn("__DEAL_LINKS__", home)
+            self.assertFalse((Path(t) / "home_links").exists())
+
+    def test_indexnow_once_a_day(self):
+        from crawler.indexnow import KEY, run
+        db, sent = SqliteD1(), []
+        sm = "<loc>https://x.tw/</loc><loc>https://x.tw/deals/coffee</loc><loc>https://x.tw/privacy</loc>"
+        self.assertIn("下次部署再試", run(db, sm, "2026-12-29", lambda d: 429))
+        self.assertIn("更新了 2 頁", run(db, sm, "2026-12-29", lambda d: sent.append(d) or 202))
+        self.assertIn("今天通知過", run(db, sm, "2026-12-29", lambda d: self.fail("一天只送一次")))
+        self.assertIn("2 頁", run(db, sm, "2026-12-30", lambda d: 200))
+        self.assertEqual((sent[0]["host"], sent[0]["keyLocation"]), ("x.tw", f"https://x.tw/{KEY}.txt"))
 
 
 class UpdatesFeedbackTest(unittest.TestCase):

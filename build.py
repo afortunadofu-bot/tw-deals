@@ -229,6 +229,8 @@ def seo_files(site: Path, url: str, today: str) -> None:
                           {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
                           {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
     (site / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False), "utf-8")
+    from crawler.indexnow import KEY            # 公開檔案：讓 Bing 確認通知是我們送的
+    (site / f"{KEY}.txt").write_text(KEY, "utf-8")
     (site / "404.html").write_text(
         '<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'

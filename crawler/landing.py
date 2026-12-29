@@ -118,6 +118,12 @@ def _links(items: list[tuple[str, str, int, str]]) -> str:
     return '<ul class="lk">' + "".join(f'<li><a href="/deals/{s}"><b>{e(n)}</b><i>{c} 個</i><span>{e(best)}</span></a></li>' for s, n, c, best in items) + "</ul>"
 
 
+def home_links(ok: dict) -> str:
+    """首頁最下面的文字連結：Search Console 讀不到 sitemap（免費共用網址常見），Google 靠這些連結找到每一頁。"""
+    ul = lambda items: "<ul>" + "".join(f'<li><a href="/deals/{s}">{e(n)}優惠</a></li>' for s, n, _, _ in items) + "</ul>"
+    return f'<nav class="deal-links" aria-label="照主題、店家看優惠"><h2>照主題看</h2>{ul(ok["topic"])}<h2>照店家看</h2>{ul(ok["brand"])}</nav>'
+
+
 def pages(offers: list[dict], today: str, site: str, expiring: list[dict] | None = None) -> tuple[dict[str, str], list[str]]:
     """回傳（{檔案路徑: HTML}, 要放進 sitemap 的網址）。"""
     from urllib.parse import quote
@@ -163,6 +169,7 @@ def pages(offers: list[dict], today: str, site: str, expiring: list[dict] | None
     t = f"各店優惠目錄 {mon}：超商、咖啡、速食、百貨"
     d = f"照店家、主題看今天的優惠，現在整理了 {len(offers)} 個，每天更新。"
     body = f'<h1>照店家、主題看優惠</h1><p class="updated">{_md(today)} 更新。{e(d)}</p><h2>主題</h2>{_links(ok["topic"])}<h2>店家</h2>{_links(ok["brand"])}'
+    out["home_links"] = home_links(ok)
     out["deals/index.html"] = _page(site, "deals/", t, d, body)
     return out, ["deals/"] + urls
 
@@ -171,6 +178,9 @@ def write(offers: list[dict], today: str, folder: Path) -> int:
     import build
     site = build.site_vars().get("SITE_URL", "/")
     files, urls = pages(offers, today, site, build.GUIDE["expiring"])
+    links, index = files.pop("home_links"), folder / "index.html"
+    if index.exists():
+        index.write_text(index.read_text("utf-8").replace("<!--__DEAL_LINKS__-->", links, 1), "utf-8")
     (folder / "deals").mkdir(exist_ok=True)
     for path, page in files.items():
         (folder / path).write_text(page, "utf-8")

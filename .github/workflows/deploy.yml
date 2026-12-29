@@ -118,6 +118,12 @@ jobs:
           python -m crawler.publish --mark "$DIGEST"
           echo "部署完成：$(python -c 'import json; print(len(json.load(open("site/offers.json", encoding="utf-8"))["offers"]))') 筆優惠上架中。" >> "$GITHUB_STEP_SUMMARY"
 
+      # 通知 Bing 哪些頁面更新了（一天一次）；沒成功不要讓部署變紅燈
+      - name: 通知搜尋引擎
+        if: steps.go.outputs.deploy == 'true'
+        run: |
+          python -m crawler.indexnow | tee -a "$GITHUB_STEP_SUMMARY" || echo "::warning::通知搜尋引擎沒成功"
+
       # 每天一則好康通知：爬蟲跑完的那次部署（約 11 點）發；那次沒發到，中午 12 點後的部署補發。
       # 一天最多一則由 crawler/push.py 擋。發送失敗不要讓整個部署變紅燈，留警告就好
       - name: 發今天的好康通知
