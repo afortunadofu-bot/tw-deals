@@ -1,0 +1,1057 @@
+[
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "LINE禮物精品拿鐵、美式買1送1",
+  "detail": "7-11電子票券於LINE禮物購買：特大杯熱厚乳拿鐵42元、大杯熱黃金蕎麥奶茶35元、大杯熱精品拿鐵55元、大杯熱精品美式50元、大杯熱特選美式33元（均價），先兌換一杯系統自動再給一杯，可寄杯",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "限LINE禮物購買",
+  "starts_at": "2026-12-29",
+  "ends_at": null,
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "a0717034f9755bd141041bc2b681231e9f1ee28c"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "APP寄杯咖啡茶飲12杯480元起",
+  "detail": "大杯濃萃美式／濃萃拿鐵、琥珀小葉奶茶／梔子花奶青、珍珠奶茶12杯480元；香鑽水果茶12杯560元；西西里風檸檬咖啡12杯670元；黃金榛果太妃／香草焦糖12杯600元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "需下載7-11 APP",
+  "starts_at": "2026-12-23",
+  "ends_at": "2026-12-31",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "f4220cf69bf239c11ff5f71cb6b78a59f1c14941"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "精品美式、拿鐵買7送7",
+  "detail": "APP寄杯：大杯精品美式（均價50元）、大杯精品拿鐵（均價55元）、大杯精品馥芮白（均價60元）買7送7",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需下載7-11 APP",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-03",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "b5d44b4b597b17dbb02eeafe75712715952ae9bc"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "APP領券大杯美式買1送1",
+  "detail": "APP優惠趣：大杯美式買1送1；四季春青茶2杯49元；現煮醇奶茶2杯69元；經典黑炫、冰磚拿鐵單杯49元。可兌換至12月30日",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需下載全家APP",
+  "starts_at": "2026-12-28",
+  "ends_at": "2026-12-30",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "f286492ece54215182f8ac63f4c6e48514595cf9"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "阿里山咖啡第2杯10元",
+  "detail": "門市、APP：阿里山優遊吧斯綜合美式、綜合拿鐵、大杯仙女醇奶茶第2杯10元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-25",
+  "ends_at": "2026-12-29",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "1ae3e379bccaf3f68a720a7a97fe4750afcad751"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "跨年特濃美式、拿鐵單杯39元",
+  "detail": "門市：大杯特濃美式、大杯特濃拿鐵、金桔揪喝檸單杯39元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-31",
+  "ends_at": "2027-01-01",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "3c852f35acc2f0ada282f866586410cdec26becf"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "APP寄杯特濃美式67杯2027元",
+  "detail": "大杯特濃美式、酷繽球67杯2027元；大杯特濃拿鐵、厚濃抹茶拿鐵、經典黑炫酷繽沙57杯2027元；49元霜淇淋75支2027元；特大杯美式5杯188元、特大杯拿鐵4杯188元、黑炫酷繽沙4杯188元、仙女紅茶7杯188元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "需下載全家APP",
+  "starts_at": "2026-12-31",
+  "ends_at": "2027-01-03",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "7ea005b655c761944cff247cdfca38b937d4c265"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "特濃美式、拿鐵買30送30",
+  "detail": "1月1日10:00 APP開賣：大杯特濃美式、特濃拿鐵買30送30；大杯美式、大杯拿鐵、燕麥奶拿鐵、大杯特濃美式、特濃拿鐵買5送3",
+  "deal_type": "bogo",
+  "payment_req": "限全盈+PAY",
+  "membership": "需下載全家APP",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-01",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "47d722cc6831b34ede85ac6db055ec1fe2e324b2"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "熱茶單杯29元",
+  "detail": "門市：周五熱白烏龍茶／熱鮮露紅茶、周六熱白烏龍茶／熱五窨茉莉綠茶、周日熱白烏龍茶／熱金焙蕎麥茶，單杯29元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-03",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "373cc4386f3b1cc792e8df616dd684781903d041"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "特濃美式第2杯5元",
+  "detail": "門市：大杯特濃美式、特濃拿鐵第2杯5元；特大杯美式、拿鐵第2杯10元；大杯卡布奇諾、中杯玉米濃湯、大杯恐龍巧克力歐蕾買1送1",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-09",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "832adb6fc86b75e54ae7467188efe0c7f0b35c87"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "APP大杯美式買30送30",
+  "detail": "APP寄杯：大杯美式買30送30、大杯拿鐵買30送25",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需下載萊爾富APP",
+  "starts_at": "2026-12-09",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "3ccc2aa5ecdafee6ef0a363164e94c037f7b7e13"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "歐蕾任2杯80元",
+  "detail": "門市：台茶18歐蕾、黃金蕎麥歐蕾單杯45元、任2杯80元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-19",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "6e32d4b361567e89284f769c77a9d1506f177368"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "芋頭飲品單杯39元",
+  "detail": "門市：芋仔憨吉、芋頭戀乳單杯39元；如蕉似妻買1送1",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-09",
+  "ends_at": "2026-12-29",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "0541a902d0aa0c1eaf2d2ebef3eb94b8e13fd3ed"
+ },
+ {
+  "brand_name": "美廉社",
+  "category": "量販超市",
+  "title": "黑糖奶茶、可可買2送3",
+  "detail": "APP：沖繩黑糖奶茶、喬名精品迦納可可買2送3",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需下載美廉社APP",
+  "starts_at": "2026-12-21",
+  "ends_at": "2027-01-01",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "f6e3854e7aafb8259419d8372a15c70fdfdb02c5"
+ },
+ {
+  "brand_name": "美廉社",
+  "category": "量販超市",
+  "title": "APP咖啡買5送5",
+  "detail": "APP：大杯美式、特大杯美式、大杯鮮奶拿鐵、大杯濃萃美式、大杯濃萃鮮奶拿鐵買5送5；大杯沖繩黑糖奶茶、中杯喬名精品迦納可可買1送1",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "需下載美廉社APP",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-19",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "cc558cce67f3a3cdcc8b13c835da1d064f2a5f63"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "量販超市",
+  "title": "精品美式14杯369元",
+  "detail": "分批取：精品美式14杯369元、小農拿鐵10杯369元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "需下載全聯APP",
+  "starts_at": "2026-10-16",
+  "ends_at": "2026-12-31",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904424",
+  "source_tier": 2,
+  "content_hash": "bb9fe8dc0b54fe8deb9180bb45ae08184e7a5896"
+ },
+ {
+  "brand_name": "麥味登",
+  "category": "早餐早午餐",
+  "title": "每週三品牌日85折街口券",
+  "detail": "每週三限定，於麥味登、炸鷄大獅、涮金鍋單筆消費滿120元可使用85折街口券",
+  "deal_type": "discount",
+  "payment_req": "限街口支付",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-03-31",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1962803",
+  "source_tier": 2,
+  "content_hash": "607273fc1844a9216158b87ee11bd2d8e054fcab"
+ },
+ {
+  "brand_name": "清心福全",
+  "category": "手搖飲",
+  "title": "每週三至五8折街口券",
+  "detail": "每週三至週五限定，單筆消費滿80元可使用8折街口券折抵",
+  "deal_type": "discount",
+  "payment_req": "限街口支付",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-03-31",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1962803",
+  "source_tier": 2,
+  "content_hash": "10ae24d0e7bcce9e9fccc38f7dcab98827335b5c"
+ },
+ {
+  "brand_name": "茶湯會",
+  "category": "手搖飲",
+  "title": "每週三至五8折街口券",
+  "detail": "每週三至週五限定，單筆消費滿80元可使用8折街口券折抵",
+  "deal_type": "discount",
+  "payment_req": "限街口支付",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-03-31",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1962803",
+  "source_tier": 2,
+  "content_hash": "ca02e6a481edfbb50c84c830b861f3889065fe3b"
+ },
+ {
+  "brand_name": "城市漢堡",
+  "category": "早餐早午餐",
+  "title": "滿200元送兩張10元折價券",
+  "detail": "單筆消費滿200元贈兩張10元電子折價券；透過街口活動頁指定連結加入城市漢堡官方LINE並綁定會員，再送指定商品買一送一電子票券",
+  "deal_type": "spend_gift",
+  "payment_req": "限街口支付",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-06-30",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1962803",
+  "source_tier": 2,
+  "content_hash": "855fa6327a15582b4ca88d8624ff47094bd4aea1"
+ },
+ {
+  "brand_name": "新光三越",
+  "category": "百貨專櫃",
+  "title": "悠遊付滿100送100點skm points",
+  "detail": "當日單筆消費滿100元送100點skm points，每戶限1份，全台限量20,000份；單筆滿1,888元加送1,000點，每戶限1份，全台限量5,000份",
+  "deal_type": "card_cashback",
+  "payment_req": "限悠遊付",
+  "membership": "",
+  "starts_at": "2026-12-18",
+  "ends_at": "2027-01-03",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.setn.com/news/1962803",
+  "source_tier": 2,
+  "content_hash": "d7057a947621750cefa41a177750ecc30ce7dd41"
+ },
+ {
+  "brand_name": "漢神百貨",
+  "category": "百貨專櫃",
+  "title": "LINE Pay 週末領券 滿 3000 折 100",
+  "detail": "2027/1/1 至 3/31，每週六日透過 LINE Pay 好康地圖領取 100 元優惠券，於漢神百貨使用 LINE Pay 付款單筆滿 3,000 元即可折抵 100 元。每週優惠券數量有限，兌完為止，每週限領一次。",
+  "deal_type": "discount",
+  "payment_req": "限 LINE Pay 付款",
+  "membership": "需 LINE Pay 帳號，並於 LINE Pay 好康地圖領券",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-03-31",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神百貨",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E7%99%BE%E8%B2%A8/tw/News/%E5%85%A8%E9%A4%A8%E6%B4%BB%E5%8B%95/LINE*PAY",
+  "source_tier": 1,
+  "content_hash": "b107d3914072031f15d34fca514be016d751a156"
+ },
+ {
+  "brand_name": "漢神百貨",
+  "category": "百貨專櫃",
+  "title": "全盈+PAY 滿 1200 送 120 儲值金",
+  "detail": "2027/1/1 至 3/31，於漢神百貨使用全盈+PAY單筆消費滿 1,200 元（含）以上，贈 120 元全盈儲值金。每位全盈支付會員每月限贈一次，每月回饋總量上限 416 份，數量有限兌完為止。",
+  "deal_type": "spend_gift",
+  "payment_req": "限全盈+PAY付款",
+  "membership": "全盈支付會員",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-03-31",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神百貨",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E7%99%BE%E8%B2%A8/tw/News/%E5%85%A8%E9%A4%A8%E6%B4%BB%E5%8B%95/%E5%85%A8%E7%9B%88+PAY",
+  "source_tier": 1,
+  "content_hash": "592ee6c7d0967142b4fd6e28429793fe73ae44f3"
+ },
+ {
+  "brand_name": "江南清豐食堂",
+  "category": "百貨專櫃",
+  "title": "江南清豐食堂 魚板串年糕串 2 串 150 元",
+  "detail": "韓國魚板串與年糕串原價 80 元/串，活動特價 150 元/2 串。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "b78904ebecf3ab5a6b1ce8cc93103be9dc6707cd"
+ },
+ {
+  "brand_name": "奉船長",
+  "category": "百貨專櫃",
+  "title": "奉船長醬蟹超值組 特價 1800 元",
+  "detail": "公母螃蟹任選，每盒特價 1800 元，限量商品數量有限。購買即贈超值套組（價值 680 元），內含條狀海苔酥、芝麻油、韓國湯品、韓國飲品。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "b6d44f90efe319d75f8d6d3e866537fbf4b88fab"
+ },
+ {
+  "brand_name": "Sempio膳府",
+  "category": "百貨專櫃",
+  "title": "Sempio膳府 韓國炸醬 3 包 500 元",
+  "detail": "直火炸醬/韓國炸醬（松露口味、四川炸醬口味），原價 180 元，特價 500 元/3 包。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "da8d7ccadcff132a0b4c913d47c1006714a9afc4"
+ },
+ {
+  "brand_name": "Sempio膳府",
+  "category": "百貨專櫃",
+  "title": "Sempio膳府 高湯調味塊 3 包 1000 元",
+  "detail": "小魚乾&鯷魚、海帶香菇蔬菜、黃太魚&蘿蔔、牛肉蔬菜等風味，原價 380 元/包，特價 1000 元/3 包。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "c050f59324a6da5d2c000d66d840a21659cc5d42"
+ },
+ {
+  "brand_name": "Samlip",
+  "category": "百貨專櫃",
+  "title": "Samlip 冷凍包子 3 袋 500 元",
+  "detail": "韓國超商冬季限定冷凍包子系列（地瓜、辣味雜菜、泡菜、紅豆、火辣雞等口味），原價 180 元/3 入/袋，特價 500 元/3 袋。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "cf802cdbb3de0aadcb3d2e0dc4d0bec1f3daab94"
+ },
+ {
+  "brand_name": "Shinhan",
+  "category": "百貨專櫃",
+  "title": "Shinhan 現烤魷魚 4 包 1000 元",
+  "detail": "現烤魷魚系列原價 280 元/包，特價 1000 元/4 包。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "cca0bb9f901cb87bd7191b898add632df79a1180"
+ },
+ {
+  "brand_name": "Bottari Bakery",
+  "category": "百貨專櫃",
+  "title": "Bottari Bakery 三口味各一 350 元",
+  "detail": "摩卡麵包（原味、奶油）與鹽可頌各一，三個口味各一特價 350 元。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "1349edcfa04361dacb1ca996b1f926c72e4894c9"
+ },
+ {
+  "brand_name": "Bottari Bakery",
+  "category": "百貨專櫃",
+  "title": "Bottari Bakery 麻糬鯛魚燒任選 3 個 320 元",
+  "detail": "麻糬鯛魚燒（紅豆、起司、地瓜、卡士達），推薦價 120 元/份，任選 3 個特價 320 元。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "de896097c0e253ffd1415b616b3eddf5a14fa332"
+ },
+ {
+  "brand_name": "GOSUFOOD年糕",
+  "category": "百貨專櫃",
+  "title": "GOSUFOOD年糕 韓國手作年糕 3 盒 500 元",
+  "detail": "韓國手作年糕（黃豆粉、黑芝麻、蜜蛋糕）與韓國糯米糕（黑芝麻、黃豆粉），推薦價 200 元/盒，特價 500 元/3 盒。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "e1a0b9235f3dd6b7f7e5d0c96e9fb9aa5afb7202"
+ },
+ {
+  "brand_name": "城北堂",
+  "category": "百貨專櫃",
+  "title": "城北堂 現烤 10 元燒 7 個 600 元",
+  "detail": "現烤 10 元燒系列（起司、紅豆、蒜蓉起司、地瓜起司、玉米起司、卡士達），原價 120 元/個，特價 300 元/3 個或 600 元/7 個（盒）。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "397466c661be384717511ef1c36cd718f9752a45"
+ },
+ {
+  "brand_name": "濟州島特產",
+  "category": "百貨專櫃",
+  "title": "濟州島特產 柚子茶任選 3 盒 1580 元",
+  "detail": "濟州特產柚子茶（隨手包），原價 580 元/25g*15 入/盒，任選 3 盒特價 1580 元。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "73298fa8b84d15415fcea8073b8e324b38f76984"
+ },
+ {
+  "brand_name": "生活啤酒",
+  "category": "百貨專櫃",
+  "title": "生活啤酒 任選 6 瓶 990 元",
+  "detail": "琥珀紅啤酒（RED LAGER）與生活啤酒（人蔘口味），原價 199 元/500ml/罐，任選 6 瓶特價 990 元。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "fee925501dda6bfd6fcefc395b1c0441d99b72e7"
+ },
+ {
+  "brand_name": "Binggrae",
+  "category": "百貨專櫃",
+  "title": "Binggrae 香蕉牛奶胖胖瓶 2 組 499 元",
+  "detail": "香蕉牛奶胖胖瓶系列（香蕉、草莓、哈密瓜），原價 350 元/組，特價 499 元/2 組。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "c4aad07639a2baac541cead3e713d3c1270b8582"
+ },
+ {
+  "brand_name": "Binggrae",
+  "category": "百貨專櫃",
+  "title": "Binggrae 香蕉牛奶保久乳 4 組 1000 元",
+  "detail": "香蕉牛奶保久乳系列（香蕉、草莓、哈密瓜、香蕉Light、草莓Light、栗子、咖啡、香草、芋頭），原價 350 元/組，特價 1000 元/4 組。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋 8F 活動會館",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/8F%E6%B4%BB%E5%8B%95%E6%9C%83%E9%A4%A8/%E9%9F%93%E5%86%AC%E4%BE%86%E8%A5%B2%E7%BE%8E%E9%A3%9F%E5%88%B0%E9%BD%8A",
+  "source_tier": 1,
+  "content_hash": "bc9ae8c75189f3948664ebcd40f2cdbb99c85c0b"
+ },
+ {
+  "brand_name": "Häagen-Dazs",
+  "category": "百貨專櫃",
+  "title": "Häagen-Dazs 草莓狂想曲 第2件半價",
+  "detail": "草莓狂想曲原價 335 元，第 2 件半價。活動期間 2026/11/25 至 2027/2/21，漢神巨蛋 B1F 專櫃。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-25",
+  "ends_at": "2027-02-21",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋B1F專櫃",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/%E5%85%A8%E9%A4%A8%E6%B4%BB%E5%8B%95/%E8%8D%89%E8%8E%93%E5%AD%A3",
+  "source_tier": 1,
+  "content_hash": "dbdb4ccb7007a21605fae247fcf507aa7181ce0f"
+ },
+ {
+  "brand_name": "Baskin Robbins",
+  "category": "百貨專櫃",
+  "title": "Baskin Robbins 頂級草莓聖代現折31元",
+  "detail": "頂級草莓聖代推薦價 299 元，31CLUB 會員購買現折 31 元，現場下載會員即可使用。活動期間 2026/11/25 至 2027/2/21，漢神巨蛋 B1F 專櫃。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "31CLUB 會員（現場下載即可用）",
+  "starts_at": "2026-11-25",
+  "ends_at": "2027-02-21",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋B1F專櫃",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/%E5%85%A8%E9%A4%A8%E6%B4%BB%E5%8B%95/%E8%8D%89%E8%8E%93%E5%AD%A3",
+  "source_tier": 1,
+  "content_hash": "7b1661454b17fddcdc826fe7ef054b0cd1b0736e"
+ },
+ {
+  "brand_name": "方師傅點心坊",
+  "category": "百貨專櫃",
+  "title": "方師傅點心坊 草莓大福 120 元",
+  "detail": "草莓大福原價 150 元，特價 120 元。活動期間 2026/11/25 至 2027/2/21，漢神巨蛋 B1F 專櫃。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-25",
+  "ends_at": "2027-02-21",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋B1F專櫃",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/%E5%85%A8%E9%A4%A8%E6%B4%BB%E5%8B%95/%E8%8D%89%E8%8E%93%E5%AD%A3",
+  "source_tier": 1,
+  "content_hash": "17695eee1d40456d64260ff3088ebdece3364912"
+ },
+ {
+  "brand_name": "狸小路×山茶家",
+  "category": "百貨專櫃",
+  "title": "狸小路×山茶家 任選4片現折100元",
+  "detail": "單片千層任選四片一盒現折 100 元，口味包含莓果乳酪、可可草莓、甜心草莓、豹紋可可、長頸鹿可可，品項依現場貨量為主。活動期間 2026/11/25 至 2027/2/21，漢神巨蛋 B1F 專櫃。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-25",
+  "ends_at": "2027-02-21",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋B1F專櫃",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/%E5%85%A8%E9%A4%A8%E6%B4%BB%E5%8B%95/%E8%8D%89%E8%8E%93%E5%AD%A3",
+  "source_tier": 1,
+  "content_hash": "9eb0e1fe59774dbddbcddf64d0f5ca8ff5656823"
+ },
+ {
+  "brand_name": "青鳥旅行",
+  "category": "百貨專櫃",
+  "title": "青鳥旅行 任選3件95折",
+  "detail": "21 入分享盒包種草莓迷你捲，原價 380 元，任選 3 件 95 折。活動期間 2026/11/25 至 2027/2/21，漢神巨蛋 B1F 專櫃。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-25",
+  "ends_at": "2027-02-21",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋B1F專櫃",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/%E5%85%A8%E9%A4%A8%E6%B4%BB%E5%8B%95/%E8%8D%89%E8%8E%93%E5%AD%A3",
+  "source_tier": 1,
+  "content_hash": "de5f74eb4906146af11abd5524430297e3384d56"
+ },
+ {
+  "brand_name": "超大食品",
+  "category": "百貨專櫃",
+  "title": "超大食品 草莓麗麗 3包 999 元",
+  "detail": "草莓麗麗／凍感麗麗原價 1140 元 3 包，特價 999 元 3 包，限量 20 組，可混搭。活動期間 2026/11/25 至 2027/2/21，漢神巨蛋 B1F 專櫃。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-25",
+  "ends_at": "2027-02-21",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋B1F專櫃",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/%E5%85%A8%E9%A4%A8%E6%B4%BB%E5%8B%95/%E8%8D%89%E8%8E%93%E5%AD%A3",
+  "source_tier": 1,
+  "content_hash": "81799d36df0031d034af09c4744bb520005487d3"
+ },
+ {
+  "brand_name": "糖村",
+  "category": "百貨專櫃",
+  "title": "糖村 草莓牛軋糖兩盒 742 元",
+  "detail": "QD09-1 草莓牛軋糖 210g 兩盒，原價 780 元，特價 742 元。活動期間 2026/11/25 至 2027/2/21，漢神巨蛋 B1F 專櫃。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-25",
+  "ends_at": "2027-02-21",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋B1F專櫃",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/%E5%85%A8%E9%A4%A8%E6%B4%BB%E5%8B%95/%E8%8D%89%E8%8E%93%E5%AD%A3",
+  "source_tier": 1,
+  "content_hash": "7abfa902214bd13933b6e9e6c5b554e0d43e46f7"
+ },
+ {
+  "brand_name": "竈KAMADO",
+  "category": "百貨專櫃",
+  "title": "竈KAMADO 鮮果黑醋甘王草莓 1650 元",
+  "detail": "鮮果黑醋甘王草莓原價 1790 元，特價 1650 元，限量 6 瓶。活動期間 2026/11/25 至 2027/2/21，漢神巨蛋 B1F 專櫃。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-25",
+  "ends_at": "2027-02-21",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋B1F專櫃",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/%E5%85%A8%E9%A4%A8%E6%B4%BB%E5%8B%95/%E8%8D%89%E8%8E%93%E5%AD%A3",
+  "source_tier": 1,
+  "content_hash": "701aa680572bed44a572cb934a0e96c2da37b52e"
+ },
+ {
+  "brand_name": "有平糖",
+  "category": "百貨專櫃",
+  "title": "有平糖 草莓 3包 499 元",
+  "detail": "有平糖草莓原價 175 元一包，特價 499 元 3 包，限量 6 組。活動期間 2026/11/25 至 2027/2/21，漢神巨蛋 B1F 專櫃。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-11-25",
+  "ends_at": "2027-02-21",
+  "regions": [
+   "高雄市"
+  ],
+  "venue_name": "漢神巨蛋B1F專櫃",
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw/News/%E5%85%A8%E9%A4%A8%E6%B4%BB%E5%8B%95/%E8%8D%89%E8%8E%93%E5%AD%A3",
+  "source_tier": 1,
+  "content_hash": "cb9411dee11cb7ce3f5eab12889bc93b0165b6f4"
+ }
+]
