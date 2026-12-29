@@ -1278,6 +1278,37 @@ class PushTest(unittest.TestCase):
         self.assertEqual((len(private), len(public), public[0]), (43, 87, "B"))
 
 
+class LandingTest(unittest.TestCase):
+    """各店、各主題的優惠頁（2026-12-29）"""
+    def o(self, i, brand, title, cat="超商", **k):
+        return {"id": i, "brand_name": brand, "category": cat, "title": title, "detail": "", "deal_type": "discount", "starts_at": "2026-12-01", "ends_at": None, "regions": ["全台"], **k}
+
+    def test_pages(self):
+        from crawler.landing import pages
+        off = [self.o(1, "7-11", "大杯拿鐵買1送1", ends_at="2026-12-31"), self.o(2, "7-11", "<b>飯糰</b>39元"), self.o(3, "全家", "美式第2杯半價"),
+               self.o(4, "7-11", "元旦買7送7", starts_at="2027-01-01"), self.o(5, "7-11", "舊的飲料", ends_at="2026-12-28")]
+        files, urls = pages(off, "2026-12-29", "https://x.tw/")
+        p = files["deals/7-eleven.html"]
+        self.assertIn("7-11優惠整理 2026年12月、2027年1月：買 1 送 1", p)
+        self.assertIn('<link rel="canonical" href="https://x.tw/deals/7-eleven">', p)
+        self.assertIn("&lt;b&gt;飯糰", p); self.assertNotIn("<b>飯糰", p); self.assertNotIn("舊的飲料", p)
+        self.assertLess(p.index("現在能用的"), p.index("快要開始的")); self.assertIn("1/1 開始", p)
+        self.assertNotIn("noindex", p); self.assertIn('href="/icon-180.png"', p)
+        self.assertIn("deals/coffee", urls); self.assertIn("deals/", urls)
+        self.assertIn("noindex", files["deals/familymart.html"]); self.assertNotIn("deals/familymart", urls)    # 只有一個：先不給收
+        self.assertIn("目前沒有收到麥當勞的優惠", files["deals/mcdonalds.html"])
+        self.assertNotIn("/deals/mcdonalds", files["deals/index.html"])
+
+    def test_sitemap(self):
+        from crawler.landing import write
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "sitemap.xml").write_text("<urlset>\n</urlset>\n", "utf-8")
+            write([self.o(1, "7-11", "拿鐵買1送1"), self.o(2, "7-11", "飯糰39元")], "2026-12-29", Path(t))
+            sm = (Path(t) / "sitemap.xml").read_text("utf-8")
+            self.assertIn("deals/7-eleven</loc><lastmod>2026-12-29", sm); self.assertTrue(sm.rstrip().endswith("</urlset>"))
+            self.assertTrue((Path(t) / "deals" / "index.html").exists())
+
+
 class UpdatesFeedbackTest(unittest.TestCase):
     """更新紀錄頁有寫回饋的表單，送到 /api/feedback（2026-11-23）"""
     def test_form_on_updates_page(self):

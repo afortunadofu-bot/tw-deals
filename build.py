@@ -55,7 +55,7 @@ INFO_PAGES = {   # 檔名：（標題, 說明）。內文在 pages/，更新紀�
               "全家友善食光、7-11 i珍食、萊爾富惜福食堂、OK 超商、全聯、家樂福即期品幾點打折、打幾折；肯德基等優惠代碼、外送新用戶優惠去哪裡找。"),
 }
 GUIDE = json.loads((HERE / "guide.json").read_text(encoding="utf-8"))
-FOOT_NAV = '<nav class="foot-nav" aria-label="網站資訊"><a href="/guide">常見優惠</a><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>'
+FOOT_NAV = '<nav class="foot-nav" aria-label="網站資訊"><a href="/deals/">各店優惠</a><a href="/guide">常見優惠</a><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>'
 
 
 def info_page(title: str, desc: str, body: str) -> str:

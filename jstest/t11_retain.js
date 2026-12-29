@@ -11,7 +11,7 @@ module.exports = async function () {
   console.log('t11 頁尾導覽、說明頁、收藏提醒、加到主畫面');
   const D = await boot();
   const nav = [...D.doc.querySelectorAll('footer .foot-nav a')].map(a => a.getAttribute('href') + ' ' + a.textContent);
-  check('頁尾一排：隱私權政策、服務條款、更新紀錄、關於', JSON.stringify(nav) === JSON.stringify(['/privacy 隱私權政策', '/terms 服務條款', '/updates 更新紀錄', '/about 關於']), nav);
+  check('頁尾一排：各店優惠、常見優惠、隱私權政策、服務條款、更新紀錄、關於', JSON.stringify(nav) === JSON.stringify(['/deals/ 各店優惠', '/guide 常見優惠', '/privacy 隱私權政策', '/terms 服務條款', '/updates 更新紀錄', '/about 關於']), nav);
 
   for (const [f, must] of [['about.html', /優惠從哪裡來[\s\S]*OpenStreetMap[\s\S]*請我喝杯咖啡/], ['terms.html', /以品牌官方公告[\s\S]*資料來源[\s\S]*信任名單/],
     ['updates.html', /更新紀錄[\s\S]*2026-11-10/]]) {

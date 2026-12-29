@@ -84,6 +84,7 @@ btn.addEventListener('click',function(){
   .catch(function(e){var t=String(e&&e.message||'');msg.textContent='沒送出去：'+(/[\u4e00-\u9fff]/.test(t)?t:'網路好像斷了，等一下再試');msg.className='err'})
   .then(function(){btn.disabled=false});
 });})();</script>
+<section class="upd"><div class="d">2026-12-29</div><h2>新增「各店優惠」目錄</h2><ul><li>7-11、全家、摩斯、漢神等各家的優惠各有一頁，每天更新，可以直接存書籤或傳給朋友</li><li>也有主題頁：跨年元旦、年菜福袋、咖啡、買一送一、親子、免費贈品</li><li>在頁尾或「我的」點「各店優惠」就看得到</li></ul></section>
 <section class="upd"><div class="d">2026-12-29</div><h2>優惠大字更準、搜尋找得到更多</h2><ul><li>修正大字寫錯的優惠：6,999 元的年菜不會再寫成 999 元，「第 2 杯 10 元」「6 折起」也寫清楚</li><li>滿額送直接寫出送多少，例如「滿 10000 送 1500」；尿布寫出 2 包折多少</li><li>搜尋「尿布」「珍奶」「冰淇淋」「飯店」會找到相關的優惠</li><li>預算篩選的金額算得更準</li></ul></section>
 <section class="upd"><div class="d">2026-12-28</div><h2>網路慢的時候也看得到真的優惠</h2><ul><li>網路慢或暫時連不上時，會先顯示稍早的優惠清單，不會再跑出示範用的假資料</li><li>折扣碼、總瀏覽人次更快出現</li><li>合併更多重複的優惠；活動說明裡的民國年統一改成西元</li></ul></section>
 <section class="upd"><div class="d">2026-12-28</div><h2>看得到總瀏覽人次、網站開得更快</h2><ul><li>最上面跟頁尾多了總瀏覽人次，同一個瀏覽器一天算一次</li><li>網頁檔案變小，手機開起來快一點</li></ul></section>
@@ -142,6 +143,6 @@ btn.addEventListener('click',function(){
 </main>
 <script>function twTheme(){try{var t=localStorage.getItem('twdeals.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}catch(e){}}
 addEventListener('pageshow',twTheme);addEventListener('storage',function(e){if(e.key==='twdeals.theme')twTheme()});document.addEventListener('visibilitychange',function(){if(!document.hidden)twTheme()});</script>
-<footer class="wrap"><nav class="foot-nav" aria-label="網站資訊"><a href="/guide">常見優惠</a><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>好康地圖・小數據所・分店位置資料 © OpenStreetMap contributors（ODbL）</footer>
+<footer class="wrap"><nav class="foot-nav" aria-label="網站資訊"><a href="/deals/">各店優惠</a><a href="/guide">常見優惠</a><a href="/privacy">隱私權政策</a><a href="/terms">服務條款</a><a href="/updates">更新紀錄</a><a href="/about">關於</a></nav>好康地圖・小數據所・分店位置資料 © OpenStreetMap contributors（ODbL）</footer>
 </body>
 </html>

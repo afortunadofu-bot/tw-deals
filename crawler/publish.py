@@ -232,6 +232,11 @@ def main(argv=None) -> int:
         page = inject(index.read_text("utf-8"), payload["offers"])
         page = inject_meta(page, home_meta(payload["offers"], today), (today.replace("-", "") + digest[:6]) if drawn else "")
         index.write_text(page, "utf-8")
+    try:                                       # 各店、各主題的優惠頁（crawler/landing.py）；做不出來不要擋住匯出
+        from .landing import write as write_landing
+        print(f"各店、各主題優惠頁：{write_landing(payload['offers'], today, OUT.parent)} 頁給搜尋引擎收")
+    except Exception as e:
+        print(f"::warning::各店、各主題優惠頁沒做成：{e}")
     changed = digest != last_published(db)
     print(f"offers.json：{len(payload['offers'])} 筆上架中；這次改成過期 {expired} 筆；{'有變動' if changed else '跟上次一樣'}")
     if os.environ.get("GITHUB_OUTPUT"):
