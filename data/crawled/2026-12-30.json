@@ -1,0 +1,647 @@
+[
+ {
+  "brand_name": "台中市政府",
+  "category": "贈品小樣",
+  "title": "元旦升旗免費領柴語錄便當盒",
+  "detail": "2027年1月1日元旦升旗活動，上午6:00起於市府前廣場依排隊順序發放兌換券，6:30開放領取，7:30前須完成兌換。柴語錄造型便當盒（附小國旗）限量5,000份、「跑跑純方巾」元旦限定款限量3,000條，送完為止。",
+  "deal_type": "gift",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-01",
+  "regions": [
+   "台中市"
+  ],
+  "venue_name": "台中市政府前廣場（台中市西屯區臺灣大道三段99號）",
+  "meal_slots": [],
+  "time_from": "06:00",
+  "time_to": "07:30",
+  "source_url": "https://www.nownews.com/news/6904784",
+  "source_tier": 2,
+  "content_hash": "c2e5b4bef046af717cc7fe4573507b50e84cb374"
+ },
+ {
+  "brand_name": "台北捷運",
+  "category": "交通旅遊",
+  "title": "跨年離場南京三民、小巨蛋站進站免費",
+  "detail": "2027/1/1 00:00～06:00，持電子票證從南京三民站或台北小巨蛋站進站，當趟不限站數免費搭乘；使用單程票旅客可向指定服務櫃檯領取免費單程票。",
+  "deal_type": "gift",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-01",
+  "regions": [
+   "台北市"
+  ],
+  "venue_name": "捷運南京三民站、台北小巨蛋站",
+  "meal_slots": [
+   "breakfast",
+   "late"
+  ],
+  "time_from": "00:00",
+  "time_to": "06:00",
+  "source_url": "https://www.nownews.com/news/6904755",
+  "source_tier": 2,
+  "content_hash": "48ba3da88303a0318d93b8cd7eb29d09a9931d76"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "指定泡麵、雪糕買一送一",
+  "detail": "農心袋裝辛拉麵、鐵觀音濃茶奶蓋雪糕、曠世奇派草莓大雪糕買一送一，門市限定。",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904745",
+  "source_tier": 2,
+  "content_hash": "3c6cdd3acee1d8a52329b2fdbbbf4b7e3f45a5fa"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "霜淇淋任選兩支55元",
+  "detail": "門市霜淇淋任選兩支55元。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904745",
+  "source_tier": 2,
+  "content_hash": "f2215ada34ccd36b2958f2a9db22351ff188391f"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "霜淇淋單支特價29元",
+  "detail": "每天17:00至20:59，霜淇淋單支29元。",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-30",
+  "ends_at": "2027-01-04",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "dinner"
+  ],
+  "time_from": "17:00",
+  "time_to": "20:59",
+  "source_url": "https://www.nownews.com/news/6904745",
+  "source_tier": 2,
+  "content_hash": "fd2f61293c92fa3bfca8ee187136a03528a5ea22"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "哈根達斯草莓雪酥買2送2",
+  "detail": "哈根達斯豐潤草莓雪酥買2送2，原價149元，平均每件75元，門市限定。",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-30",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904745",
+  "source_tier": 2,
+  "content_hash": "4a24b023ddc3c848745a5c1a16c0066b68dd21f0"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "大杯單品、特濃美式拿鐵10元多一杯",
+  "detail": "APP隨買跨店取，12/30 10:00開賣，週三限定：大杯單品美式、大杯單品拿鐵、大杯特濃美式、大杯特濃拿鐵第2杯10元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "全家APP",
+  "starts_at": "2026-12-30",
+  "ends_at": "2026-12-30",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "28ff8e7560d624208ce85440e8bb4942d7944df9"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "大杯特濃美式、拿鐵39元",
+  "detail": "門市限定：大杯特濃美式39元、大杯特濃拿鐵39元、金桔揪喝檸39元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-31",
+  "ends_at": "2027-01-01",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "7ed02fd5c3eccf10dcff3c44707b00b36d718a2e"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "阿里山優遊吧咖啡第2杯10元",
+  "detail": "門市、APP：阿里山優遊吧綜合美式、綜合拿鐵、大杯仙女醇奶茶第2杯10元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "3530fdeb0be187495d6fe0062a1d7de4920d1c5f"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "大杯美式買1送1",
+  "detail": "APP優惠趣：大杯美式買1送1、四季春青茶2杯49元、現煮醇奶茶2杯69元、經典黑炫單杯49元、冰磚拿鐵單杯49元",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "全家APP",
+  "starts_at": "2026-12-28",
+  "ends_at": "2026-12-30",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "be048b9ebd5442aff9d8fed57d891b38571b79f9"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "大杯特濃美式67杯2027元",
+  "detail": "APP：大杯特濃美式、酷繽球67杯2027元；大杯特濃拿鐵、厚濃抹茶拿鐵、經典黑炫酷繽沙57杯2027元；49元系列霜淇淋75支2027元；特大杯美式5杯188元、特大杯拿鐵4杯188元、黑炫酷繽沙4杯188元、仙女紅茶7杯188元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "全家APP",
+  "starts_at": "2026-12-31",
+  "ends_at": "2027-01-03",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "433a8e319a874d638207183fb0f3c004ede9ec85"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "大杯特濃美式買30送30",
+  "detail": "APP 1/1 10:00開賣：大杯美式、大杯拿鐵、燕麥奶拿鐵、大杯特濃美式、大杯特濃拿鐵買5送3；大杯特濃美式、特濃拿鐵買30送30",
+  "deal_type": "bogo",
+  "payment_req": "限全盈+PAY",
+  "membership": "全家APP",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-01",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "352a538c5b752d8266cc6a8683f64cd2bac935a8"
+ },
+ {
+  "brand_name": "全家",
+  "category": "超商",
+  "title": "熱茶飲29元",
+  "detail": "門市：1/1熱白烏龍茶／熱鮮露紅茶、1/2熱白烏龍茶／熱五窨茉莉綠茶、1/3熱白烏龍茶／熱金焙蕎麥茶，各29元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-03",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "f2b02d50a47478eb71f53a7a8e9909ee1522e6cf"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "LINE禮物大杯熱精品拿鐵買1送1",
+  "detail": "LINE禮物電子票券：大杯熱黃金蕎麥奶茶、熱精品拿鐵、熱精品美式、熱特選美式買1送1",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-30",
+  "ends_at": null,
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "4f25395f6a49da0bbea874e1ad0ebd0ea5dbca87"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "大杯濃萃美式12杯480元",
+  "detail": "APP：大杯濃萃美式／濃萃拿鐵、琥珀小葉奶茶／梔子花奶青、珍珠奶茶12杯480元；香鑽水果茶12杯560元；西西里風檸檬咖啡12杯670元；黃金榛果太妃／香草焦糖12杯600元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "7-11 APP",
+  "starts_at": "2026-12-23",
+  "ends_at": "2026-12-31",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "c8a328e395615f3665ed1c20803262d390028812"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "特大杯濃萃美式買2送2",
+  "detail": "門市：特大杯濃萃美式、琥珀小葉奶茶、梔子花奶青、咖啡珍珠歐蕾買2送2；特大杯濃萃拿鐵、厚乳拿鐵買2送1；黑糖粉粿冬瓜拿鐵買1送1；精品香椰厚拿鐵69元",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-03",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "453275b66a5cbbec05caed953fed0a97881355dc"
+ },
+ {
+  "brand_name": "7-11",
+  "category": "超商",
+  "title": "大杯精品咖啡買7送7",
+  "detail": "APP：大杯精品美式、精品拿鐵、精品馥芮白買7送7",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "7-11 APP",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-03",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "1c41e5baa7b65b33b8061a2dc7d3d46e6605791e"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "大杯特濃美式第2杯5元",
+  "detail": "門市：大杯特濃美式、特濃拿鐵第2杯5元；特大杯美式、拿鐵第2杯10元；大杯卡布奇諾、中杯玉米濃湯、大杯恐龍巧克力歐蕾買1送1",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-09",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "74fe84a49d10ae6fb6d3e32406c3a993e57e9111"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "大杯美式買30送30",
+  "detail": "APP：大杯美式買30送30、大杯拿鐵買30送25",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "萊爾富APP",
+  "starts_at": "2026-12-09",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "92662677deacd15a6974dcac9638d2feac86f43c"
+ },
+ {
+  "brand_name": "萊爾富",
+  "category": "超商",
+  "title": "台茶18歐蕾任2杯80元",
+  "detail": "門市：台茶18歐蕾、黃金蕎麥歐蕾單杯45元、任2杯80元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-12-19",
+  "ends_at": "2027-01-05",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon",
+   "late"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "2d0fe375297766fcfe49c15ccde169d4c2c0cf19"
+ },
+ {
+  "brand_name": "美廉社",
+  "category": "量販超市",
+  "title": "特大杯經典美式買20送27",
+  "detail": "APP 1/1限定",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "美廉社APP",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-01",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "eabced124a2284b8f863731ab3f09b44fa5497f2"
+ },
+ {
+  "brand_name": "美廉社",
+  "category": "量販超市",
+  "title": "大杯濃萃美式買2送3",
+  "detail": "APP 1/3限定：大杯濃萃美式、大杯鮮奶拿鐵、喬名精品迦納可可買2送3；榛果拿鐵買2送1",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "美廉社APP",
+  "starts_at": "2027-01-03",
+  "ends_at": "2027-01-03",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "c0c08e17d2fe1a8755098be4667491fd450d66bb"
+ },
+ {
+  "brand_name": "美廉社",
+  "category": "量販超市",
+  "title": "沖繩黑糖奶茶買2送3",
+  "detail": "APP：沖繩黑糖奶茶、喬名精品迦納可可買2送3",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "美廉社APP",
+  "starts_at": "2026-12-21",
+  "ends_at": "2027-01-01",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "f9291bae5784ddf0720c5ba940b43e3da537486d"
+ },
+ {
+  "brand_name": "美廉社",
+  "category": "量販超市",
+  "title": "大杯美式買5送5",
+  "detail": "APP：大杯美式、特大杯美式、大杯鮮奶拿鐵、大杯濃萃美式、大杯濃萃鮮奶拿鐵買5送5；大杯沖繩黑糖奶茶、中杯喬名精品迦納可可買1送1",
+  "deal_type": "bogo",
+  "payment_req": "",
+  "membership": "美廉社APP",
+  "starts_at": "2026-12-23",
+  "ends_at": "2027-01-19",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "e5acfa1dc959c7dfae6d88eb895fbaccfbca7f37"
+ },
+ {
+  "brand_name": "全聯",
+  "category": "量販超市",
+  "title": "精品美式14杯369元",
+  "detail": "分批取：精品美式14杯369元、小農拿鐵10杯369元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2026-10-16",
+  "ends_at": "2026-12-31",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "bb9fe8dc0b54fe8deb9180bb45ae08184e7a5896"
+ },
+ {
+  "brand_name": "小北百貨",
+  "category": "其他",
+  "title": "大杯美式、拿鐵5折",
+  "detail": "門市限1/1、1/11、1/14：大杯美式特價23元、大杯拿鐵特價28元",
+  "deal_type": "discount",
+  "payment_req": "",
+  "membership": "",
+  "starts_at": "2027-01-01",
+  "ends_at": "2027-01-14",
+  "regions": [
+   "全台"
+  ],
+  "venue_name": null,
+  "meal_slots": [
+   "breakfast",
+   "lunch",
+   "afternoon"
+  ],
+  "time_from": null,
+  "time_to": null,
+  "source_url": "https://www.nownews.com/news/6904737",
+  "source_tier": 2,
+  "content_hash": "1ac1099760b678bdbebbdd050ad3116289fbe2aa"
+ }
+]
